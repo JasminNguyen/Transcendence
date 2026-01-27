@@ -1,0 +1,20 @@
+Start docker with containers:
+docker compose up
+
+Stop docker:
+docker compose down
+
+Check containers:
+docker pos
+
+Login to the transcendence-db container:
+docker exec -it transcendence-db /bin/bash
+
+Login to PostgreSQL database:
+root@87195ef8dcfe:/# psql -h localhost -p 5432 -U transcendence -d transcendence
+
+Exit database:
+\q
+
+Exit container:
+exit
