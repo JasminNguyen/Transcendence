@@ -5,7 +5,7 @@ Stop docker:
 docker compose down
 
 Check containers:
-docker pos
+docker ps
 
 Login to the transcendence-db container:
 docker exec -it transcendence-db /bin/bash
@@ -18,3 +18,35 @@ Exit database:
 
 Exit container:
 exit
+
+start application: go inside transcendence_app -> npm run dev is a script defined in the package.json file of a project. It is typically used to start a development server that watches for file changes and automatically reloads the application
+
+add user info to db:  curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"email":"bob@example.com","name":"Bob","name2":"Bob2"}'
+
+then to check prisma studio: npx prisma studio -> user should show up in User table
+
+how to add another category in the table: 
+modify schema for prisma (so the table will get modified accordingly):
+
+in transcendence_app/src/app/api/users/route.ts -> add here (so the data will be put into the correct category): 
+
+    const user = await prisma.user.create({
+      data: {
+        email: body.email,
+        name: typeof body.name === "string" ? body.name : null,
+        name2: typeof body.name2 === "string" ? body.name2 : null,
+      },
+    });
+
+
+///////////////////////////
+.env -> connection to db
+prisma.schema -> like config file of prisma (enforces how tables are built in db): after modification ->  npx prisma migrate dev --name init
+
+prisma client allows next.js to talk to the database 
+
+transcendence_app/src/app/api/users/route.ts: defines the api endpoints that handle the HTTPS requests
+
+internal api -> transmits the info from the db requested by the client

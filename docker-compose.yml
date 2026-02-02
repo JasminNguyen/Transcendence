@@ -1,16 +1,16 @@
 services:
   db:
     image: postgres:16
-    container_name: transcendence-db
+    container_name: postgres-db
     environment:
-      POSTGRES_USER: transcendence
-      POSTGRES_PASSWORD: transcendence
-      POSTGRES_DB: transcendence
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_pw
+      POSTGRES_DB: postgres_db
     ports:
       - "5432:5432"
     volumes:
-      - db-data:/var/lib/postgresql/data
+      - postgres-db-data:/var/lib/postgresql/data
 
 volumes:
-  db-data:
+  postgres-db-data:
 
