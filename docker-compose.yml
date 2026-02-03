@@ -10,7 +10,27 @@ services:
       - "5432:5432"
     volumes:
       - postgres-db-data:/var/lib/postgresql/data
+  
+  app:
+    image: node:20-alpine
+    container_name: node_container
+    working_dir: /repo/transcendence_app
+    # command: sh -c "npm ci && npm run dev"
+    command: sh -c "npm install && npm run dev"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
+      NODE_ENV: development
+    ports:
+    - "3000:3000"
+    - "5555:5555"
+    depends_on:
+      - db
+    volumes:
+    - .:/repo
+    - node_modules:/repo/transcendence_app/node_modules
+
 
 volumes:
-  postgres-db-data:
+  postgres-db-data: 
+  node_modules:
 
