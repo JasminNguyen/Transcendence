@@ -7,11 +7,11 @@ docker compose down
 Check containers:
 docker ps
 
-Login to the transcendence-db container:
-docker exec -it transcendence-db /bin/bash
+Login to the postgres-db container:
+docker exec -it postgres-db /bin/bash
 
 Login to PostgreSQL database:
-root@87195ef8dcfe:/# psql -h localhost -p 5432 -U transcendence -d transcendence
+root@87195ef8dcfe:/# psql -U postgres -d postgres_db
 
 Exit database:
 \q
@@ -19,13 +19,13 @@ Exit database:
 Exit container:
 exit
 
-start application: go inside transcendence_app -> npm run dev is a script defined in the package.json file of a project. It is typically used to start a development server that watches for file changes and automatically reloads the application
+
 
 add user info to db:  curl -X POST http://localhost:3000/api/users \
   -H "Content-Type: application/json" \
   -d '{"email":"bob@example.com","name":"Bob","name2":"Bob2"}'
 
-then to check prisma studio: npx prisma studio -> user should show up in User table
+
 
 how to add another category in the table: 
 modify schema for prisma (so the table will get modified accordingly):
