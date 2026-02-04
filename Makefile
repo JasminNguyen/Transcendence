@@ -15,11 +15,8 @@ clean: down ## Alias for `down`
 # - removes containers/networks
 # - removes compose volumes (if any)
 # - removes project-built images
-# - wipes bind-mounted WordPress files under ./srcs/web
 fclean: ## Factory reset: remove volumes/images and wipe ./srcs/web
 	$(COMPOSE) down --remove-orphans --volumes --rmi local
-	rm -rf ./srcs/web
-	mkdir -p ./srcs/web
 
 # WARNING: This still impacts your Docker installation (builder cache),
 # but avoids nuking unrelated images/volumes like `docker system prune -a --volumes`.
