@@ -15,7 +15,7 @@ clean: down ## Alias for `down`
 # - removes containers/networks
 # - removes compose volumes (if any)
 # - removes project-built images
-fclean: ## Factory reset: remove volumes/images and wipe ./srcs/web
+fclean: ## Factory reset: remove containers, networks, volumes, and project-built images
 	$(COMPOSE) down --remove-orphans --volumes --rmi local
 
 # WARNING: This still impacts your Docker installation (builder cache),
