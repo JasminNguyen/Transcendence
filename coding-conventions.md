@@ -1,9 +1,8 @@
 # Conventions for Collaborative Coding
 
 ## Coding Style Conventions
-- Use the existing ESLint configuration (see `transcendence_app/package.json`) for code formatting
-- Agree on a [clang-format](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) style  
-- Proposal: [Google style](https://github.com/kehanXue/google-style-clang-format?tab=readme-ov-file)
+- Use ESLint for Code correctness, safety
+- Use [Prettier](https://prettier.io/docs/integrating-with-linters) for code formatting
 
 ## Commenting Conventions
 - No comments inside functions
