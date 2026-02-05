@@ -25,7 +25,7 @@
 - Example: `feat: add field image to recipe-database`
 
 ## Pull Request Agreements
-- Before creating a Pull Request, update `main` and merge it into the feature branch
+- Before creating a Pull Request, pull the latest changes from `main` and merge them into your feature branch
 - **PR Step 1**: Create a draft Pull Request and ask AI (Copilot) to review it
 - **PR Step 2**: After fixing Copilot’s findings, assign team members
 - **PR Step 3**: Merge into `main` only after approval by a team member, then delete the branch (globally)
