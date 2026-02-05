@@ -1,4 +1,6 @@
-Here’s a **minimal, clean, and standard** way to write a GitHub issue — good for both bug reports and feature requests:
+# GitHub Issue Guide
+
+This guide provides a minimal, clean, and standard format for writing GitHub issues, suitable for both bug reports and feature requests.
 
 ---
 
@@ -79,4 +81,6 @@ Connection stays open indefinitely.
 
 ---
 
-Would you like me to make a **short template** you can paste into your GitHub repo as `.github/ISSUE_TEMPLATE/minimal.md`?
+---
+
+**Note:** This format can be adapted into a GitHub issue template by creating a file at `.github/ISSUE_TEMPLATE/minimal.md` in your repository.
