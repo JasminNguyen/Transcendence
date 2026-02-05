@@ -1,13 +1,13 @@
 # Transcendence
 
-start project: 
+start project:
 docker compose up -> starts db container and node container
 
-start prisma studio: 
-docker compose exec app sh -lc 'cd /repo && BROWSER=none npx prisma studio --port 5555'
+start prisma studio:
+docker compose exec app sh -lc 'BROWSER=none npx prisma studio --port 5555'
 
 migrate tables:
-docker compose exec app sh -lc 'cd /repo && npx prisma migrate dev'
+docker compose exec app sh -lc 'npx prisma migrate dev'
 
 add User via app API:
 curl -X POST http://localhost:3000/api/users \
@@ -15,10 +15,10 @@ curl -X POST http://localhost:3000/api/users \
   -d '{"email":"bob@example.com","name":"Bob","name2":"Bob2"}'
 
 verify User is there even after startup (docker compose down
-docker compose up -d): 
+docker compose up -d):
 curl http://localhost:3000/api/users
 
-go inside db: 
+go inside db:
 docker exec -it postgres-db /bin/bash
 root@cbcc0df800fd:/# psql -U postgres -d postgres_db
 
