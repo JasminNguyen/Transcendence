@@ -1,6 +1,6 @@
-Good question — reviewing a pull request (PR) in Git effectively means **checking what would happen if that PR were merged**, both in code and behavior.
+# Guide: Reviewing Pull Requests in Git
 
-Here’s a detailed breakdown:
+This guide explains how to effectively review a pull request (PR) in Git by **checking what would happen if that PR were merged**, both in code and behavior.
 
 ---
 
