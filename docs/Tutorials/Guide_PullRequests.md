@@ -15,7 +15,6 @@ git checkout feature/my-feature
 # Update with the latest main changes
 git fetch origin
 git rebase origin/main
-````
 
 ✅ Resolve conflicts if they appear.
 ✅ Run all builds/tests and verify everything works.
