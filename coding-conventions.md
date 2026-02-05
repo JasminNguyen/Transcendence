@@ -2,18 +2,20 @@
 
 ## Coding Style Conventions
 - Agree on a [clang-format](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) style  
-  - Proposal: [Google style](https://github.com/kehanXue/google-style-clang-format?tab=readme-ov-file)
+- Proposal: [Google style](https://github.com/kehanXue/google-style-clang-format?tab=readme-ov-file)
 
 ## Commenting Conventions
 - No comments inside functions
 - Each function longer than 3 lines should be documented
 - Each file should be described at the top
 - Agree on a comment style, e.g.:
+``
 > /**
 >    \* @brief Description of the function
 >    \* @param param_name Description (optional)
 >    \* @return Description (optional)
 >    \*/ 
+``
 
 ## Naming Conventions
 - Reference: [List of different cases](https://www.freecodecamp.org/news/snake-case-vs-camel-case-vs-pascal-case-vs-kebab-case-whats-the-difference/)
