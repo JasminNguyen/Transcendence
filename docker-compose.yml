@@ -16,7 +16,7 @@ services:
     container_name: node_container
     working_dir: /app
     # command: sh -c "npm ci && npm run dev"
-    command: sh -c "npm install && npm run dev"
+    command: sh -c "npm install && npx prisma generate && npm run dev"
     environment:
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
       NODE_ENV: development
@@ -33,4 +33,3 @@ services:
 volumes:
   postgres-db-data:
   node_modules:
-
