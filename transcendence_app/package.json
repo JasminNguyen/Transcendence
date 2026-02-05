@@ -2,6 +2,9 @@
   "name": "transcendence",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+	"node": "20.x"
+	},
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,7 +14,10 @@
   "dependencies": {
     "next": "16.1.6",
     "react": "19.2.3",
-    "react-dom": "19.2.3"
+    "react-dom": "19.2.3",
+    "@prisma/adapter-pg": "^7.3.0",
+    "@prisma/client": "^7.3.0",
+    "pg": "^8.17.2"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
@@ -23,6 +29,7 @@
     "eslint-config-prettier": "^10.1.8",
     "prettier": "^3.8.1",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+	"prisma": "^7.3.0"
   }
 }
