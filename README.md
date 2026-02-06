@@ -3,6 +3,11 @@
 start project:
 docker compose up -> starts db container and node container
 
+note about `node_modules`:
+`docker-compose.yml` mounts `/app/node_modules` as a named Docker volume (`node_modules:/app/node_modules`).
+That means your host folder `transcendence_app/node_modules` can stay empty even though dependencies are installed
+inside the running container.
+
 start prisma studio:
 docker compose exec app sh -lc 'BROWSER=none npx prisma studio --port 5555'
 
