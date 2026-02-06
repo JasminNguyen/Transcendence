@@ -1,46 +1,86 @@
-
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { NextResponse } from "next/server";
 
 // GET /api/users
 export async function GET() {
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
   });
-  return Response.json(users);
+  return NextResponse.json(users);
 } 
 
-//POST /api/users
+// POST /api/users
 export async function POST(req: Request) {
+  // 1️⃣ Get the JSON body from the request
   const body = await req.json();
 
-  if (!body?.email || typeof body.email !== "string") {
-    return Response.json({ error: "email is required" }, { status: 400 });
+  // 2️⃣ Extract each expected field
+  const email = body.email;
+  const name = body.name;
+  const username = body.username;
+  const password = body.password;
+
+  // 3️⃣ Validate that all required fields are provided
+  if (typeof email !== "string") {
+    return NextResponse.json(
+      { error: "Email is required and must be a string" },
+      { status: 400 },
+    );
   }
 
+  if (typeof name !== "string") {
+    return NextResponse.json(
+      { error: "Name is required and must be a string" },
+      { status: 400 },
+    );
+  }
+
+  if (typeof username !== "string") {
+    return NextResponse.json(
+      { error: "Username is required and must be a string" },
+      { status: 400 },
+    );
+  }
+
+  if (typeof password !== "string") {
+    return NextResponse.json(
+      { error: "Password is required and must be a string" },
+      { status: 400 },
+    );
+  }
+
+  // 4️⃣ Try to create the user in the database
   try {
     const user = await prisma.user.create({
       data: {
-        email: body.email,
-        name: typeof body.name === "string" ? body.name : null,
-        name2: typeof body.name2 === "string" ? body.name2 : null,
+        email: email,
+        name: name,
+        username: username,
+        password: password, // ⚠️ In real apps, hash this before storing
       },
     });
 
-    return Response.json(user, { status: 201 });
-  } catch (e: any) {
-    console.error("CREATE USER ERROR:", e);
+    // 5️⃣ Return the created user with status 201 (Created)
+    return NextResponse.json(user, { status: 201 });
 
-    // Prisma "known" errors (z.B. unique constraint)
-    if (e?.code === "P2002") {
-      return Response.json(
-        { error: "email already exists", meta: e.meta },
-        { status: 409 },
-      );
+  } catch (error : unknown) {
+    console.error("Error creating user:", error);
+
+
+    // Safe type narrowing
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") {
+        // Unique constraint failed
+        const fields = error.meta?.target || [];
+        return NextResponse.json(
+          { error: "Duplicate field(s) found", fields },
+          { status: 409 },
+        );
+      }
     }
 
-    return Response.json(
-      { error: "could not create user", detail: e?.message ?? String(e) },
-      { status: 500 },
-    );
+    // 7️⃣ Generic error for anything else
+    return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
 }
