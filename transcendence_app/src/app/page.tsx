@@ -1,19 +1,18 @@
-"use client";
-import Head from "next/head";
-
 import { BenefitSection } from "../components/benefitSection"
 import { SignInSection } from "../components/signInSection"
 import { RecipesSection } from "../components/recipesSection"
 
-export default function Home() {
-  
+import { getRecipes } from "../lib/getRecipeFromDb"
+
+export default async function Home() {
+    const recipes = await getRecipes(); // server-side fetch
 	return (
     <>
       <BenefitSection />
 
       <SignInSection />
       
-      <RecipesSection />
+      <RecipesSection recipes={ recipes } />
     </>
   );
 }
