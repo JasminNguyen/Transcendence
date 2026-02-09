@@ -6,7 +6,6 @@
 
 generator client {
   provider = "prisma-client-js"
-  url      = env("DATABASE_URL") //which database to use
 }
 
 datasource db {
@@ -23,15 +22,42 @@ model User {
 }
 
 model Recipe {
-	id				BigInt		@default(autoincrement())
+	id				Int			@id @default(autoincrement())
 	name			String
 // Will be logged in user at some point
-	author			String
+	author			String?
 	createdAt		DateTime	@default(now())
 	updatedAt		DateTime	@updatedAt
-	desc			String
-	descShort		String
-	ingredientsRaw	Json
-	ingredients
+	desc			String?
+	descShort		String?
+	ingredientsRaw	Json?
+	ingredients		RecipeIngredient[] // join rows
+}
 
+model Ingredient {
+  id          Int                @id @default(autoincrement())
+  name        String             @unique
+  category    String?
+
+  recipes     RecipeIngredient[] // join rows
+}
+
+
+model RecipeIngredient {
+  id           Int        @id @default(autoincrement())
+
+  recipeId     Int
+  ingredientId Int
+
+  recipe       Recipe      @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient   Ingredient  @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  quantity     Decimal?    @db.Decimal(10,3) // or Float? (Decimal is nicer for 0.5, 1.25 etc.)
+  unit         String?     // or a Unit enum
+  note         String?     // e.g. "finely chopped"
+  position     Int?        // ordering in the recipe
+
+  @@unique([recipeId, ingredientId]) // TODO prevents duplicate ingredient rows per recipe (decide if should be possible)
+  @@index([ingredientId])
+  @@index([recipeId])
 }
