@@ -1,6 +1,8 @@
 export function Footer()
 {
 	return (
-		<footer className={"bg-blue-200 text-white p-15 text-center text-2xl"}>Footer</footer>
+	<footer className="bg-orange-300 text-gray-800 p-6 text-center font-poppins">
+          © 2026 Bo Bun Bea
+        </footer>
 	);
 }

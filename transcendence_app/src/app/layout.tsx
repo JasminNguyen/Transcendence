@@ -1,6 +1,7 @@
 import "./globals.css";
-import { Footer } from "../components/footer"
-import { Header } from "../components/header"
+
+import { HeaderLandingPage } from "../components/header"
+import { Footer }	from "../components/footer"
 
 export default function RootLayout({
   children,
@@ -10,7 +11,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        {children}
+      	<HeaderLandingPage /> 
+        <main className="max-w-7xl mx-auto p-6 space-y-20">
+          {children}
+	</main>
+	<Footer />
       </body>
     </html>
   );

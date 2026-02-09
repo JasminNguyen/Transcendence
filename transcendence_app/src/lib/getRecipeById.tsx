@@ -6,18 +6,18 @@ export type Recipe ={
 };
 
 
-const recipes: Recipe[] = [
+export const recipes: Recipe[] = [
   {
     id: 0,
     title: "Pasta",
     description: "Easy pasta recipe",
-    image: "/pasta.jpg",
+    image: "/recipes/pasta.webp",
   },
   {
     id: 1,
     title: "Chocolate Cake",
     description: "Simple and moist chocolate cake",
-    image: "/chocolate-cake.jpg",
+    image: "/recipes/chocolate_cake.webp",
   },
 ];
 
