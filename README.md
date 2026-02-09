@@ -14,6 +14,9 @@ docker compose exec app sh -lc 'BROWSER=none npx prisma studio --port 5555'
 migrate tables:
 docker compose exec app sh -lc 'npx prisma migrate dev'
 
+seed tables:
+docker compose exec app sh -lc 'npx prisma db seed'
+
 add User via app API:
 curl -X POST http://localhost:3000/api/users \
   -H "Content-Type: application/json" \
