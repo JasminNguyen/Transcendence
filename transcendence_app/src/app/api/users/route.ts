@@ -1,6 +1,6 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
 import { Prisma } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 
 // GET /api/users
 export async function GET() {
