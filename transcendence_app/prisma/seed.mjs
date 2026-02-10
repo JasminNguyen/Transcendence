@@ -12,7 +12,7 @@ const prisma = new PrismaClient({
 
 /**
  * In dev, it's often useful to wipe & reseed.
- * If you don't want wiping, set WIPE_DB=false in env.
+ * Wiping is disabled by default; set WIPE_DB=true in env to enable wiping.
  */
 const WIPE_DB = process.env.WIPE_DB === "true";
 
