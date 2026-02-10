@@ -24,7 +24,7 @@ export function RecipesSection({ recipes }: Props) {
   return (
     <div className="space-y-6">
       <h5 className="text-center font-extrabold text-5xl text-pink-300">
-        Our best recipes
+        Our bests recipes
       </h5>
 
       <div className="flex justify-center items-center gap-6 mb-4">

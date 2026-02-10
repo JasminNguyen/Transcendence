@@ -20,7 +20,7 @@ export function SignInSection({
     <section
       id="signup"
       className={`text-center rounded-xl p-10 ${colorBackground}`} >
-      <h2 className={`text-3xl font-bold mb-4 ${colorTitle}`}>
+      <h2 className={`text-3xl font-bold mb-4 ${colorTitle} transition-transform duration-300 hover:scale-105 hover:-rotate-1`}>
         {textTitle}
       </h2>
 
@@ -29,8 +29,12 @@ export function SignInSection({
       </p>
 
       <button
-        className={`text-gray-800 px-6 py-3 rounded-lg transition ${colorButton}`}
-      >
+  className={`px-6 py-3 rounded-lg font-medium
+    transition-all duration-300
+    hover:scale-105 hover:-translate-y-0.5
+    active:scale-95
+    ${colorButton}`}
+>
         {textButton}
       </button>
     </section>
