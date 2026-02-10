@@ -22,16 +22,16 @@ model User {
 }
 
 model Recipe {
-	id				Int			@id @default(autoincrement())
-	name			String
-// Will be logged in user at some point
-	author			String?
-	createdAt		DateTime	@default(now())
-	updatedAt		DateTime	@updatedAt
-	desc			String?
-	descShort		String?
-	ingredientsRaw	Json?
-	ingredients		RecipeIngredient[] // join rows
+  id              Int                @id @default(autoincrement())
+  name            String
+  // Will be logged in user at some point
+  author          String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  desc            String?
+  descShort       String?
+  ingredientsRaw  Json?
+  ingredients     RecipeIngredient[] // join rows
 }
 
 model Ingredient {
