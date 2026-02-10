@@ -1,12 +1,30 @@
 # GitHub Issue Guide
 
 This guide provides a minimal, clean, and standard format for writing GitHub issues, suitable for both bug reports and feature requests.
+**Feel free to use it to the extent that suits the issue.**
 
 ---
 
 ### **Title**
 
-Short, descriptive summary (e.g. “Parser fails on empty body requests”)
+Short, descriptive summary (e.g. “Fix:Parser fails on empty body requests”)
+
+**Categories**
+- **Feat**: Implementation of a new feature
+- **Fix**: Bug fix
+- **Docs**: Changes to the documentation
+- **Refactor**: Code refactoring (e.g. renaming a variable)
+- **Style**: Formatting, code comments
+- **Test**: Adding missing tests, revising tests
+- **Chore**: Adding requirements, changes to `.gitignore`, etc.
+
+**Branches**
+- Pattern: `category/description`
+- Example: `feat/add_recipe`
+
+**Commit Messages**
+- Pattern: `category: description`
+- Example: `feat: add field image to recipe-database`
 
 ---
 
@@ -18,7 +36,7 @@ Brief explanation of what’s happening or what should happen.
 
 ### **Steps to Reproduce / Context**
 
-(if applicable)
+**(if applicable)**
 
 1. Step one
 2. Step two
@@ -40,7 +58,7 @@ What actually happened.
 
 ### **Environment**
 
-(optional, for technical projects)
+**(optional, for technical projects)**
 
 * OS:
 * Branch / Commit:

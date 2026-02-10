@@ -51,8 +51,26 @@ Then open your PR on GitHub:
 **Title**
 
 ```
-Short, clear summary (e.g. "Add timeout handling to CGI module")
+Short, clear summary (e.g. "Feat:Add timeout handling to CGI module")
 ```
+
+**Categories**
+- **Feat**: Implementation of a new feature
+- **Fix**: Bug fix
+- **Docs**: Changes to the documentation
+- **Refactor**: Code refactoring (e.g. renaming a variable)
+- **Style**: Formatting, code comments
+- **Test**: Adding missing tests, revising tests
+- **Chore**: Adding requirements, changes to `.gitignore`, etc.
+
+**Branches**
+- Pattern: `category/description`
+- Example: `feat/add_recipe`
+
+**Commit Messages**
+- Pattern: `category: description`
+- Example: `feat: add field image to recipe-database`
+
 
 **Description**
 
