@@ -21,37 +21,38 @@ export function RecipesSection({ recipes }: Props) {
 
   if (!recipe) return <p>No recipes found</p>;
 
-  return (
-    <div className="space-y-6">
-      <h5 className="text-center font-extrabold text-5xl text-pink-300">
-        Our bests recipes
-      </h5>
+  return ( <div className="flex flex-col items-center space-y-8 bg-blue-20 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
+  {/* Title */}
+  <h5 className="text-center font-extrabold text-4xl sm:text-5xl md:text-6xl text-pink-300">
+    Our Best Recipes
+  </h5>
 
-      <div className="flex justify-center items-center gap-6 mb-4">
-        <ArrowButton
-          direction="left"
-          size={32}
-          color="bg-pink-200"
-          onClick={() =>
-            changeRecipe((recipeId - 1 + recipes.length) % recipes.length)
-          }
-        />
+  {/* Navigation Arrows */}
+  <div className="flex justify-center items-center gap-6">
+    <ArrowButton
+      direction="left"
+      size={32}
+      color="bg-pink-200 hover:bg-pink-300"
+      onClick={() =>
+        changeRecipe((recipeId - 1 + recipes.length) % recipes.length)
+      }
+    />
+    <ArrowButton
+      direction="right"
+      size={32}
+      color="bg-pink-200 hover:bg-pink-300"
+      onClick={() => changeRecipe((recipeId + 1) % recipes.length)}
+    />
+  </div>
 
-        <ArrowButton
-          direction="right"
-          size={32}
-          color="bg-pink-200"
-          onClick={() => changeRecipe((recipeId + 1) % recipes.length)}
-        />
-      </div>
-
-      <div
-        className={`relative h-[300px] transition-opacity duration-200 ${
-          isFading ? "opacity-0" : "opacity-100"
-        }`}
-      >
-        <RecipeFront recipe={recipe} />
-      </div>
-    </div>
-  );
+  {/* Recipe Card */}
+  <div
+    className={`relative w-full max-w-xl sm:max-w-2xl transition-opacity duration-300 ${
+      isFading ? "opacity-0" : "opacity-100"
+    }`}
+  >
+    <RecipeFront recipe={recipe} key={recipe.id}/>
+  </div>
+</div>
+	 );
 }

@@ -5,7 +5,7 @@ import { RecipesSection } from "../components/recipesSection"
 import { getRecipes } from "../lib/getRecipeFromDb"
 
 export default async function Home() {
-    const recipes = await getRecipes(); // server-side fetch
+    const recipes = await getRecipes();
 	return (
     <>
       <BenefitSection />
