@@ -100,6 +100,7 @@ After merging:
 git branch -d feature/my-feature
 git push origin --delete feature/my-feature
 ```
+**Or delete directly after squash and merge on github.**
 
 ---
 
