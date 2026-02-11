@@ -11,8 +11,8 @@ type signInStyle = {
 export function SignInSection({
   colorBackground = "bg-orange-100",
   colorTitle = "text-pink-300",
-  textTitle = "Sign in now !",
-  textDescription = "News and update directly in your mailbox !",
+  textTitle = "Sign in now!",
+  textDescription = "News and updates directly in your mailbox!",
   colorButton = "bg-green-200 hover:bg-green-300",
   textButton = "Sign in",
 }: SignInStyle) {
