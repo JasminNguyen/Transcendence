@@ -1,4 +1,4 @@
-import { Poppins, Inter, changaOne } from "next/font/google";
+import { Poppins, Inter, Changa_One } from "next/font/google";
 
 export const poppins = Poppins({
   subsets: ["latin"],
