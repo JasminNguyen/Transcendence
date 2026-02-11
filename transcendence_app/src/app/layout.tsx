@@ -1,7 +1,7 @@
 import "./globals.css";
 
-import { HeaderLandingPage } from "../components/header"
-import { Footer }	from "../components/footer"
+import { HeaderLandingPage } from "../components/Header"
+import { Footer }	from "../components/Footer"
 
 export default function RootLayout({
   children,

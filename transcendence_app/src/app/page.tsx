@@ -1,6 +1,6 @@
-import { BenefitSection } from "../components/benefitSection"
-import { SignInSection } from "../components/signInSection"
-import { RecipesSection } from "../components/recipesSection"
+import { BenefitSection } from "../components/BenefitSection"
+import { SignInSection } from "../components/SignInSection"
+import { RecipesSection } from "../components/RecipesSection"
 
 import { getRecipes } from "../lib/getRecipeFromDb"
 
