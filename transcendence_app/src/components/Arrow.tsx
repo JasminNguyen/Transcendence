@@ -18,7 +18,7 @@ export function ArrowButton({
       onClick={onClick}
       className={`${color} p-3 rounded-full hover:bg-pink-300 transition
     transition-all duration-300
-    hover:scale-102
+    hover:scale-[1.02]
     active:scale-90
     `}
 
