@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Recipe } from "@/lib/prisma/client";
+import type { Recipe } from "@prisma/client";
 
 export async function getRecipes(): Promise<Recipe[]> {
   return prisma.recipe.findMany({
