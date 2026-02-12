@@ -1,3 +1,13 @@
+type SectionStyle = {
+  colorBackground?: string;
+  colorTitle?: string;
+  textTitle?: string;
+  textDescription?: string;
+  colorButton?: string;
+  textButton?: string;
+};
+
+
 
 export function SignInSection({
   colorBackground = "bg-orange-100",
@@ -6,7 +16,7 @@ export function SignInSection({
   textDescription = "News and updates directly in your mailbox!",
   colorButton = "bg-green-200 hover:bg-green-300",
   textButton = "Sign in",
-}: SignInStyle) {
+}: SectionStyle) {
   return (
     <section
       id="signup"
@@ -41,7 +51,7 @@ export function LogInSection({
   textDescription = "",
   colorButton = "bg-green-200 hover:bg-green-300",
   textButton = "Log in", 
-}: SignInStyle) {
+}: SectionStyle) {
   return (
     <section
       id="login"
