@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16
-    container_name: postgres-db
+    container_name: postgres_db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_pw
@@ -10,13 +10,21 @@ services:
       - "5432:5432"
     volumes:
       - postgres-db-data:/var/lib/postgresql/data
+    healthcheck:
+      # pg_isready is a standard postgres tool to check connection status
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 
   app:
-    image: node:20-alpine
+    build: ./transcendence_app  # Points to the directory with your Dockerfile
     container_name: node_container
-    working_dir: /app
+    # image: node:20-alpine
+    # container_name: node_container
+    # working_dir: /app
     # command: sh -c "npm ci && npm run dev"
-    command: sh -c "npm install && npx prisma generate && npm run dev"
+    # command: sh -c "npm install && npx prisma generate && npm run dev"
     environment:
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
       NODE_ENV: development
@@ -24,10 +32,21 @@ services:
     - "3000:3000"
     - "5555:5555"
     depends_on:
-      - db
+      db:
+        # Ensures 'app' waits for 'db' to pass the pg_isready check
+        condition: service_healthy
     volumes:
     - ./transcendence_app:/app
-    - node_modules:/app/node_modules
+    - /app/node_modules # Anonymous volume to prevent host override
+    healthcheck:
+      # We use 'wget' (pre-installed on Alpine) to ping the local homepage
+      # -q: quiet mode
+      # -O -: output results to stdout (effectively discarded here)
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
+      interval: 10s    # Next.js takes a moment to compile, so we check every 10s
+      timeout: 5s     # If it doesn't respond in 5s, the check fails
+      retries: 10     # Give it plenty of time to finish the initial 'npm run dev'
+      start_period: 30s # Wait 30s before even starting to check (initial build time)
 
 
 volumes:
