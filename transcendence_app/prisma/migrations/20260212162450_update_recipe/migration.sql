@@ -5,5 +5,5 @@
 
 */
 -- AlterTable
-ALTER TABLE "Recipe" DROP COLUMN "nbImages",
-ADD COLUMN     "imageCount" INTEGER;
+ALTER TABLE "Recipe"
+RENAME COLUMN "nbImages" TO "imageCount";
