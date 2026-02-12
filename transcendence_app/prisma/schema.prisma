@@ -32,6 +32,8 @@ model Recipe {
   descShort       String?
   ingredientsRaw  Json?
   ingredients     RecipeIngredient[] // join rows
+  nbImages	      Int?
+  servings        Int?
 }
 
 model Ingredient {
