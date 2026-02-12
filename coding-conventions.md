@@ -28,7 +28,7 @@
 
 ### What is fixed by Next.js:
 - File and folder names are mapped to routes case-sensitively. By convention, use **lowercase** for route segments, e.g. app/blog/page.tsx → /blog
-- Dynamic routes use [param], e.g. app/bloq/[id]page.tsx → /blog/123
+- Dynamic routes use [param], e.g. app/blog/[id]/page.tsx → /blog/123
 
 ### What is conventional, not enforced:
 - directories and utility-files: **kebab-case**

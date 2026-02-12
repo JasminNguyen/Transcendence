@@ -23,6 +23,13 @@ fclean: ## Factory reset: remove containers, networks, volumes, and project-buil
 purge: fclean ## Prune Docker builder cache
 	docker builder prune -f
 
+eval: 
+	docker stop $$(docker ps -qa); \
+	docker rm $$(docker ps -qa); \
+	docker rmi -f $$(docker images -qa); \
+	docker volume rm $$(docker volume ls -q); \
+	docker network rm $$(docker network ls -q) 2>/dev/null;
+
 re: fclean all ## Factory reset and start
 
 help: ## Show this help
