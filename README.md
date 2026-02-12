@@ -20,6 +20,9 @@ docker compose exec app sh -lc 'npx prisma migrate dev' (done manually)
 
 if the modification is already inside prisma/migrations we just have to run make since the Makefile calls 'npx prisma migrate deploy' which will apply the migration automatically
 
+seed tables:
+docker compose exec app sh -lc 'npx prisma db seed'
+
 add User via app API:
 curl -X POST http://localhost:3000/api/users \
   -H "Content-Type: application/json" \
