@@ -1,4 +1,4 @@
-import { poppins } from "../styles/fonts";
+import { poppins } from "../../styles/fonts";
 
 export function Footer()
 {
