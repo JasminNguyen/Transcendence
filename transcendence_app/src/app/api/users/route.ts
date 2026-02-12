@@ -12,9 +12,13 @@ export async function GET() {
 
 // POST /api/users
 export async function POST(req: Request) {
-  // 1️⃣ Get the JSON body from the request
-  const body = await req.json();
-
+  let body: any;
+  // 1️⃣ Safely parse JSON from the request
+  try {
+    body = await req.json();
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
   // 2️⃣ Extract each expected field
   const email = body.email;
   const name = body.name;
@@ -63,10 +67,8 @@ export async function POST(req: Request) {
 
     // 5️⃣ Return the created user with status 201 (Created)
     return NextResponse.json(user, { status: 201 });
-
-  } catch (error : unknown) {
+  } catch (error: unknown) {
     console.error("Error creating user:", error);
-
 
     // Safe type narrowing
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -81,6 +83,9 @@ export async function POST(req: Request) {
     }
 
     // 7️⃣ Generic error for anything else
-    return NextResponse.json({ error: "Could not create user" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Could not create user" },
+      { status: 500 },
+    );
   }
 }
