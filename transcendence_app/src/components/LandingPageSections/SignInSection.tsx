@@ -44,7 +44,7 @@ export function LogInSection({
 }: SignInStyle) {
   return (
     <section
-      id="signup"
+      id="login"
       className={`text-center rounded-xl p-10 ${colorBackground}`} >
       <h2 className={`text-3xl font-bold mb-4 ${colorTitle} transition-transform duration-300 hover:scale-105 hover:-rotate-1`}>
         {textTitle} 
