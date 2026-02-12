@@ -18,6 +18,9 @@ docker compose exec app sh -lc 'BROWSER=none npx prisma studio --port 5555' (now
 after modifying the tables, we have to migrate them in order to add them to the prisma/migrations folder:
 docker compose exec app sh -lc 'npx prisma migrate dev' (done manually)
 
+after modifying the tables, we have to migrate them in order to add them to the prisma/migrations folder:
+docker compose exec app sh -lc 'npx prisma migrate dev' (done manually)
+
 if the modification is already inside prisma/migrations we just have to run make since the Makefile calls 'npx prisma migrate deploy' which will apply the migration automatically
 
 add User via app API:
