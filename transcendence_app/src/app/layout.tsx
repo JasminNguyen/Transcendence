@@ -13,7 +13,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        <HeaderLandingPage /> 
+        <main className="max-w-7xl mx-auto p-6 space-y-20">
           {children}
+	    </main>
+	    <Footer />
       </body>
     </html>
   );
