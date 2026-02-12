@@ -1,8 +1,8 @@
-import { BenefitSection } from "../components/BenefitSection"
-import { SignInSection } from "../components/SignInSection"
-import { RecipesSection } from "../components/RecipesSection"
+import { BenefitSection } from "../components/LandingPageSections/BenefitSection"
+import { SignInSection, LogInSection } from "../components/LandingPageSections/SignInSection"
+import { RecipesSection } from "../components/LandingPageSections/RecipesSection"
 
-import { getRecipes } from "../lib/getRecipeFromDb"
+import { getRecipes } from "./api/recipes/route"
 
 export default async function Home() {
     const recipes = await getRecipes();
@@ -11,7 +11,9 @@ export default async function Home() {
       <BenefitSection />
 
       <SignInSection />
-      
+
+      <LogInSection />
+
       <RecipesSection recipes={ recipes } />
     </>
   );

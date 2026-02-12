@@ -1,4 +1,4 @@
-import { Card } from "../components/Card"
+import { Card } from "../ReusableComponents/Card"
 
 export function BenefitSection()
 {

@@ -1,7 +1,4 @@
 import { Logo } from './Logo'
-import { changaOne } from "../styles/fonts";
-
-
 
 type headerStyle = {
 	colorBackground?: string;
