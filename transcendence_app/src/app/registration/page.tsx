@@ -17,7 +17,7 @@ export default function RegistrationPage() {
             Fill in your details to register for RecipeApp.
           </p>
           <SignUpForm />
-          <p className="mt-2 text-center text-m text-slate-600">
+          <p className="mt-2 text-center text-base text-slate-600">
             Already have an account? Log in <Link href="/login" className="font-medium underline"> here </Link>
           </p>
         </section>
