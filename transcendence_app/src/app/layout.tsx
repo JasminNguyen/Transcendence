@@ -1,4 +1,6 @@
 import "./globals.css"
+import { HeaderLandingPage } from "../components/LayoutComponents/Header"
+import { Footer } from "../components/LayoutComponents/Footer"
 
 export const metadata: Metadata = {
   title: "AI Recipe Generator",
