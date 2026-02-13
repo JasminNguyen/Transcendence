@@ -1,6 +1,8 @@
 import { BenefitSection } from "../components/LandingPageSections/BenefitSection"
 import { SignInSection, LogInSection } from "../components/LandingPageSections/SignInSection"
 import { RecipesSection } from "../components/LandingPageSections/RecipesSection"
+import { HeaderLandingPage } from "../components/LayoutComponents/Header"
+import { Footer } from "../components/LayoutComponents/Footer"
 
 import { getRecipes } from "./api/recipes/route"
 
@@ -8,13 +10,18 @@ export default async function Home() {
     const recipes = await getRecipes();
 	return (
     <>
-      <BenefitSection />
+      <HeaderLandingPage /> 
+      
+      <main className="max-w-7xl mx-auto p-6 space-y-20">
+        <BenefitSection />
 
-      <SignInSection />
+        <SignInSection />
 
-      <LogInSection />
+        <LogInSection />
 
-      <RecipesSection recipes={ recipes } />
+        <RecipesSection recipes={ recipes } />
+      </main>
+      <Footer />
     </>
   );
 }
