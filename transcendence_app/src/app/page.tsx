@@ -3,16 +3,19 @@ import { SignInSection, LogInSection } from "../components/LandingPageSections/S
 import { RecipesSection } from "../components/LandingPageSections/RecipesSection"
 import { HeaderLandingPage } from "../components/LayoutComponents/Header"
 import { Footer } from "../components/LayoutComponents/Footer"
+import { RecipesClient } from "./Server.tsx"
 
-import { getRecipes } from "./api/recipes/route"
 
 export default async function Home() {
-    const recipes = await getRecipes();
+  const recipes = await prisma.recipe.findMany({
+    orderBy: { createdAt: "desc" },
+  });
 	return (
     <>
       <HeaderLandingPage /> 
       
       <main className="max-w-7xl mx-auto p-6 space-y-20">
+
         <BenefitSection />
 
         <SignInSection />
@@ -20,6 +23,7 @@ export default async function Home() {
         <LogInSection />
 
         <RecipesSection recipes={ recipes } />
+
       </main>
       <Footer />
     </>
