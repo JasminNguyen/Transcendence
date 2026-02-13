@@ -17,7 +17,7 @@ export async function GET(req: Request)
 
   const select = buildSelect(searchParams.get("fields"));
   const where = buildWhere(searchParams);
-
+ console.log("where :", where);
   const recipes = await prisma.recipe.findMany({
     select,
     where,

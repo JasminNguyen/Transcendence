@@ -27,7 +27,7 @@ export function buildWhere(searchParams: URLSearchParams)
 
       const [ ,field, operator] = key.split("_");
       const num = Number(value);
-      const val = isNan(num) ? value : num;
+      const val = isNaN(num) ? value : num;
       
       Object.assign(where, buildCondition(field, val, operator));
     }
