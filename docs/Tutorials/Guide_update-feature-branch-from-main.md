@@ -65,7 +65,7 @@ git merge origin/main
 git add <resolved-files>
 ```
 
-3. Finish the merge (only if Git didn’t auto-create a commit):
+3. Finish the merge by creating a commit:
 
 ```bash
 git commit
