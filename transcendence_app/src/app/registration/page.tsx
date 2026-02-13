@@ -1,6 +1,6 @@
-import { SignUpForm } from "./SignUpForm";
+import SignUpForm  from "./SignUpForm";
 import Link from "next/link";
-
+import login from "../login/page";
 /**
  * @brief Registration page that renders the sign-up form.
  * @returns JSX.Element
@@ -18,7 +18,7 @@ export default function RegistrationPage() {
           </p>
           <SignUpForm />
           <p className="mt-2 text-center text-base text-slate-600">
-            Already have an account? Log in <Link href="/login" className="font-medium underline"> here </Link>
+            Already have an account? Log in <Link href="../login" className="font-medium underline"> here </Link>
           </p>
         </section>
       </div>

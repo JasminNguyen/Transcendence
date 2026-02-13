@@ -1,17 +1,17 @@
 "use client";
 
-export function SignUpForm() {
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+export default function SignUpForm() {
+  async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
+    e.preventDefault(); //prevents reloading after submit
 
-    const formData = new FormData(e.currentTarget);
+    const formData = new FormData(e.currentTarget); //reading the data into an object
 
     const res = await fetch("/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         name: formData.get("name"),
-        email: formData.get("email"),
+        email: formData.get("email".toLocaleLowerCase()),
         username: formData.get("username"),
         password: formData.get("password"),
       }),
