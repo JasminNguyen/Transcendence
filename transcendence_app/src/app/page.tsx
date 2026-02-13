@@ -23,7 +23,7 @@ export default async function Home() {
         <LogInSection />
 
         <RecipesSection recipes={ recipes } />
-
+	<RecipesClient />
       </main>
       <Footer />
     </>
