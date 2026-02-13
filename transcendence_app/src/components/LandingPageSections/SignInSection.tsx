@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 type SectionStyle = {
   colorBackground?: string;
   colorTitle?: string;
@@ -6,8 +8,6 @@ type SectionStyle = {
   colorButton?: string;
   textButton?: string;
 };
-
-
 
 export function SignInSection({
   colorBackground = "bg-orange-100",
@@ -28,16 +28,16 @@ export function SignInSection({
       <p className="mb-6 text-gray-700">
         {textDescription}
       </p>
-
-      <button
-  className={`px-6 py-3 rounded-lg font-medium
-    transition-all duration-300
-    hover:scale-105 hover:-translate-y-0.5
-    active:scale-95
-    ${colorButton}`}
->
-        {textButton}
-      </button>
+      <Link href="/registration" >
+        <button
+   	  className={`px-6 py-3 rounded-lg font-medium
+      	  transition-all duration-300
+      	  hover:scale-105 hover:-translate-y-0.5
+      	  active:scale-95
+          ${colorButton}`} >
+          {textButton}
+        </button>
+      </Link>
     </section>
   );
 }
