@@ -1,16 +1,14 @@
-import { PrivateDataReq, PrivateDataOpt, UserPreferences } from "@/components/LandingPageSections/ProfileData"
-import { SignInSection, LogInSection } from "@/components/LandingPageSections/SignInSection"
+import { PrivateDataReq, PrivateDataOpt, UserPreferences } from "@/components/user/ProfileData";
+import { getUser, getUserById } from "@/server/user/route";
 
 export default async function UserProfile() {
-    const recipes = await getRecipes(); // Fetch Users data from the backend (replace with your actual API call)
-    return (
+  const user = await getUserById("1"); // Example user ID
+
+  return (
     <>
-      <BenefitSection /> // Personal Data
-
-      <SignInSection /> // Personal Data optional
-
-      <LogInSection /> // Preferences
-
+      <PrivateDataReq user={user} />
+      <PrivateDataOpt user={user} />
+      <UserPreferences user={user} />
     </>
   );
 }

@@ -7,7 +7,7 @@ export async function getUser(): Promise<User[]> {
   });
 }
 
-export async function getUserById(id: number): Promise<User | null> {
+export async function getUserById(id: string): Promise<User | null> {
   return prisma.user.findUnique({
     where: { id },
   });
