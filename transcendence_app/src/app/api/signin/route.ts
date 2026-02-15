@@ -16,7 +16,6 @@ export async function POST(req: Request) {
 
     // 2. Extract each expected field
     const username_email = body.username_email;
-    console.log("Received username_email:", username_email);
     const password = body.password;
 
 
@@ -43,7 +42,7 @@ export async function POST(req: Request) {
             where: {
                 OR: [ //at least one of these must match
                     { username: username_email }, //match rows where username equals the provided username_email
-                    { email: username_email },
+                    { email: username_email.toLowerCase() }, //email gets normalized to lowercase before matching, since we also store it in lowercase in the db
                 ],
             },
         });

@@ -5,12 +5,12 @@ export default function SignInForm() {
       e.preventDefault();
 
       const formData = new FormData(e.currentTarget);
-
+      
       const res = await fetch("/api/signin", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          username_email: formData.get("username_email".toLocaleLowerCase()),
+          username_email: formData.get("username_email"),
           password: formData.get("password"),
         }),
       });
