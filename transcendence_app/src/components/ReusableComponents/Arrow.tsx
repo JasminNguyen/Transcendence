@@ -1,0 +1,41 @@
+type ArrowButtonProps = {
+  direction: "left" | "right";
+  size?: number;
+  color?: string;
+  onClick: () => void;
+};
+
+export function ArrowButton({
+  direction,
+  size = 24,
+  color = "bg-pink-200",
+  onClick,
+}: ArrowButtonProps) {
+  const pathD = direction === "left" ? "M15 19l-7-7 7-7" : "M9 5l7 7-7 7";
+  const ariaLabel = direction === "left" ? "Scroll left" : "Scroll right";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`${color} p-3 rounded-full hover:bg-pink-300 transition
+    transition-all duration-300
+    hover:scale-[1.02]
+    active:scale-90
+    `}
+      aria-label={ariaLabel}
+    >
+      <svg
+        className="text-white"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        width={size}
+        height={size}
+      >
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={pathD} />
+      </svg>
+    </button>
+  );
+}
+

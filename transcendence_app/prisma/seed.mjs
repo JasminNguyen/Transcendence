@@ -43,7 +43,7 @@ async function seedRecipeTomatoPasta() {
       author: "Seed",
       descShort: "Quick pasta with tomato sauce.",
       desc: "Boil pasta, make a quick tomato-garlic sauce, combine and serve.",
-	  nbImages: 1,
+      imageCount: 1,
 	  servings: 2,
       ingredientsRaw: {
         source: "seed",
