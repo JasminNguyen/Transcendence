@@ -23,10 +23,18 @@ fclean: ## Factory reset: remove containers, networks, volumes, and project-buil
 purge: fclean ## Prune Docker builder cache
 	docker builder prune -f
 
+# Full Docker cleanup (global):
+# - removes all stopped containers, unused networks, dangling & unused images
+# - removes unused volumes
+# - removes build cache
+purge-system: ## Aggressive Docker cleanup: prune unused images, volumes, networks, and build cache
+	docker system prune -a --volumes -f
+	docker builder prune -af
+
 re: fclean all ## Factory reset and start
 
 help: ## Show this help
 	@printf "Usage: make <target>\n\nTargets:\n"
 	@awk 'BEGIN {FS=":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {gsub(/^[ \t]+/, "", $$2); printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: all up down clean fclean purge re help
+.PHONY: all up down clean fclean purge purge-system re help
