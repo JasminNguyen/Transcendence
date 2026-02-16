@@ -46,3 +46,10 @@ exit db: \q
 
 exit container:
 exit
+
+
+get a shell in one of the containers:
+docker compose exec app sh
+
+execute typescript in the container (use in container shell):
+npx tsx scripts/preprocess_pad_thai.ts
