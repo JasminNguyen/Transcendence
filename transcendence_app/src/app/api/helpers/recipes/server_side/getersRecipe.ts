@@ -13,7 +13,7 @@ export async function getAllRecipes()
 }
 
 /* goal : get recipes with condition on server side component
- * await getRecipes({
+ * await getRecipesWithCondition({
   fields: ["name", "servings"],
   where: { id: 1 }
 });
