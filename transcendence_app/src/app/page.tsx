@@ -1,15 +1,14 @@
-import { BenefitSection } from "../components/LandingPageSections/BenefitSection"
-import { SignInSection, LogInSection } from "../components/LandingPageSections/SignInSection"
-import { RecipesSection } from "../components/LandingPageSections/RecipesSection"
-import { HeaderLandingPage } from "../components/LayoutComponents/Header"
-import { Footer } from "../components/LayoutComponents/Footer"
-import { RecipesClient } from "./Server.tsx"
+import { BenefitSection } from "../components/LandingPageSections/BenefitSection";
+import { SignInSection, LogInSection } from "../components/LandingPageSections/SignInSection";
+import { RecipesSection } from "../components/LandingPageSections/RecipesSection";
+import { HeaderLandingPage } from "../components/LayoutComponents/Header";
+import { Footer } from "../components/LayoutComponents/Footer";
+import { RecipesClient } from "./client_side_useRecipe_test";
 import { prisma } from "@/lib/prisma";
+import { getAllRecipes } from "./api/helpers/recipes/server_side/getersRecipe";
 
 export default async function Home() {
-  const recipes = await prisma.recipe.findMany({
-    orderBy: { createdAt: "desc" },
-  });
+  const recipes = await getAllRecipes();
 	return (
     <>
       <HeaderLandingPage /> 

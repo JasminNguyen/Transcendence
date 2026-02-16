@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 
-export async getAllRecipes()
+/*
+ *recipes = await getAllRecipes();
+*/
+export async function getAllRecipes()
 {
 	const recipes = await prisma.recipe.findMany(
 		{

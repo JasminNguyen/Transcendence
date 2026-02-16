@@ -25,8 +25,7 @@ export function buildRecipeQuery<K extends keyof Recipe>(
     params.append("fields", options.fields.join(","));
   }
   
-  if (options?.where)
-  {
+  if (options?.where){
     Object.entries(options.where).forEach(([key, value]) => {
       if (typeof value === "object" && value !== null) {
         Object.entries(value).forEach(([op, val]) => {
