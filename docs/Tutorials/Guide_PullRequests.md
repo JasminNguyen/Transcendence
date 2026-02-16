@@ -12,19 +12,14 @@ Before opening a PR, make sure your branch is up to date and clean:
 # Switch to your feature branch
 git checkout feature/my-feature
 
-# Update with the latest main changes
+# Update with the latest main changes (safe)
 git fetch origin
-git rebase origin/main
+git merge origin/main
+```
 
 ✅ Resolve conflicts if they appear.
 ✅ Run all builds/tests and verify everything works.
-✅ Optionally clean up your commit history:
-
-```bash
-git rebase -i origin/main
-```
-
-If you only need to fix your **last** commit:
+✅ If you only need to fix your **last** commit (and nobody has pulled your branch yet):
 
 ```bash
 git commit --amend --no-edit
@@ -36,7 +31,7 @@ git push --force-with-lease
 ## 2. Push and Open the Pull Request
 
 ```bash
-git push origin feature/my-feature --force-with-lease
+git push origin feature/my-feature
 ```
 
 Then open your PR on GitHub:
@@ -109,11 +104,10 @@ git push origin --delete feature/my-feature
 | Command / Action         | What It Does                    | Use Case                              |
 | ------------------------ | ------------------------------- | ------------------------------------- |
 | `git commit --amend`     | Replace the last commit         | Small fix before pushing              |
-| `git rebase origin/main` | Sync with main before merging   | Avoid conflicts                       |
-| `--force-with-lease`     | Safe force-push                 | Update your branch after amend/rebase |
+| `git merge origin/main`  | Sync with main before merging   | Avoid conflicts without history edit  |
+| `--force-with-lease`     | Safe force-push                 | Only if you rewrote history           |
 | **Squash and Merge**     | Combine all PR commits into one | Keep history clean                    |
 
 ---
 
-*Last updated: 2025-10-22*
-
+*Last updated: 2026-02-13*
