@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 
-/*
+/*goal : get recipes on server side components
  *recipes = await getAllRecipes();
 */
 export async function getAllRecipes()
@@ -12,7 +12,7 @@ export async function getAllRecipes()
 	return recipes;
 }
 
-/* exemple : 
+/* goal : get recipes with condition on server side component
  * await getRecipes({
   fields: ["name", "servings"],
   where: { id: 1 }

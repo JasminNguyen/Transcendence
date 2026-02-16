@@ -7,9 +7,9 @@ type WhereCondition =
   | string 
   | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };
 
-/*Goal: replace sql call for recipe table 
+/*Goal: get information from client side component 
  *argument: not mandatory 
- *useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
+ *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
  * 
  * return : Partial<Recipes[]> -> filtred data
  * loading : return -> true if in progress

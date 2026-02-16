@@ -1,6 +1,5 @@
 
 /* Goal: compile the data we are searching for in an url format
- 
    params.append("fields", "id,name");
    params.append("where_id", "1");
    result : // "fields=id,name&where_id=1"
@@ -13,9 +12,8 @@ useRecipes({
     author: "John"
   }
 });
-/api/recipes?fields=id,name,servings&where_id_gt=5&where_servings_lte=4&where_author=John
+return : fields=id,name,servings&where_id_gt=5&where_servings_lte=4&where_author=John
 */
-
 export function buildRecipeQuery<K extends keyof Recipe>(
 	options?: { fields?: K[]; where?: Record<string, WhereCondition>; }) 
 {

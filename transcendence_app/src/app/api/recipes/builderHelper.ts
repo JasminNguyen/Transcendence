@@ -1,5 +1,5 @@
 
-/* Goal : deal with conditions for the where ( greater than, less than ...)
+/* Goal : deal with conditions ( greater than, less than ...)
  * receive the field the value and the operator
  * return an error if the operators is not one of the list
  * otherwise return the object with the appropriate value in it.
@@ -11,8 +11,7 @@ export function buildCondition(
 ): Record<string, any>
 
 {
-  if (!operator) 
-  {
+  if (!operator) {
     return { [field]: value };
   }
 
@@ -26,9 +25,8 @@ export function buildCondition(
 
   const prismaOp = prismaOperators[operator];
 
-  if (!prismaOp)
-  {
-	throw new Error(`Unsupported operator: ${operator}`);
+  if (!prismaOp){
+    throw new Error(`Unsupported operator: ${operator}`);
   }
 
   return { [field]: { [prismaOp]: value } };

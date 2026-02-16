@@ -1,6 +1,7 @@
 import { buildCondition } from "./builderHelper"
 
-/* receive a string with all the fields
+/* goal : build list of fields
+ * receive a string with all the fields
  * like that : id,name,servings
  * return fields to be returned 
  */
@@ -14,7 +15,8 @@ export function buildSelect(fieldsParam: string | null)
   return Object.fromEntries(fields.map(f => [f, true]));
 }
 
-/* receive the complete querry 
+/* goal : build lists of where 
+ * receive the complete querry 
  * !if isNan(num) is used to atribute a number if we can, otherwise a string
  * return an object indicating sql condition
  */
