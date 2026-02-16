@@ -7,7 +7,7 @@ import { Recipe } from "@prima/client";
  * */
 export  function RecipesClient() {
 
-	const { recipes, loading, error } = useRecipes({fields:[ "id", "name", "descShort"], where:{ id: {gte : 1} }, });
+	const { recipes, loading, error } = useRecipes({fields:[ "id", "name", "descShort"], where:{ id: {gte : 2, lt :3 } }, });
 	
 	if (loading)
 	  return <div>Loading...</div>;

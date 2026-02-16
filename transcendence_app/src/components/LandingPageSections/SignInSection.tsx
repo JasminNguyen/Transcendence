@@ -28,15 +28,13 @@ export function SignInSection({
       <p className="mb-6 text-gray-700">
         {textDescription}
       </p>
-      <Link href="/registration" >
-        <button
-   	  className={`px-6 py-3 rounded-lg font-medium
+      <Link href="/registration" 
+   	  className={`px-6 py-3 inline-block rounded-lg font-medium
       	  transition-all duration-300
       	  hover:scale-105 hover:-translate-y-0.5
       	  active:scale-95
           ${colorButton}`} >
-          {textButton}
-        </button>
+          {textButton} 
       </Link>
     </section>
   );

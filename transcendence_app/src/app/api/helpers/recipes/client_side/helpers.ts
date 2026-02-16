@@ -42,7 +42,7 @@ export function buildRecipeQuery<K extends keyof Recipe>(
  * we use .json() to transform the server answer into our.
 */
 export async function fetchRecipes<K extends keyof Recipe>(
-	options?: { fields?: K[]; where?: Record<string, string | number>; })
+	options?: { fields?: K[]; where?: Record<string, WhereCondition>; })
   {
 	  const query = buildRecipeQuery(options);
 	  const res = await fetch(`/api/recipes?${query}`);

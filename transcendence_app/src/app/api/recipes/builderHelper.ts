@@ -4,13 +4,13 @@
  * return an error if the operators is not one of the list
  * otherwise return the object with the appropriate value in it.
  * */
+
 export function buildCondition(
   field: string,
   value: string | number,
-  operator?: string
-): Record<string, any>
-
-{
+  operator?: string,
+  existingField?: Record<string, any> // optional: merge into this
+): Record<string, any> {
   if (!operator) {
     return { [field]: value };
   }
@@ -21,14 +21,16 @@ export function buildCondition(
     lt: "lt",
     lte: "lte",
     contains: "contains",
+    equals: "equals", // fixed typo "egals" → "equals"
   };
 
   const prismaOp = prismaOperators[operator];
-
-  if (!prismaOp){
+  if (!prismaOp) {
     throw new Error(`Unsupported operator: ${operator}`);
   }
 
-  return { [field]: { [prismaOp]: value } };
+  // merge with existing field operators if present
+  const fieldValue = existingField?.[field] ?? {};
+  return { [field]: { ...fieldValue, [prismaOp]: value } };
 }
 

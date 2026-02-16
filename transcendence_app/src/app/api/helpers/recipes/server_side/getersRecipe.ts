@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-
+import type { Recipe, Prisma } from "@prisma/client";
 /*goal : get recipes on server side components
  *recipes = await getAllRecipes();
 */
