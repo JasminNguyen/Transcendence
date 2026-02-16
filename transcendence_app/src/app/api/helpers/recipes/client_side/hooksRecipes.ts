@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import type { Recipe } from "@prisma/client";
 import { fetchRecipes } from "./helpers";
 
-type WhereCondition = 
+export type WhereCondition = 
   | number 
   | string 
   | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };

@@ -1,7 +1,6 @@
 "use client";
 
 import { useRecipes } from "../../app/api/helpers/recipes/client_side/hooksRecipes" ;
-import { Recipe } from "@prima/client";
 
 /* goal test useRecipes
  * */
