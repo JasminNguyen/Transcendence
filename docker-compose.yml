@@ -11,11 +11,10 @@ services:
     volumes:
       - postgres-db-data:/var/lib/postgresql/data
     healthcheck:
-      # pg_isready is a standard postgres tool to check connection status
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
       interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
   app:
     # build: ./transcendence_app  # Points to the directory with your Dockerfile
@@ -37,20 +36,16 @@ services:
     - "5555:5555"
     depends_on:
       db:
-        # Ensures 'app' waits for 'db' to pass the pg_isready check
         condition: service_healthy
     volumes:
     - ./transcendence_app:/app
-    - /app/node_modules # Anonymous volume to prevent host override
+    - node_modules:/app/node_modules
     healthcheck:
-      # We use 'wget' (pre-installed on Alpine) to ping the local homepage
-      # -q: quiet mode
-      # -O -: output results to stdout (effectively discarded here)
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3000"]
-      interval: 10s    # Next.js takes a moment to compile, so we check every 10s
-      timeout: 5s     # If it doesn't respond in 5s, the check fails
-      retries: 10     # Give it plenty of time to finish the initial 'npm run dev'
-      start_period: 30s # Wait 30s before even starting to check (initial build time)
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
 
 
 volumes:
