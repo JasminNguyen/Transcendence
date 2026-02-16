@@ -84,32 +84,28 @@ enum RawInputSourceType {
 model RawInput {
   id                String             @id @default(cuid())
   sourceType        RawInputSourceType
-  rawText           String
-  normalizedRaw     Json?
+  rawText           String             @db.Text
+  cleanedText       String?            @db.Text
+  hash              String?            @db.VarChar(64)
   createdAt         DateTime           @default(now())
 
   drafts            RecipeDraft[]
-  // optional pointer to current draft:
-  latestDraftId     String?         @unique
-  latestDraft       RecipeDraft? @relation("LatestDraft", fields: [latestDraftId], references: [id])
 }
 
 model RecipeDraft {
-  id         String   @id @default(cuid())
+  id                   String   @id @default(cuid())
 
-  rawInputId String
-  rawInput   RawInput @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
+  rawInputId           String
+  rawInput             RawInput @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
 
-  // optional versioning
-  version    Int?
+  draft                Json
+  confidence           Float?
+  issues               Json?
 
-  draft      Json
-  confidence Float?
-  issues     Json?
+  model                String
+  promptVersion        String
+  providerResponseMeta Json?
 
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-
-  // if using latestDraft pointer, you need the named relation:
-  latestFor  RawInput? @relation("LatestDraft")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 }
