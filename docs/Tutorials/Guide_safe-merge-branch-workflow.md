@@ -23,9 +23,9 @@ git checkout -b <feature-branch>/merge
 git fetch origin --prune
 ```
 
-### 3) Rebase the merge branch onto latest main
+### 3) Merge latest main into the merge branch (safe)
 ```bash
-git rebase origin/main
+git merge origin/main
 ```
 
 #### If conflicts happen
@@ -33,12 +33,7 @@ git rebase origin/main
 git status
 # edit files to remove conflict markers
 git add <fixed_files>
-git rebase --continue
-```
-
-#### If you need to abort the rebase
-```bash
-git rebase --abort
+git commit
 ```
 
 ### 4) Run builds/tests
@@ -49,24 +44,13 @@ npm run build
 # or: make test
 ```
 
-### 5) Optional: clean up commits (interactive rebase)
-Only if you want to squash/reword commits **on the merge branch**:
-```bash
-git rebase -i origin/main
-```
-
-### 6) Push the merge branch (NOT the original feature branch)
+### 5) Push the merge branch (NOT the original feature branch)
 First push (usually no force needed):
 ```bash
 git push -u origin <feature-branch>/merge
 ```
 
-If you already pushed this merge branch before and rebased again (history rewrite):
-```bash
-git push --force-with-lease
-```
-
-### 7) Open a Pull Request
+### 6) Open a Pull Request
 - **Base:** `main`
 - **Compare:** `<feature-branch>/merge`
 
@@ -88,4 +72,4 @@ git push origin --delete <feature-branch>/merge
 ---
 
 ## Key rule
-**Only force-push the disposable merge branch** (`<feature-branch>/merge`), not your real feature branch.
+**Avoid force-pushes.** If you must rewrite history, do it only on the disposable merge branch (`<feature-branch>/merge`), not your real feature branch.
