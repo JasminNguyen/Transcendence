@@ -1,11 +1,13 @@
 "use client";
 
-import { useRecipes } from "./api/helpers/recipes/client_side/hooksRecipes" ;
+import { useRecipes } from "../../app/api/helpers/recipes/client_side/hooksRecipes" ;
 import { Recipe } from "@prima/client";
 
+/* goal test useRecipes
+ * */
 export  function RecipesClient() {
 
-	const { recipes, loading, error } = useRecipes({fields:[ "id", "name"], where:{ id: {gte : 1} }, });
+	const { recipes, loading, error } = useRecipes({fields:[ "id", "name", "descShort"], where:{ id: {gte : 1} }, });
 	
 	if (loading)
 	  return <div>Loading...</div>;
@@ -17,7 +19,7 @@ export  function RecipesClient() {
       {recipes.map(recipe => (
         <div key={recipe.id} className="p-4 border rounded">
           <h2 className="font-semibold">{recipe.name}</h2>
-          <p>{recipe.description}</p>
+          <p>{recipe.descShort}</p>
         </div>
       ))}
     </div>
