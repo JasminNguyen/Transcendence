@@ -13,7 +13,7 @@ useRecipes({
     author: "John"
   }
 });
-/api/recipes?fields=id,name,servings&where_id[gt]=5&where_servings[lte]=4&where_author=John
+/api/recipes?fields=id,name,servings&where_id_gt=5&where_servings_lte=4&where_author=John
 */
 
 export function buildRecipeQuery<K extends keyof Recipe>(
@@ -21,16 +21,16 @@ export function buildRecipeQuery<K extends keyof Recipe>(
 {
   const params = new URLSearchParams();
 
-  if (options?.fields)
-  {
+  if (options?.fields) {
     params.append("fields", options.fields.join(","));
   }
   
-  if (options?.where) {
+  if (options?.where)
+  {
     Object.entries(options.where).forEach(([key, value]) => {
       if (typeof value === "object" && value !== null) {
         Object.entries(value).forEach(([op, val]) => {
-          params.append(`where_${key}[${op}]`, String(val));
+          params.append(`where_${key}_${op}`, String(val));
         });
       } else {
         params.append(`where_${key}`, String(value));

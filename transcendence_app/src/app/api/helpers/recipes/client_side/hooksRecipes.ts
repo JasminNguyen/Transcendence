@@ -18,7 +18,7 @@ type WhereCondition =
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;
-}) 
+}):promise<Partial<Recipe>[]>  
 {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);
   const [loading, setLoading] = useState(true);

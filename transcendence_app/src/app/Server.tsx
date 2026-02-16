@@ -1,23 +1,16 @@
 "use client";
-import { useEffect, useState } from "react";
 
-type Recipe = {
-  id: string;
-  name: string;
-  description: string;
-};
+import { useRecipes } from "./api/helpers/recipes/client_side/hooksRecipes" ;
+import { Recipe } from "@prima/client";
 
 export  function RecipesClient() {
-  const [recipes, setRecipes] = useState<Recipe[]>([]);
 
-  useEffect(() => {
-    async function fetchRecipes() {
-      const res = await fetch("/api/recipes"); // call your API route
-      const data = await res.json();
-      setRecipes(data);
-    }
-    fetchRecipes();
-  }, []);
+	const { recipes, loading, error } = useRecipes({fields:[ "id", "name"], where:{ id: {gte : 1} }, });
+	
+	if (loading)
+	  return <div>Loading...</div>;
+	if (error)
+	  return <div>Error: {error.message}</div>;
 
   return (
     <div className="space-y-4">
