@@ -1,6 +1,10 @@
 "use client"
+import { useRouter } from "next/navigation"; //react hook that lets me change pages
+import testUserDashBoard from "../testUserDashboard"
 
 export default function SignInForm() {
+    const router = useRouter();
+
     async function handleSubmit(e: React.SubmitEvent<HTMLFormElement>) {
       e.preventDefault();
 
@@ -17,6 +21,7 @@ export default function SignInForm() {
 
       if (res.ok) {
         alert("Login successful");
+        router.push("../testUserDashBoard");
         e.currentTarget.reset();
       } else {
         alert("Error submitting form: " + (await res.json()).error);
