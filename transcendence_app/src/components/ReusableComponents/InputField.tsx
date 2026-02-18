@@ -9,17 +9,23 @@ export interface FormInputProps {
   required?: boolean;            // Whether the field is mandatory
   value?: string;                // Current value (useful for controlled inputs)
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; // Change handler
+  readOnly?: boolean;            // Prevent editing while keeping styling
 }
 
-// Create the reusable input component
+/**
+ * Function to create a reusable input component for forms. It accepts various props to customize its behavior and appearance.
+ * Some props have default values (like type and required) to make it easier to use for common cases.
+ * readOnly prop allows the input to be displayed without allowing user edits, which is useful for showing non-editable information in a consistent style.
+ */
 export const FormInput: React.FC<FormInputProps> = ({
   label,
   name,
-  type = "text",                // Default type if none is provided
+  type = "text",
   placeholder,
-  required = false,                // If you don’t pass required = true, it’s optional
+  required = false,
   value,
   onChange,
+  readOnly = false,
 }) => {
   return (
     <div className="space-y-2">
@@ -41,7 +47,12 @@ export const FormInput: React.FC<FormInputProps> = ({
         required={required}
         value={value}
         onChange={onChange}
-        className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
+        readOnly={readOnly}
+        className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200 ${
+          readOnly
+            ? "cursor-not-allowed bg-slate-50 text-slate-500"
+            : ""
+        }`}
       />
     </div>
   );
