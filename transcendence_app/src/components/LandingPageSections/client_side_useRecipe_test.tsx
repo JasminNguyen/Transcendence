@@ -1,12 +1,12 @@
 "use client";
 
-import { useRecipes } from "../../app/api/helpers/recipes/client_side/hooksRecipes" ;
+import { useRecipes } from "../../app/api/helpers/recipes/client_side/useRecipes" ;
 
 /* goal test useRecipes
  * */
 export  function RecipesClient() {
 
-	const { recipes, loading, error } = useRecipes({fields:[ "id", "name", "descShort"], where:{ id: {gte : 2, lt :3 } }, });
+	const { recipes, loading, error } = useRecipes({fields:[ "id", "name", "descShort"], where:{ id: {equals : 2, lt :3 } }, });
 	
 	if (loading)
 	  return <div>Loading...</div>;

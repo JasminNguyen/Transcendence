@@ -31,11 +31,15 @@ export function useRecipes<K extends keyof Recipe>(options?: {
   const optionsKey = JSON.stringify(options ?? {});
 
   useEffect(() => {
+    setLoading(true);
+    setError(null);
+
     fetchRecipes(options)
-      .then(setRecipes)
-      .catch(setError)
-      .finally(() => setLoading(false));
+    .then(setRecipes)
+    .catch(setError)
+    .finally(() => setLoading(false));
   }, [optionsKey]);
+
 
   return { recipes, loading, error };
 }

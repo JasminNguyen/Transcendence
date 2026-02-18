@@ -1,5 +1,5 @@
 import type { Recipe } from "@prisma/client";
-import type { WhereCondition } from "./hookRecipes";
+import type { WhereCondition } from "./useRecipes";
 
 /* Goal: compile the data we are searching for in an url format
    params.append("fields", "id,name");
