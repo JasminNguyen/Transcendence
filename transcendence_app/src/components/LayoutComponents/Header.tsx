@@ -14,7 +14,7 @@ type HeaderProps = {
 export function Header({
 	colorBackground = "bg-orange-300",
 	colorText = "text-pink-300",
-	textTitle = "Welcome !",
+	textTitle = "AI Recipe Generator",
 }: HeaderProps) {
 	return (
 		<header className={`${colorBackground}`}>

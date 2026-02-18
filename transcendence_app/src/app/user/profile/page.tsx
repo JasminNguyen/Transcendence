@@ -71,6 +71,14 @@ export default async function UserProfile() {
 
   return (
     <>
+      <div className="text-center">
+        <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">
+          User Profile
+        </h1>
+        <p className="mt-2 text-base text-slate-600">
+          Manage your personal info, optional details, and preferences.
+        </p>
+      </div>
       <ProfileSection
         title="Your private data"
         fields={privateDataFields}
