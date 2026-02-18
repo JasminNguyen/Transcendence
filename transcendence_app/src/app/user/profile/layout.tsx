@@ -1,4 +1,4 @@
-import "./globals.css"
+import "../../globals.css"
 // src/app/user/profile/layout.tsx
 import type { Metadata } from "next";
 import { Header } from "@/components/LayoutComponents/Header";
@@ -9,20 +9,18 @@ export const metadata: Metadata = {
   description: "View and edit your user profile",
 };
 
-export default function RootLayout({
+export default function ProfileLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body>
-        <Header /> 
-        <main className="max-w-7xl mx-auto p-6 space-y-20">
-          {children}
-	    </main>
-	    <Footer />
-      </body>
-    </html>
+    <>
+      <Header textTitle="User Profile !" /> 
+      <main className="max-w-7xl mx-auto p-6 space-y-20">
+        {children}
+      </main>
+      <Footer />
+    </>
   );
 }
