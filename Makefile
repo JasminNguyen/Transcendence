@@ -33,8 +33,12 @@ purge-system: ## Aggressive Docker cleanup: prune unused images, volumes, networ
 
 re: fclean all ## Factory reset and start
 
+test: ## run the suit of test 
+	docker exec -it  node_container sh -c "npm run test"
+
+
 help: ## Show this help
 	@printf "Usage: make <target>\n\nTargets:\n"
 	@awk 'BEGIN {FS=":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {gsub(/^[ \t]+/, "", $$2); printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: all up down clean fclean purge purge-system re help
+.PHONY: all up down clean fclean purge purge-system re help test
