@@ -7,6 +7,8 @@
     "node": "20.x"
   },
   "scripts": {
+    "dev": "next dev",
+    "start": "next start",
     "test": "jest",
     "test:watch": "jest --watch"
   },
