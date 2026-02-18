@@ -1,6 +1,5 @@
 "use client"
 import { useRouter } from "next/navigation"; //react hook that lets me change pages
-import testUserDashBoard from "../testUserDashboard"
 
 export default function SignInForm() {
     const router = useRouter();
@@ -10,7 +9,7 @@ export default function SignInForm() {
 
       const formData = new FormData(e.currentTarget);
       
-      const res = await fetch("/api/signin", {
+      const res = await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -21,7 +20,7 @@ export default function SignInForm() {
 
       if (res.ok) {
         alert("Login successful");
-        router.push("../testUserDashBoard");
+        router.push("/testUserDashboard"); //redirecting to test page after successful login
         e.currentTarget.reset();
       } else {
         alert("Error submitting form: " + (await res.json()).error);

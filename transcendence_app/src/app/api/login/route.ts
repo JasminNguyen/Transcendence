@@ -15,9 +15,9 @@ function sha256(input: string) {
 }
 
 /**
- * brief - handles the sign-in process for a user by validating the provided credentials against the database
+ * brief - checks the user's sign-in credentials, creates a session if valid, and returns an appropriate response
  * @param req - the incoming HTTP request containing the user's sign-in credentials in JSON format
- * @returns a JSON response indicating success or failure of the sign-in attempt, along with relevant error messages if applicable
+ * @returns a JSON response indicating success or failure of the sign-in attempt, and sets a session cookie if successful
  */
 export async function POST(req: Request) {
     let body: any;
@@ -77,15 +77,17 @@ export async function POST(req: Request) {
           { status: 401 },
         );
       }
+      //////////IF PASSWORD IS CORRECT, CREATE A SESSION FOR THE USER/////////////
 
       // create session token (to make the user stay logged in across requests), token will be used by the browser in future request to identify the user
       const sessionToken = crypto.randomBytes(32).toString("hex"); // creates a random string/pw 
       const tokenHash = sha256(sessionToken); //this random pw will be stored in the db as a hash
 
       // Set expiry (7 days here)
-      const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-
-      // Store the session in the db
+      //const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+      const expiresAt = new Date(Date.now() + 60 * 1000); // for testing, set expiry to 1 minute
+      
+      // Store the session in the db (the session is connected to the user)
       await prisma.session.create({
          data: {
            tokenHash,
