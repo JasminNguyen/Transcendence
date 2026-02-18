@@ -21,7 +21,6 @@ export default function SignInForm() {
       if (res.ok) {
         alert("Login successful");
         router.push("/testUserDashboard"); //redirecting to test page after successful login
-        e.currentTarget.reset();
       } else {
         alert("Error submitting form: " + (await res.json()).error);
       }

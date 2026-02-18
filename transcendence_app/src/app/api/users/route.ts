@@ -3,14 +3,22 @@ import { Prisma } from "@prisma/client"; //importing prisma types/errors for bet
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import bcrypt from "bcrypt"; //for hash function
 
-// GET /api/users - Get all users, ordered by creation date (newest first)
+// GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
 export async function GET() {
   const users = await prisma.user.findMany({
     orderBy: { createdAt: "desc" },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      username: true,
+      createdAt: true,
+      // password: false (implicitly excluded)
+    },
   });
-  return NextResponse.json(users);
-} 
 
+  return NextResponse.json(users);
+}
 // POST /api/users - Create a new user
 export async function POST(req: Request) {
   let body: any;
@@ -25,10 +33,8 @@ export async function POST(req: Request) {
   const name = body.name;
   const username = body.username;
   const password = body.password;
-  // 3. Hash the password
-  const hashedPassword = await bcrypt.hash(password, 10) // 10 is the rounds (how many times the pw will get hashed, more rounds = more secure but also more time consuming)
 
-  // 4. Validate that all required fields are provided
+  // 3. Validate that all required fields are provided
   if (typeof email !== "string") {
     return NextResponse.json(
       { error: "Email is required and must be a string" },
@@ -57,6 +63,9 @@ export async function POST(req: Request) {
     );
   }
 
+  // 4. Hash the password
+  const hashedPassword = await bcrypt.hash(password, 10); // 10 is the rounds (how many times the pw will get hashed, more rounds = more secure but also more time consuming)
+
   // 5. Try to create the user in the database
   try {
     const user = await prisma.user.create({
@@ -64,7 +73,7 @@ export async function POST(req: Request) {
         email: email,
         name: name,
         username: username,
-        password: hashedPassword, 
+        password: hashedPassword,
       },
     });
 

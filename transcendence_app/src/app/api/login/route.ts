@@ -1,18 +1,11 @@
-//POST /api/signin - Sign in a user
+//POST /api/login - Log in a user
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
-import bcrypt from "bcrypt"; //for hash function
+import sha256 from "@/lib/crypto"; //helper function in lib
+import bcrypt from "bcrypt"; //for hash function for pw
 import crypto from "crypto"; //for random byte generation and hashing
 
-/**
- * brief - hashes the input string using SHA-256 and returns the hexadecimal representation of the hash
- * @param input - the string to be hashed
- * @returns a hexadecimal string representing the SHA-256 hash of the input
- */
-function sha256(input: string) {
-  return crypto.createHash("sha256").update(input).digest("hex");
-}
 
 /**
  * brief - checks the user's sign-in credentials, creates a session if valid, and returns an appropriate response
@@ -37,7 +30,7 @@ export async function POST(req: Request) {
     // 3. Validate that all required fields are provided
     if (typeof username_email !== "string") {
         return NextResponse.json(
-            { error: "Username is required and must be a string" },
+            { error: "Username or email is required and must be a string" },
             { status: 400 },
         );
     }
@@ -57,8 +50,8 @@ export async function POST(req: Request) {
         where: {
           OR: [
             //at least one of these must match
-            { username: username_email }, //match rows where username equals the provided username_email
-            { email: username_email.toLowerCase() }, //email gets normalized to lowercase before matching, since we also store it in lowercase in the db
+            { username: username_email.trim() }, //match rows where username equals the provided username_email
+            { email: username_email.toLowerCase().trim() }, //email gets normalized to lowercase before matching, since we also store it in lowercase in the db
           ],
         },
       });
@@ -105,7 +98,7 @@ export async function POST(req: Request) {
 
       response.cookies.set("session", sessionToken, {
         httpOnly: true, //javascript is not allowed to access this cookie, only the browser can send it with requests, this is important for security to prevent XSS attacks (js injection)
-        secure: false, //  cookie sent over HTTPS only -> right now set to false for local dev 
+        secure: false, //  cookie sent over HTTPS only -> right now set to false for local dev -> should be true in production when we have HTTPS to prevent cookie from being sent over unencrypted connections
         sameSite: "lax", //cookie is sent on same-site requests which prevents CSRF attacks (request from another site), but still sent on top-level navigation to allow normal login flow 
         path: "/",
         expires: expiresAt,

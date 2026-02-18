@@ -1,6 +1,5 @@
 import SignUpForm  from "./SignUpForm";
 import Link from "next/link";
-import login from "../login/page";
 /**
  * @brief Registration page that renders the sign-up form.
  * @returns JSX.Element

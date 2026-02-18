@@ -2,11 +2,8 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
 import crypto from "crypto"; //importing crypto for hashing the session tokens
 import { redirect } from "next/navigation"; // importing redirect to redirect the user to the signin page if they are not logged in
 import { cookies } from "next/headers"; //importing cookies to read the session cookie from the request
+import sha256 from "@/lib/crypto";
 
-
-function sha256(input: string) {
-  return crypto.createHash("sha256").update(input).digest("hex");
-}
 
 /**
  * brief - checks if the user is logged in by verifying the session cookie and returns the user object if valid, otherwise redirects to the signin page
@@ -27,7 +24,7 @@ export default async function checkUserLoggedIn() {
 
    if (!session || session.expiresAt < new Date()) {
      // optional cleanup
-     if (session) await prisma.session.delete({ where: { tokenHash } });
+     if (session) await prisma.session.deleteMany({ where: { tokenHash } });
      redirect("../login");
    }
 
