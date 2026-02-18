@@ -1,6 +1,6 @@
 "use client";
 
-import { useRecipes } from "../../app/api/helpers/recipes/client_side/useRecipes" ;
+import { useRecipes } from "../../lib/recipes/client_side/useRecipes" ;
 
 /* goal test useRecipes
  * */
