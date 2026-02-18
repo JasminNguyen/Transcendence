@@ -1,10 +1,10 @@
-import { BenefitSection } from "../components/LandingPageSections/BenefitSection";
-import { SignInSection, LogInSection } from "../components/LandingPageSections/SignInSection";
-import { RecipesSection } from "../components/LandingPageSections/RecipesSection";
-import { HeaderLandingPage } from "../components/LayoutComponents/Header";
-import { Footer } from "../components/LayoutComponents/Footer";
-import { RecipesClient } from "../components/LandingPageSections/client_side_useRecipe_test";
-import { getAllRecipes } from "./api/helpers/recipes/server_side/gettersRecipe";
+import { BenefitSection } from "../components/landingPageSections/BenefitSection";
+import { SignInSection, LogInSection } from "../components/landingPageSections/SignInSection";
+import { RecipesSection } from "../components/landingPageSections/RecipesSection";
+import { HeaderLandingPage } from "../components/layoutComponents/Header";
+import { Footer } from "../components/layoutComponents/Footer";
+import { RecipesClient } from "../components/landingPageSections/client_side_useRecipe_test";
+import { getAllRecipes } from "../lib/recipes/server_side/gettersRecipe";
 
 export default async function Home() {
   const recipes = await getAllRecipes();

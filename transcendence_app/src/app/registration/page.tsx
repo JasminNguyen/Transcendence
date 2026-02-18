@@ -1,7 +1,7 @@
-import { WrappedSignUpForm } from "../../components/RegistrationComponents/WrappedSignUpForm";
-import { HeaderLandingPage } from "../../components/LayoutComponents/Header";
-import { Footer } from "../../components/LayoutComponents/Footer";
-import { ShowUsers } from "../../components/RegistrationComponents/ShowUsers"
+import { WrappedSignUpForm } from "../../components/registrationComponents/WrappedSignUpForm";
+import { HeaderLandingPage } from "../../components/layoutComponents/Header";
+import { Footer } from "../../components/layoutComponents/Footer";
+import { ShowUsers } from "../../components/registrationComponents/ShowUsers"
 
 /**
  * @brief Registration page that renders the sign-up form.
