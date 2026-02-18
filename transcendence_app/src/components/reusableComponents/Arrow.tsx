@@ -5,6 +5,11 @@ type ArrowButtonProps = {
   onClick: () => void;
 };
 
+/*create an arrow to navigave,
+ * you have to send the function that it trigger with onclick
+ * exemple in landingPageSections/RecipesSection.tsx
+*/
+
 export function ArrowButton({
   direction,
   size = 24,
