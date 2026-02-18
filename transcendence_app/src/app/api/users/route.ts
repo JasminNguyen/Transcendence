@@ -75,6 +75,15 @@ export async function POST(req: Request) {
         username: username,
         password: hashedPassword,
       },
+      select: {
+        id: true,
+        email: true,
+        name: true,
+        username: true,
+        createdAt: true,
+        updatedAt: true,
+        // password intentionally omitted
+      },
     });
 
     // 6. Return the created user with status 201 (Created)
