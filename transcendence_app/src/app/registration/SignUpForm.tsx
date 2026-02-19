@@ -5,7 +5,7 @@ export default function SignUpForm() {
     e.preventDefault(); //prevents reloading after submit
 
     const formData = new FormData(e.currentTarget); //reading the data into an object
-    
+    const saveCurrentTarget = e.currentTarget;
     const normalizedEmail = String(formData.get("email") ?? "").trim().toLowerCase();
     const res = await fetch("/api/users", {
       method: "POST",
@@ -20,7 +20,7 @@ export default function SignUpForm() {
 
     if (res.ok) {
       alert("Form submitted! Check table in database.");
-      e.currentTarget.reset();
+      saveCurrentTarget.reset();
     } else {
       alert("Error submitting form: " + (await res.json()).error);
     }
