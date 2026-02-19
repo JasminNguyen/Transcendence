@@ -46,3 +46,18 @@ exit db: \q
 
 exit container:
 exit
+
+**How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
+* Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
+* Add a new rule to forward the clients port (of the VM) to the host:
+  Field	Value
+  Name	HTTPS
+  Protocol	TCP
+  Host IP	(leave empty)
+  Host Port	3000
+  Guest IP	(leave empty)
+  Guest Port	3000
+* Do the same for 5432 (postgres-db)
+* If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
+* Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
+* You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
