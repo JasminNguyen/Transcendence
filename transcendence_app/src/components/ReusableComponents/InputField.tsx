@@ -32,7 +32,7 @@ export const FormInput: React.FC<FormInputProps> = ({
       {/* Label improves accessibility and UX */}
       <label
         htmlFor={name}
-        className="text-sm font-medium text-slate-700"
+        className="text-base font-medium text-slate-700"
       >
         {label}
         {required && <span className="text-red-500"> *</span>}

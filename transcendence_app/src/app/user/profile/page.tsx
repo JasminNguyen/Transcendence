@@ -80,13 +80,13 @@ export default async function UserProfile() {
         </p>
       </div>
       <ProfileSection
-        title="Your private data"
+        title="Account information"
         fields={privateDataFields}
         user={user}
       />
       
       <ProfileSection
-        title="Additional information (optional)"
+        title="Your personal data"
         fields={additionalInfoFields}
         user={user}
       />
