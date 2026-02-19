@@ -10,6 +10,11 @@ import sha256 from "@/lib/crypto";
  * @returns the user object if the session is valid, or redirects to /login if not
  */
 export default async function checkUserLoggedIn() {
+   // remove all expired sessions whenever auth is checked.
+   await prisma.session.deleteMany({
+     where: { expiresAt: { lt: new Date() } },
+   });
+
    const token = (await cookies()).get("session")?.value; // read the session cookie from the request
 
    if (!token) redirect("../login"); // if there is no session cookie, redirect to the login page
@@ -22,11 +27,8 @@ export default async function checkUserLoggedIn() {
    });
 
    if (!session || session.expiresAt < new Date()) {
-     // optional cleanup
-     if (session) await prisma.session.deleteMany({ where: { tokenHash } });
      redirect("../login");
    }
 
    return session.user;
 }
-
