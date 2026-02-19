@@ -1,4 +1,4 @@
-import { buildSelect } from "../../../src/app/api/recipes/builders";
+import { buildSelect } from "../../../../src/app/api/recipes/builders";
 
 describe("test buildSelect", () => {
 		 test("one valid argument ", () => {

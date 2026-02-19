@@ -1,4 +1,4 @@
-import { buildWhere } from "../../../src/app/api/recipes/builders";
+import { buildWhere } from "../../../../src/app/api/recipes/builders";
 
 
 describe("basic test buildWhere", () => {

@@ -1,6 +1,70 @@
 import request from "supertest";
 
+
+/* this test show how the api function work. 
+ * use console.log(recipe) to see the result from the server
+ */
+
 describe("GET api/recipes", () => {
+
 	const baseURL = "http://localhost:3000";
 
-	test ("select
+	test ("without_specifications", async () => {
+		const res = await request(baseURL).get("/api/recipes");
+		expect(res.status).toBe(200);
+		const recipe = res.body[0];
+		expect(recipe).toHaveProperty("id");
+	});
+	
+	test ("with select", async () => {
+		const res = await request(baseURL).get("/api/recipes?fields=id,name");
+		expect(res.status).toBe(200);
+		const recipe = res.body[0];
+		expect(Object.keys(recipe).length).toBe(2);
+	});
+	
+	test ("with where", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_id=1");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+		expect(recipes.length).toBe(1);
+		expect(recipes[0].id).toBe(1);
+	});
+
+	test ("with two where", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_id=1&where_author=Seed");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+		expect(recipes.length).toBe(1);
+		expect(recipes[0].id).toBe(1);
+		expect(recipes[0].author).toBe("Seed");
+	});
+
+	test ("with where and select ", async () => {
+		const res = await request(baseURL).get("/api/recipes?fields=id&where_author=Seed");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+		expect(recipes.length).toBe(1);
+		expect(Object.keys(recipes).length).toBe(1);
+		expect(recipes[0].id).toBe(1);
+	});
+
+	test ("with where contains", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_author_contains=ed");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+		expect(recipes.length).toBe(1);
+		expect(recipes[0].id).toBe(1);
+		expect(recipes[0].author).toBe("Seed");
+	});
+
+	test ("with invalid field select", async () => {
+		const res = await request(baseURL).get("/api/recipes?fields=ad,name");
+		
+		expect(res.status).toBe(500); // !
+		const recipe = res.body[0];
+		expect(recipe).toBe(undefined);
+	});
+	
+});
+	
