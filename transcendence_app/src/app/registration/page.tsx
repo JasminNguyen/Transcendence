@@ -1,4 +1,4 @@
-import SignUpForm  from "./SignUpForm";
+import  SignUpForm  from "./SignUpForm";
 import Link from "next/link";
 /**
  * @brief Registration page that renders the sign-up form.
