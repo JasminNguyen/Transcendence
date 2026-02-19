@@ -6,18 +6,16 @@ import { getUserById } from "@/server/user/route";
 // ============================================================================
 
 // Utility function to format dates in a readable way
-const formatDate = (value?: Date | string | null): string => {
+const formatDateInput = (value?: Date | string | null): string => {
   if (!value) return "";
-  
+
   const date = value instanceof Date ? value : new Date(value);
-  
+
   if (Number.isNaN(date.getTime())) return "";
-  
-  return new Intl.DateTimeFormat("en-US", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(date);
+
+  return date.toISOString().slice(0, 10);
 };
+
 
 // Required private data fields from registration
 const privateDataFields: FieldConfig[] = [
@@ -26,19 +24,24 @@ const privateDataFields: FieldConfig[] = [
   { label: "Name", name: "name", required: true },
 ];
 
-// Optional/read-only account information
-const additionalInfoFields: FieldConfig[] = [
-  { 
-    label: "Account created", 
-    name: "createdAt", 
-    readOnly: true,
-    formatter: formatDate 
+// Optional personal information and privacy settings
+const personalInfoFields: FieldConfig[] = [
+  {
+    label: "Date of birth",
+    name: "dateOfBirth",
+    type: "date",
+    formatter: formatDateInput,
+    placeholder: "YYYY-MM-DD",
   },
-  { 
-    label: "Last updated", 
-    name: "updatedAt", 
-    readOnly: true,
-    formatter: formatDate 
+  {
+    label: "Country",
+    name: "country",
+    placeholder: "e.g. France",
+  },
+  {
+    label: "City",
+    name: "city",
+    placeholder: "e.g. Lyon",
   },
 ];
 
@@ -84,10 +87,10 @@ export default async function UserProfile() {
         fields={privateDataFields}
         user={user}
       />
-      
+
       <ProfileSection
-        title="Your personal data"
-        fields={additionalInfoFields}
+        title="Personal details"
+        fields={personalInfoFields}
         user={user}
       />
       

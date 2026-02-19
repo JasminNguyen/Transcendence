@@ -24,6 +24,9 @@ export async function POST(req: Request) {
   const name = body.name;
   const username = body.username;
   const password = body.password;
+  const dateOfBirth = body.dateOfBirth;
+  const country = body.country;
+  const city = body.city;
 
   // 3️⃣ Validate that all required fields are provided
   if (typeof email !== "string") {
@@ -54,6 +57,37 @@ export async function POST(req: Request) {
     );
   }
 
+  if (typeof country !== "undefined" && typeof country !== "string") {
+    return NextResponse.json(
+      { error: "Country must be a string" },
+      { status: 400 },
+    );
+  }
+
+  if (typeof city !== "undefined" && typeof city !== "string") {
+    return NextResponse.json(
+      { error: "City must be a string" },
+      { status: 400 },
+    );
+  }
+
+  let parsedDateOfBirth: Date | undefined;
+
+  if (typeof dateOfBirth === "string" && dateOfBirth.trim() !== "") {
+    parsedDateOfBirth = new Date(dateOfBirth);
+    if (Number.isNaN(parsedDateOfBirth.getTime())) {
+      return NextResponse.json(
+        { error: "Date of birth must be a valid date" },
+        { status: 400 },
+      );
+    }
+  } else if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
+    return NextResponse.json(
+      { error: "Date of birth must be a string" },
+      { status: 400 },
+    );
+  }
+
   // 4️⃣ Try to create the user in the database
   try {
     const user = await prisma.user.create({
@@ -62,6 +96,9 @@ export async function POST(req: Request) {
         name: name,
         username: username,
         password: password, // ⚠️ In real apps, hash this before storing
+        dateOfBirth: parsedDateOfBirth,
+        country: country || undefined,
+        city: city || undefined,
       },
     });
 
