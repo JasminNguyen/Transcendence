@@ -7,7 +7,7 @@ export default function SignUpForm() {
 
    const formData = new FormData(e.currentTarget);
    const form = e.currentTarget;
-    const res = await fetch("/api/users", {
+   const res = await fetch("/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

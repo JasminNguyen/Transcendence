@@ -1,5 +1,5 @@
 import Link from "next/link";
-import SignInForm from "./SignInForm";
+import LogInForm from "./LogInForm";
 
 export default function LoginPage() {
     return (
@@ -12,7 +12,7 @@ export default function LoginPage() {
               <p className="mt-2 text-sm text-slate-600">
                 Fill in your details to access RecipeApp.
               </p>
-              <SignInForm />
+              <LogInForm />
               <p className="mt-2 text-center text-base text-slate-600">
                 Don't have an account? Register <Link href="/registration" className="font-medium underline"> here </Link>
               </p>
