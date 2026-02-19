@@ -47,17 +47,30 @@ exit db: \q
 exit container:
 exit
 
+**Development mode**
+
+**How to access the page | Which port should be used**
+* the default mode of next.js is 3000 (if 3000 is already in use, it tries 3001->3002->3003->...)
+* if you want to overwrite the default port: npm run dev -- -p 4000
+* in the development mode, the port setup was NOT hardcoded into package.json (so it is flexible)
+  ("scripts": {
+  "dev": "next dev -p 4000"
+  })
+* you are free not setup the port in the environmental varibale for your own development setup:
+  env PORT=4000 npm run dev (or create a enc.local file and define it there)
+
+
 **How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
 * Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
-* Add a new rule to forward the clients port (of the VM) to the host:
+* Add a new rule to forward the clients port (of the VM) to the host, e. g.:
   Field	Value
   Name	HTTPS
   Protocol	TCP
   Host IP	(leave empty)
   Host Port	3000
   Guest IP	(leave empty)
-  Guest Port	3000
-* Do the same for 5432 (postgres-db)
+  Guest Port	3000 (next.js-default port)
+* Do the same for postgres-db (by default: 5432)
 * If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
 * Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
 * You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
