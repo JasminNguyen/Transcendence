@@ -1,7 +1,7 @@
 //POST /api/login - Log in a user
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
-import validateCredientials from "@/lib/validCredentials"; // helper function to validate the user's credentials and return the user object if valid, or an error response if not
+import validateCredentials from "@/lib/validCredentials"; // helper function to validate the user's credentials and return the user object if valid, or an error response if not
 import createSession from "@/lib/createSession" //helper function to create session token for user
 
 /**
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
     
     // 4. Try to find the user in the database
     try {
-    const user = await validateCredientials(username_email, password);
+    const user = await validateCredentials(username_email, password);
     if (!user) {
         return NextResponse.json(
           { error: "Invalid username or password" },

@@ -8,7 +8,7 @@ import { NextResponse } from "next/server"; //helper object from Next.js that he
  * @param password 
  * @returns the user object if the credentials are valid, or a JSON response with an error message if not
  */
-export default async function validateCredientials(username_email: string, password: string) {
+export default async function validateCredentials(username_email: string, password: string) {
 
     //find user in the database by username or email
     const user = await prisma.user.findFirst({

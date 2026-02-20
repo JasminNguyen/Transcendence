@@ -17,7 +17,7 @@ export default async function checkUserLoggedIn() {
 
    const token = (await cookies()).get("session")?.value; // read the session cookie from the request
 
-   if (!token) redirect("../login"); // if there is no session cookie, redirect to the login page
+   if (!token) redirect("/login"); // if there is no session cookie, redirect to the login page
 
    const tokenHash = sha256(token); // hash the session token to compare against the stored hash in the database
 
