@@ -9,7 +9,6 @@ import Link from "next/link";
  */
 export default function RegistrationPage() {
   return (
-<<<<<<< HEAD
 	<>
 	  <HeaderLandingPage />
     	  <main className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
@@ -17,10 +16,5 @@ export default function RegistrationPage() {
           </main>
           <Footer />
         </>
-=======
-    <main className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
-   	<WrappedSignUpForm /> 
-    </main>
->>>>>>> origin/main
   );
 }
