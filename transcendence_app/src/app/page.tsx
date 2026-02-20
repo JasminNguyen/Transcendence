@@ -3,7 +3,7 @@ import { SignInSection, LogInSection } from "../components/landingPageSections/S
 import { RecipesSection } from "../components/landingPageSections/RecipesSection";
 import { HeaderLandingPage } from "../components/layoutComponents/Header";
 import { Footer } from "../components/layoutComponents/Footer";
-import { RecipesClient } from "../components/landingPageSections/client_side_useRecipe_test";
+import { RecipesClient } from "../components/landingPageSections/UseRecipesTest";
 import { getAllRecipes } from "../lib/recipes/server_side/gettersRecipe";
 
 export default async function Home() {
@@ -21,7 +21,8 @@ export default async function Home() {
         <LogInSection />
 
         <RecipesSection recipes={ recipes } />
-	<RecipesClient />
+
+	    <RecipesClient />
       </main>
       <Footer />
     </>
