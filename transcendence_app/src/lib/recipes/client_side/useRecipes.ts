@@ -16,8 +16,7 @@ export type WhereCondition =
  * loading : return -> true if in progress
  * error : return -> null if nothing wrong <Error> object otherwise
  * optionsKey help us to trigger the fetch only if the options are changing.
- * this avoid continuous loading. It should be done for the registration page as well.
- *
+ * this avoid continuous loading.
 */
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
@@ -39,7 +38,6 @@ export function useRecipes<K extends keyof Recipe>(options?: {
     .catch(setError)
     .finally(() => setLoading(false));
   }, [optionsKey]);
-
 
   return { recipes, loading, error };
 }

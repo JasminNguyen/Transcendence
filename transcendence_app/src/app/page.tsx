@@ -5,6 +5,7 @@ import { HeaderLandingPage } from "../components/layoutComponents/Header";
 import { Footer } from "../components/layoutComponents/Footer";
 import { RecipesClient } from "../components/landingPageSections/client_side_useRecipe_test";
 import { getAllRecipes } from "../lib/recipes/server_side/gettersRecipe";
+import { RecipesFields } from "../components/reusableComponents/RecipesFields";
 
 export default async function Home() {
   const recipes = await getAllRecipes();
@@ -21,7 +22,12 @@ export default async function Home() {
         <LogInSection />
 
         <RecipesSection recipes={ recipes } />
+    <RecipesFields
+    fields={["id", "name", "descShort"]} // any fields you want to show
+    where={{ id: { gt: 0, lt: 5 } }}    // optional filter
+    />
 	<RecipesClient />
+
       </main>
       <Footer />
     </>
