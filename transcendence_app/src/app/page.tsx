@@ -1,5 +1,6 @@
 import { BenefitSection } from "../components/landingPageSections/BenefitSection";
-import { SignInSection, LogInSection } from "../components/landingPageSections/SignInSection";
+import { SignUpSection,  } from "../components/landingPageSections/SignUpSection";
+import { LogInSection } from "../components/landingPageSections/LogInSection";
 import { RecipesSection } from "../components/landingPageSections/RecipesSection";
 import { HeaderLandingPage } from "../components/layoutComponents/Header";
 import { Footer } from "../components/layoutComponents/Footer";
@@ -16,7 +17,7 @@ export default async function Home() {
 
         <BenefitSection />
 
-        <SignInSection />
+        <SignUpSection />
 
         <LogInSection />
 
