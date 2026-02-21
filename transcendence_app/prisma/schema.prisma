@@ -21,6 +21,12 @@ model User {
   sessions  Session[]
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?  // should be encrypted ideally
+  twoFactorTemp    String?  // used during setup before confirmation
+
+  recoveryCodes    RecoveryCode[]
 }
 
 model Session {
@@ -30,6 +36,17 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model RecoveryCode {
+  id       String   @id @default(uuid())
+  userId   String
+  codeHash String
+  usedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
 
 model Recipe {
