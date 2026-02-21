@@ -1,8 +1,12 @@
 "use client";
-import { Field } from "../../components/ReusableComponents/Field.tsx"
+import { Field } from "../../components/reusableComponents/Field"
+import { useRouter } from "next/navigation";
+
 
 export default function SignUpForm() {
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+   const router = useRouter();
+  
+   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
    const formData = new FormData(e.currentTarget);
@@ -21,6 +25,7 @@ export default function SignUpForm() {
     if (res.ok) {
       alert("Form submitted! Check table in database.");
       form.reset();
+      router.push("/");
     } else {
       alert("Error submitting form: " + (await res.json()).error);
     }

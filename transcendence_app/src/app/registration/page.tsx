@@ -1,3 +1,6 @@
+import { HeaderLandingPage } from "../../components/layoutComponents/Header";
+import { Footer } from "../../components/layoutComponents/Footer";
+
 import  { WrappedSignUpForm }  from "./WrappedSignUpForm";
 import Link from "next/link";
 /**
@@ -6,8 +9,12 @@ import Link from "next/link";
  */
 export default function RegistrationPage() {
   return (
-    <main className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
-   	<WrappedSignUpForm /> 
-    </main>
+	<>
+	  <HeaderLandingPage />
+    	  <main className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
+            <WrappedSignUpForm />
+          </main>
+          <Footer />
+        </>
   );
 }

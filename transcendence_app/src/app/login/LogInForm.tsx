@@ -1,6 +1,6 @@
 "use client"
-import { useRouter } from "next/navigation"; //react hook that lets me change pages
-import { Field } from "../../components/ReusableComponents/Field"; // adjust path
+import { useRouter } from "next/navigation";
+import { Field } from "../../components/reusableComponents/Field";
 
 
 export default function LoginForm() {
