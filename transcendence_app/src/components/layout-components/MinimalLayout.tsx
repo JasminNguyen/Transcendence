@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { Logo } from "./Logo";
 
 interface MinimalLayoutProps {
   children: React.ReactNode;
@@ -16,10 +16,8 @@ export function MinimalLayout({ children, showLogo = true }: MinimalLayoutProps)
   return (
     <div className="min-h-screen bg-slate-100">
       {showLogo && (
-        <header className="p-4">
-          <Link href="/" className="text-2xl font-bold text-slate-900">
-            🍳 AI Recipe Generator
-          </Link>
+        <header className="p-4 flex justify-center">
+          <Logo className="w-24 h-24" />
         </header>
       )}
       <main className="flex items-center justify-center px-4 py-10">
