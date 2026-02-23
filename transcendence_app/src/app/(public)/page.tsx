@@ -1,8 +1,8 @@
-import { BenefitSection } from "../../components/landingPageSections/BenefitSection";
-import { SignUpSection,  } from "../../components/landingPageSections/SignUpSection";
-import { LogInSection } from "../../components/landingPageSections/LogInSection";
-import { RecipesSection } from "../../components/landingPageSections/RecipesSection";
-import { RecipesClient } from "../../components/landingPageSections/UseRecipesTest";
+import { BenefitSection } from "../../components/landing-page-sections/BenefitSection";
+import { SignUpSection,  } from "../../components/landing-page-sections/SignUpSection";
+import { LogInSection } from "../../components/landing-page-sections/LogInSection";
+import { RecipesSection } from "../../components/landing-page-sections/RecipesSection";
+import { RecipesClient } from "../../components/landing-page-sections/UseRecipesTest";
 import { getAllRecipes } from "../../lib/recipes/server_side/gettersRecipe";
 
 /**

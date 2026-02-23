@@ -1,4 +1,4 @@
-import { MinimalLayout } from "@/components/layoutComponents/MinimalLayout";
+import { MinimalLayout } from "@/components/layout-components/MinimalLayout";
 import React from "react";
 
 /**

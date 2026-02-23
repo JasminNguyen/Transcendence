@@ -1,4 +1,4 @@
-import { StandardLayout } from "@/components/layoutComponents/StandardLayout";
+import { StandardLayout } from "@/components/layout-components/StandardLayout";
 import React from "react";
 
 /**
