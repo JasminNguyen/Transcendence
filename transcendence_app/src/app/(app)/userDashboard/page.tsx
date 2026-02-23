@@ -1,8 +1,8 @@
-import checkUserLoggedIn from "../../../lib/authCookie"; 
+import checkUserLoggedIn from "../../../lib/authCookie";
 import LogoutButton from "./LogoutButton";
 
 /**
- * User dashboard - Uses StandardLayout from (app) route group
+ * User dashboard
  * Checks whether the user is logged in, and redirects to /login if not
  * @returns JSX element 
  */
