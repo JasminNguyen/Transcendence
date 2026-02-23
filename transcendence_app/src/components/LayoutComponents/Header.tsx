@@ -1,4 +1,4 @@
-import { Logo } from './Logo'
+import { Logo } from '../layoutComponents/Logo'
 
 type HeaderProps = {
 	colorBackground?: string;

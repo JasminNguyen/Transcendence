@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { RecipeFront } from "./RecipeFront";
-import { ArrowButton } from "../ReusableComponents/Arrow"
+import { ArrowButton } from "../reusableComponents/Arrow"
 
 export function RecipesSection({ recipes }: Props) {
   const [recipeId, setRecipeId] = useState(0);
