@@ -1,20 +1,9 @@
-import { HeaderLandingPage } from "../../components/layoutComponents/Header";
-import { Footer } from "../../components/layoutComponents/Footer";
-
 import  { WrappedSignUpForm }  from "./WrappedSignUpForm";
-import Link from "next/link";
+
 /**
- * @brief Registration page that renders the sign-up form.
+ * Registration page - Uses MinimalLayout from (auth) route group
  * @returns JSX.Element
  */
 export default function RegistrationPage() {
-  return (
-	<>
-	  <HeaderLandingPage />
-    	  <main className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
-            <WrappedSignUpForm />
-          </main>
-          <Footer />
-        </>
-  );
+  return <WrappedSignUpForm />;
 }
