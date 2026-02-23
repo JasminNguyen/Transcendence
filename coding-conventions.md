@@ -31,7 +31,7 @@
 - Dynamic routes use [param], e.g. app/blog/[id]/page.tsx → /blog/123
 
 ### What is conventional, not enforced:
-- directories and utility-files: **kebab-case**
+- directories and utility-files: **kebab-case** (apply also for subfolder of dir /components)
 - variables and functions: **camelCase**
-- classes (and components): **PascalCase**
+- classes (and components): **PascalCase** (not subfolders of dir /components!)
 - constants: **UPPER_SNAKE_CASE**
