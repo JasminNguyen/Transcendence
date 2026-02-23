@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
-import bcrypt from "bcrypt"; //for hash function
+import bcrypt from "bcrypt"; //for hashing passwords before storing them in the database, and for comparing hashed passwords during login
 
 // GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
 export async function GET() {

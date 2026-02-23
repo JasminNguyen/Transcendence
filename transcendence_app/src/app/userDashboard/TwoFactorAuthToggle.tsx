@@ -1,42 +1,56 @@
 "use client"
-import { useState } from "react";
+import { use, useState } from "react";
+import { useRouter } from "next/navigation";//react hook that lets me change pages
 
 export default function TwoFactorAuthToggle() {
-    const [enabled, setEnabled] = useState(false); // default = disabled
+    const [enabled, setEnabled] = useState(false); // default is disabled
+    const router = useRouter();
+
+     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+      alert(`You are about to ${e.target.checked ? "enable" : "disable"} Two Factor Authentication.`);
+      setEnabled(e.target.checked);
+      if(e.target.checked == true) //if we enable, then redirect to 2FA page
+      {
+        alert("You will now be redirected to the 2FA setup page.");
+        router.push("/2FA");
+      }
+      else //if we disable, then we can just update the state and show an alert
+      {
+        //update the user in the database to set twoFactorEnabled to false  - TO DO!!!
+        alert("Two Factor Authentication has been disabled.");
+      }
+      
+     };
 
     return (
-      <div className="inline-flex gap-2">
-        <div className="relative inline-block w-11 h-5">
-          <input
-            id="switch-component-desc"
-            type="checkbox"
-            checked={enabled}
-            onChange={(e) => { // just for testing, start the 2FA flow from here
-              setEnabled(e.target.checked);
-              if (e.target.checked) {
-                alert("Two-factor authentication enabled!");
-              }
-            }}
-            className="peer appearance-none w-11 h-5 bg-slate-100 rounded-full checked:bg-slate-800 cursor-pointer transition-colors duration-300"
-          />
-          <label
-            htmlFor="switch-component-desc"
-            className="absolute top-0 left-0 w-5 h-5 bg-white rounded-full border border-slate-300 shadow-sm transition-transform duration-300 peer-checked:translate-x-6 peer-checked:border-slate-800 cursor-pointer"
-          ></label>
-        </div>
 
-        <label
-          htmlFor="switch-component-desc"
-          className="text-slate-600 text-sm cursor-pointer"
+      <label className="inline-flex w-80 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={handleChange} //change the state when the checkbox is toggled -> start the process of enabling/disabling 2FA
+          className="peer sr-only"
+        />
+        <div
+          className={`relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus:ring-2 peer-focus:ring-slate-300 peer-focus:ring-offset-2 ${
+            enabled ? "bg-slate-800" : "bg-slate-300"
+          }`}
         >
-          <div>
-            <p className="font-medium">Enable Two Factor Authentication</p>
-            <p className="text-slate-500">
-              What app are we going to use for 2FA? Google Authenticator? Authy?
-              Something else?
-            </p>
-          </div>
-        </label>
-      </div>
+          <span
+            className={`absolute top-[2px] left-[2px] block h-4 w-4 rounded-full bg-white transition-transform ${
+              enabled ? "translate-x-4" : "translate-x-0"
+            }`}
+          ></span>
+        </div>
+        <div className="ms-2.5 select-none">
+          <p className="mb-1 text-sm font-medium text-slate-800">
+            Enable Two Factor Authentication
+          </p>
+          <p className="text-sm font-normal text-slate-600">
+            Which 2fa app do we use?{" "}
+          </p>
+        </div>
+      </label>
     );
+
 } 

@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { WrappedLogInForm } from "./WrappedLogInForm"
 import { HeaderLandingPage } from "../../components/layoutComponents/Header";
 import { Footer } from "../../components/layoutComponents/Footer";
