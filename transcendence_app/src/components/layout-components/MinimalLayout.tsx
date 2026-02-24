@@ -1,7 +1,8 @@
 import { Logo } from "./Logo";
+import type { ReactNode } from "react";
 
 interface MinimalLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   showLogo?: boolean;
 }
 
