@@ -7,7 +7,7 @@ type ArrowButtonProps = {
 
 /*create an arrow to navigave,
  * you have to send the function that it trigger with onclick
- * exemple in landingPageSections/RecipesSection.tsx
+ * exemple in landing-page-sections/RecipesSection.tsx
 */
 
 export function ArrowButton({

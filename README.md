@@ -1,5 +1,25 @@
 # Transcendence
 
+## Route Groups and Layout Structure
+
+The application uses **Next.js Route Groups** to organize pages with different layout requirements. Route groups (folder names in parentheses like `(auth)`, `(app)`, `(public)`) don't affect the URL structure but allow each group to have its own `layout.tsx` file.
+
+**Why this approach?**
+
+Without route groups, we would need to:
+- Duplicate header and footer code across every page
+- Manually wrap each page component with layout logic
+- Risk inconsistencies when styling needs to change
+
+Route groups solve this by applying a **single layout.tsx to all pages in that group**. When you add a new page to `(auth)`, it automatically gets the minimal, centered layout. When you add to `(app)`, it automatically gets the full header and footer.
+
+Each route group's `layout.tsx` is minimal, it simply wraps page content with the appropriate layout component. Advantages of this approach
+- Update headers once, all pages update automatically  
+- Add new pages with zero layout boilerplate  
+- Different sections (auth, app, public) can have different visual designs easily
+
+## Getting Started
+
 start project:
 make
 
