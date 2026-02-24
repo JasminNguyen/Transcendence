@@ -88,6 +88,7 @@ model RawInput {
   cleanedText       String?            @db.Text
   hash              String?            @db.VarChar(64)
   createdAt         DateTime           @default(now())
+  createdBy         username
 
   drafts            RecipeDraft[]
 }
