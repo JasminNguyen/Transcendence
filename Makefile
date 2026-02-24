@@ -1,57 +1,92 @@
 COMPOSE_FILE := ./docker-compose.yml
 COMPOSE := docker compose -f $(COMPOSE_FILE)
-NODE_VERSION := 20
+NODE_VERSION := 20.20
 
-all: prod ## Alias for `prod`
+all: help ## Default target: show help
 
 # ------------------------------
 # Development setup
 # ------------------------------
-dev: check-node install-deps seed-db ## Run dev setup: DB in container + local app
+
+## Prepare dev environment: DB in container + local app + migrations + seed
+dev: check-node install-deps dev-db-up migrate-dev seed-dev
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'npm run dev' in transcendence_app/ to start the app locally"
 
-check-node: ## Check if correct Node.js version is installed
-	@command -v node >/dev/null 2>&1 || { echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; exit 1; }
+## Check if correct Node.js version is installed
+check-node:
+	@command -v node >/dev/null 2>&1 || 
+	{ echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; 
+	exit 1; }
 	@NODE_MAJOR=$$(node -v | cut -d'.' -f1 | sed 's/v//'); \
 	if [ "$$NODE_MAJOR" != "$(NODE_VERSION)" ]; then \
 		echo "❌ Wrong Node.js version. Required: $(NODE_VERSION).x, Found: $$(node -v)"; \
 		exit 1; \
 	fi
-	@echo "✅ Node.js version check passed: $$(node -v)"
+	@echo "✅ Node.js version Ok: $$(node -v)"
 
-install-deps: ## Install npm dependencies
+## Install/update npm dependencies (handles new deps after git pull)
+install-deps:
 	@echo "📦 Installing dependencies..."
 	@cd transcendence_app && npm install
 	@echo "✅ Dependencies installed"
 
-seed-db: ## Start database and run seed locally
+## Start only the database container for dev workflow
+dev-db-up: 
 	@echo "🚀 Starting database..."
 	$(COMPOSE) up -d db
-	@echo "⏳ Waiting for database to be ready..."
-	@timeout 30 sh -c 'until docker compose exec -T db pg_isready -U postgres -q; do sleep 1; done' || (echo "❌ Database failed to start" && exit 1)
-	@echo "🔄 Running migrations..."
-	@cd transcendence_app && npx prisma migrate deploy
-	@echo "🌱 Seeding database..."
-	@cd transcendence_app && node prisma/seed.mjs
-	@echo "✅ Database seeded"
+	@echo "⏳ Waiting for database to accept connections..."
+	@i=0; \
+	until $(COMPOSE) exec -T db pg_isready -U postgres -q; do \
+		i=$$((i+1)); \
+		if [ $$i -ge 30 ]; then \
+			echo "❌ Database did not become ready in time"; \
+			exit 1; \
+		fi; \
+		sleep 1; \
+	done
+	@echo "✅ Database is ready"
 
-dev-down: ## Stop dev setup (database)
+## Apply migrations for dev workflow
+migrate-dev: 
+	@echo "🔄 Running Prisma migrations (dev mode)..."
+	@cd transcendence_app && npx prisma migrate dev
+	@echo "✅ Migrations applied"
+
+## Seed the database (uses Prisma's official seeding command if configured)
+seed-dev:
+	@echo "🌱 Seeding database..."
+	@cd transcendence_app && npx prisma db seed
+	@echo "✅ Seed completed"
+
+## Stop dev containers (database)
+dev-down:
 	$(COMPOSE) down
 
-dev-clean: dev-down ## Alias for `dev-down`
+## Alias for `dev-down`
+dev-clean: dev-down
+
+# runs the full dev setup (DB + migrations + seed) in one command
+devrun: dev
+	cd transcendence_app && npm run dev
+
 
 # ------------------------------
 # Production setup
 # ------------------------------
-prod: ## Build and start production services (app + db in containers)
+
+## Build and start production services (app + db in containers)
+prod:
 	$(COMPOSE) up -d --build db app
 
-prod-down: ## Stop production services
+## Stop production containers
+prod-down:
 	$(COMPOSE) down
 
-prod-clean: prod-down ## Alias for `prod-down`
+## Alias for `prod-down`
+prod-clean: prod-down 
+
 
 # ------------------------------
 # Seed command
@@ -64,10 +99,16 @@ seed: ## Run seed only (updates database, avoids duplicates)
 # ------------------------------
 # Cleanup commands
 # ------------------------------
-down: ## Stop all services
-	$(COMPOSE) down --remove-orphans
 
-clean: down ## Alias for `down`
+## Remove node_modules to force a clean dependency install
+clean-node: 
+	@rm -rf transcendence_app/node_modules
+	@echo "🧹 Removed node_modules"
+
+## Stop containers and remove volumes (resets DB data!)
+clean-db: 
+	@$(COMPOSE) down -v
+	@echo "🧹 Removed containers and volumes"
 
 # "Factory reset" for this repo:
 # - removes containers/networks
@@ -89,9 +130,11 @@ purge-system: ## Aggressive Docker cleanup: prune unused images, volumes, networ
 	docker system prune -a --volumes -f
 	docker builder prune -af
 
-re: fclean prod ## Factory reset and start production setup
+## Factory reset and start production setup
+re: fclean prod
 
-help: ## Show this help
+## Show this help
+help: 
 	@printf "Usage: make <target>\n\nTargets:\n"
 	@awk 'BEGIN {FS=":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {gsub(/^[ \t]+/, "", $$2); printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
