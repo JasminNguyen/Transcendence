@@ -1,8 +1,9 @@
 import { HeaderLandingPage } from "./Header";
 import { Footer } from "./Footer";
+import type { ReactNode } from "react";
 
 interface StandardLayoutProps {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
 }
 
