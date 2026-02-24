@@ -1,0 +1,76 @@
+services:
+  # ------------------------------
+  # Development database (PostgreSQL)
+  # ------------------------------
+  db:
+    image: postgres:16
+    container_name: postgres-db-dev
+    environment:
+      # Database credentials (dev)
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_pw
+      POSTGRES_DB: postgres_db
+    ports:
+      # Expose DB to your HOST so local Node.js can connect via localhost:5432
+      - "5432:5432"
+    volumes:
+      # Persist database data across restarts
+      - postgres-db-data-dev:/var/lib/postgresql/data
+    healthcheck:
+      # DB is considered "healthy" once it accepts connections
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ------------------------------
+  # Prisma Studio (dev tooling)
+  # ------------------------------
+  studio:
+    image: node:20.20-alpine
+    container_name: prisma-studio-dev
+    working_dir: /app
+    command: sh -c "npm ci && npx prisma generate && npx prisma studio --port 5555 --hostname 0.0.0.0"
+    environment:
+      # IMPORTANT: from host perspective DB is on localhost, but inside Docker network use "db"
+      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
+      NODE_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Expose Prisma Studio on your host
+      - "5555:5555"
+    volumes:
+      # Mount your source code into the tools container
+      - ./transcendence_app:/app
+      # Keep node_modules inside Docker (Linux-compatible), not on your host
+      - dev_tools_node_modules:/app/node_modules
+    restart: unless-stopped
+
+  # ------------------------------
+  # Seed job (dev tooling, one-shot)
+  # ------------------------------
+  seed:
+    image: node:20.20-alpine
+    working_dir: /app
+    command: sh -c "npm ci && npx prisma generate && npx prisma migrate deploy && npx prisma db seed"
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
+      NODE_ENV: development
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./transcendence_app:/app
+      - dev_tools_node_modules:/app/node_modules
+    profiles:
+      # Only run when explicitly requested (we will run it via Makefile)
+      - tools
+
+volumes:
+  # Postgres data volume for dev
+  postgres-db-data-dev:
+  # Separate node_modules for dev tooling containers
+  dev_tools_node_modules:
