@@ -1,5 +1,5 @@
 import { ProfileSection, FieldConfig } from "@/components/user/ProfileSection";
-import { getUserById } from "@/server/user/route";
+import checkUserLoggedIn from "@/lib/authCookie";
 
 // ============================================================================
 // Field Configurations - Page-specific data defining what fields to show
@@ -69,7 +69,7 @@ const preferencesFields: FieldConfig[] = [
  * Render the user profile layout with avatar panel and profile sections.
  */
 export default async function UserProfile() {
-  const user = await getUserById("1"); // Example user ID
+  const user = await checkUserLoggedIn();
 
   // Optional: Add save handler for field updates
   // const handleFieldSave = async (fieldName: string, value: string) => {
@@ -88,7 +88,7 @@ export default async function UserProfile() {
         </p>
       </div>
 
-      <div className="mt-10 grid items-start gap-8 md:grid-cols-[280px,1fr]">
+      <div className="mt-10 grid items-start gap-8 md:grid-cols-[280px_1fr]">
         <div className="flex flex-col items-center space-y-6 rounded-2xl bg-blue-200 px-6 py-8 shadow-lg">
           <h2 className="text-center text-3xl font-extrabold text-pink-300 sm:text-4xl">
             Avatar
