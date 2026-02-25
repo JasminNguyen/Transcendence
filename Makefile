@@ -1,8 +1,12 @@
-COMPOSE_FILE := ./docker-compose.yml
-COMPOSE := docker compose -f $(COMPOSE_FILE)
+COMPOSE_DEV_FILE := ./docker/docker-compose.dev.yml
+COMPOSE_DEV := docker compose -f $(COMPOSE_DEV_FILE)
+COMPOSE_PROD_FILE := ./docker/docker-compose.prod.yml
+COMPOSE_PROD := docker compose -f $(COMPOSE_PROD_FILE)
 NODE_VERSION := 20.20
+APP_DIR := transcendence_app
 
-all: help ## Default target: show help
+## Safe default target: show help
+all: help 
 
 # ------------------------------
 # Development setup
@@ -11,10 +15,10 @@ all: help ## Default target: show help
 #   Only PostgreSQL database is running in Docker.
 
 ## Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node install-deps dev-db-up migrate-dev seed-dev
+dev: check-node install-deps dev-db-up migrate-dev dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
-	@echo "Run 'npm run dev' in transcendence_app/ to start the app locally"
+	@echo "Run 'npm run dev' in $(APP_DIR) to start the app locally"
 
 ## Check if correct Node.js version is installed
 check-node:
@@ -31,16 +35,16 @@ check-node:
 ## Install/update npm dependencies (handles new deps after git pull)
 install-deps:
 	@echo "📦 Installing dependencies..."
-	@cd transcendence_app && npm install
+	@cd $(APP_DIR) && npm install
 	@echo "✅ Dependencies installed"
 
 ## Start only the database container for dev workflow
 dev-db-up: 
 	@echo "🚀 Starting database..."
-	$(COMPOSE) up -d db
+	$(COMPOSE_DEV) up -d db
 	@echo "⏳ Waiting for database to accept connections..."
 	@i=0; \
-	until $(COMPOSE) exec -T db pg_isready -U postgres -q; do \
+	until $(COMPOSE_DEV) exec -T db pg_isready -U postgres -q; do \
 		i=$$((i+1)); \
 		if [ $$i -ge 30 ]; then \
 			echo "❌ Database did not become ready in time"; \
@@ -53,25 +57,34 @@ dev-db-up:
 ## Apply migrations for dev workflow
 migrate-dev: 
 	@echo "🔄 Running Prisma migrations (dev mode)..."
-	@cd transcendence_app && npx prisma migrate dev
-	@echo "✅ Migrations applied"
+	@cd $(APP_DIR) && npx prisma migrate dev
+	@echo "✅ Dev Migrations applied"
 
-## Seed the database (uses Prisma's official seeding command if configured)
-seed-dev:
+## Run Prisma Studio for dev (host). Runnable alone. 
+## Best practice if you want to run both app and studio at the same time: open a second terminal and run 'make dev-pstudio' there.
+dev-pstudio: 
+	@echo "🧰 Starting Prisma Studio (dev, host)..."
+	@echo "➡ Prisma Studio will open at: http://localhost:5555"
+	@cd $(APP_DIR) && npx prisma studio --port 5555
+
+## Seed the database (uses Prisma's official seeding command configured in package.json)
+## Called by 'make dev', also runnnable standalone if you just want to update seed data without reapplying migrations
+dev-seed:
 	@echo "🌱 Seeding database..."
-	@cd transcendence_app && npx prisma db seed
-	@echo "✅ Seed completed"
+	@cd $(APP_DIR) && npx prisma db seed
+	@echo "✅ Dev Seed completed"
 
 ## Stop dev containers (database)
 dev-down:
-	$(COMPOSE) down
+	$(COMPOSE_DEV) down
 
 ## Alias for `dev-down`
 dev-clean: dev-down
 
 # runs the full dev setup (DB + migrations + seed) in one command
-devrun: dev
-	cd transcendence_app && npm run dev
+dev-run: dev
+	@echo "▶ Starting Next.js locally (dev server)..."
+	cd $(APP_DIR) && npm run dev
 
 
 # ------------------------------
@@ -79,13 +92,31 @@ devrun: dev
 # ------------------------------
 # DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
-## Build and start production services (app + db in containers)
-prod:
-	$(COMPOSE) up -d --build db app
+## Build and start production | evaluation services (app + db in containers)
+prod-up:
+ 	@echo "🏗 Building and starting production containers..."
+	$(COMPOSE_PROD) up -d --build db app
+
+## Start Prisma Studio in production mode (optional tooling)
+prodstudio: 
+	@echo "🧰 Starting Prisma Studio (prod tools)..."
+	@$(COMPOSE_PROD) --profile tools up -d studio
+	@echo "➡ Prisma Studio: http://localhost:5555"
+
+## Seed database in production mode (container job)
+prod-seed: 
+	@echo "🌱 Seeding database (prod container job)..."
+	@$(COMPOSE_PROD) --profile tools run --rm seed
+	@echo "✅ Prod seed done"
+
+## Prod setup (app+db+studio+seed)
+prod: set-mode-prod prod-up prod-studio-up prod-seed 
+	@echo "✅ Production/evaluation environment running."
+	@echo "➡ App URL: http://localhost:3000"
 
 ## Stop production containers
 prod-down:
-	$(COMPOSE) down
+	$(COMPOSE_PROD) down
 
 ## Alias for `prod-down`
 prod-clean: prod-down 

@@ -11,7 +11,10 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 # TODO: Copy the rest of the project files into the image
-COPY . .
+COPY next.config.ts tsconfig.json next-env.d.ts postcss.config.mjs eslint.config.mjs prisma.config.ts ./
+COPY src ./src
+COPY public ./public
+COPY prisma ./prisma
 
 # Generate Prisma client inside the image (so runtime has the client)
 RUN npx prisma generate
