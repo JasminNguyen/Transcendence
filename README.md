@@ -1,5 +1,152 @@
 # Transcendence
 
+# Development & Production Environment
+
+Modern web applications typically operate in **multiple environments**, each with different priorities:
+
+| Environment | Primary Goals |
+|------------|--------------|
+| **Development** | Fast feedback, debugging, hot reloading |
+| **Production** | Stability, security, reproducibility, performance |
+
+Using a single configuration for both environments often introduces conflicts.
+
+In earlier iterations of this project, development and production concerns were mixed:
+
+- Node.js ran inside a Docker container
+- Node.js also had to be installed locally for editor tooling (VS Code)
+- Dependencies were installed both:
+  - On the host machine
+  - Inside the container
+
+This resulted in several issues:
+
+- Frequent container rebuilds during development
+- Increased disk space usage (duplicated dependencies)
+- Slower iteration cycles
+- Unnecessary complexity
+
+To address these problems, the environments were deliberately separated.
+
+## Design Principles
+
+The environment setup follows two key principles:
+
+### Development optimizes for Developer Experience (DX)
+
+During development, the focus is on:
+
+- Rapid iteration
+- Easy debugging
+- Hot reloading
+- Editor integration
+
+For this reason:
+
+✅ Node.js runs **locally on the host**  
+✅ Docker is used **only for PostgreSQL**
+
+Running Node.js locally provides full support for:
+
+- Autocomplete
+- Linting
+- Type checking
+- Prisma schema validation
+- Fast hot reload cycles
+
+A Node.js container would not provide advantages here and would instead slow down development.
+
+### Production optimizes for Stability & Reproducibility
+
+During evaluation / production, priorities shift to:
+
+- Consistent runtime behavior
+- Dependency isolation
+- Reproducibility
+- Deployment realism
+
+For this reason:
+
+✅ Node.js runs **inside a Docker container**  
+✅ Dependencies are installed during the **image build phase**
+
+This ensures:
+
+- Deterministic dependency resolution (`npm ci`)
+- Fast container startup
+- No reliance on host-installed software
+- Environment parity across machines
+
+## Dependency Management Strategy
+
+### Development Environment
+
+Dependencies are installed locally:
+
+```bash
+cd transcendence_app
+npm install
+```
+
+The files:
+
+- package.json
+- package-lock.json
+
+guarantee identical dependency versions across the team.
+
+## Production Environment
+
+Dependencies are installed during the Docker build phase, not container startup.
+
+Why this matters:
+
+- Dependencies become part of the image layer
+- Containers start immediately
+- No runtime installation overhead
+- Fully reproducible builds
+
+Installing dependencies at container runtime (npm install in command:) is considered poor practice in production systems.
+
+## Environment Overview
+
+### Development Mode
+
+✔ Node.js → Host  
+✔ PostgreSQL → Docker  
+
+Optimized for:
+
+- Development speed
+- Debugging
+- Tooling integration
+
+### Production / Evaluation Mode
+
+✔ Node.js → Docker  
+✔ PostgreSQL → Docker  
+
+Optimized for:
+
+- Stability
+- Reproducibility
+- Deployment realism
+
+## Usage
+
+All workflows are managed through the Makefile.
+This will:
+
+- Verify Node.js installation
+- Install/update dependencies
+- Start PostgreSQL container
+- Run Prisma migrations
+- Seed the database
+- Launch Prisma Studio
+
+### Start Development Server
+
+
 ## Route Groups and Layout Structure
 
 The application uses **Next.js Route Groups** to organize pages with different layout requirements. Route groups (folder names in parentheses like `(auth)`, `(app)`, `(public)`) don't affect the URL structure but allow each group to have its own `layout.tsx` file.
@@ -20,8 +167,7 @@ Each route group's `layout.tsx` is minimal, it simply wraps page content with th
 
 ## Getting Started
 
-start project:
-make
+Use the `Makefile` as the single entry point for local workflows: run `make help` to see all available targets, then use `make dev` for the local development setup (DB container + migrations + seed) or `make prod` for the production-like Docker setup. The file is structured into clear sections (development, production, and cleanup) so commands stay predictable and safe: each target does one responsibility, larger workflows are composed from smaller targets, and the default `make` target shows help instead of performing destructive actions.
 
 note about `node_modules`:
 `docker-compose.yml` mounts `/app/node_modules` as a named Docker volume (`node_modules:/app/node_modules`).
@@ -76,9 +222,8 @@ exit
   ("scripts": {
   "dev": "next dev -p 4000"
   })
-* you are free not setup the port in the environmental varibale for your own development setup:
+* you are free to setup the port in the environmental varibale for your own development setup:
   env PORT=4000 npm run dev (or create a enc.local file and define it there)
-
 
 **How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
 * Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
