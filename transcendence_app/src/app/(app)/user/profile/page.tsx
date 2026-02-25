@@ -5,7 +5,9 @@ import { getUserById } from "@/server/user/route";
 // Field Configurations - Page-specific data defining what fields to show
 // ============================================================================
 
-// Utility function to format dates in a readable way
+/**
+ * Normalize Date values into YYYY-MM-DD strings for date inputs.
+ */
 const formatDateInput = (value?: Date | string | null): string => {
   if (!value) return "";
 
@@ -63,6 +65,9 @@ const preferencesFields: FieldConfig[] = [
 // Page Component
 // ============================================================================
 
+/**
+ * Render the user profile layout with avatar panel and profile sections.
+ */
 export default async function UserProfile() {
   const user = await getUserById("1"); // Example user ID
 
@@ -82,18 +87,38 @@ export default async function UserProfile() {
           Manage your personal info, optional details, and preferences.
         </p>
       </div>
-      <ProfileSection
-        title="Account information"
-        fields={privateDataFields}
-        user={user}
-      />
+
+      <div className="mt-10 grid items-start gap-8 md:grid-cols-[280px,1fr]">
+        <div className="flex flex-col items-center space-y-6 rounded-2xl bg-blue-200 px-6 py-8 shadow-lg">
+          <h2 className="text-center text-3xl font-extrabold text-pink-300 sm:text-4xl">
+            Avatar
+          </h2>
+          <div className="flex h-32 w-32 items-center justify-center overflow-hidden rounded-full bg-slate-100 text-4xl font-semibold text-slate-500">
+            {user?.name?.[0]?.toUpperCase() ?? "U"}
+          </div>
+          <div className="text-center">
+            <p className="text-sm font-medium text-slate-700">Profile photo</p>
+            <label className="mt-3 inline-flex cursor-pointer items-center justify-center rounded-full border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50">
+              Change avatar
+              <input type="file" className="hidden" accept="image/*" />
+            </label>
+          </div>
+        </div>
+        <div className="w-full">
+          <ProfileSection
+            title="Account information"
+            fields={privateDataFields}
+            user={user}
+          />
+        </div>
+      </div>
 
       <ProfileSection
         title="Personal details"
         fields={personalInfoFields}
         user={user}
       />
-      
+
       <ProfileSection
         title="Your Preferences"
         fields={preferencesFields}
