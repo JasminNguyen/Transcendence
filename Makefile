@@ -7,6 +7,8 @@ all: help ## Default target: show help
 # ------------------------------
 # Development setup
 # ------------------------------
+# DESCRIPTION: Sets up a local development environment for node.js | next.js | prisma running locally. 
+#   Only PostgreSQL database is running in Docker.
 
 ## Prepare dev environment: DB in container + local app + migrations + seed
 dev: check-node install-deps dev-db-up migrate-dev seed-dev
@@ -75,6 +77,7 @@ devrun: dev
 # ------------------------------
 # Production setup
 # ------------------------------
+# DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
 ## Build and start production services (app + db in containers)
 prod:
