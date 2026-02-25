@@ -16,11 +16,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body>
-{/*        <Header />
-        <main className="max-w-7xl mx-auto p-6 space-y-20">
-</main>
-*/}
+      <body className="antialiased">
           {children}
       </body>
     </html>
