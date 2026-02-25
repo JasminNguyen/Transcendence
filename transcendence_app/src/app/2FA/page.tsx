@@ -1,24 +1,43 @@
-import checkUserLoggedIn from "@/lib/authCookie"; //get helper function
-import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
-import QRCode from "qrcode"; //library for generating QR codes in React
-
+import { cookies } from "next/headers"; //importing cookies helper from Next.js to read cookies in this server component
+import { redirect } from "next/navigation"; // importing redirect 
 /**
- * brief - 
+ * brief - sets up 2FA (by calling the API route that generates the code + QR Code), renders response from API route (QR Code)
  * params - none
- * @returns 
+ * returns the UI that allows the user to scan the QR Code
  */
-export  default async function enableTwoFactorAuth() {
+
+export default async function enableTwoFactorAuth() {
+
+    const cookieStore = await cookies(); //get cookie session so we can send them with the request to the API route
+    //call the API route to set up 2FA for this user (generate secret, save to db, return QR code data URL)
+    const response = await fetch("http://localhost:3000/api/2FA/setup", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Cookie: cookieStore.toString(), //include cookies in the request so that the API route can check if the user is logged in and get their info from the cookie
+      },
+    }); 
+
     
-    const user = await checkUserLoggedIn(); // get the currently logged in user, this function will also redirect to login page if not logged in
+    if (
+      !response.ok ||
+      response.redirected ||
+      !response.headers.get("content-type")?.includes("application/json")
+    ) {
+        redirect("/login"); //if session has expired, I redirect back to login
+    }
+    const data = await response.json(); //read the JSON response from the API route, which contains { qrDataUrl, otpauth }
+  
+    //call API route to verify the first 6 digit code (for setup)
+    const verifyFirstCode = await fetch("http://localhost:3000/api/2FA/verify",{
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Cookie: cookieStore.toString(), //include cookies in the request so that the API route can check if the user is logged in and get their info from the cookie
+        },
+      },
+    );
     
-    //server generates secret and QR code for the user to scan with their 2FA app (e.g. Google Authenticator)
-    
-
-
-
-
-
-
 
     //MAYBE THIS SHOULD HAPPEN AFTER THE USER ACTUALLY ENABLES 2FA, NOT WHEN THEY FIRST COME TO THE PAGE? 
     /*
@@ -32,6 +51,21 @@ export  default async function enableTwoFactorAuth() {
 
 
     return (
-        <h1 className="text-2xl font-bold text-center mt-10">Enable Two Factor Authentication</h1>
-    )
+      <div>
+        <h1 className="text-2xl font-bold text-center mt-10">
+          Enable Two Factor Authentication
+        </h1>
+        <img className="mx-auto" src={data.qrDataUrl}></img>
+        <h2 className="text-center">
+          In order to setup the 2FA follow these steps:
+        </h2>
+        <p className="text-center">
+          1) Scan the QR Code above with your phone.
+        </p>
+        <p className="text-center">
+          2) Save the secret key in your authenticator app of your choice.
+        </p>
+        <p className="text-center">3) ?? and now</p>
+      </div>
+    );
 }
