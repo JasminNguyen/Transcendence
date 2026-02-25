@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
 import { redirect } from "next/navigation"; // importing redirect to redirect the user to the login page if they are not logged in
 import { cookies } from "next/headers"; //importing cookies to read the session cookie from the request
 import sha256 from "@/lib/crypto";
+import type { User } from "@prisma/client";
 
 
 /**
@@ -9,7 +10,7 @@ import sha256 from "@/lib/crypto";
  * @param none
  * @returns the user object if the session is valid, or redirects to /login if not
  */
-export default async function checkUserLoggedIn() {
+export default async function checkUserLoggedIn(): Promise<User> {
    // remove all expired sessions whenever auth is checked.
    await prisma.session.deleteMany({
      where: { expiresAt: { lt: new Date() } },
@@ -26,7 +27,7 @@ export default async function checkUserLoggedIn() {
      include: { user: true },
    });
 
-   if (!session || session.expiresAt < new Date()) {
+   if (!session || !session.user || session.expiresAt < new Date()) {
      redirect("../login");
    }
 
