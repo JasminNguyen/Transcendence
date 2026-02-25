@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import FormInput from "@/components/ReusableComponents/InputField";
+import FormInput from "@/components/reusable-components/InputField";
 
 type UserDataFieldProps = {
   label: string;
