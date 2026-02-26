@@ -35,6 +35,7 @@ export default function UserDataField({
   const [currentValue, setCurrentValue] = useState(value ?? "");
   const [initialValue, setInitialValue] = useState(value ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setCurrentValue(value ?? "");
@@ -42,7 +43,7 @@ export default function UserDataField({
   }, [value]);
 
   const isDirty = currentValue !== initialValue;
-  const showSaveButton = !readOnly && isDirty;
+  const showSaveButton = !readOnly && isDirty && Boolean(onSave);
 
   const handleSave = async () => {
     if (isSaving) {
@@ -51,8 +52,13 @@ export default function UserDataField({
 
     setIsSaving(true);
     try {
+      setErrorMessage(null);
       await onSave?.(currentValue);
       setInitialValue(currentValue);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to save changes";
+      setErrorMessage(message);
     } finally {
       setIsSaving(false);
     }
@@ -70,7 +76,12 @@ export default function UserDataField({
             required={required}
             value={currentValue}
             onChange={
-              readOnly ? undefined : (event) => setCurrentValue(event.target.value)
+              readOnly
+                ? undefined
+                : (event) => {
+                    setCurrentValue(event.target.value);
+                    setErrorMessage(null);
+                  }
             }
             readOnly={readOnly}
           />
@@ -86,6 +97,7 @@ export default function UserDataField({
           </button>
         )}
       </div>
+      {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
     </div>
   );
 }

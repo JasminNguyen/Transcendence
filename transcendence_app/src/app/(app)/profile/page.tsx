@@ -11,10 +11,14 @@ import checkUserLoggedIn from "@/lib/authCookie";
 export default async function UserProfile() {
   const user = await checkUserLoggedIn();
 
-  // Optional: Add save handler for field updates
-  // const handleFieldSave = async (fieldName: string, value: string) => {
-  //   'use server';
-  //   // TODO: Call API to update user field
-  // };
-  return <ProfilePageView user={user} />;
+  const profileUser = {
+    username: user.username,
+    email: user.email,
+    name: user.name,
+    dateOfBirth: user.dateOfBirth?.toISOString() ?? null,
+    country: user.country ?? undefined,
+    city: user.city ?? undefined,
+  };
+
+  return <ProfilePageView user={profileUser} />;
 }
