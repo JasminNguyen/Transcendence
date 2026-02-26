@@ -27,6 +27,12 @@ const updatableFields = new Set<UpdatableField>([
   "city",
 ]);
 
+/**
+ * Updates a single profile field for the authenticated user.
+ *
+ * @param req Incoming HTTP request with JSON body `{ field, value }`.
+ * @returns JSON response with updated profile fields or an error payload.
+ */
 export async function PATCH(req: Request) {
   const token = (await cookies()).get("session")?.value;
 
