@@ -19,7 +19,6 @@ export default async function enableTwoFactorAuth() {
       },
     }); 
 
-    
     if (
       !response.ok ||
       response.redirected ||
@@ -29,18 +28,6 @@ export default async function enableTwoFactorAuth() {
     }
     const data = await response.json(); //read the JSON response from the API route, which contains { qrDataUrl, otpauth }
   
-    //call API route to verify the first 6 digit code (for setup)
-    
-    
-    const verifyFirstCode = await fetch("http://localhost:3000/api/2FA/verify",{
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Cookie: cookieStore.toString(), //include cookies in the request so that the API route can check if the user is logged in and get their info from the cookie
-        },
-      },
-    );
-    
 
     //MAYBE THIS SHOULD HAPPEN AFTER THE USER ACTUALLY ENABLES 2FA, NOT WHEN THEY FIRST COME TO THE PAGE? 
     /*

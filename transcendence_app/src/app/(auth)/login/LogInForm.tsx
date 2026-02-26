@@ -21,7 +21,6 @@ export default function LoginForm() {
     });
 
     if (res.ok) {
-      alert("Login successful!");
       saveCurrentTarget.reset();
       router.push("/userDashboard");
     } else {

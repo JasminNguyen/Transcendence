@@ -11,7 +11,6 @@ export default function TwoFactorAuthToggle() {
       setEnabled(e.target.checked);
       if(e.target.checked == true) //if we enable, then redirect to 2FA page
       {
-        alert("You will now be redirected to the 2FA setup page.");
         router.push("/2FA");
       }
       else //if we disable, then we can just update the state and show an alert
