@@ -22,14 +22,21 @@ export const formatDateInput = (value?: Date | string | null): string => {
 };
 
 
-// Required private data fields from registration
+/** 
+ * Required private data fields from registration
+ * 
+ */
 export const privateDataFields: FieldConfig[] = [
   { label: "Username", name: "username", required: true },
   { label: "Email", name: "email", type: "email", required: true },
   { label: "Name", name: "name", required: true },
 ];
 
-// Optional personal information and privacy settings
+/**
+ * Optional personal information 
+ * 
+ * TODO: think about privacy settings
+ */
 export const personalInfoFields: FieldConfig[] = [
   {
     label: "Date of birth",
@@ -50,16 +57,23 @@ export const personalInfoFields: FieldConfig[] = [
   },
 ];
 
-// User preference fields (future: save to database)
+/**
+ * User preference fields
+ * 
+ * TODO: 
+ * (1) implement saving preferences to database and loading them on profile view
+ * (2) think about privacy settings
+ * 
+ */
 export const preferencesFields: FieldConfig[] = [
-  { 
-    label: "Dietary preference", 
-    name: "dietaryPreference", 
-    placeholder: "e.g. Vegetarian" 
+  {
+    label: "Dietary preference",
+    name: "dietaryPreference",
+    placeholder: "e.g. Vegetarian"
   },
-  { 
-    label: "Preferred servings", 
-    name: "preferredServings", 
-    placeholder: "e.g. 2" 
+  {
+    label: "Preferred servings",
+    name: "preferredServings",
+    placeholder: "e.g. 2"
   },
 ];
