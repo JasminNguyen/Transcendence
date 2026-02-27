@@ -91,7 +91,6 @@ export default function ProfilePageView({ user }: Props) {
         </div>
 
         {/* AVATAR + ACCOUNT */}
-        {/* <div className="mt-2 grid gap-8 md:grid-cols-[380px_1fr]"> */}
         <div className="mt-2 grid gap-8 md:grid-cols-[380px_1fr]">
           <div className="flex h-full flex-col items-center space-y-8 rounded-2xl bg-blue-200 px-4 py-10 shadow-lg sm:px-6 md:px-10">
             <h2 className="text-center font-extrabold text-4xl text-pink-300 sm:text-5xl">

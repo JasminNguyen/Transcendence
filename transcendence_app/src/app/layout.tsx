@@ -1,6 +1,4 @@
 import "./globals.css"
-//import { Header } from "../components/LayoutComponents/Header"
-//import { Footer } from "../components/LayoutComponents/Footer"
 import type { Metadata } from "next";
 import React from "react";
 
@@ -17,7 +15,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased">
-          {children}
+        {children}
       </body>
     </html>
   );
