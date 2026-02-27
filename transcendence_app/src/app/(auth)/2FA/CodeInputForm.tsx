@@ -1,7 +1,10 @@
 "use client";
 import { useRouter } from "next/navigation";
+import displayRecoveryCodes from "./RecoveryCodes";  
 
 export default function CodeInputForm() {
+  const router = useRouter();
+
   async function verifyCodeInput(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     // Get all input fields
@@ -18,7 +21,13 @@ export default function CodeInputForm() {
     });
     if (res.ok) {
       alert("2FA setup successful!");
-      
+      //check if login or setup
+      const data = await res.json();
+      if (data.recoveryCodes) //if recovery codes were returned, then this was a setup and we display the recovery codes
+      {
+        //alert("recovery codes generated!");
+        displayRecoveryCodes(data.recoveryCodes);
+      }
     } else {
       alert("Invalid code. Please try again.");
     }
