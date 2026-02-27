@@ -21,7 +21,11 @@ import type { Recipe, Prisma } from "@prisma/client";
  */
 export async function createRawRecipe(data: Prisma.RawInputCreateInput) {
 	const newRawInput = await prisma.rawInput.create({
-		data,
+		data: {
+      sourceType: data.sourceType,
+      rawText: data.rawText,
+      createdById: data.createdById,
+    }
 	});
 	return newRawInput;
 }
