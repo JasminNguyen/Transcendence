@@ -1,8 +1,16 @@
 "use client"
 import { useRouter } from "next/navigation";
+type RecoveryCodesProps = { // props type for RecoveryCodes component
+      recoveryCodes: string[];
+    };
 
-export default function displayRecoveryCodes(recoveryCodes: string[]) {
-
+/**
+ * brief -  displays the recovery codes generated during 2FA setup, these codes are passed as props from the CodeInputForm after successful verification of the 6-digit code during setup
+ * @param param0 - an object containing the recovery codes as a string array
+ * @returns - a React component that renders the recovery codes in a styled list
+ */
+export default function diplayRecoveryCodes({ recoveryCodes }: RecoveryCodesProps) {
+    const router = useRouter();
     return (
         <div>
             <h1 className="text-2xl font-bold text-center mt-10">Your Recovery Codes</h1>
