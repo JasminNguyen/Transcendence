@@ -40,15 +40,29 @@ export async function POST(req: Request) {
     
     // 4. Try to find the user in the database
     try {
-    const user = await validateCredentials(username_email, password);
-    if (!user) {
+      const user = await validateCredentials(username_email, password);
+      if (!user) {
         return NextResponse.json(
           { error: "Invalid username or password" },
           { status: 401 },
         );
-    }
-    //5. if credentials are correct, create session token for user and return success response
-    return await createSession(user);
+      }
+
+      if (user instanceof NextResponse) {
+        //if validateCredentials returned an error response, we return that response
+        return user;
+      }
+      //5. if credentials are correct and 2FA ISN'T enabled, create session token for user and return success response
+      if (!user.twoFactorEnabled) {
+        return await createSession(user);
+      }
+     
+      //6. if credentials are correct and 2FA IS enabled, we return a response indicating that 2FA verification is required, and the frontend will then show the 2FA code input form
+      return NextResponse.json(
+        { error: "2FA verification required", twoFactorEnabled: true },
+        { status: 200 },
+      );
+      
 
     } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {

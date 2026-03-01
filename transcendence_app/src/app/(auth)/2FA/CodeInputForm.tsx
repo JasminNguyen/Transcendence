@@ -59,10 +59,6 @@ export default function CodeInputForm() {
     if (digit.length === 1) focusNext(input);
   }
 
-  function goBackToDashboard() {
-    router.push("/userDashboard");
-  }
-
   if(recoveryCodes) {
     return (<RecoveryCodes recoveryCodes={recoveryCodes} />);
   }
@@ -171,11 +167,6 @@ export default function CodeInputForm() {
           Verify
         </button>
       </form>
-      <button
-        className="fixed top-4 left-4 rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-700 shadow-sm hover:bg-slate-50"
-        onClick={goBackToDashboard}>
-        Go back to Dashboard
-      </button>
     </div>
   );
 }

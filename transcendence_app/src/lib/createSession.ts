@@ -39,5 +39,5 @@ response.cookies.set("session", sessionToken, {
   path: "/",
   expires: expiresAt,
 });
-    return response;
+    return response; //return the response with the cookie set
 }

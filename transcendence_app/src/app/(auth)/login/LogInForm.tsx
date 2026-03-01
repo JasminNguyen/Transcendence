@@ -22,7 +22,16 @@ export default function LoginForm() {
 
     if (res.ok) {
       saveCurrentTarget.reset();
-      router.push("/userDashboard");
+      const data = await res.json(); // get the response data to check if 2FA is enabled
+      if(data.twoFactorEnabled) { // if 2FA is enabled, we alert the user and redirect to the 2FA code input form
+        alert("2FA is enabled on your account. Please enter the 6-digit code from your authenticator app to complete login.");
+        // router.push("/2FA/CodeInputForm");
+      }
+      else
+      {
+        router.push("/userDashboard");
+      }
+      
     } else {
       alert("Error logging in: " + (await res.json()).error);
     }
