@@ -1,10 +1,6 @@
 import ProfilePageView from "./ProfilePageView";
 import checkUserLoggedIn from "@/lib/authCookie";
 
-// ============================================================================
-// Page Component
-// ============================================================================
-
 /**
  * Render the user profile layout with avatar panel and profile sections.
  */

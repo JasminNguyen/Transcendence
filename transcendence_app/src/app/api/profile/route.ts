@@ -17,6 +17,8 @@ type UpdateProfileBody = {
   value?: unknown;
 };
 
+// Explicit allow-list of profile fields that can be updated through this route.
+// Keeping this centralized prevents accidental updates to sensitive columns.
 const updatableFields = new Set<UpdatableField>([
   "username",
   "email",
@@ -27,12 +29,32 @@ const updatableFields = new Set<UpdatableField>([
 ]);
 
 /**
- * Updates a single profile field for the authenticated user.
+ * PATCH /api/profile
+ *
+ * Updates exactly one profile field for the authenticated user.
+ *
+ * Request contract:
+ * - JSON body: `{ field, value }`
+ * - `field` must be one of the values in `UpdatableField`
+ * - `value` is validated and normalized based on the selected `field`
+ *
+ * Validation strategy:
+ * - Parse request JSON with guarded helpers that surface user-friendly errors.
+ * - Parse/normalize by field type (required string, nullable string, nullable date).
+ * - Reject malformed inputs early with `400` before reaching the database.
+ *
+ * Error mapping:
+ * - `401` when no authenticated user is present
+ * - `400` for invalid payloads or validation failures
+ * - `409` for unique constraint conflicts (`username`/`email`)
+ * - `500` for unexpected failures
  *
  * @param req Incoming HTTP request with JSON body `{ field, value }`.
  * @returns JSON response with updated profile fields or an error payload.
  */
 export async function PATCH(req: Request) {
+  // Read currently authenticated user from server-side auth context.
+  // Route access is restricted to signed-in users.
   const user = await getAuthenticatedUser();
 
   if (!user) {
@@ -41,6 +63,8 @@ export async function PATCH(req: Request) {
 
   let body: UpdateProfileBody;
   try {
+    // Strict JSON parsing through shared validation utilities so malformed
+    // bodies are handled consistently across API endpoints.
     body = await parseJsonOrThrow<UpdateProfileBody>(req);
   } catch (error) {
     if (error instanceof RequestValidationError) {
@@ -56,6 +80,8 @@ export async function PATCH(req: Request) {
   const field = body.field as UpdatableField;
 
   try {
+    // Build a partial Prisma update payload containing only the selected field.
+    // This guarantees one-field updates and avoids unintended side effects.
     const data: {
       username?: string;
       email?: string;
@@ -95,6 +121,7 @@ export async function PATCH(req: Request) {
       data.city = parseNullableString(body.value, "Value must be a string");
     }
 
+    // Persist update and return only profile-relevant fields to the client.
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data,
@@ -110,6 +137,7 @@ export async function PATCH(req: Request) {
 
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error: unknown) {
+    // Prisma P2002: unique constraint violation (likely username/email).
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json(
         { error: "Username or email already in use" },
@@ -117,14 +145,17 @@ export async function PATCH(req: Request) {
       );
     }
 
+    // Known request validation failures from helper parsers.
     if (error instanceof RequestValidationError) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    // Generic runtime errors surfaced as client-readable 400 responses.
     if (error instanceof Error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
 
+    // Fallback for non-Error throwables.
     return NextResponse.json({ error: "Could not update profile" }, { status: 500 });
   }
 }
