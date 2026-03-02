@@ -1,44 +1,17 @@
 "use client";
+import { Field } from "../../../components/reusable-components/Field"
+import { useRouter } from "next/navigation";
 
-type FieldProps = {
-  label: string;
-  id: string;
-  type?: string;
-  placeholder?: string;
-  required?: boolean;
-};
 
-function Field({
-  label,
-  id,
-  type = "text",
-  placeholder,
-  required = false,
-}: FieldProps) {
-  return (
-    <div className="space-y-2">
-      <label htmlFor={id} className="text-sm font-medium text-slate-700">
-        {label}
-      </label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        placeholder={placeholder}
-        required={required}
-        className="w-full rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-slate-200"
-      />
-    </div>
-  );
-}
-
-export function SignUpForm() {
-  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+export default function SignUpForm() {
+   const router = useRouter();
+  
+   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const formData = new FormData(e.currentTarget);
+   const formData = new FormData(e.currentTarget);
    const form = e.currentTarget;
-    const res = await fetch("/api/users", {
+   const res = await fetch("/api/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -52,6 +25,7 @@ export function SignUpForm() {
     if (res.ok) {
       alert("Form submitted! Check table in database.");
       form.reset();
+      router.push("/");
     } else {
       alert("Error submitting form: " + (await res.json()).error);
     }
@@ -97,6 +71,4 @@ export function SignUpForm() {
     </button>
   </form>
 );
-
-	  
 }

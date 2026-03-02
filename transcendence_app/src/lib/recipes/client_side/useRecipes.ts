@@ -18,6 +18,7 @@ export type WhereCondition =
  * optionsKey help us to trigger the fetch only if the options are changing.
  * this avoid continuous loading.
 */
+
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;

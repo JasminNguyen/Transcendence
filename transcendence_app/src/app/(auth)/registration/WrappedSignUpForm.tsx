@@ -1,4 +1,4 @@
-import { SignUpForm } from "./SignUpForm";
+import  SignUpForm  from "./SignUpForm";
 import Link from "next/link";
 
 export function WrappedSignUpForm()
@@ -14,7 +14,7 @@ export function WrappedSignUpForm()
           </p>
           <SignUpForm />
           <p className="mt-2 text-center text-base text-slate-600">
-            Already have an account? Log in <Link href="/login" className="font-medium underline"> here </Link>
+            Already have an account? Log in <Link href="../login" className="font-medium underline"> here </Link>
           </p>
         </section>
       </div>);
