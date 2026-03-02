@@ -82,9 +82,13 @@ export async function POST(req: Request) {
         where: {
           userId: user.id,
           tempSessionFor2FA: true, //only update the session that is currently requiring 2FA verification
+          expiresAt: {
+            gt: new Date(), //only update if session is still valid (not expired)
+          },
         },
         data: {
           tempSessionFor2FA: false,
+          expiresAt: new Date(Date.now() +  10 * 60 * 1000), //extend session expiration by 10 minutes after successful 2FA verification
         },
       });
     }
