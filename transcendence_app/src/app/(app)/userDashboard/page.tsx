@@ -17,7 +17,7 @@ export default async function UserDashboard() {
       <LogoutButton />
       <br></br>
       <br></br>
-      <TwoFactorAuthToggle />
+      <TwoFactorAuthToggle twoFactorEnabled={user.twoFactorEnabled} />
     </div>
   );
 }

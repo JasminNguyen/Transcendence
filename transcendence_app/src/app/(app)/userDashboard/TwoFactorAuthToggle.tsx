@@ -2,8 +2,8 @@
 import { use, useState } from "react";
 import { useRouter } from "next/navigation";//react hook that lets me change pages
 
-export default function TwoFactorAuthToggle() {
-    const [enabled, setEnabled] = useState(false); // default is disabled
+export default function TwoFactorAuthToggle({twoFactorEnabled}: {twoFactorEnabled: boolean}) {
+    const [enabled, setEnabled] = useState(twoFactorEnabled); // default is disabled
     const router = useRouter();
 
      const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -15,8 +15,27 @@ export default function TwoFactorAuthToggle() {
       }
       else //if we disable, then we can just update the state and show an alert
       {
-        //update the user in the database to set twoFactorEnabled to false  - TO DO!!!
-        alert("Two Factor Authentication has been disabled.");
+        async function handleDisable2FA() {
+          try{
+            const res = await fetch("/api/2FA/disable", {
+              method: "POST",
+            });
+            if (!res.ok) {
+              alert("Failed to disable Two Factor Authentication. Please try again.");
+              setEnabled(true);
+              return;
+            }
+          }
+          catch(error)
+          {
+            console.error("Error disabling 2FA:", error);
+            alert("An error occurred while disabling Two Factor Authentication. Please try again.");
+            setEnabled(true);
+            return;
+          }
+          alert("Two Factor Authentication has been disabled.");
+        }
+        handleDisable2FA();
       }
       
      };
@@ -46,7 +65,7 @@ export default function TwoFactorAuthToggle() {
             Enable Two Factor Authentication
           </p>
           <p className="text-sm font-normal text-slate-600">
-            Which 2fa app do we use?{" "}
+            Use any 2FA app that supports TOTP protocol.
           </p>
         </div>
       </label>
