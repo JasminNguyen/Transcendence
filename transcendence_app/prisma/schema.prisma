@@ -34,7 +34,7 @@ model Session {
   tokenHash String   @unique
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  twoFactorVerificationRequired Boolean  @default(false)
+  tempSessionFor2FA Boolean  @default(false)
   expiresAt DateTime
   createdAt DateTime @default(now())
 }

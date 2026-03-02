@@ -77,6 +77,16 @@ export async function POST(req: Request) {
       if (!result.valid) {
         return NextResponse.json({ error: "Invalid code" }, { status: 400 });
       }
+      //if code valid, set the twoFactorVerificationRequired field to false for this user's session in the database, this will indicate that the user has completed the 2FA verification step and can now access protected routes, this field will be checked in the auth middleware for protected routes
+      await prisma.session.updateMany({
+        where: {
+          userId: user.id,
+          tempSessionFor2FA: true, //only update the session that is currently requiring 2FA verification
+        },
+        data: {
+          tempSessionFor2FA: false,
+        },
+      });
     }
 
     return NextResponse.json({ success: true, recoveryCodes: recoveryCodes || null }); //return recovery codes if they were generated, otherwise return null
