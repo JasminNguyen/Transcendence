@@ -7,13 +7,8 @@ type ArrowButtonProps = {
 
 /*create an arrow to navigave,
  * you have to send the function that it trigger with onclick
-<<<<<<<< HEAD:transcendence_app/src/components/reusableComponents/Arrow.tsx
- * exemple in landingPageSections/RecipesSection.tsx
-========
  * exemple in landing-page-sections/RecipesSection.tsx
->>>>>>>> origin/main:transcendence_app/src/components/reusable-components/Arrow.tsx
 */
-
 export function ArrowButton({
   direction,
   size = 24,

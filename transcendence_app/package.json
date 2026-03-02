@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev",
     "start": "next start",
+    "prisma.seed": "prisma db seed",
     "test": "jest",
     "test:watch": "jest --watch"
   },

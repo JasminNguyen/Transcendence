@@ -34,7 +34,7 @@ purge-system: ## Aggressive Docker cleanup: prune unused images, volumes, networ
 re: fclean all ## Factory reset and start
 
 test: ## run the suit of test 
-	docker exec -it  node_container sh -c "npm run test"
+	docker exec -i  node_container sh -c "npm run test"
 
 
 help: ## Show this help

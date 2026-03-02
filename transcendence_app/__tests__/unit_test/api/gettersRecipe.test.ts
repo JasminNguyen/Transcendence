@@ -1,4 +1,5 @@
 import { getRecipesWithCondition } from "../../../src/lib/recipes/server_side/gettersRecipe";
+import { prisma } from '@/lib/prisma';
 
 describe("test getRecipesWithCondition",() => {
 
