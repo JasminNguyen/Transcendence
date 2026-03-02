@@ -1,9 +1,9 @@
 
 import type { Recipe } from "@prisma/client";
 import { fetchRecipes } from "./helpers";
-import { WhereCondition } from "./useRecipes";
+import type { WhereCondition } from "./useRecipes";
 /*
-  get data on client side. without the constrain from hook.
+  get data on client side. without the constraint from hook.
  *exp : getRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
 */
 export async function getRecipes<K extends keyof Recipe>(options?: {
