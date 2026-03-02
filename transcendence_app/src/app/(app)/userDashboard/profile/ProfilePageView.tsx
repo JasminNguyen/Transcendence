@@ -65,7 +65,9 @@ export default function ProfilePageView({ user }: Props) {
         if (body.error) {
           errorMessage = body.error;
         }
-      } catch { }
+      } catch (parseError) {
+        console.error("Failed to parse profile update error response as JSON", parseError);
+      }
 
       throw new Error(errorMessage);
     }
