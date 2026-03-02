@@ -12,7 +12,7 @@ function removeFractions(text: string): string {
 }
 
 export function preprocessRawRecipe(raw: string): string {
-  const text = raw
+  const text = removeFractions(raw)
     .replace(/\r\n?/g, "\n")        // Windows/Mac newlines -> \n
     .replace(/\u00A0/g, "");        // NBSP -> (or use " " if you prefer)
 

@@ -27,6 +27,8 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
       NODE_ENV: development
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_DRAFT_MODEL: ${OPENAI_DRAFT_MODEL:-gpt-5}
     ports:
     - "3000:3000"
     - "5555:5555"

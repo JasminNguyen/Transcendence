@@ -1,37 +1,66 @@
 "use client";
 import { InputArea } from "../../../components/reusable-components/InputArea"
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 
 export default function InputForm() {
    const router = useRouter();
+   const [isSubmitting, setIsSubmitting] = useState(false);
 
    async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
 	e.preventDefault();
 
+	if (isSubmitting) {
+	  return;
+	}
+
+	setIsSubmitting(true);
    const formData = new FormData(e.currentTarget);
    const form = e.currentTarget;
-   const res = await fetch("/api/users", {
+   const rawText = formData.get("rawText");
+   const res = await fetch("/api/drafts", {
 	  method: "POST",
 	  headers: { "Content-Type": "application/json" },
 	  body: JSON.stringify({
-		name: formData.get("name"),
-		email: formData.get("email"),
-		username: formData.get("username"),
-		password: formData.get("password"),
+		rawText,
+		sourceType: "PASTE",
 	  }),
 	});
 
 	if (res.ok) {
-	  alert("Form submitted! Check table in database.");
+	  const data = await res.json();
+	  const draftId = data?.draft?.id;
 	  form.reset();
-	  router.push("/");
+	  if (draftId) {
+		router.push(`/recipeInput/drafts/${draftId}`);
+	  } else {
+		alert("Draft created, but no draft id returned.");
+	  }
 	} else {
 	  alert("Error submitting form: " + (await res.json()).error);
 	}
+
+	setIsSubmitting(false);
   }
 
   return (
+  <>
+  {isSubmitting && (
+	<div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
+	  <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
+		<p className="text-lg font-semibold text-slate-900">
+		  Processing your recipe...
+		</p>
+		<p className="mt-2 text-sm text-slate-600">
+		  This can take up to a minute. You can keep this tab open.
+		</p>
+		<div className="mt-5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+		  <div className="h-full w-1/2 animate-pulse rounded-full bg-blue-400" />
+		</div>
+	  </div>
+	</div>
+  )}
   <form onSubmit={handleSubmit} className="mt-8 space-y-5">
 	<InputArea
 	  label="Raw Recipe Input"
@@ -45,10 +74,12 @@ export default function InputForm() {
 
 	<button
 	  type="submit"
-	  className="w-full rounded-xl bg-blue-200 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+	  disabled={isSubmitting}
+	  className="w-full rounded-xl bg-blue-200 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-70"
 	>
-	  Generate Draft Recipe
+	  {isSubmitting ? "Generating..." : "Generate Draft Recipe"}
 	</button>
   </form>
+  </>
 );
 }
