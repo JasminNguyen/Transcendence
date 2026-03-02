@@ -38,7 +38,6 @@ export function buildWhere(searchParams: URLSearchParams) {
 
       const condition = buildCondition(field, val, operator);
 
-      // merge operators if field already exists
       if (where[field]) {
         Object.assign(where[field], condition[field]);
       } else {

@@ -2,7 +2,7 @@ import request from "supertest";
 
 /* this test show how the api function work. 
  * use console.log(recipe) to see the result from the server
- */
+*/
 describe("GET api/recipes", () => {
 
 	const baseURL = "http://localhost:3000";
@@ -58,10 +58,25 @@ describe("GET api/recipes", () => {
 
 	test ("with invalid field select", async () => {
 		const res = await request(baseURL).get("/api/recipes?fields=ad,name");
-		expect(res.status).toBe(500); 
+		expect(res.status).toBe(400); 
 		const recipe = res.body[0];
 		expect(recipe).toBe(undefined);
 	});
+
+  test ("with invalid where", async () => {
+    const res = await request(baseURL).get("/api/recipes?where_wrong_contains=ed");
+    expect(res.status).toBe(400);
+    const recipe = res.body[0];
+    expect(recipe).toBe(undefined);
+});
+  test ("with invalid comparand", async () => {
+    const res = await request(baseURL).get("/api/recipes?where_author_wrong=ed");
+    expect(res.status).toBe(400);
+    const recipe = res.body[0];
+    expect(recipe).toBe(undefined);
+});
+
+    
 	
 });
 	

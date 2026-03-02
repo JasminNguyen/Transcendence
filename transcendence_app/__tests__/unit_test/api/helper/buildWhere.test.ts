@@ -6,7 +6,6 @@ describe("basic test buildWhere", () => {
 	test("one condition", () => {
 		const param = new URLSearchParams("where_id=1");
 		const result = buildWhere(param);
-
 		expect(result).toEqual({ id: { equals: 1 } });
 	});
 
@@ -24,11 +23,11 @@ describe("basic test buildWhere", () => {
 		expect(result).toEqual({ id: { gt: 1, lte: 3 }});
 	});
 	
-	test("condition on 2 differente field", () => {
-                const param = new URLSearchParams("where_name_gt=1&where_id_lte=3");
+	test("condition on 2 different field", () => {
+                const param = new URLSearchParams("where_name_contains=bob&where_id_lte=3");
 		const result = buildWhere(param);
 
-		expect(result).toEqual({ name: { gt: 1}, id: { lte: 3}});
+		expect(result).toEqual({ name: { contains: "bob"}, id: { lte: 3}});
 	});
 
 	test("string value", () => {
@@ -46,11 +45,6 @@ describe("basic test buildWhere", () => {
 		const result = buildWhere(param);
 
 		expect(result).toEqual(undefined);
-	});
-
-	test("unsupported operator throws", () => {
-  		const param = new URLSearchParams("where_id_unknown=1");
-  		expect(() => buildWhere(param)).toThrow("Unsupported operator");
 	});
 
 });

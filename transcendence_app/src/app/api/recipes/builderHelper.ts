@@ -19,11 +19,6 @@ export function buildCondition(
     equals: "equals",
   };
   const prismaOp = operator ? prismaOperators[operator] : "equals";
-
-  if (!prismaOp) {
-    throw new Error(`Unsupported operator: ${operator}`);
-  }
-
   const fieldValue = existingField?.[field] ?? {};
   return { [field]: { ...fieldValue, [prismaOp]: value } };
 }

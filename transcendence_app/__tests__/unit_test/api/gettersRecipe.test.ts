@@ -9,13 +9,13 @@ describe("test getRecipesWithCondition",() => {
 		expect(Object.keys(recipes[0]).length).toBe(10);
 	});
 
-	test("select conditions", async () => {
+	test("single field select", async () => {
 		const recipes = await getRecipesWithCondition({fields: ["id"] , where: {}});
 		expect(recipes.length).toBeGreaterThan(0);
 		expect(Object.keys(recipes[0]).length).toBe(1);
 	});
 
-	test("select conditions", async () => {
+	test("multi field select", async () => {
 		const recipes = await getRecipesWithCondition({fields: ["id", "name"] , where: {}});
 		expect(recipes.length).toBeGreaterThan(0);
 		expect(Object.keys(recipes[0]).length).toBe(2);
