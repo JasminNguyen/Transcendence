@@ -5,7 +5,6 @@ import verifyTotp from "@/lib/2FA/verify"
 import {prisma} from "@/lib/prisma"; //prisma client to talk to db
 import crypto from "crypto"; //for random byte generation and hashing
 import bcrypt from "bcryptjs";
-import TwoFactorAuthToggle from "@/app/(app)/userDashboard/TwoFactorAuthToggle";
 
 /**
  * brief - verifies the 6-digit code entered by the user against the secret stored in the database (for login) or the temp secret stored in the database (for setup)

@@ -32,10 +32,16 @@ export default function CodeInputForm() {
       const data = await res.json();
       if (data.recoveryCodes) //if recovery codes were returned, then this was a setup and we display the recovery codes
       {
-        //alert("recovery codes generated!");
+        alert("recovery codes were generated!");
         setRecoveryCodes(data.recoveryCodes);
       }
-    } else {
+      else//if no recovery codes were returned, then this was a login and we redirect to the dashboard
+      {
+        router.push("/userDashboard"); 
+      }
+      
+    }
+    else {
       alert("Invalid code. Please try again.");
     }
  }

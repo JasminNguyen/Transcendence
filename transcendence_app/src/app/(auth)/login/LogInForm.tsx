@@ -1,12 +1,13 @@
 "use client"
 import { useRouter } from "next/navigation";
 import { Field } from "../../../components/reusable-components/Field";
-
+import { useState } from "react";
+import CodeInputForm from "../2FA/CodeInputForm";
 
 export default function LoginForm() {
 
   const router = useRouter();
-
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false); //state to track if 2FA is enabled for the user after login\
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const formData = new FormData(e.currentTarget);
@@ -25,10 +26,11 @@ export default function LoginForm() {
       const data = await res.json(); // get the response data to check if 2FA is enabled
       if(data.twoFactorEnabled) { // if 2FA is enabled, we alert the user and redirect to the 2FA code input form
         alert("2FA is enabled on your account. Please enter the 6-digit code from your authenticator app to complete login.");
-        // router.push("/2FA/CodeInputForm");
+        setTwoFactorEnabled(true);
       }
       else
       {
+        alert("Login successful!");
         router.push("/userDashboard");
       }
       
@@ -36,7 +38,14 @@ export default function LoginForm() {
       alert("Error logging in: " + (await res.json()).error);
     }
   }
-
+  
+  if (twoFactorEnabled) {
+  return (
+    <div className="mt-10 flex justify-center">
+      <CodeInputForm />
+    </div>
+  );
+}
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
       <Field
@@ -60,7 +69,9 @@ export default function LoginForm() {
       >
         Login
       </button>
-    </form>
+    </form>    
   );
+
+  
 }
 

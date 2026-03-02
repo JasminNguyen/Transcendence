@@ -8,27 +8,30 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
  * @param user 
  * @returns a JSON response indicating success of the sign-in attempt, and sets a session cookie in the response
  */
-export default async function createSession(user: any) {
+export default async function createSession(user: any, twoFactorVerificationRequired:boolean) {
 // create session token (to make the user stay logged in across requests), token will be used by the browser in future request to identify the user
 const sessionToken = crypto.randomBytes(32).toString("hex"); // creates a random string/pw
 const tokenHash = sha256(sessionToken); //this random pw will be stored in the db as a hash
 
 // Set expiry (7 days here)
 //const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-const expiresAt = new Date(Date.now() + 2 * 60 * 1000); // for testing, set expiry to 3 minutes
-
+let expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+if(twoFactorVerificationRequired == true) {
+  expiresAt = new Date(Date.now() + 2 * 60 * 1000); // if 2FA verification is required, we make the session expire in 2 minutes since the user has a short amount of time to enter their 2FA code before they have to log in again
+}
 // Store the session in the db (the session is connected to the user)
 await prisma.session.create({
   data: {
     tokenHash,
     userId: user.id,
     expiresAt,
+    twoFactorVerificationRequired,
   },
 });
 
 // 6. If everything is valid, return a success response and set the session cookie
 const response = NextResponse.json(
-  { message: "Sign in successful" },
+  { message: "Sign in successful", twoFactorEnabled: twoFactorVerificationRequired },
   { status: 200 },
 );
 
