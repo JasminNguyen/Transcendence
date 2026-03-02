@@ -5,6 +5,7 @@ import verifyTotp from "@/lib/2FA/verify"
 import {prisma} from "@/lib/prisma"; //prisma client to talk to db
 import crypto from "crypto"; //for random byte generation and hashing
 import bcrypt from "bcryptjs";
+import createSession from "@/lib/createSession";
 
 /**
  * brief - verifies the 6-digit code entered by the user against the secret stored in the database (for login) or the temp secret stored in the database (for setup)
@@ -63,6 +64,8 @@ export async function POST(req: Request) {
         },
       });
       recoveryCodes = recoveryCodesGenerated; //return these to the user so they can save them, we won't store them in plain text in the database, only their hashes
+
+      return NextResponse.json({success: true, recoveryCodes: recoveryCodes || null,}); //return recovery codes if they were generated, otherwise return null
     } 
     else //if this is LOGIN process: verify against permanent secret
     {
@@ -82,17 +85,12 @@ export async function POST(req: Request) {
         where: {
           userId: user.id,
           tempSessionFor2FA: true, //only update the session that is currently requiring 2FA verification
-          expiresAt: {
-            gt: new Date(), //only update if session is still valid (not expired)
-          },
         },
         data: {
           tempSessionFor2FA: false,
-          expiresAt: new Date(Date.now() +  10 * 60 * 1000), //extend session expiration by 10 minutes after successful 2FA verification
         },
       });
+      return await createSession(user, false); //create a new session for the user now that they have completed the 2FA verification step, this session will not have the tempSessionFor2FA flag set, so it will be a normal session that allows access to protected routes
     }
-
-    return NextResponse.json({ success: true, recoveryCodes: recoveryCodes || null }); //return recovery codes if they were generated, otherwise return null
 
 }
