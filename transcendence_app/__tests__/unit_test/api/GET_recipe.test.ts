@@ -44,7 +44,7 @@ describe("GET api/recipes", () => {
 		expect(res.status).toBe(200);
 		const recipes = res.body;
 		expect(recipes.length).toBe(1);
-		expect(Object.keys(recipes).length).toBe(1);
+		expect(Object.keys(recipes[0]).length).toBe(1);
 		expect(recipes[0].id).toBe(1);
 	});
 
