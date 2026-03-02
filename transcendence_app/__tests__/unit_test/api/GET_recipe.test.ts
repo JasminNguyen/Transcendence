@@ -4,7 +4,6 @@ import request from "supertest";
 /* this test show how the api function work. 
  * use console.log(recipe) to see the result from the server
  */
-
 describe("GET api/recipes", () => {
 
 	const baseURL = "http://localhost:3000";
@@ -60,8 +59,7 @@ describe("GET api/recipes", () => {
 
 	test ("with invalid field select", async () => {
 		const res = await request(baseURL).get("/api/recipes?fields=ad,name");
-		
-		expect(res.status).toBe(500); // !
+		expect(res.status).toBe(500); 
 		const recipe = res.body[0];
 		expect(recipe).toBe(undefined);
 	});

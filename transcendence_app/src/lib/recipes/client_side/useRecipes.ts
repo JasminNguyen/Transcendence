@@ -8,17 +8,13 @@ export type WhereCondition =
   | string 
   | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };
 
-/*Goal: get information from client side component 
- *argument: not mandatory 
+/*
+ * goal : return data and status
  *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
- * 
  * return : Partial<Recipes[]> -> filtred data
  * loading : return -> true if in progress
  * error : return -> null if nothing wrong <Error> object otherwise
- * optionsKey help us to trigger the fetch only if the options are changing.
- * this avoid continuous loading.
 */
-
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;

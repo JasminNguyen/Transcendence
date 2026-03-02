@@ -3,7 +3,6 @@ import { buildWhere } from "../../../../src/app/api/recipes/builders";
 
 describe("basic test buildWhere", () => {
 	
-	//we force the buildWhere to return an object.
 	test("one condition", () => {
 		const param = new URLSearchParams("where_id=1");
 		const result = buildWhere(param);
