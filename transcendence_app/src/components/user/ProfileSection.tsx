@@ -8,14 +8,14 @@ export type FieldConfig = {
   required?: boolean;
   readOnly?: boolean;
   placeholder?: string;
-  formatter?: (value: any) => string; // Custom formatting (e.g., dates)
+  formatter?: (value: unknown) => string; // Custom formatting (e.g., dates)
 };
 
 // Props for the reusable ProfileSection component
 export type ProfileSectionProps = {
   title: string;
   fields: FieldConfig[];
-  user?: Record<string, any> | null;
+  user?: Record<string, unknown> | null;
   onFieldSave?: (fieldName: string, value: string) => Promise<void>;
 };
 
