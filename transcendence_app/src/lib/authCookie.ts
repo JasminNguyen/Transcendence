@@ -4,32 +4,75 @@ import { cookies } from "next/headers"; //importing cookies to read the session 
 import sha256 from "@/lib/crypto";
 import type { User } from "@prisma/client";
 
+/**
+ * Reads the `session` cookie and returns a SHA-256 hash of its value.
+ *
+ * The database stores token hashes (not raw tokens), so callers should use this
+ * hash to look up sessions.
+ *
+ * @returns The hashed session token, or `null` when no session cookie exists.
+ */
+export async function getSessionTokenHashFromCookie(): Promise<string | null> {
+  const token = (await cookies()).get("session")?.value;
+
+  if (!token) {
+    return null;
+  }
+
+  return sha256(token);
+}
 
 /**
- * brief - checks if the user is logged in by verifying the session cookie and returns the user object if valid, otherwise redirects to the login page
- * @param none
- * @returns the user object if the session is valid, or redirects to /login if not
+ * Resolves the authenticated user from the current request's session cookie.
+ *
+ * This function does NOT redirect. It is appropriate for API route handlers
+ * that must return `401 Unauthorized` JSON responses.
+ *
+ * Note: as a housekeeping step, it deletes expired sessions each time it runs.
+ *
+ * @returns The authenticated user, or `null` if no valid session is present.
+ */
+export async function getAuthenticatedUser(): Promise<User | null> {
+  await prisma.session.deleteMany({
+    where: { expiresAt: { lt: new Date() } },
+  });
+
+  const tokenHash = await getSessionTokenHashFromCookie();
+
+  if (!tokenHash) {
+    return null;
+  }
+
+  const session = await prisma.session.findUnique({
+    where: { tokenHash },
+    include: { user: true },
+  });
+
+  if (!session || !session.user || session.expiresAt < new Date()) {
+    return null;
+  }
+
+  return session.user;
+}
+
+
+/**
+ * Enforces authentication for page rendering.
+ *
+ * If a valid session exists, returns the authenticated user.
+ * If not, triggers a Next.js navigation redirect to `/login`.
+ *
+ * Use this in Server Components / protected layouts and pages.
+ * Do NOT use it in API route handlers (prefer `getAuthenticatedUser()`).
+ *
+ * @returns The authenticated user (never `null`; unauthenticated requests redirect).
  */
 export default async function checkUserLoggedIn(): Promise<User> {
-   // remove all expired sessions whenever auth is checked.
-   await prisma.session.deleteMany({
-     where: { expiresAt: { lt: new Date() } },
-   });
+   const user = await getAuthenticatedUser();
 
-   const token = (await cookies()).get("session")?.value; // read the session cookie from the request
-
-   if (!token) redirect("/login"); // if there is no session cookie, redirect to the login page
-
-   const tokenHash = sha256(token); // hash the session token to compare against the stored hash in the database
-
-   const session = await prisma.session.findUnique({ // look up the session in the database by the hashed token
-     where: { tokenHash },
-     include: { user: true },
-   });
-
-   if (!session || !session.user || session.expiresAt < new Date()) {
-     redirect("../login");
+   if (!user) {
+     redirect("/login");
    }
 
-   return session.user;
+   return user;
 }

@@ -40,6 +40,10 @@ export default function ProfilePageView({ user }: Props) {
 
   /**
    * Persists a single profile field to the API and updates local state on success.
+   * 
+   * TODO:
+   * Add funcionality to upload and update the user's avatar image, 
+   * which will require changes to the API and database to store the image URL or data.
    *
    * @param fieldName - Profile key to update (for example: "name" or "city").
    * @param value - New value to store for the given field.
@@ -107,7 +111,7 @@ export default function ProfilePageView({ user }: Props) {
               </div>
 
               <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
-                Change avatar
+                Change avatar (Coming soon)
                 <input type="file" className="hidden" accept="image/*" />
               </label>
             </div>

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { cookies } from "next/headers";
-import sha256 from "@/lib/crypto";
 import { prisma } from "@/lib/prisma";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 import {
   parseJsonOrThrow,
   parseNullableDateString,
@@ -34,23 +33,9 @@ const updatableFields = new Set<UpdatableField>([
  * @returns JSON response with updated profile fields or an error payload.
  */
 export async function PATCH(req: Request) {
-  const token = (await cookies()).get("session")?.value;
+  const user = await getAuthenticatedUser();
 
-  if (!token) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
-  const tokenHash = sha256(token);
-
-  const session = await prisma.session.findUnique({
-    where: { tokenHash },
-    select: {
-      userId: true,
-      expiresAt: true,
-    },
-  });
-
-  if (!session || session.expiresAt < new Date()) {
+  if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -111,7 +96,7 @@ export async function PATCH(req: Request) {
     }
 
     const updatedUser = await prisma.user.update({
-      where: { id: session.userId },
+      where: { id: user.id },
       data,
       select: {
         username: true,
