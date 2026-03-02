@@ -4,6 +4,10 @@ import type { FieldConfig } from "@/components/user/ProfileSection";
 // Field Configurations - Page-specific data defining what fields to show
 // ============================================================================
 
+function isDateOrDateString(value: unknown): value is Date | string {
+  return value instanceof Date || typeof value === "string";
+}
+
 /**
  * Normalize Date values into YYYY-MM-DD strings for date inputs.
  * 
@@ -11,8 +15,10 @@ import type { FieldConfig } from "@/components/user/ProfileSection";
  * - HTML date inputs expect a string in the format "YYYY-MM-DD".
  * - Databases / APIs often store dates as ISO strings, timestamps, or Date objects.
  */
-export const formatDateInput = (value?: Date | string | null): string => {
+export const formatDateInput = (value: unknown): string => {
   if (!value) return "";
+
+  if (!isDateOrDateString(value)) return "";
 
   const date = value instanceof Date ? value : new Date(value);
 
