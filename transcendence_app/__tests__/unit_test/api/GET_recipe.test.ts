@@ -42,7 +42,6 @@ describe("GET api/recipes", () => {
 		const res = await request(baseURL).get("/api/recipes?fields=id&where_author=Seed");
 		expect(res.status).toBe(200);
 		const recipes = res.body;
-		expect(recipes.length).toBe(1);
 		expect(Object.keys(recipes[0]).length).toBe(1);
 		expect(recipes[0].id).toBe(1);
 	});
@@ -51,7 +50,14 @@ describe("GET api/recipes", () => {
 		const res = await request(baseURL).get("/api/recipes?where_author_contains=ed");
 		expect(res.status).toBe(200);
 		const recipes = res.body;
-		expect(recipes.length).toBe(1);
+		expect(recipes[0].id).toBe(1);
+		expect(recipes[0].author).toBe("Seed");
+	});
+
+	test ("with insentivie to case", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_author_contains=ED&where_author_mode=insensitive");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
 		expect(recipes[0].id).toBe(1);
 		expect(recipes[0].author).toBe("Seed");
 	});

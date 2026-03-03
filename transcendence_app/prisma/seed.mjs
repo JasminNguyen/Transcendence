@@ -136,8 +136,54 @@ async function seedRecipeTomatoPasta() {
   });
  
 
-  console.log(`✅ Created recipe Tomato Pasta (id=${created.id})`);
-  return created.id;
+const chocolateCakeId = await prisma.recipe.create({
+  data: {
+    name: "Chocolate Cake",
+    author: "Seed",
+    descShort: "Rich and moist chocolate cake.",
+    desc: "Mix cocoa, flour, sugar, eggs, bake and enjoy a decadent chocolate treat.",
+    imageCount: 1,
+    servings: 6,
+  },
+  select: { id: true },
+});
+const hamburgerId = await prisma.recipe.create({
+  data: {
+    name: "Hamburger",
+    author: "Seed",
+    descShort: "Classic beef burger with toppings.",
+    desc: "Grill beef patty, assemble with bun, lettuce, tomato, cheese, and condiments.",
+    imageCount: 1,
+    servings: 1,
+  },
+  select: { id: true },
+});
+
+const caesarSaladId = await prisma.recipe.create({
+  data: {
+    name: "Caesar Salad",
+    author: "Seed",
+    descShort: "Crisp romaine lettuce with creamy Caesar dressing.",
+    desc: "Toss romaine, croutons, and parmesan with Caesar dressing for a refreshing salad.",
+    imageCount: 1,
+    servings: 2,
+  },
+  select: { id: true },
+});
+
+const pancakesId = await prisma.recipe.create({
+  data: {
+    name: "Pancakes",
+    author: "Seed",
+    descShort: "Fluffy breakfast pancakes with syrup.",
+    desc: "Mix flour, milk, eggs, cook on a griddle, and serve with maple syrup.",
+    imageCount: 1,
+    servings: 4,
+  },
+  select: { id: true },
+});
+
+return [created.id, chocolateCakeId.id, hamburgerId.id, caesarSaladId.id, pancakesId.id ];
 }
 
 async function main() {
@@ -156,7 +202,7 @@ async function main() {
     prisma.recipe.count(),
     prisma.ingredient.count(),
     prisma.recipeIngredient.count(),
-  ]);
+  ])
 
   console.log(`📦 Seed done. Recipes=${recipes} Ingredients=${ingredients} Links=${joins}`);
 }

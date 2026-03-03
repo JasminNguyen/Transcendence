@@ -36,8 +36,11 @@ re: fclean all ## Factory reset and start
 test: ## run the suite of tests 
 	docker exec -it node_container sh -c "npm run test:all"
 
+seed: 
+	docker compose exec app sh -lc "npx prisma db seed"
+
 help: ## Show this help
 	@printf "Usage: make <target>\n\nTargets:\n"
 	@awk 'BEGIN {FS=":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {gsub(/^[ \t]+/, "", $$2); printf "  %-10s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-.PHONY: all up down clean fclean purge purge-system re help test
+.PHONY: all up down clean fclean purge purge-system re help test seed

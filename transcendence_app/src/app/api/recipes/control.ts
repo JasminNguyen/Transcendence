@@ -19,7 +19,8 @@ export const VALID_PRISMA_OPERATORS = [
   "gt",
   "gte",
   "lt",
-  "lte"
+  "lte",
+  "mode",
 ];
 
 function controlSelectField(select: any): boolean {

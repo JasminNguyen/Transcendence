@@ -29,4 +29,11 @@ describe("userDashboard Page", () => {
   });
 });
 
+describe("browes recipes Page", () => {
+	test("return 200 OK", async () => {
+    const res = await request("http://localhost:3000").get("/recipeBrowser");
+    expect(res.status).toBe(200);
+  });
+});
+
 

@@ -16,6 +16,7 @@ export function buildCondition(
     lte: "lte",
     contains: "contains",
     equals: "equals",
+    mode: "mode",
   };
   const prismaOp = operator ? prismaOperators[operator] : "equals";
   const fieldValue = existingField?.[field] ?? {};
