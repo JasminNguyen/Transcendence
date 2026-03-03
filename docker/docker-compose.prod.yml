@@ -42,8 +42,8 @@ services:
   studio:
     image: node:20.20-alpine
     working_dir: /app
-    # Install deps, generate Prisma client, run Studio
-    command: sh -c "npm ci && npx prisma generate && npx prisma studio --port 5555 --hostname 0.0.0.0"
+    # Install with pnpm lockfile, generate Prisma client, run Studio
+    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
     env_file:
       - ./.env.prod
     depends_on:
@@ -55,6 +55,8 @@ services:
     volumes:
       # Bind mount is OK for tools; alternatively build a tools image
       - ./transcendence_app:/app
+      # Cache pnpm store for tooling containers
+      - prod_tools_pnpm_store:/pnpm/store
     profiles:
       - tools
 
@@ -64,8 +66,8 @@ services:
   seed:
     image: node:20.20-alpine
     working_dir: /app
-    # Install deps, generate client, run seed script
-    command: sh -c "npm ci && npx prisma generate && npx prisma db seed"
+    # Install with pnpm lockfile, generate client, run seed script
+    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma db seed"
     env_file:
       - ./.env.prod
     depends_on:
@@ -73,8 +75,10 @@ services:
         condition: service_healthy
     volumes:
       - ./transcendence_app:/app
+      - prod_tools_pnpm_store:/pnpm/store
     profiles:
       - tools
 
 volumes:
   postgres-db-data:
+  prod_tools_pnpm_store:

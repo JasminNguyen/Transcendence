@@ -31,7 +31,8 @@ services:
     image: node:20.20-alpine
     container_name: prisma-studio-dev
     working_dir: /app
-    command: sh -c "npm ci && npx prisma generate && npx prisma studio --port 5555 --hostname 0.0.0.0"
+    # Use Corepack-managed pnpm + frozen lockfile for deterministic tooling container installs
+    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
     environment:
       # IMPORTANT: from host perspective DB is on localhost, but inside Docker network use "db"
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
@@ -47,6 +48,8 @@ services:
       - ./transcendence_app:/app
       # Keep node_modules inside Docker (Linux-compatible), not on your host
       - dev_tools_node_modules:/app/node_modules
+      # Persist pnpm store between runs to avoid re-downloading packages
+      - dev_tools_pnpm_store:/pnpm/store
     restart: unless-stopped
 
   # ------------------------------
@@ -55,7 +58,8 @@ services:
   seed:
     image: node:20.20-alpine
     working_dir: /app
-    command: sh -c "npm ci && npx prisma generate && npx prisma migrate deploy && npx prisma db seed"
+    # Reuse the same pnpm + Prisma workflow as Studio to keep versions aligned
+    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm exec prisma db seed"
     environment:
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
       NODE_ENV: development
@@ -65,6 +69,7 @@ services:
     volumes:
       - ./transcendence_app:/app
       - dev_tools_node_modules:/app/node_modules
+      - dev_tools_pnpm_store:/pnpm/store
     profiles:
       # Only run when explicitly requested (we will run it via Makefile)
       - tools
@@ -74,3 +79,5 @@ volumes:
   postgres-db-data-dev:
   # Separate node_modules for dev tooling containers
   dev_tools_node_modules:
+  # Separate pnpm store for dev tooling containers
+  dev_tools_pnpm_store:

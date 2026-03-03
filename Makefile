@@ -18,7 +18,7 @@ all: help
 dev: check-node install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
-	@echo "Run 'npm run dev' in $(APP_DIR) to start the app locally"
+	@echo "Run 'pnpm dev' in $(APP_DIR) to start the app locally"
 
 ## Check if correct Node.js version is installed
 check-node:
@@ -32,10 +32,11 @@ check-node:
 	fi
 	@echo "✅ Node.js version Ok: $$(node -v)"
 
-## Install/update npm dependencies (handles new deps after git pull)
+## Install/update pnpm dependencies (handles new deps after git pull)
 install-deps:
 	@echo "📦 Installing dependencies..."
-	@cd $(APP_DIR) && npm install
+	# Use pnpm lockfile for deterministic installs across team and CI
+	@cd $(APP_DIR) && pnpm install
 	@echo "✅ Dependencies installed"
 
 ## Start only the database container for dev workflow
@@ -57,7 +58,8 @@ dev-db-up:
 ## Apply migrations for dev workflow
 dev-migrate: 
 	@echo "🔄 Running Prisma migrations (dev mode)..."
-	@cd $(APP_DIR) && npx prisma migrate dev
+	# Use local Prisma binary via pnpm to avoid global version drift
+	@cd $(APP_DIR) && pnpm exec prisma migrate dev
 	@echo "✅ Dev Migrations applied"
 
 ## Run Prisma Studio for dev (host). Runnable alone. 
@@ -65,13 +67,15 @@ dev-migrate:
 dev-pstudio: 
 	@echo "🧰 Starting Prisma Studio (dev, host)..."
 	@echo "➡ Prisma Studio will open at: http://localhost:5555"
-	@cd $(APP_DIR) && npx prisma studio --port 5555
+	# Use local Prisma binary via pnpm to avoid global version drift
+	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555
 
 ## Seed the database (uses Prisma's official seeding command configured in package.json)
 ## Called by 'make dev', also runnnable standalone if you just want to update seed data without reapplying migrations
 dev-seed:
 	@echo "🌱 Seeding database..."
-	@cd $(APP_DIR) && npx prisma db seed
+	# Use local Prisma binary via pnpm to keep toolchain consistent
+	@cd $(APP_DIR) && pnpm exec prisma db seed
 	@echo "✅ Dev Seed completed"
 
 ## Stop dev containers (database)
@@ -84,7 +88,7 @@ dev-clean: dev-down
 # runs the full dev setup (DB + migrations + seed) in one command
 dev-run: dev
 	@echo "▶ Starting Next.js locally (dev server)..."
-	cd $(APP_DIR) && npm run dev
+	cd $(APP_DIR) && pnpm dev
 
 
 # ------------------------------
