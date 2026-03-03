@@ -38,7 +38,7 @@ export type DraftGenerationResult = {
   providerResponseMeta: Record<string, unknown>;
 };
 
-const PROMPT_VERSION = "v2";
+export const PROMPT_VERSION = "v3";
 
 const DRAFT_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -127,7 +127,7 @@ function getOutputText(payload: any): string | null {
   const parts: string[] = [];
   for (const item of output) {
     const content = item?.content;
-    if (!Array.isArray(content)) {
+    if (!Array.isArray(content)) {slices
       continue;
     }
     for (const part of content) {
@@ -335,27 +335,30 @@ async function requestOpenAI(
           role: "system",
           content:
             "You are a recipe parser. Return ONLY a JSON object matching the DraftRecipe schema.\n" +
-            "No markdown fences, no extra keys, no commentary.\n\n" +
+            "No markdown fences, no extra keys, no commentary.\n" +
+            "LANGUAGE RULE (mandatory, no exceptions): Every string value in the output MUST be in English. If the recipe is in any other language, translate every text field to English before writing it. This applies to every field listed below.\n\n" +
             "Field semantics:\n" +
-            "- meta.title: the recipe name\n" +
+            "- meta.title: the recipe name, in English\n" +
             "- meta.servings: servings string as written (e.g. \"4\", \"serves 6\", \"makes 12 cookies\")\n" +
             "- meta.time: combined or total time string (e.g. \"30 min\", \"1 hr 15 min\")\n" +
-            "- ingredients[].originalLine: the line exactly as it appears in the source\n" +
+            "- ingredients[].originalLine: the ingredient line in English (translate if source is not English; e.g. \"500 g Mehl\" → \"500 g flour\")\n" +
             "- ingredients[].quantityRaw: numeric quantity string or null (e.g. \"2\", \"1/2\", \"0.5\")\n" +
             "- ingredients[].unitRaw: unit of measure or null. ONLY a measurement word (e.g. \"cup\", \"tbsp\", \"g\", \"ml\", \"cloves\", \"pinch\"). NEVER the ingredient name itself. When an ingredient is given as a bare count (e.g. \"2 eggs\"), unitRaw must be null.\n" +
-            "- ingredients[].nameRaw: ingredient name without quantity, unit, or note\n" +
-            "- ingredients[].noteRaw: preparation note after comma or in parentheses (e.g. \"finely chopped\", \"at room temperature\")\n" +
+            "- ingredients[].nameRaw: ingredient name in English, without quantity, unit, or note (e.g. \"Mehl\" → \"flour\", \"Eier\" → \"eggs\")\n" +
+            "- ingredients[].noteRaw: preparation note in English, after comma or in parentheses (e.g. \"fein gehackt\" → \"finely chopped\")\n" +
             "- ingredients[].parseStatus: one of \"PARSED\", \"AMBIGUOUS\", \"FAILED\"\n" +
             "- ingredients[].confidence: 0.0–1.0 parse confidence, or null\n" +
-            "- steps[].text: full step text\n" +
+            "- steps[].text: full step text in English\n" +
             "- steps[].confidence: 0.0–1.0 confidence, or null\n" +
             "- issues[].severity: one of \"info\", \"warning\", \"error\"\n" +
             "- confidence: 0.0–1.0 overall draft confidence\n\n" +
             "Example ingredient parses:\n" +
             "  line: \"2 1/2 cups all-purpose flour, sifted\"\n" +
-            "  → quantityRaw: \"2 1/2\", unitRaw: \"cups\", nameRaw: \"all-purpose flour\", noteRaw: \"sifted\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  → originalLine: \"2 1/2 cups all-purpose flour, sifted\", quantityRaw: \"2 1/2\", unitRaw: \"cups\", nameRaw: \"all-purpose flour\", noteRaw: \"sifted\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  line: \"500 g Mehl\" (German input)\n" +
+            "  → originalLine: \"500 g flour\", quantityRaw: \"500\", unitRaw: \"g\", nameRaw: \"flour\", noteRaw: null, parseStatus: \"PARSED\", confidence: 0.95\n\n" +
             "  line: \"2 eggs , lightly whisked\"\n" +
-            "  → quantityRaw: \"2\", unitRaw: null, nameRaw: \"eggs\", noteRaw: \"lightly whisked\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  → originalLine: \"2 eggs, lightly whisked\", quantityRaw: \"2\", unitRaw: null, nameRaw: \"eggs\", noteRaw: \"lightly whisked\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
             "Use null for unknown values. Do not invent data.",
         },
         { role: "user", content: inputText },

@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { generateDraftFromText } from "@/lib/recipe/draftGenerator";
+import { generateDraftFromText, PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
 import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
 import { Prisma, RawInputSourceType } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -52,6 +52,7 @@ export async function POST(req: Request) {
       orderBy: { createdAt: "desc" },
       include: {
         drafts: {
+          where: { promptVersion: PROMPT_VERSION },
           orderBy: { createdAt: "desc" },
           take: 1,
         },
