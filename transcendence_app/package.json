@@ -9,8 +9,13 @@
   "scripts": {
     "dev": "next dev",
     "start": "next start",
+    "build": "next build",
+    "lint": "next lint",
     "prisma.seed": "prisma db seed",
-    "test": "jest",
+
+    "test:integration": "jest __tests__/integration_test",
+    "test:unit": "jest __tests__/unit_test",
+    "test:all": "npm run test:integration && npm run test:unit",
     "test:watch": "jest --watch"
   },
   "dependencies": {

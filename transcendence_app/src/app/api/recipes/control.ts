@@ -22,8 +22,6 @@ export const VALID_PRISMA_OPERATORS = [
   "lte"
 ];
 
-export const NUMBER_FIELDS = ["id", "imageCount", "servings"];
-
 function controlSelectField(select: any): boolean {
   if (!select || typeof select !== "object")
     return true;
@@ -73,5 +71,4 @@ export function errorInput()
     { status: 400 }
   );
 }
-
 
