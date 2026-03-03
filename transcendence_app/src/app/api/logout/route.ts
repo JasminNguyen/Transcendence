@@ -19,6 +19,6 @@ export async function POST() {
      }
 
      const res = NextResponse.json({ ok: true }, { status: 200 });
-     res.cookies.set("session", "", { path: "/", expires: new Date(0) });
+     res.cookies.set("session", "", { path: "/", expires: new Date(0), httpOnly: true, secure: false, sameSite: "lax" });
      return res;
 }
