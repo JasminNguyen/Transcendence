@@ -72,7 +72,7 @@ For this reason:
 
 This ensures:
 
-- Deterministic dependency resolution (`npm ci`)
+- Deterministic dependency resolution (`pnpm install --frozen-lockfile`)
 - Fast container startup
 - No reliance on host-installed software
 - Environment parity across machines
@@ -85,13 +85,13 @@ Dependencies are installed locally:
 
 ```bash
 cd transcendence_app
-npm install
+pnpm install
 ```
 
 The files:
 
 - package.json
-- package-lock.json
+- pnpm-lock.yaml
 
 guarantee identical dependency versions across the team.
 
@@ -106,31 +106,8 @@ Why this matters:
 - No runtime installation overhead
 - Fully reproducible builds
 
-Installing dependencies at container runtime (npm install in command:) is considered poor practice in production systems.
+Installing dependencies at container runtime (`pnpm install` in command:) is considered poor practice in production systems.
 
-## Environment Overview
-
-### Development Mode
-
-✔ Node.js → Host  
-✔ PostgreSQL → Docker  
-
-Optimized for:
-
-- Development speed
-- Debugging
-- Tooling integration
-
-### Production / Evaluation Mode
-
-✔ Node.js → Docker  
-✔ PostgreSQL → Docker  
-
-Optimized for:
-
-- Stability
-- Reproducibility
-- Deployment realism
 
 ## Usage
 
@@ -169,6 +146,47 @@ Each route group's `layout.tsx` is minimal, it simply wraps page content with th
 
 Use the `Makefile` as the single entry point for local workflows: run `make help` to see all available targets, then use `make dev` for the local development setup (DB container + migrations + seed) or `make prod` for the production-like Docker setup. The file is structured into clear sections (development, production, and cleanup) so commands stay predictable and safe: each target does one responsibility, larger workflows are composed from smaller targets, and the default `make` target shows help instead of performing destructive actions.
 
+**Which port should be used in dev-mode to access page**
+* the default mode of next.js is 3000 (if 3000 is already in use, it tries 3001->3002->3003->...)
+* if you want to overwrite the default port: pnpm dev -- -p 4000
+* in the development mode, the port setup was NOT hardcoded into package.json (so it is flexible)
+  ("scripts": {
+  "dev": "next dev -p 4000"
+  })
+* you are free to setup the port in the environmental varibale for your own development setup:
+  env PORT=4000 pnpm dev (or create a enc.local file and define it there)
+
+**How to access the page in dev-mode?**
+* make dev for setting up the dev-environment
+* make dev-run for setting up the environment && starting dev-server (maybe in seperate terminal)
+* make dev-seed for seeding the database (one-shot-job)
+* (in seperate terminal:) make dev-pstudio to run prisma studio and access it with http://localhost:5555"
+
+**How to access the page in prod-mode**
+* make prod to run full production/evaluation setup (app + db + studio + seed)
+* open the app at: http://localhost:3000
+* make prod-up to build/start only app + db containers
+* make prod-studio to run prisma studio and access it with http://localhost:5555
+* make prod-seed for seeding the database in production mode (one-shot-job)
+* make prod-down to stop the production containers
+
+**How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
+* Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
+* Add a new rule to forward the clients port (of the VM) to the host, e. g.:
+  Field	Value
+  Name	HTTPS
+  Protocol	TCP
+  Host IP	(leave empty)
+  Host Port	3000
+  Guest IP	(leave empty)
+  Guest Port	3000 (next.js-default port)
+* Do the same for postgres-db (by default: 5432)
+* If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
+* Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
+* You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
+
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## OLD VERSION ##
 note about `node_modules`:
 `docker-compose.yml` mounts `/app/node_modules` as a named Docker volume (`node_modules:/app/node_modules`).
 That means your host folder `transcendence_app/node_modules` can stay empty even though dependencies are installed
@@ -212,30 +230,3 @@ exit db: \q
 
 exit container:
 exit
-
-**Development mode**
-
-**How to access the page | Which port should be used**
-* the default mode of next.js is 3000 (if 3000 is already in use, it tries 3001->3002->3003->...)
-* if you want to overwrite the default port: npm run dev -- -p 4000
-* in the development mode, the port setup was NOT hardcoded into package.json (so it is flexible)
-  ("scripts": {
-  "dev": "next dev -p 4000"
-  })
-* you are free to setup the port in the environmental varibale for your own development setup:
-  env PORT=4000 npm run dev (or create a enc.local file and define it there)
-
-**How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
-* Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
-* Add a new rule to forward the clients port (of the VM) to the host, e. g.:
-  Field	Value
-  Name	HTTPS
-  Protocol	TCP
-  Host IP	(leave empty)
-  Host Port	3000
-  Guest IP	(leave empty)
-  Guest Port	3000 (next.js-default port)
-* Do the same for postgres-db (by default: 5432)
-* If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
-* Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
-* You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
