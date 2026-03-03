@@ -90,15 +90,14 @@ dev-run: dev
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev
 
-
 # ------------------------------
 # Production setup
 # ------------------------------
 # DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
 ## Build and start production | evaluation services (app + db in containers)
-prod-up:
- 	@echo "🏗 Building and starting production containers..."
+prod-up: 
+	@echo "🏗 Building and starting production containers..."
 	$(COMPOSE_PROD) up -d --build db app
 
 ## Start Prisma Studio in production mode (optional tooling)
@@ -174,6 +173,9 @@ re: fclean prod
 ## Show this help
 help: 
 	@printf "Usage: make <target>\n\nTargets:\n"
-	@awk 'BEGIN {FS=":.*##"} /^[a-zA-Z0-9_-]+:.*##/ {gsub(/^[ \t]+/, "", $$2); printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@awk "BEGIN{pending=\"\"} /^[a-zA-Z0-9_.-]+:.*##/{target=\$$1; sub(/:.*/,\"\",target); desc=\$$0; sub(/^.*##[ \t]*/,\"\",desc); add(target,desc); pending=\"\"; next} /^##[ \t]+/{if(pending==\"\"){pending=\$$0; sub(/^##[ \t]+/,\"\",pending)}; next} /^[a-zA-Z0-9_.-]+:[^=]*$$/{target=\$$1; sub(/:.*/,\"\",target); if(pending!=\"\"){add(target,pending); pending=\"\"}} function add(t,d,g){ if(t==\"all\" || t==\"help\") g=\"General\"; else if(t ~ /^(dev|check-node|install-deps)/) g=\"Development\"; else if(t ~ /^prod/) g=\"Production\"; else g=\"Cleanup\"; n[g]++; tg[g, n[g]]=t; ds[g, n[g]]=d } END{ print \"\"; print \"General:\"; for(i=1;i<=n[\"General\"];i++) printf \"  %-15s %s\\n\", tg[\"General\",i], ds[\"General\",i]; print \"\"; print \"Development:\"; for(i=1;i<=n[\"Development\"];i++) printf \"  %-15s %s\\n\", tg[\"Development\",i], ds[\"Development\",i]; print \"\"; print \"Production:\"; for(i=1;i<=n[\"Production\"];i++) printf \"  %-15s %s\\n\", tg[\"Production\",i], ds[\"Production\",i]; print \"\"; print \"Cleanup:\"; for(i=1;i<=n[\"Cleanup\"];i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\",i], ds[\"Cleanup\",i] }" $(MAKEFILE_LIST)
 
-.PHONY: all dev check-node install-deps seed-db dev-down dev-clean prod prod-down prod-clean seed down clean fclean purge purge-system re help
+.PHONY: all help \
+	dev check-node install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run \
+	prod-up prod-studio prod-seed prod prod-down prod-clean \
+	seed clean-node clean-db fclean purge purge-system re
