@@ -19,6 +19,7 @@ export async function GET() {
 
   return NextResponse.json(users);
 }
+
 // POST /api/users - Create a new user
 export async function POST(req: Request) {
   let body: any;
@@ -33,6 +34,9 @@ export async function POST(req: Request) {
   const name = body.name;
   const username = body.username;
   const password = body.password;
+  const dateOfBirth = body.dateOfBirth;
+  const country = body.country;
+  const city = body.city;
 
   // 3. Validate that all required fields are provided
   if (typeof email !== "string") {
@@ -63,6 +67,37 @@ export async function POST(req: Request) {
     );
   }
 
+  if (typeof country !== "undefined" && typeof country !== "string") {
+    return NextResponse.json(
+      { error: "Country must be a string" },
+      { status: 400 },
+    );
+  }
+
+  if (typeof city !== "undefined" && typeof city !== "string") {
+    return NextResponse.json(
+      { error: "City must be a string" },
+      { status: 400 },
+    );
+  }
+
+  let parsedDateOfBirth: Date | undefined;
+
+  if (typeof dateOfBirth === "string" && dateOfBirth.trim() !== "") {
+    parsedDateOfBirth = new Date(dateOfBirth);
+    if (Number.isNaN(parsedDateOfBirth.getTime())) {
+      return NextResponse.json(
+        { error: "Date of birth must be a valid date" },
+        { status: 400 },
+      );
+    }
+  } else if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
+    return NextResponse.json(
+      { error: "Date of birth must be a string" },
+      { status: 400 },
+    );
+  }
+
   // 4. Hash the password
   const hashedPassword = await bcrypt.hash(password, 10); // 10 is the rounds (how many times the pw will get hashed, more rounds = more secure but also more time consuming)
 
@@ -73,6 +108,9 @@ export async function POST(req: Request) {
         email: email,
         name: name,
         username: username,
+        dateOfBirth: parsedDateOfBirth,
+        country: country || undefined,
+        city: city || undefined,
         password: hashedPassword,
       },
       select: {
