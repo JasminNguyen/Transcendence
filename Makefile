@@ -15,7 +15,7 @@ all: help
 #   Only PostgreSQL database is running in Docker.
 
 ## Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node install-deps dev-db-up migrate-dev dev-seed
+dev: check-node install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'npm run dev' in $(APP_DIR) to start the app locally"
@@ -55,7 +55,7 @@ dev-db-up:
 	@echo "✅ Database is ready"
 
 ## Apply migrations for dev workflow
-migrate-dev: 
+dev-migrate: 
 	@echo "🔄 Running Prisma migrations (dev mode)..."
 	@cd $(APP_DIR) && npx prisma migrate dev
 	@echo "✅ Dev Migrations applied"
@@ -98,7 +98,7 @@ prod-up:
 	$(COMPOSE_PROD) up -d --build db app
 
 ## Start Prisma Studio in production mode (optional tooling)
-prodstudio: 
+prod-studio: 
 	@echo "🧰 Starting Prisma Studio (prod tools)..."
 	@$(COMPOSE_PROD) --profile tools up -d studio
 	@echo "➡ Prisma Studio: http://localhost:5555"
@@ -110,7 +110,7 @@ prod-seed:
 	@echo "✅ Prod seed done"
 
 ## Prod setup (app+db+studio+seed)
-prod: set-mode-prod prod-up prod-studio-up prod-seed 
+prod: set-mode-prod prod-up prod-studio prod-seed 
 	@echo "✅ Production/evaluation environment running."
 	@echo "➡ App URL: http://localhost:3000"
 
