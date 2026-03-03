@@ -22,6 +22,7 @@ export const VALID_PRISMA_OPERATORS = [
   "lte"
 ];
 
+export const NUMBER_FIELDS = ["id", "imageCount", "servings"];
 
 function controlSelectField(select: any): boolean {
   if (!select || typeof select !== "object")
@@ -30,7 +31,6 @@ function controlSelectField(select: any): boolean {
   const requestedFields = Object.keys(select);
   return requestedFields.every(field => VALID_RECIPE_FIELDS.includes(field));
 }
-
 
 function controlWhereField(where: any): boolean {
   if (!where || typeof where !== "object")
@@ -47,16 +47,19 @@ function controlWhereCondition(condition: any): boolean {
   return operators.every(op => VALID_PRISMA_OPERATORS.includes(op));
 }
 
-function controlWhere(where: any): boolean {
-
-  if (!where)
-    return true;
-
-  if (!controlWhereField(where))
-    return false;
-
+function controlWhereConditionForEachField(where: any): boolean {
   const fields = Object.keys(where);
   return fields.every(field => controlWhereCondition(where[field]));
+}
+
+function controlWhere(where: any): boolean {
+  if (!where)
+    return true;
+  if (!controlWhereField(where))
+    return false;
+  if(!controlWhereConditionForEachField(where))
+    return false;
+  return true;
 }
 
 export function controlFields(select: any, where: any): boolean {

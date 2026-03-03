@@ -1,6 +1,5 @@
 /* Goal : deal with conditions ( greater than, less than ...)
  * receive the field the value and the operator
- * return an error if the operators is not one of the list
  * otherwise return the object with the appropriate value in it.
  * */
 export function buildCondition(

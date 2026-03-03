@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere } from "./builders"
-import type { Recipe } from "@prisma/client";
 import { controlFields, errorInput } from "./control"
 
 /*Goal: decript request and return asked data. 

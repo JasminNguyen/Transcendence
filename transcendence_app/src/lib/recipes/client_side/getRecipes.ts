@@ -15,6 +15,6 @@ export async function getRecipes<K extends keyof Recipe>(options?: {
     return recipes;
   } catch (err) {
     console.error("Failed to fetch recipes:", err);
-    return [];
+    throw err;
   }
 }

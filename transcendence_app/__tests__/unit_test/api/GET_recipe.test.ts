@@ -69,6 +69,7 @@ describe("GET api/recipes", () => {
     const recipe = res.body[0];
     expect(recipe).toBe(undefined);
 });
+
   test ("with invalid comparand", async () => {
     const res = await request(baseURL).get("/api/recipes?where_author_wrong=ed");
     expect(res.status).toBe(400);
@@ -76,7 +77,13 @@ describe("GET api/recipes", () => {
     expect(recipe).toBe(undefined);
 });
 
-    
-	
+/* to do one day 
+  test ("with contains with a number", async () => {
+    const res = await request(baseURL).get("/api/recipes?where_id_contains=1");
+    expect(res.status).toBe(400);
+    const recipe = res.body[0];
+    expect(recipe).toBe(undefined);
+});
+*/
 });
 	
