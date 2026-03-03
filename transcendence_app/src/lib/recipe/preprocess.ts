@@ -11,10 +11,28 @@ function removeFractions(text: string): string {
 			 .replace(/⅞/g, "0.875");
 }
 
+function makeFractionsDecimal(text: string): string {
+  // Replace common fraction characters with their decimal equivalents
+  return text.replace(/1\/2/g, "0.5")
+        .replace(/1\/4/g, "0.25")
+        .replace(/3\/4/g, "0.75")
+        .replace(/1\/3/g, "0.333")
+        .replace(/2\/3/g, "0.667")
+}
+
+function sumupNumbers(text: string): string {
+  // sum up numbers followed by former fractions, e.g. "1 0.5" -> "1.5"
+  return text.replace(/(\d+)\s+(0\.\d+)/g, (_, num, frac) => {
+    const sum = parseFloat(num) + parseFloat(frac);
+    return sum.toString();
+  });
+}
+
 export function preprocessRawRecipe(raw: string): string {
-  const text = removeFractions(raw)
-    .replace(/\r\n?/g, "\n")        // Windows/Mac newlines -> \n
-    .replace(/\u00A0/g, "");        // NBSP -> (or use " " if you prefer)
+  raw = raw.trim()
+  .replace(/\r\n?/g, "\n")        // Windows/Mac newlines -> \n
+  .replace(/\u00A0/g, "");        // NBSP -> (or use " " if you prefer)
+  const text = sumupNumbers(makeFractionsDecimal(removeFractions(raw)));
 
   const lines = text
     .split("\n")
@@ -26,7 +44,7 @@ export function preprocessRawRecipe(raw: string): string {
 
   // Optional: normalize common bullets to "-"
   const bulletNormalized = lines.map(line =>
-    line.replace(/^\s*[•·▪◦▢]\s*/u, "- ")
+    line.replace(/^\s*[•·▪◦▢*]\s*/u, "- ")
   );
 
   // Preserve paragraph breaks: collapse 3+ newlines down to 2

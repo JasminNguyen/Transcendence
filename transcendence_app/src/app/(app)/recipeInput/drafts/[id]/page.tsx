@@ -73,8 +73,20 @@ export default async function DraftPage({
           ) : (
             <ul className="mt-4 space-y-2 text-sm text-slate-700">
               {ingredients.map((item, idx) => (
-                <li key={`${idx}-${item.originalLine ?? "ingredient"}`}>
-                  {item.originalLine ?? "Unnamed ingredient"}
+                <li key={`${idx}-${item.originalLine ?? "ingredient"}`} className="flex items-start justify-between gap-2">
+                  <span>{item.originalLine ?? "Unnamed ingredient"}</span>
+                  <span className="flex shrink-0 gap-1.5">
+                    {item.parseStatus && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
+                        {item.parseStatus}
+                      </span>
+                    )}
+                    {item.confidence != null && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-400">
+                        {(item.confidence * 100).toFixed(0)}%
+                      </span>
+                    )}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -89,7 +101,7 @@ export default async function DraftPage({
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
               {steps.map((step, idx) => (
                 <li key={`${idx}-${step.text ?? "step"}`}>
-                  {step.text ?? ""}
+                  {(step.text ?? "").replace(/^\d+[.)]\s*/, "")}
                 </li>
               ))}
             </ol>

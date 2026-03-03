@@ -1,4 +1,10 @@
 // transcendence_app/scripts/preprocess_pad_thai.ts
+
+// how to run this script:
+// "cd transcendence_app"
+// "npx tsx scripts/preprocess_pad_thai.ts"
+
+
 import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";

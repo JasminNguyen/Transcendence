@@ -3,31 +3,7 @@ import { generateDraftFromText } from "@/lib/recipe/draftGenerator";
 import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
 import { Prisma, RawInputSourceType } from "@prisma/client";
 import { NextResponse } from "next/server";
-import { buildSelect, buildWhere } from "../recipes/builders"
 import { createHash } from "node:crypto";
-
-/*Goal: Paste plain text.
- *
- *  put rawInput into the database.
- * add metadata
- *
-*/
-export async function GET(req: Request)
-{
-  const { searchParams } = new URL(req.url);
-
-  const select = buildSelect(searchParams.get("fields"));
-  const where = buildWhere(searchParams);
-
-  const recipes = await prisma.recipe.findMany({
-    select,
-    where,
-    orderBy: { id: "asc" },
-  });
-
-  return NextResponse.json(recipes);
-}
-
 
 // POST /api/drafts - Create a new recipe draft
 export async function POST(req: Request) {
@@ -40,12 +16,10 @@ export async function POST(req: Request) {
   }
   // 2. Extract each expected field
   const rawText = body.rawText;
-  const sourceType = body.sourceType ?? RawInputSourceType.PASTE;
-  const cleanedText = preprocessRawRecipe(rawText);
+  const sourceType = body.sourceType ?? "PASTE";
   const createdById = body.createdById;
-  const hash = createHash("sha256").update(cleanedText).digest("hex");
 
-  // 3. Validate that all required fields are provided
+  // 3. Validate that all required fields are provided before any expensive work
   if (typeof rawText !== "string" || rawText.trim().length === 0) {
     return NextResponse.json(
       { error: "rawText is required and must be a non-empty string" },
@@ -53,14 +27,10 @@ export async function POST(req: Request) {
     );
   }
 
-  if (
-    typeof sourceType !== "string" ||
-    !(sourceType in RawInputSourceType)
-  ) {
+  const VALID_SOURCE_TYPES = ["PASTE", "OCR", "URL"] as const;
+  if (!VALID_SOURCE_TYPES.includes(sourceType)) {
     return NextResponse.json(
-      {
-        error: "sourceType must be one of: PASTE, OCR, URL",
-      },
+      { error: "sourceType must be one of: PASTE, OCR, URL" },
       { status: 400 },
     );
   }
@@ -71,6 +41,9 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+
+  const cleanedText = preprocessRawRecipe(rawText);
+  const hash = createHash("sha256").update(cleanedText).digest("hex");
 
   // 4. Deduplicate by hash to avoid repeated LLM calls
   try {

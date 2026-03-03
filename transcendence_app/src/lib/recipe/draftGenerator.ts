@@ -1,4 +1,4 @@
-type DraftIssue = {
+export type DraftIssue = {
   code: string;
   message: string;
   severity: "info" | "warning" | "error";
@@ -38,7 +38,7 @@ export type DraftGenerationResult = {
   providerResponseMeta: Record<string, unknown>;
 };
 
-const PROMPT_VERSION = "v1";
+const PROMPT_VERSION = "v2";
 
 const DRAFT_SCHEMA: Record<string, unknown> = {
   type: "object",
@@ -109,39 +109,10 @@ const DRAFT_SCHEMA: Record<string, unknown> = {
   required: ["meta", "ingredients", "steps", "issues", "confidence"],
 };
 
-function buildFallbackDraft(cleanedText: string, issue: DraftIssue): DraftRecipe {
-  return {
-    meta: { title: null, servings: null, time: null },
-    ingredients: [],
-    steps: cleanedText ? [{ text: cleanedText, confidence: null }] : [],
-    issues: [issue],
-    confidence: 0,
-  };
-}
-
-function isDraftRecipe(value: unknown): value is DraftRecipe {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
-  const draft = value as DraftRecipe;
-  if (
-    !draft.meta ||
-    typeof draft.meta !== "object" ||
-    !Array.isArray(draft.ingredients) ||
-    !Array.isArray(draft.steps) ||
-    !Array.isArray(draft.issues) ||
-    typeof draft.confidence !== "number"
-  ) {
-    return false;
-  }
-
-  const meta = draft.meta as DraftRecipe["meta"];
-  return (
-    (meta.title === null || typeof meta.title === "string") &&
-    (meta.servings === null || typeof meta.servings === "string") &&
-    (meta.time === null || typeof meta.time === "string")
-  );
-}
+const BULLET_RE = /^\s*(?:-|\*|\u2022|\u25A2|\u25A3|\u25A1|\u25CF|\u25CB)\s*/;
+const SECTION_INGREDIENTS = /^ingredients\b/i;
+const SECTION_STEPS = /^(instructions|preparation|method|directions)\b/i;
+const SKIP_LINE_RE = /^(recipe video|print\b|cook mode|prevent screen|ratings?\b|from \d+ votes?)\b/i;
 
 function getOutputText(payload: any): string | null {
   if (typeof payload?.output_text === "string") {
@@ -154,13 +125,11 @@ function getOutputText(payload: any): string | null {
   }
 
   const parts: string[] = [];
-
   for (const item of output) {
     const content = item?.content;
     if (!Array.isArray(content)) {
       continue;
     }
-
     for (const part of content) {
       if (part?.type === "output_text" && typeof part.text === "string") {
         parts.push(part.text);
@@ -168,151 +137,343 @@ function getOutputText(payload: any): string | null {
     }
   }
 
-  if (parts.length === 0) {
-    return null;
-  }
-
-  return parts.join("");
+  return parts.length > 0 ? parts.join("") : null;
 }
 
-function extractJsonBlock(text: string): string | null {
-  const firstBrace = text.indexOf("{");
-  if (firstBrace === -1) {
+function extractJson(text: string): string | null {
+  const first = text.indexOf("{");
+  const last = text.lastIndexOf("}");
+  if (first === -1 || last === -1 || last <= first) {
+    return null;
+  }
+  return text.slice(first, last + 1);
+}
+
+function isDraftRecipe(value: unknown): value is DraftRecipe {
+  if (!value || typeof value !== "object") {
+    return false;
+  }
+  const draft = value as DraftRecipe;
+  return (
+    !!draft.meta &&
+    Array.isArray(draft.ingredients) &&
+    Array.isArray(draft.steps) &&
+    Array.isArray(draft.issues) &&
+    typeof draft.confidence === "number"
+  );
+}
+
+function cleanLines(text: string): string[] {
+  return text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .filter((line) => !SKIP_LINE_RE.test(line));
+}
+
+function splitSections(text: string) {
+  const lines = cleanLines(text);
+  const lower = lines.map((line) => line.toLowerCase());
+
+  const ingredientsIdx = lower.findIndex((line) => SECTION_INGREDIENTS.test(line));
+  const stepsIdx = lower.findIndex((line) => SECTION_STEPS.test(line));
+
+  const title = lines[0] ?? null;
+  const servings = lines.find((line) => /serves?|servings?/i.test(line)) ?? null;
+  const time = lines.find((line) => /(prep|cook|total)\b/i.test(line)) ?? null;
+
+  let ingredients: string[] = [];
+  let steps: string[] = [];
+
+  if (ingredientsIdx !== -1 && stepsIdx !== -1) {
+    if (ingredientsIdx < stepsIdx) {
+      // Normal order: ingredients section then steps section
+      ingredients = lines.slice(ingredientsIdx + 1, stepsIdx);
+      steps = lines.slice(stepsIdx + 1);
+    } else {
+      // Reversed order: steps section precedes ingredients section
+      steps = lines.slice(stepsIdx + 1, ingredientsIdx);
+      ingredients = lines.slice(ingredientsIdx + 1);
+    }
+  } else if (ingredientsIdx !== -1) {
+    ingredients = lines.slice(ingredientsIdx + 1);
+  } else if (stepsIdx !== -1) {
+    steps = lines.slice(stepsIdx + 1);
+  } else {
+    steps = lines.slice(1);
+  }
+
+  return { title, servings, time, ingredients, steps };
+}
+
+const KNOWN_UNITS = new Set([
+  "tsp", "teaspoon", "teaspoons",
+  "tbsp", "tablespoon", "tablespoons",
+  "cup", "cups",
+  "oz", "ounce", "ounces",
+  "lb", "lbs", "pound", "pounds",
+  "g", "gram", "grams",
+  "kg", "kilogram", "kilograms",
+  "ml", "milliliter", "milliliters", "millilitre", "millilitres",
+  "l", "liter", "liters", "litre", "litres",
+  "pinch", "pinches",
+  "dash", "dashes",
+  "clove", "cloves",
+  "slice", "slices",
+  "piece", "pieces",
+  "handful",
+  "bunch", "bunches",
+  "can", "cans",
+  "package", "packages", "pkg",
+  "stick", "sticks",
+  "sprig", "sprigs",
+]);
+
+function parseIngredientLine(line: string): DraftIngredient | null {
+  if (/:$/.test(line)) {
     return null;
   }
 
-  let depth = 0;
-  let inString = false;
-  let escaped = false;
+  const cleaned = line.replace(BULLET_RE, "").trim();
+  if (!cleaned) {
+    return null;
+  }
 
-  for (let i = firstBrace; i < text.length; i += 1) {
-    const ch = text[i];
+  const quantityMatch = cleaned.match(/^(\d+(?:\s+\d+\/\d+)?|\d+\/\d+|\d+\.\d+)\b/);
+  const quantityRaw = quantityMatch ? quantityMatch[0] : null;
 
-    if (escaped) {
-      escaped = false;
-      continue;
-    }
+  let unitRaw: string | null = null;
+  let nameRaw: string | null = cleaned;
 
-    if (ch === "\\") {
-      escaped = true;
-      continue;
-    }
-
-    if (ch === "\"") {
-      inString = !inString;
-      continue;
-    }
-
-    if (inString) {
-      continue;
-    }
-
-    if (ch === "{") {
-      depth += 1;
-    } else if (ch === "}") {
-      depth -= 1;
-      if (depth === 0) {
-        return text.slice(firstBrace, i + 1);
-      }
+  if (quantityRaw) {
+    const remainder = cleaned.slice(quantityRaw.length).trim();
+    const parts = remainder.split(/\s+/);
+    const candidate = parts[0]?.toLowerCase() ?? "";
+    if (KNOWN_UNITS.has(candidate)) {
+      unitRaw = parts[0] ?? null;
+      nameRaw = parts.slice(1).join(" ") || null;
+    } else {
+      // First word is not a known unit — treat the whole remainder as the name
+      nameRaw = remainder || null;
     }
   }
 
-  return null;
+  return {
+    originalLine: cleaned,
+    quantityRaw,
+    unitRaw,
+    nameRaw,
+    noteRaw: null,
+    parseStatus: "RAW",
+    confidence: null,
+  };
+}
+
+function buildHeuristicDraft(text: string, issue?: DraftIssue): DraftRecipe {
+  const { title, servings, time, ingredients, steps } = splitSections(text);
+  const parsedIngredients = ingredients
+    .map(parseIngredientLine)
+    .filter((item): item is DraftIngredient => Boolean(item));
+  const parsedSteps = steps
+    .filter((line) => !SECTION_INGREDIENTS.test(line))
+    .filter((line) => !SECTION_STEPS.test(line))
+    .map((line) => ({ text: line, confidence: null }));
+
+  const issues: DraftIssue[] = [];
+  if (parsedIngredients.length === 0) {
+    issues.push({
+      code: "MISSING_INGREDIENTS_SECTION",
+      message: "No ingredients detected; used heuristic parsing.",
+      severity: "warning",
+    });
+  }
+  if (parsedSteps.length === 0) {
+    issues.push({
+      code: "MISSING_STEPS_SECTION",
+      message: "No steps detected; used heuristic parsing.",
+      severity: "warning",
+    });
+  }
+  if (issue) {
+    issues.push(issue);
+  }
+
+  const confidence = parsedIngredients.length && parsedSteps.length ? 0.35 : 0.15;
+
+  return {
+    meta: { title, servings, time },
+    ingredients: parsedIngredients,
+    steps: parsedSteps,
+    issues,
+    confidence,
+  };
+}
+
+async function requestOpenAI(
+  apiKey: string,
+  model: string,
+  inputText: string,
+  maxOutputTokens: number,
+  reasoningEffort: "low" | "medium" | "high",
+) {
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+    body: JSON.stringify({
+      model,
+      reasoning: { effort: reasoningEffort },
+      ...(Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
+        ? { max_output_tokens: maxOutputTokens }
+        : {}),
+      input: [
+        {
+          role: "system",
+          content:
+            "You are a recipe parser. Return ONLY a JSON object matching the DraftRecipe schema.\n" +
+            "No markdown fences, no extra keys, no commentary.\n\n" +
+            "Field semantics:\n" +
+            "- meta.title: the recipe name\n" +
+            "- meta.servings: servings string as written (e.g. \"4\", \"serves 6\", \"makes 12 cookies\")\n" +
+            "- meta.time: combined or total time string (e.g. \"30 min\", \"1 hr 15 min\")\n" +
+            "- ingredients[].originalLine: the line exactly as it appears in the source\n" +
+            "- ingredients[].quantityRaw: numeric quantity string or null (e.g. \"2\", \"1/2\", \"0.5\")\n" +
+            "- ingredients[].unitRaw: unit of measure or null. ONLY a measurement word (e.g. \"cup\", \"tbsp\", \"g\", \"ml\", \"cloves\", \"pinch\"). NEVER the ingredient name itself. When an ingredient is given as a bare count (e.g. \"2 eggs\"), unitRaw must be null.\n" +
+            "- ingredients[].nameRaw: ingredient name without quantity, unit, or note\n" +
+            "- ingredients[].noteRaw: preparation note after comma or in parentheses (e.g. \"finely chopped\", \"at room temperature\")\n" +
+            "- ingredients[].parseStatus: one of \"PARSED\", \"AMBIGUOUS\", \"FAILED\"\n" +
+            "- ingredients[].confidence: 0.0–1.0 parse confidence, or null\n" +
+            "- steps[].text: full step text\n" +
+            "- steps[].confidence: 0.0–1.0 confidence, or null\n" +
+            "- issues[].severity: one of \"info\", \"warning\", \"error\"\n" +
+            "- confidence: 0.0–1.0 overall draft confidence\n\n" +
+            "Example ingredient parses:\n" +
+            "  line: \"2 1/2 cups all-purpose flour, sifted\"\n" +
+            "  → quantityRaw: \"2 1/2\", unitRaw: \"cups\", nameRaw: \"all-purpose flour\", noteRaw: \"sifted\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  line: \"2 eggs , lightly whisked\"\n" +
+            "  → quantityRaw: \"2\", unitRaw: null, nameRaw: \"eggs\", noteRaw: \"lightly whisked\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "Use null for unknown values. Do not invent data.",
+        },
+        { role: "user", content: inputText },
+      ],
+      text: {
+        format: {
+          type: "json_schema",
+          name: "recipe_draft",
+          schema: DRAFT_SCHEMA,
+          strict: true,
+        },
+      },
+    }),
+  });
+
+  const responseData = await response.json();
+  return { ok: response.ok, responseData };
 }
 
 export async function generateDraftFromText(
   cleanedText: string,
 ): Promise<DraftGenerationResult> {
-  const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5";
+  const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
   const maxOutputTokens = Number(
-    process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "800",
+    process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "5000",
   );
-  const serviceTier = process.env.OPENAI_SERVICE_TIER ?? "priority";
-  const reasoningEffort = process.env.OPENAI_REASONING_EFFORT ?? "low";
+  const reasoningEffort =
+    (process.env.OPENAI_DRAFT_REASONING_EFFORT as "low" | "medium" | "high" | undefined) ?? "low";
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
     return {
-      draft: buildFallbackDraft(cleanedText, {
+      draft: buildHeuristicDraft(cleanedText, {
         code: "OPENAI_KEY_MISSING",
         message: "OPENAI_API_KEY is not set.",
         severity: "error",
       }),
-      model: "preprocess",
+      model: "heuristic",
       promptVersion: PROMPT_VERSION,
-      providerResponseMeta: { source: "preprocess" },
+      providerResponseMeta: { source: "heuristic" },
     };
   }
 
-  let responseData: any;
   try {
-    const startMs = Date.now();
-    const response = await fetch("https://api.openai.com/v1/responses", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      cache: "no-store",
-      body: JSON.stringify({
-        model,
-        ...(Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
-          ? { max_output_tokens: maxOutputTokens }
-          : {}),
-        ...(serviceTier ? { service_tier: serviceTier } : {}),
-        ...(reasoningEffort ? { reasoning: { effort: reasoningEffort } } : {}),
-        input: [
-          {
-            role: "system",
-            content:
-              "Extract a recipe draft. Never invent missing data. Output JSON only.",
-          },
-          { role: "user", content: cleanedText },
-        ],
-        text: {
-          format: {
-            type: "json_schema",
-            name: "recipe_draft",
-            schema: DRAFT_SCHEMA,
-            strict: true,
-          },
-        },
-      }),
-    });
+    const { ok, responseData } = await requestOpenAI(
+      apiKey,
+      model,
+      cleanedText,
+      maxOutputTokens,
+      reasoningEffort,
+    );
 
-    const elapsedMs = Date.now() - startMs;
-    responseData = await response.json();
+    const outputText = getOutputText(responseData);
 
-    if (!response.ok) {
-      const message =
-        typeof responseData?.error?.message === "string"
-          ? responseData.error.message
-          : "OpenAI request failed.";
-      console.error("OpenAI request failed", {
-        status: response.status,
-        elapsedMs,
-        error: responseData?.error,
-      });
-      return {
-        draft: buildFallbackDraft(cleanedText, {
-          code: "OPENAI_HTTP_ERROR",
-          message,
-          severity: "error",
-        }),
-        model,
-        promptVersion: PROMPT_VERSION,
-        providerResponseMeta: {
-          status: response.status,
-          elapsedMs,
-          error: responseData?.error,
-        },
-      };
+    if (ok && outputText) {
+      try {
+        const direct = JSON.parse(outputText);
+        if (isDraftRecipe(direct)) {
+          return {
+            draft: direct,
+            model: responseData?.model ?? model,
+            promptVersion: PROMPT_VERSION,
+            providerResponseMeta: {
+              id: responseData?.id,
+              status: responseData?.status,
+              usage: responseData?.usage,
+            },
+          };
+        }
+      } catch {
+        // fall through to recovery
+      }
     }
 
-    console.info("OpenAI request completed", { elapsedMs });
+    if (outputText) {
+      const extracted = extractJson(outputText);
+      if (extracted) {
+        try {
+          const parsed = JSON.parse(extracted);
+          if (isDraftRecipe(parsed)) {
+            return {
+              draft: parsed,
+              model: responseData?.model ?? model,
+              promptVersion: PROMPT_VERSION,
+              providerResponseMeta: {
+                id: responseData?.id,
+                status: responseData?.status,
+                usage: responseData?.usage,
+                recovered: true,
+              },
+            };
+          }
+        } catch {
+          // fall through to heuristic
+        }
+      }
+    }
+
+    const isIncomplete = responseData?.status === "incomplete";
+    return {
+      draft: buildHeuristicDraft(cleanedText, {
+        code: isIncomplete ? "OPENAI_INCOMPLETE" : "OPENAI_PARSE_FAILED",
+        message: isIncomplete
+          ? `OpenAI response was incomplete (token budget exhausted). Reasoning tokens: ${responseData?.usage?.output_tokens_details?.reasoning_tokens ?? "unknown"}. Raise OPENAI_DRAFT_MAX_OUTPUT_TOKENS.`
+          : "OpenAI output was not valid DraftRecipe JSON.",
+        severity: "warning",
+      }),
+      model: responseData?.model ?? model,
+      promptVersion: PROMPT_VERSION,
+      providerResponseMeta: {
+        id: responseData?.id,
+        status: responseData?.status,
+        usage: responseData?.usage,
+      },
+    };
   } catch (error: unknown) {
     return {
-      draft: buildFallbackDraft(cleanedText, {
+      draft: buildHeuristicDraft(cleanedText, {
         code: "OPENAI_REQUEST_FAILED",
         message: "OpenAI request failed.",
         severity: "error",
@@ -323,95 +484,4 @@ export async function generateDraftFromText(
     };
   }
 
-  const outputText = getOutputText(responseData);
-  if (!outputText) {
-    console.error("OpenAI empty output payload", {
-      model: responseData?.model ?? model,
-      id: responseData?.id,
-      output: responseData?.output,
-      usage: responseData?.usage,
-    });
-    return {
-      draft: buildFallbackDraft(cleanedText, {
-        code: "OPENAI_EMPTY_OUTPUT",
-        message: "OpenAI returned no output.",
-        severity: "error",
-      }),
-      model,
-      promptVersion: PROMPT_VERSION,
-      providerResponseMeta: {
-        id: responseData?.id,
-        usage: responseData?.usage,
-      },
-    };
-  }
-
-  try {
-    const parsed = JSON.parse(outputText);
-    if (!isDraftRecipe(parsed)) {
-      return {
-        draft: buildFallbackDraft(cleanedText, {
-          code: "OPENAI_INVALID_SCHEMA",
-          message: "OpenAI output did not match the expected schema.",
-          severity: "error",
-        }),
-        model,
-        promptVersion: PROMPT_VERSION,
-        providerResponseMeta: {
-          id: responseData?.id,
-          usage: responseData?.usage,
-        },
-      };
-    }
-
-    return {
-      draft: parsed,
-      model: responseData?.model ?? model,
-      promptVersion: PROMPT_VERSION,
-      providerResponseMeta: {
-        id: responseData?.id,
-        usage: responseData?.usage,
-      },
-    };
-  } catch (error: unknown) {
-    const extracted = extractJsonBlock(outputText);
-    if (extracted) {
-      try {
-        const parsed = JSON.parse(extracted);
-        if (isDraftRecipe(parsed)) {
-          return {
-            draft: parsed,
-            model: responseData?.model ?? model,
-            promptVersion: PROMPT_VERSION,
-            providerResponseMeta: {
-              id: responseData?.id,
-              usage: responseData?.usage,
-              recovered: true,
-            },
-          };
-        }
-      } catch {
-        // fall through to error handling
-      }
-    }
-
-    console.error("OpenAI JSON parse failed", {
-      outputPreview: outputText.slice(0, 2000),
-      outputLength: outputText.length,
-    });
-    return {
-      draft: buildFallbackDraft(cleanedText, {
-        code: "OPENAI_JSON_PARSE_FAILED",
-        message: "Failed to parse OpenAI output JSON.",
-        severity: "error",
-      }),
-      model,
-      promptVersion: PROMPT_VERSION,
-      providerResponseMeta: {
-        id: responseData?.id,
-        usage: responseData?.usage,
-        error: String(error),
-      },
-    };
-  }
 }
