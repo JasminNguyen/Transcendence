@@ -12,7 +12,7 @@ async function main() {
   await prisma.$transaction(async () => {
     await seedRecipes();
   });
-  logStat();
+  await logStat();
 }
 
 main()
