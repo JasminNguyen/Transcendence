@@ -1,11 +1,11 @@
 //POST - /api/2FA/verify - Verify a 2FA code for the user (used for both setup and login)
-import checkUserLoggedIn from "@/lib/authCookie";
 import {NextResponse} from "next/server"
 import verifyTotp from "@/lib/2FA/verify"
 import {prisma} from "@/lib/prisma"; //prisma client to talk to db
 import crypto from "crypto"; //for random byte generation and hashing
 import bcrypt from "bcryptjs";
 import createSession from "@/lib/createSession";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
 /**
  * brief - verifies the 6-digit code entered by the user against the secret stored in the database (for login) or the temp secret stored in the database (for setup)
@@ -20,8 +20,26 @@ import createSession from "@/lib/createSession";
  */
 
 export async function POST(req: Request) {
-    const user = await checkUserLoggedIn();
-    const { code } = await req.json(); //get 6-digit code from JSON
+    const user = await getAuthenticatedUser({pageAllowTemp2FASession: true}); //get the authenticated user from the session cookie, allow temp sessions for 2FA setup/login process
+    if (!user) {
+      return NextResponse.json({ error: "User not authenticated" }, { status: 401 });
+    }
+  
+
+    //0) validate code from request body before using it
+    let code: unknown; //init code variable to hold the 6-digit code
+    try { 
+        const body = await req.json();
+        code = body.code; //get code from request body
+    } catch (error) {
+        return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+    }
+    if (typeof code !== "string" && typeof code !== "number") { //validate that code is a string or number, if not return error
+      return NextResponse.json(
+        { error: "Missing or invalid code" },
+        { status: 400 },
+      );
+    }
 
     //1) verify code
     if (!user.twoFactorEnabled) //either if SETUP process: verify against temp secret

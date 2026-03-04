@@ -9,7 +9,7 @@ type RecoveryCodesProps = { // props type for RecoveryCodes component
  * @param param0 - an object containing the recovery codes as a string array
  * @returns - a React component that renders the recovery codes in a styled list
  */
-export default function diplayRecoveryCodes({ recoveryCodes }: RecoveryCodesProps) {
+export default function displayRecoveryCodes({ recoveryCodes }: RecoveryCodesProps) {
     const router = useRouter();
     return (
         <div>

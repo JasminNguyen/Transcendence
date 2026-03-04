@@ -49,7 +49,7 @@ model RecoveryCode {
   codeHash String
   usedAt   DateTime?
 
-  user User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
 }
