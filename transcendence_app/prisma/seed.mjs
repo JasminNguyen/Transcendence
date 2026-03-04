@@ -3,7 +3,6 @@ import { prisma } from "./seeds/client.mjs";
 import { wipe, WIPE_DB } from "./seeds/wipe.mjs"
 import { logStat } from "./seeds/logStat.mjs";
 
-
 async function main() {
   if (WIPE_DB) {
     console.log("🧹 Wiping DB (dev only)...");
