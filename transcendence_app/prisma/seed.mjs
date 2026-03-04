@@ -1,4 +1,5 @@
 import { seedRecipes } from "./seeds/recipes.mjs";
+import { seedIngredients } from "./seeds/ingredients.mjs";
 import { prisma } from "./tools/client.mjs";
 import { wipe, WIPE_DB } from "./tools/wipe.mjs"
 import { logStat } from "./tools/logStat.mjs";
@@ -9,10 +10,20 @@ async function main() {
     await wipe();
   }
 
+  const ingredient_created = await prisma.$transaction(async () => {
+    return await seedIngredients();
+  });
+
   const created = await prisma.$transaction(async () => {
     return await seedRecipes();
   });
 
+/*
+   if (ingredient_created)
+    {
+        
+    }
+*/
   if (created) {
     await logStat();
   }

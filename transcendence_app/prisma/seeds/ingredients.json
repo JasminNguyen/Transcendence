@@ -77,10 +77,7 @@
   },
   {
     "name": "Blonde_Beer",
-    "category": [
-      "Alcohol",
-      "Beer"
-    ]
+    "category" :"Alcohol"
   },
   {
     "name": "Blue_Cheese",
@@ -108,10 +105,7 @@
   },
   {
     "name": "Butter",
-    "category": [
-      "Fat",
-      "Dairy"
-    ]
+    "category":"Dairy"
   },
   {
     "name": "Cabbage",
@@ -295,10 +289,7 @@
   },
   {
     "name": "Ginger",
-    "category": [
-      "Vegetables",
-      "Spice"
-    ]
+    "category": "Spice"
   },
   {
     "name": "Goat_Cheese",
@@ -346,10 +337,7 @@
   },
   {
     "name": "Lard",
-    "category": [
-      "Meat",
-      "Fat"
-    ]
+    "category": "Meat"
   },
   {
     "name": "Leek",
@@ -385,10 +373,7 @@
   },
   {
     "name": "Margarine",
-    "category": [
-      "Fat",
-      "Other"
-    ]
+    "category": "Fat"
   },
   {
     "name": "Mascarpone",
@@ -460,10 +445,7 @@
   },
   {
     "name": "Olive_Oil",
-    "category": [
-      "Fat",
-      "Other"
-    ]
+    "category": "Fat"
   },
   {
     "name": "Olives",
@@ -595,10 +577,7 @@
   },
   {
     "name": "Red_Wine",
-    "category": [
-      "Alcohol",
-      "Wine"
-    ]
+    "category": "Alcohol"
   },
   {
     "name": "Rice",
@@ -666,10 +645,7 @@
   },
   {
     "name": "Seeds_Oil",
-    "category": [
-      "Fat",
-      "Other"
-    ]
+    "category": "Fat"
   },
   {
     "name": "Shallot",
@@ -801,10 +777,7 @@
   },
   {
     "name": "White_Wine",
-    "category": [
-      "Alcohol",
-      "Wine"
-    ]
+    "category":"Alcohol"
   },
   {
     "name": "WhiteChocolate",
