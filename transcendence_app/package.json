@@ -10,13 +10,13 @@
     "dev": "next dev",
     "start": "next start",
     "build": "next build",
-    "lint": "next lint",
     "prisma.seed": "prisma db seed",
-
     "test:integration": "jest __tests__/integration_test",
     "test:unit": "jest __tests__/unit_test",
     "test:all": "npm run test:integration && npm run test:unit",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "lint": "eslint",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.3.0",
@@ -35,6 +35,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/bcrypt": "^6.0.0",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
     "jest": "^30.2.0",
