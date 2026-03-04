@@ -1,22 +1,21 @@
-//POST - api/logout - log out user
-import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
-import { NextResponse } from "next/server"; //for returning JSON responses and setting cookies
-import { cookies } from "next/headers"; //for accessing cookies from the request
-import sha256 from "@/lib/crypto"; //helper function in lib to hash the session token before comparing to the db, since we store the token hashes in the db for security
+import { prisma } from "@/lib/prisma";
+import { NextResponse } from "next/server";
+import { getSessionTokenHashFromCookie } from "@/lib/authCookie";
 
 /**
- * brief API route for logging out the user (deletes the session cookie and invalidates the session in the database)
-  * @param none
-  * @return a JSON response with { ok: true } and a Set-Cookie header to delete the session cookie
+ * Logs out the current user.
+ *
+ * If a valid session cookie exists, its corresponding session row is removed
+ * from the database. The response always clears the `session` cookie on the client.
+ *
+ * @returns JSON response `{ ok: true }` and a cookie expiration for `session`.
  */
 export async function POST() {
-     const cookieStore = await cookies();
-     const token = cookieStore.get("session")?.value;
+  const tokenHash = await getSessionTokenHashFromCookie();
 
-     if (token) {
-       const tokenHash = sha256(token);
-       await prisma.session.deleteMany({ where: { tokenHash } });
-     }
+  if (tokenHash) {
+    await prisma.session.deleteMany({ where: { tokenHash } });
+  }
 
      const res = NextResponse.json({ ok: true }, { status: 200 });
      res.cookies.set("session", "", { path: "/", expires: new Date(0), httpOnly: true, secure: false, sameSite: "lax" });
