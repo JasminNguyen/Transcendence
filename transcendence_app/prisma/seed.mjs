@@ -1,7 +1,7 @@
 import { seedRecipes } from "./seeds/recipes.mjs";
-import { prisma } from "./seeds/client.mjs";
-import { wipe, WIPE_DB } from "./seeds/wipe.mjs"
-import { logStat } from "./seeds/logStat.mjs";
+import { prisma } from "./tools/client.mjs";
+import { wipe, WIPE_DB } from "./tools/wipe.mjs"
+import { logStat } from "./tools/logStat.mjs";
 
 async function main() {
   if (WIPE_DB) {

@@ -1,4 +1,4 @@
-import { prisma } from "./client.mjs";
+import { prisma } from "../tools/client.mjs";
 
 export async function seedRecipes() {
   // If you want "idempotent": choose a stable unique key.
