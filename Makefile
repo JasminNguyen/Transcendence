@@ -22,10 +22,10 @@ dev: check-node install-deps dev-db-up dev-migrate dev-seed
 
 ## Check if correct Node.js version is installed
 check-node:
-	@command -v node >/dev/null 2>&1 || 
-	{ echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; 
+	@command -v node >/dev/null 2>&1 || \
+	{ echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; \
 	exit 1; }
-	@NODE_MAJOR=$$(node -v | cut -d'.' -f1 | sed 's/v//'); \
+	@NODE_MAJOR=$$(node -v | cut -d'.' -f1,2 | sed 's/v//'); \
 	if [ "$$NODE_MAJOR" != "$(NODE_VERSION)" ]; then \
 		echo "❌ Wrong Node.js version. Required: $(NODE_VERSION).x, Found: $$(node -v)"; \
 		exit 1; \
@@ -86,9 +86,22 @@ dev-down:
 dev-clean: dev-down
 
 # runs the full dev setup (DB + migrations + seed) in one command
-dev-run: dev
+dev-run: dev dev-reset-generated
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev
+
+## Reset generated Next.js artifacts when previously created by root
+dev-reset-generated:
+	@cd $(APP_DIR) && \
+	if [ -e .next ] && [ ! -w .next ]; then \
+		echo "⚠️  .next is not writable; moving it aside for current user"; \
+		mv .next .next.root-owned.$$(date +%s); \
+	fi
+	@cd $(APP_DIR) && \
+	if [ -e next-env.d.ts ] && [ ! -w next-env.d.ts ]; then \
+		echo "⚠️  next-env.d.ts is not writable; recreating it for current user"; \
+		rm -f next-env.d.ts; \
+	fi
 
 # ------------------------------
 # Production setup
@@ -176,6 +189,6 @@ help:
 	@awk "BEGIN{pending=\"\"} /^[a-zA-Z0-9_.-]+:.*##/{target=\$$1; sub(/:.*/,\"\",target); desc=\$$0; sub(/^.*##[ \t]*/,\"\",desc); add(target,desc); pending=\"\"; next} /^##[ \t]+/{if(pending==\"\"){pending=\$$0; sub(/^##[ \t]+/,\"\",pending)}; next} /^[a-zA-Z0-9_.-]+:[^=]*$$/{target=\$$1; sub(/:.*/,\"\",target); if(pending!=\"\"){add(target,pending); pending=\"\"}} function add(t,d,g){ if(t==\"all\" || t==\"help\") g=\"General\"; else if(t ~ /^(dev|check-node|install-deps)/) g=\"Development\"; else if(t ~ /^prod/) g=\"Production\"; else g=\"Cleanup\"; n[g]++; tg[g, n[g]]=t; ds[g, n[g]]=d } END{ print \"\"; print \"General:\"; for(i=1;i<=n[\"General\"];i++) printf \"  %-15s %s\\n\", tg[\"General\",i], ds[\"General\",i]; print \"\"; print \"Development:\"; for(i=1;i<=n[\"Development\"];i++) printf \"  %-15s %s\\n\", tg[\"Development\",i], ds[\"Development\",i]; print \"\"; print \"Production:\"; for(i=1;i<=n[\"Production\"];i++) printf \"  %-15s %s\\n\", tg[\"Production\",i], ds[\"Production\",i]; print \"\"; print \"Cleanup:\"; for(i=1;i<=n[\"Cleanup\"];i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\",i], ds[\"Cleanup\",i] }" $(MAKEFILE_LIST)
 
 .PHONY: all help \
-	dev check-node install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run \
+	dev check-node install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed clean-node clean-db fclean purge purge-system re
