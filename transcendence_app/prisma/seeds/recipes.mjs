@@ -10,7 +10,7 @@ export async function seedRecipes() {
 
   if (existing) {
     console.log(`↩︎ Recipe already exists (id=${existing.id}): Tomato Pasta`);
-    return existing.id;
+    return false;
   }
 
   const created = await prisma.recipe.create({
@@ -159,6 +159,6 @@ const pancakesId = await prisma.recipe.create({
   select: { id: true },
 });
 
-return [created.id, chocolateCakeId.id, hamburgerId.id, caesarSaladId.id, pancakesId.id ];
+return true; 
 }
 

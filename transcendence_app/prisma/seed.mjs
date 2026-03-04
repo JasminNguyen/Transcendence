@@ -8,10 +8,14 @@ async function main() {
     console.log("🧹 Wiping DB (dev only)...");
     await wipe();
   }
-  await prisma.$transaction(async () => {
-    await seedRecipes();
+
+  const created = await prisma.$transaction(async () => {
+    return await seedRecipes();
   });
-  await logStat();
+
+  if (created) {
+    await logStat();
+  }
 }
 
 main()
