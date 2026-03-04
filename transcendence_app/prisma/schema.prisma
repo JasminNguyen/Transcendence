@@ -74,3 +74,25 @@ model RecipeIngredient {
   @@index([ingredientId])
   @@index([recipeId])
 }
+
+model Tag {
+  id        Int         @id @default(autoincrement())
+  name      String      @unique
+  recipes   RecipeTag[]
+
+  createdAt DateTime    @default(now())
+
+  @@index([name])
+}
+
+model RecipeTag {
+  recipeId  Int
+  tagId     Int
+
+  recipe    Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tag       Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, tagId])
+  @@index([tagId])
+  @@index([recipeId])
+}
