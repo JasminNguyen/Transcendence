@@ -25,12 +25,10 @@ export default function LoginForm() {
       saveCurrentTarget.reset();
       const data = await res.json(); // get the response data to check if 2FA is enabled
       if(data.tempSessionFor2FA) { // if 2FA is enabled, we alert the user and redirect to the 2FA code input form
-        alert("2FA is enabled on your account. Please enter the 6-digit code from your authenticator app to complete login.");
         setTwoFactorEnabled(true);
       }
       else
       {
-        alert("Login successful!");
         router.push("/userDashboard");
       }
       

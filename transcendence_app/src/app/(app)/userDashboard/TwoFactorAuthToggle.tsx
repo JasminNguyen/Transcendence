@@ -7,7 +7,6 @@ export default function TwoFactorAuthToggle({twoFactorEnabled}: {twoFactorEnable
     const router = useRouter();
 
      const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      alert(`You are about to ${e.target.checked ? "enable" : "disable"} Two Factor Authentication.`);
       setEnabled(e.target.checked);
       if(e.target.checked == true) //if we enable, then redirect to 2FA page
       {
@@ -33,7 +32,6 @@ export default function TwoFactorAuthToggle({twoFactorEnabled}: {twoFactorEnable
             setEnabled(true);
             return;
           }
-          alert("Two Factor Authentication has been disabled.");
         }
         handleDisable2FA();
       }

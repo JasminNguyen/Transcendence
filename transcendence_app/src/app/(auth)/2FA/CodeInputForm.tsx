@@ -27,12 +27,10 @@ export default function CodeInputForm() {
       }),
     });
     if (res.ok) {
-      alert("2FA setup successful!");
       //check if login or setup
       const data = await res.json();
       if (data.recoveryCodes) //if recovery codes were returned, then this was a setup and we display the recovery codes
       {
-        alert("recovery codes were generated!");
         setRecoveryCodes(data.recoveryCodes);
       }
       else//if no recovery codes were returned, then this was a login and we redirect to the dashboard
