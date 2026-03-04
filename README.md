@@ -95,6 +95,26 @@ The files:
 
 guarantee identical dependency versions across the team.
 
+## Environment Variables Convention
+
+The project now uses one template naming convention everywhere:
+
+- `.env.example` (never commit real secrets)
+
+Recommended setup:
+
+- Copy `transcendence_app/.env.example` to `transcendence_app/.env`
+- Keep `DATABASE_URL` there for local Prisma workflows
+
+Compatibility fallback:
+
+- `transcendence_app/prisma.config.ts` first loads `transcendence_app/.env`
+- then falls back to root `.env` if needed
+
+Root template:
+
+- `/.env.example` exists as a project-level reference template
+
 ## Production Environment
 
 Dependencies are installed during the Docker build phase, not container startup.
@@ -120,6 +140,19 @@ This will:
 - Run Prisma migrations
 - Seed the database
 - Launch Prisma Studio
+
+### Linux note: avoid root-owned generated files
+
+Dev tooling containers (`studio`, `seed`) run with your host UID/GID. This prevents root-owned files when bind mounts are used.
+
+Set these once in your shell before running compose-based tooling:
+
+```bash
+export HOST_UID=$(id -u)
+export HOST_GID=$(id -g)
+```
+
+Optional: add both exports to your shell profile (`~/.bashrc` or `~/.zshrc`).
 
 ### Start Development Server
 
