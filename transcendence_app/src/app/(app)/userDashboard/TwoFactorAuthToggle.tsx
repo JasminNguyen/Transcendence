@@ -1,5 +1,5 @@
 "use client"
-import { use, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";//react hook that lets me change pages
 
 export default function TwoFactorAuthToggle({twoFactorEnabled}: {twoFactorEnabled: boolean}) {

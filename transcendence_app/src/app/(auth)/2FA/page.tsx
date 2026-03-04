@@ -2,6 +2,7 @@ import { cookies } from "next/headers"; //importing cookies helper from Next.js 
 import { redirect } from "next/navigation"; // importing redirect 
 import CodeInputForm from "./CodeInputForm"; //importing form
 import GoBackToDashboardButton from "../../../components/reusable-components/GoBackToDashboardButton"; //importing a button component that I use in multiple places to go back to the dashboard
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 /**
  * brief - sets up 2FA (by calling the API route that generates the code + QR Code), renders response from API route (QR Code)
  * params - none
@@ -12,7 +13,7 @@ export default async function enableTwoFactorAuth() {
 
     const cookieStore = await cookies(); //get cookie session so we can send them with the request to the API route
     //call the API route to set up 2FA for this user (generate secret, save to db, return QR code data URL)
-    const response = await fetch("http://localhost:3000/api/2FA/setup", {
+    const response = await fetch(`${baseUrl}/api/2FA/setup`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
