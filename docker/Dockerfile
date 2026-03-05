@@ -8,16 +8,16 @@ WORKDIR /app
 RUN corepack enable
 
 # Copy only dependency manifests first (enables Docker layer caching)
-COPY package.json pnpm-lock.yaml ./
+COPY transcendence_app/package.json transcendence_app/pnpm-lock.yaml ./
 
 # Install dependencies deterministically from the lockfile
-RUN pnpm install --frozen-lockfile
+RUN PRISMA_SKIP_POSTINSTALL_GENERATE=true pnpm install --frozen-lockfile 
 
 # TODO: Copy the rest of the project files into the image
-COPY next.config.ts tsconfig.json next-env.d.ts postcss.config.mjs eslint.config.mjs prisma.config.ts ./
-COPY src ./src
-COPY public ./public
-COPY prisma ./prisma
+COPY transcendence_app/next.config.ts transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs transcendence_app/prisma.config.ts ./
+COPY transcendence_app/src ./src
+COPY transcendence_app/public ./public
+COPY transcendence_app/prisma ./prisma
 
 # Generate Prisma client inside the image (so runtime has the client)
 RUN pnpm exec prisma generate

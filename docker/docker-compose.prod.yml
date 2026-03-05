@@ -5,11 +5,12 @@ services:
   app:
     # Build a self-contained image (no bind mounts in prod)
     build:
-      context: ./transcendence_app
+      context: ..
+      dockerfile: docker/Dockerfile
     container_name: node_container
     env_file:
       # Production environment variables (Docker DNS hostnames like "db")
-      - ./.env.prod
+      - ../.env.example
     depends_on:
       db:
         condition: service_healthy
@@ -45,7 +46,7 @@ services:
     # Install with pnpm lockfile, generate Prisma client, run Studio
     command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
     env_file:
-      - ./.env.prod
+      - ../.env.example
     depends_on:
       db:
         condition: service_healthy
@@ -54,7 +55,7 @@ services:
       - "5555:5555"
     volumes:
       # Bind mount is OK for tools; alternatively build a tools image
-      - ./transcendence_app:/app
+      - ../transcendence_app:/app
       # Cache pnpm store for tooling containers
       - prod_tools_pnpm_store:/pnpm/store
     profiles:
@@ -69,12 +70,12 @@ services:
     # Install with pnpm lockfile, generate client, run seed script
     command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma db seed"
     env_file:
-      - ./.env.prod
+      - ../.env.example
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./transcendence_app:/app
+      - ../transcendence_app:/app
       - prod_tools_pnpm_store:/pnpm/store
     profiles:
       - tools
