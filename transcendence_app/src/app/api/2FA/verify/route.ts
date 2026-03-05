@@ -3,10 +3,10 @@ import {NextResponse} from "next/server"
 import verifyTotp from "@/lib/2FA/verify"
 import {prisma} from "@/lib/prisma"; //prisma client to talk to db
 import crypto from "crypto"; //for random byte generation and hashing
-import bcrypt from "bcryptjs";
+import bcrypt from "bcrypt";
 import createSession from "@/lib/createSession";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-
+import { getSessionTokenHashFromCookie } from "@/lib/authCookie";
 /**
  * brief - verifies the 6-digit code entered by the user against the secret stored in the database (for login) or the temp secret stored in the database (for setup)
  * @param req - the request object containing the 6-digit code in the JSON body
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     {
       const result = await verifyTotp(
         String(code),
-        String(user.twoFactorTemp || null),
+        String(user.twoFactorTemp || null), //use temp secret for verification during setup process, this will be null if the user tries to verify without going through the setup process, which will cause the verification to fail and return an error
       );
       if (!result.valid) {
         return NextResponse.json({ error: "Invalid code" }, { status: 400 });
@@ -90,19 +90,29 @@ export async function POST(req: Request) {
       //check whether the user has 2fa enabled
       if (!user.twoFactorEnabled) {
         return NextResponse.json({ error: "2FA not enabled for this user" }, { status: 400 });
-      } 
+      }
       if(user.twoFactorEnabled && !user.twoFactorSecret) {
         return NextResponse.json({ error: "2FA secret not found for this user" }, { status: 400 });
       }
-      const result = await verifyTotp(String(code), String(user.twoFactorSecret || null));
+      //verify the 6 digit code
+      const result = await verifyTotp(
+        String(code),
+        String(user.twoFactorSecret || null),
+      );
       if (!result.valid) {
         return NextResponse.json({ error: "Invalid code" }, { status: 400 });
       }
-      //if code valid, set the twoFactorVerificationRequired field to false for this user's session in the database, this will indicate that the user has completed the 2FA verification step and can now access protected routes, this field will be checked in the auth middleware for protected routes
+      //if code valid, set the tempSessionFor2FA field to false for this user's session in the database, this will indicate that the user has completed the 2FA verification step and can now access protected routes, this field will be checked in the auth middleware for protected routes
+      // after TOTP success:
+      const tokenHash = await getSessionTokenHashFromCookie(); //get the session token hash from the cookie 
+      if (!tokenHash) {
+        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      }
       await prisma.session.updateMany({
         where: {
+          tokenHash, //only update the session that is currently requiring 2FA verification
           userId: user.id,
-          tempSessionFor2FA: true, //only update the session that is currently requiring 2FA verification
+          tempSessionFor2FA: true,
         },
         data: {
           tempSessionFor2FA: false,

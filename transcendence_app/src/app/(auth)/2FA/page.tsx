@@ -39,6 +39,7 @@ export default async function enableTwoFactorAuth() {
         <img
           className="mx-auto max-w-md text-center"
           src={data.qrDataUrl}
+          alt="QR code for setting up two-factor authentication in an authenticator app"
         ></img>
         <br />
         <h2 className="mx-auto max-w-md text-center font-bold">
