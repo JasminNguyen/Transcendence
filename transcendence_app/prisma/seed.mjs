@@ -1,5 +1,7 @@
 import { seedRecipes } from "./seeds/recipes.mjs";
 import { seedIngredients } from "./seeds/ingredients.mjs";
+import { seedUsers } from "./seeds/users.mjs";
+import { seedDietary } from "./seeds/dietary.mjs";
 import { prisma } from "./tools/client.mjs";
 import { wipe, WIPE_DB } from "./tools/wipe.mjs"
 import { logStat } from "./tools/logStat.mjs";
@@ -9,8 +11,15 @@ async function main() {
     console.log("🧹 Wiping DB (dev only)...");
     await wipe();
   }
+  await prisma.$transaction(async () => {
+    return await seedDietary();
+  });
 
-  const ingredient_created = await prisma.$transaction(async () => {
+  await prisma.$transaction(async () => {
+    return await seedUsers();
+  });
+
+  await prisma.$transaction(async () => {
     return await seedIngredients();
   });
 
@@ -18,12 +27,6 @@ async function main() {
     return await seedRecipes();
   });
 
-/*
-   if (ingredient_created)
-    {
-        
-    }
-*/
   if (created) {
     await logStat();
   }

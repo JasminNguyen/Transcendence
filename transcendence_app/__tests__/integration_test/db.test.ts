@@ -9,4 +9,12 @@ describe("test_db", () => {
   });                                                                                                                 
 });  
 
+describe("test_db", () => {
+  test("recipes db not empty", async () => {
+    const res = await request("http://localhost:3000").get("/api/users");
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBeGreaterThan(0);
+  });                                                                                                                 
+});  
+
 
