@@ -163,6 +163,19 @@ prod-clean: prod-down
 # Cleanup commands
 # ------------------------------
 
+## Stop dev containers and remove orphans
+clean-dev:
+	@$(COMPOSE_DEV) down --remove-orphans
+	@echo "🧹 Cleaned dev compose resources"
+
+## Stop prod containers and remove orphans
+clean-prod:
+	@$(COMPOSE_PROD) down --remove-orphans
+	@echo "🧹 Cleaned prod compose resources"
+
+## Stop both dev and prod compose stacks
+clean: clean-dev clean-prod
+
 ## Remove node_modules to force a clean dependency install
 clean-node: 
 	@rm -rf transcendence_app/node_modules
@@ -170,15 +183,17 @@ clean-node:
 
 ## Stop containers and remove volumes (resets DB data!)
 clean-db: 
-	@$(COMPOSE) down -v
-	@echo "🧹 Removed containers and volumes"
+	@$(COMPOSE_DEV) down --remove-orphans -v
+	@$(COMPOSE_PROD) down --remove-orphans -v
+	@echo "🧹 Removed dev+prod containers and compose volumes"
 
 # "Factory reset" for this repo:
 # - removes containers/networks
 # - removes compose volumes (if any)
 # - removes project-built images
 fclean: ## Factory reset: remove containers, networks, volumes, and project-built images
-	$(COMPOSE) down --remove-orphans --volumes --rmi local
+	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
+	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
 
 # WARNING: This still impacts your Docker installation (builder cache),
 # but avoids nuking unrelated images/volumes like `docker system prune -a --volumes`.
@@ -252,4 +267,4 @@ help:
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
-	seed clean-node clean-db fclean purge purge-system re
+	seed clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
