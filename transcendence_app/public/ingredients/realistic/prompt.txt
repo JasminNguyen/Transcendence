@@ -1,1 +1,0 @@
-    const prompt = `A high-quality photo of ${ingredient.name}, realistic, plain background`;

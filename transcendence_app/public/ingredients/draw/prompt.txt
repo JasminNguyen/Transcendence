@@ -1,1 +1,0 @@
-const prompt = `A realistic, hand-drawn illustration of ${ingredient.name}, clearly recognizable, on a plain background, no faces or human features, simple clean style`;
