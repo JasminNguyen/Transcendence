@@ -127,7 +127,7 @@ function getOutputText(payload: any): string | null {
   const parts: string[] = [];
   for (const item of output) {
     const content = item?.content;
-    if (!Array.isArray(content)) {slices
+    if (!Array.isArray(content)) {
       continue;
     }
     for (const part of content) {
@@ -230,7 +230,7 @@ const KNOWN_UNITS = new Set([
 ]);
 
 function parseIngredientLine(line: string): DraftIngredient | null {
-  if (/:$/.test(line)) {
+  if (/:\s*$/.test(line)) {
     return null;
   }
 
@@ -352,13 +352,20 @@ async function requestOpenAI(
             "- steps[].confidence: 0.0–1.0 confidence, or null\n" +
             "- issues[].severity: one of \"info\", \"warning\", \"error\"\n" +
             "- confidence: 0.0–1.0 overall draft confidence\n\n" +
+            "Confidence scoring guide (apply per ingredient):\n" +
+            "  0.90–1.00: quantity + known unit + clear name, all unambiguous\n" +
+            "  0.75–0.89: missing unit (bare count), translated name, or minor ambiguity\n" +
+            "  0.50–0.74: quantity unclear, unit guessed, or name ambiguous\n" +
+            "  0.00–0.49: multiple fields uncertain; use parseStatus AMBIGUOUS or FAILED\n\n" +
             "Example ingredient parses:\n" +
             "  line: \"2 1/2 cups all-purpose flour, sifted\"\n" +
             "  → originalLine: \"2 1/2 cups all-purpose flour, sifted\", quantityRaw: \"2 1/2\", unitRaw: \"cups\", nameRaw: \"all-purpose flour\", noteRaw: \"sifted\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
             "  line: \"500 g Mehl\" (German input)\n" +
-            "  → originalLine: \"500 g flour\", quantityRaw: \"500\", unitRaw: \"g\", nameRaw: \"flour\", noteRaw: null, parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  → originalLine: \"500 g flour\", quantityRaw: \"500\", unitRaw: \"g\", nameRaw: \"flour\", noteRaw: null, parseStatus: \"PARSED\", confidence: 0.88\n\n" +
             "  line: \"2 eggs , lightly whisked\"\n" +
-            "  → originalLine: \"2 eggs, lightly whisked\", quantityRaw: \"2\", unitRaw: null, nameRaw: \"eggs\", noteRaw: \"lightly whisked\", parseStatus: \"PARSED\", confidence: 0.95\n\n" +
+            "  → originalLine: \"2 eggs, lightly whisked\", quantityRaw: \"2\", unitRaw: null, nameRaw: \"eggs\", noteRaw: \"lightly whisked\", parseStatus: \"PARSED\", confidence: 0.82\n\n" +
+            "  line: \"some fresh herbs\"\n" +
+            "  → originalLine: \"some fresh herbs\", quantityRaw: null, unitRaw: null, nameRaw: \"fresh herbs\", noteRaw: null, parseStatus: \"AMBIGUOUS\", confidence: 0.45\n\n" +
             "Use null for unknown values. Do not invent data.",
         },
         { role: "user", content: inputText },
@@ -375,7 +382,7 @@ async function requestOpenAI(
   });
 
   const responseData = await response.json();
-  return { ok: response.ok, responseData };
+  return { ok: response.ok, status: response.status, responseData };
 }
 
 export async function generateDraftFromText(
@@ -383,7 +390,7 @@ export async function generateDraftFromText(
 ): Promise<DraftGenerationResult> {
   const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
   const maxOutputTokens = Number(
-    process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "5000",
+    process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000",
   );
   const reasoningEffort =
     (process.env.OPENAI_DRAFT_REASONING_EFFORT as "low" | "medium" | "high" | undefined) ?? "low";
@@ -403,13 +410,33 @@ export async function generateDraftFromText(
   }
 
   try {
-    const { ok, responseData } = await requestOpenAI(
+    const { ok, status, responseData } = await requestOpenAI(
       apiKey,
       model,
       cleanedText,
       maxOutputTokens,
       reasoningEffort,
     );
+
+    if (!ok) {
+      const errorMessage =
+        responseData?.error?.message ??
+        `OpenAI request failed with status ${status}.`;
+      return {
+        draft: buildHeuristicDraft(cleanedText, {
+          code: "OPENAI_HTTP_ERROR",
+          message: errorMessage,
+          severity: "error",
+        }),
+        model: responseData?.model ?? model,
+        promptVersion: PROMPT_VERSION,
+        providerResponseMeta: {
+          id: responseData?.id,
+          status,
+          error: responseData?.error,
+        },
+      };
+    }
 
     const outputText = getOutputText(responseData);
 
@@ -475,15 +502,25 @@ export async function generateDraftFromText(
       },
     };
   } catch (error: unknown) {
+    const isTimeout =
+      typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
+      (error as { name?: string }).name === "TimeoutError";
+    const errorMessage = isTimeout
+      ? "OpenAI request timed out after 30s."
+      : error instanceof Error
+        ? error.message
+        : String(error);
     return {
       draft: buildHeuristicDraft(cleanedText, {
         code: "OPENAI_REQUEST_FAILED",
-        message: "OpenAI request failed.",
+        message: errorMessage,
         severity: "error",
       }),
       model,
       promptVersion: PROMPT_VERSION,
-      providerResponseMeta: { error: String(error) },
+      providerResponseMeta: { error: errorMessage },
     };
   }
 
