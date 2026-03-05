@@ -49,18 +49,6 @@ check-pnpm:
 	@cd $(APP_DIR) && pnpm install
 	@echo "✅ pnpm version: $$(pnpm -v)"
 
-## Check if pnpm is installed, ensure correct version, and install dependencies
-# check-pnpm:
-# 	@command -v pnpm >/dev/null 2>&1 || \
-# 	{ echo "❌ pnpm is not installed. If you have installed npm locally, first remove node_modules and package-lock.json 
-# 	by running 'rm -rf node_modules package-lock.json', then \
-# 	Run 'corepack enable && pnpm install'\
-# 	(corepack to use package manager and get correct version)"; \
-# 	exit 1; }
-# 	@echo "Setting up project..."
-# 	@corepack enable
-# 	@pnpm install
-
 ## Run all local toolchain checks
 check-tools: check-node check-pnpm
 	@echo "✅ Toolchain checks passed"
@@ -159,7 +147,7 @@ prod-seed:
 	@echo "✅ Prod seed done"
 
 ## Prod setup (app+db+studio+seed)
-prod: set-mode-prod prod-up prod-studio prod-seed 
+prod: prod-up prod-studio prod-seed 
 	@echo "✅ Production/evaluation environment running."
 	@echo "➡ App URL: http://localhost:3000"
 
@@ -170,14 +158,6 @@ prod-down:
 ## Alias for `prod-down`
 prod-clean: prod-down 
 
-
-# ------------------------------
-# Seed command
-# ------------------------------
-seed: ## Run seed only (updates database, avoids duplicates)
-	@echo "🌱 Running seed..."
-	$(COMPOSE) --profile seed run --rm seed
-	@echo "✅ Seed completed"
 
 # ------------------------------
 # Cleanup commands
