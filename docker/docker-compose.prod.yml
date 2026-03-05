@@ -28,7 +28,7 @@ services:
       POSTGRES_PASSWORD: postgres_pw
       POSTGRES_DB: postgres_db
     volumes:
-      - postgres-db-data:/var/lib/postgresql/data
+      - prod_postgres_db_data:/var/lib/postgresql/data
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
       interval: 5s
@@ -80,5 +80,5 @@ services:
       - tools
 
 volumes:
-  postgres-db-data:
+  prod_postgres_db_data:
   prod_tools_pnpm_store:

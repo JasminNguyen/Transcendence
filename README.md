@@ -108,8 +108,8 @@ Recommended setup:
 
 Compatibility fallback:
 
-- `transcendence_app/prisma.config.ts` first loads `transcendence_app/.env`
-- then falls back to root `.env` if needed
+- `transcendence_app/prisma.config.ts` first loads root `.env`
+- then falls back to `transcendence_app/.env` if needed
 
 Root template:
 

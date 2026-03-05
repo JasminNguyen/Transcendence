@@ -15,7 +15,7 @@ services:
       - "5432:5432"
     volumes:
       # Persist database data across restarts
-      - postgres-db-data-dev:/var/lib/postgresql/data
+      - postgres-db-data:/var/lib/postgresql/data
     healthcheck:
       # DB is considered "healthy" once it accepts connections
       test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
@@ -81,7 +81,7 @@ services:
 
 volumes:
   # Postgres data volume for dev
-  postgres-db-data-dev:
+  postgres-db-data:
   # Separate node_modules for dev tooling containers
   dev_tools_node_modules:
   # Separate pnpm store for dev tooling containers
