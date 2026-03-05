@@ -83,6 +83,22 @@ describe("GET api/recipes", () => {
     expect(recipe).toBe(undefined);
 });
 
+	test ("with joinedTable contains", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_dietaries_equals=Vegan");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+    console.log(recipes);
+	});
+  
+  test ("with joinedTable contains", async () => {
+		const res = await request(baseURL).get("/api/recipes?where_dietaries_equals=Vegetarian");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+    console.log(recipes);
+	});
+
+
+
 /* to do one day 
   test ("with contains with a number", async () => {
     const res = await request(baseURL).get("/api/recipes?where_id_contains=1");

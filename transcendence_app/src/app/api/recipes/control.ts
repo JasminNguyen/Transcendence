@@ -10,7 +10,8 @@ export const VALID_RECIPE_FIELDS = [
   "descShort",
   "ingredientsRaw",
   "imageCount",
-  "servings"
+  "servings",
+  "dietaries"
 ];
 
 export const VALID_PRISMA_OPERATORS = [
@@ -21,6 +22,7 @@ export const VALID_PRISMA_OPERATORS = [
   "lt",
   "lte",
   "mode",
+  "some"
 ];
 
 function controlSelectField(select: any): boolean {

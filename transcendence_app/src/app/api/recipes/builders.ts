@@ -21,6 +21,14 @@ export function buildSelect(fieldsParam: string | null) {
   return Object.fromEntries(fields.map((f) => [f, true]));
 }
 
+function handleJoinWhere(where: any, field: string, operator: string, val: any) {
+  switch (field) {
+    case "dietaries":
+      if (!where.dietaries) where.dietaries = { some: {} };
+      if (operator === "equals") where.dietaries.some.name = val;
+      break;
+  }
+}
 
 /* goal : build lists of where 
  * receive the complete querry 
@@ -35,6 +43,11 @@ export function buildWhere(searchParams: URLSearchParams) {
       const [, field, operator] = key.split("_");
       const num = Number(value);
       const val = isNaN(num) ? value : num;
+      
+      if (["dietaries"].includes(field)) {
+        handleJoinWhere(where, field, operator, val);
+        return;
+      }
 
       const condition = buildCondition(field, val, operator);
 

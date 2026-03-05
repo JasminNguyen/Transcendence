@@ -2,6 +2,8 @@
 import Image from "next/image";
 import { useRecipes } from "../../../lib/recipes/client_side/useRecipes"
 import Link from "next/link";
+import { Grid } from "../../../components/reusable-components/Grid";
+import { Card } from "../../../components/reusable-components/Card";
 
 interface RecipeDisplayProps<T extends Record<string, any>> {
   fields?: (keyof T)[];
@@ -14,34 +16,25 @@ export function RecipeDisplay<T extends Record<string, any>>({ fields = [], wher
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;
   if (!fields.length) return <div>No fields specified</div>;
-
-  const visibleFields = fields.filter((f) => f !== "id");
-  return (
-<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 justify-items-center px-4">
-      {recipes.map((recipe) => (
-        <div key={recipe.id} className="w-55  p-4 border rounded overflow-hidden transform transition duration-300 hover:scale-105">
-        <Link href={`/recipe/${recipe.id}`}>
-          <div className="relative w-full h-48">
-            <Image
-              src={`/recipes/${recipe.id}/0.webp`}
-              alt="Recipe image"
-              width={190}
-              height={190}
-              className="object-cover"
-            />
-          </div>
   
-          {visibleFields.map((field) => (
-          <p
-            key={String(field)}
-            className="truncate text-sm"
-            title={String(recipe[field])}>
-            {field === "name" ? <strong>{String(recipe[field])}</strong> : String(recipe[field])}
-          </p>
-          ))}
-</Link>
-        </div>
-      ))}
-    </div>
+  const visibleFields = fields.filter((f) => f !== "id");
+
+  return (
+  <Grid sm={2} lg={3} gap="6">
+    {recipes.map((recipe) => (
+      <Card
+        key={recipe.id}
+        design={{
+          color: "bg-blue-50 ",
+          title: recipe.name,
+          text: recipe.descShort || "",
+        }}
+        imageSrc={`/recipes/${recipe.id}/0.webp`}
+        imageSize={190}
+        href={`/recipe/${recipe.id}`}
+        className="w-55"
+      />
+    ))}
+  </Grid>
   );
 }
