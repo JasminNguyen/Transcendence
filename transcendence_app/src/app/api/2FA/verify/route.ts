@@ -95,10 +95,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "2FA secret not found for this user" }, { status: 400 });
       }
       //verify the 6 digit code
-      const result = await verifyTotp(
-        String(code),
-        String(user.twoFactorSecret || null),
-      );
+      const result = await verifyTotp(String(code), String(user.twoFactorSecret || null),);
       if (!result.valid) {
         return NextResponse.json({ error: "Invalid code" }, { status: 400 });
       }
