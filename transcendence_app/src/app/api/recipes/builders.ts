@@ -61,3 +61,15 @@ export function buildWhere(searchParams: URLSearchParams) {
 
   return Object.keys(where).length > 0 ? where : undefined;
 }
+
+
+export function buildPagination(searchParams: URLSearchParams) {
+  const page = Number(searchParams.get("page")) || 1;
+  const pageSize = Number(searchParams.get("pageSize")) || 10;
+
+  const skip = (page - 1) * pageSize;
+  const take = pageSize;
+
+  return { skip, take };
+}
+

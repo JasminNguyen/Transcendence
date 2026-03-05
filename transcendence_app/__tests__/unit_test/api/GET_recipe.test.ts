@@ -83,19 +83,31 @@ describe("GET api/recipes", () => {
     expect(recipe).toBe(undefined);
 });
 
-	test ("with joinedTable contains", async () => {
+	test ("with joinedTable", async () => {
 		const res = await request(baseURL).get("/api/recipes?where_dietaries_equals=Vegan");
 		expect(res.status).toBe(200);
 		const recipes = res.body;
-    console.log(recipes);
+    expect(recipes[0].id).toBe(1);
 	});
   
-  test ("with joinedTable contains", async () => {
+  test ("with joinedtable more result", async () => {
 		const res = await request(baseURL).get("/api/recipes?where_dietaries_equals=Vegetarian");
 		expect(res.status).toBe(200);
 		const recipes = res.body;
-    console.log(recipes);
+    expect(recipes[0].id).toBe(1);
+    expect(recipes[1].id).toBe(2);
+    expect(recipes[2].id).toBe(3);
+    expect(recipes[3].id).toBe(5);
 	});
+
+  test ("with pagination ", async () => {
+		const res = await request(baseURL).get("/api/recipes?page=1&pageSize=2");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+    expect(recipes.length).toBeLessThanOrEqual(2);
+
+	});
+
 
 
 
