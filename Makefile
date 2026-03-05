@@ -33,18 +33,33 @@ check-node:
 	fi
 	@echo "✅ Node.js version Ok: $$(node -v)"
 
-## Check if pnpm is installed and matches pinned version
+## Ensure project is installed with pnpm
 check-pnpm:
-	@command -v pnpm >/dev/null 2>&1 || \
-	{ echo "❌ pnpm is not installed. Run 'corepack enable && corepack prepare pnpm@$(PNPM_VERSION) --activate'"; \
-	exit 1; }
-	@PNPM_CURRENT=$$(pnpm -v); \
-	if [ "$$PNPM_CURRENT" != "$(PNPM_VERSION)" ]; then \
-		echo "❌ Wrong pnpm version. Required: $(PNPM_VERSION), Found: $$PNPM_CURRENT"; \
-		echo "   Fix: corepack prepare pnpm@$(PNPM_VERSION) --activate"; \
+	@if [ -f $(APP_DIR)/package-lock.json ] || [ -f $(APP_DIR)/yarn.lock ]; then \
+		echo "❌ Detected package-lock.json (npm install was used)."; \
+		echo ""; \
+		echo "Please clean the project before using pnpm:"; \
+		echo "  rm -rf $(APP_DIR)/node_modules $(APP_DIR)/package-lock.json"; \
+		echo "  corepack enable"; \
+		echo "  pnpm install"; \
 		exit 1; \
 	fi
-	@echo "✅ pnpm version Ok: $$(pnpm -v)"
+	@echo "Setting up project..."
+	@corepack enable
+	@cd $(APP_DIR) && pnpm install
+	@echo "✅ pnpm version: $$(pnpm -v)"
+
+## Check if pnpm is installed, ensure correct version, and install dependencies
+# check-pnpm:
+# 	@command -v pnpm >/dev/null 2>&1 || \
+# 	{ echo "❌ pnpm is not installed. If you have installed npm locally, first remove node_modules and package-lock.json 
+# 	by running 'rm -rf node_modules package-lock.json', then \
+# 	Run 'corepack enable && pnpm install'\
+# 	(corepack to use package manager and get correct version)"; \
+# 	exit 1; }
+# 	@echo "Setting up project..."
+# 	@corepack enable
+# 	@pnpm install
 
 ## Run all local toolchain checks
 check-tools: check-node check-pnpm
@@ -204,7 +219,55 @@ re: fclean prod
 ## Show this help
 help: 
 	@printf "Usage: make <target>\n\nTargets:\n"
-	@awk "BEGIN{pending=\"\"} /^[a-zA-Z0-9_.-]+:.*##/{target=\$$1; sub(/:.*/,\"\",target); desc=\$$0; sub(/^.*##[ \t]*/,\"\",desc); add(target,desc); pending=\"\"; next} /^##[ \t]+/{if(pending==\"\"){pending=\$$0; sub(/^##[ \t]+/,\"\",pending)}; next} /^[a-zA-Z0-9_.-]+:[^=]*$$/{target=\$$1; sub(/:.*/,\"\",target); if(pending!=\"\"){add(target,pending); pending=\"\"}} function add(t,d,g){ if(t==\"all\" || t==\"help\") g=\"General\"; else if(t ~ /^(dev|check-node|check-pnpm|check-tools|install-deps)/) g=\"Development\"; else if(t ~ /^prod/) g=\"Production\"; else g=\"Cleanup\"; n[g]++; tg[g, n[g]]=t; ds[g, n[g]]=d } END{ print \"\"; print \"General:\"; for(i=1;i<=n[\"General\"];i++) printf \"  %-15s %s\\n\", tg[\"General\",i], ds[\"General\",i]; print \"\"; print \"Development:\"; for(i=1;i<=n[\"Development\"];i++) printf \"  %-15s %s\\n\", tg[\"Development\",i], ds[\"Development\",i]; print \"\"; print \"Production:\"; for(i=1;i<=n[\"Production\"];i++) printf \"  %-15s %s\\n\", tg[\"Production\",i], ds[\"Production\",i]; print \"\"; print \"Cleanup:\"; for(i=1;i<=n[\"Cleanup\"];i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\",i], ds[\"Cleanup\",i] }" $(MAKEFILE_LIST)
+	@awk " \
+	BEGIN { pending=\"\" } \
+	/^[a-zA-Z0-9_.-]+:.*##/ { \
+		target=\$$1; \
+		sub(/:.*/, \"\", target); \
+		desc=\$$0; \
+		sub(/^.*##[ \t]*/, \"\", desc); \
+		add(target, desc); \
+		pending=\"\"; \
+		next; \
+	} \
+	/^##[ \t]+/ { \
+		if (pending == \"\") { \
+			pending=\$$0; \
+			sub(/^##[ \t]+/, \"\", pending); \
+		} \
+		next; \
+	} \
+	/^[a-zA-Z0-9_.-]+:[^=]*$$/ { \
+		target=\$$1; \
+		sub(/:.*/, \"\", target); \
+		if (pending != \"\") { \
+			add(target, pending); \
+			pending=\"\"; \
+		} \
+	} \
+	function add(t, d, g) { \
+		if (t == \"all\" || t == \"help\") g = \"General\"; \
+		else if (t ~ /^(dev|check-node|check-pnpm|check-tools|install-deps)/) g = \"Development\"; \
+		else if (t ~ /^prod/) g = \"Production\"; \
+		else g = \"Cleanup\"; \
+		n[g]++; \
+		tg[g, n[g]] = t; \
+		ds[g, n[g]] = d; \
+	} \
+	END { \
+		print \"\"; \
+		print \"General:\"; \
+		for (i = 1; i <= n[\"General\"]; i++) printf \"  %-15s %s\\n\", tg[\"General\", i], ds[\"General\", i]; \
+		print \"\"; \
+		print \"Development:\"; \
+		for (i = 1; i <= n[\"Development\"]; i++) printf \"  %-15s %s\\n\", tg[\"Development\", i], ds[\"Development\", i]; \
+		print \"\"; \
+		print \"Production:\"; \
+		for (i = 1; i <= n[\"Production\"]; i++) printf \"  %-15s %s\\n\", tg[\"Production\", i], ds[\"Production\", i]; \
+		print \"\"; \
+		print \"Cleanup:\"; \
+		for (i = 1; i <= n[\"Cleanup\"]; i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\", i], ds[\"Cleanup\", i]; \
+	}" $(MAKEFILE_LIST)
 
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
