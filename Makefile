@@ -3,6 +3,7 @@ COMPOSE_DEV := docker compose -f $(COMPOSE_DEV_FILE)
 COMPOSE_PROD_FILE := ./docker/docker-compose.prod.yml
 COMPOSE_PROD := docker compose -f $(COMPOSE_PROD_FILE)
 NODE_VERSION := 20.20
+PNPM_VERSION := 10.6.1
 APP_DIR := transcendence_app
 
 ## Safe default target: show help
@@ -15,7 +16,7 @@ all: help
 #   Only PostgreSQL database is running in Docker.
 
 ## Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node install-deps dev-db-up dev-migrate dev-seed
+dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'pnpm dev' in $(APP_DIR) to start the app locally"
@@ -31,6 +32,23 @@ check-node:
 		exit 1; \
 	fi
 	@echo "✅ Node.js version Ok: $$(node -v)"
+
+## Check if pnpm is installed and matches pinned version
+check-pnpm:
+	@command -v pnpm >/dev/null 2>&1 || \
+	{ echo "❌ pnpm is not installed. Run 'corepack enable && corepack prepare pnpm@$(PNPM_VERSION) --activate'"; \
+	exit 1; }
+	@PNPM_CURRENT=$$(pnpm -v); \
+	if [ "$$PNPM_CURRENT" != "$(PNPM_VERSION)" ]; then \
+		echo "❌ Wrong pnpm version. Required: $(PNPM_VERSION), Found: $$PNPM_CURRENT"; \
+		echo "   Fix: corepack prepare pnpm@$(PNPM_VERSION) --activate"; \
+		exit 1; \
+	fi
+	@echo "✅ pnpm version Ok: $$(pnpm -v)"
+
+## Run all local toolchain checks
+check-tools: check-node check-pnpm
+	@echo "✅ Toolchain checks passed"
 
 ## Install/update pnpm dependencies (handles new deps after git pull)
 install-deps:
@@ -186,9 +204,9 @@ re: fclean prod
 ## Show this help
 help: 
 	@printf "Usage: make <target>\n\nTargets:\n"
-	@awk "BEGIN{pending=\"\"} /^[a-zA-Z0-9_.-]+:.*##/{target=\$$1; sub(/:.*/,\"\",target); desc=\$$0; sub(/^.*##[ \t]*/,\"\",desc); add(target,desc); pending=\"\"; next} /^##[ \t]+/{if(pending==\"\"){pending=\$$0; sub(/^##[ \t]+/,\"\",pending)}; next} /^[a-zA-Z0-9_.-]+:[^=]*$$/{target=\$$1; sub(/:.*/,\"\",target); if(pending!=\"\"){add(target,pending); pending=\"\"}} function add(t,d,g){ if(t==\"all\" || t==\"help\") g=\"General\"; else if(t ~ /^(dev|check-node|install-deps)/) g=\"Development\"; else if(t ~ /^prod/) g=\"Production\"; else g=\"Cleanup\"; n[g]++; tg[g, n[g]]=t; ds[g, n[g]]=d } END{ print \"\"; print \"General:\"; for(i=1;i<=n[\"General\"];i++) printf \"  %-15s %s\\n\", tg[\"General\",i], ds[\"General\",i]; print \"\"; print \"Development:\"; for(i=1;i<=n[\"Development\"];i++) printf \"  %-15s %s\\n\", tg[\"Development\",i], ds[\"Development\",i]; print \"\"; print \"Production:\"; for(i=1;i<=n[\"Production\"];i++) printf \"  %-15s %s\\n\", tg[\"Production\",i], ds[\"Production\",i]; print \"\"; print \"Cleanup:\"; for(i=1;i<=n[\"Cleanup\"];i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\",i], ds[\"Cleanup\",i] }" $(MAKEFILE_LIST)
+	@awk "BEGIN{pending=\"\"} /^[a-zA-Z0-9_.-]+:.*##/{target=\$$1; sub(/:.*/,\"\",target); desc=\$$0; sub(/^.*##[ \t]*/,\"\",desc); add(target,desc); pending=\"\"; next} /^##[ \t]+/{if(pending==\"\"){pending=\$$0; sub(/^##[ \t]+/,\"\",pending)}; next} /^[a-zA-Z0-9_.-]+:[^=]*$$/{target=\$$1; sub(/:.*/,\"\",target); if(pending!=\"\"){add(target,pending); pending=\"\"}} function add(t,d,g){ if(t==\"all\" || t==\"help\") g=\"General\"; else if(t ~ /^(dev|check-node|check-pnpm|check-tools|install-deps)/) g=\"Development\"; else if(t ~ /^prod/) g=\"Production\"; else g=\"Cleanup\"; n[g]++; tg[g, n[g]]=t; ds[g, n[g]]=d } END{ print \"\"; print \"General:\"; for(i=1;i<=n[\"General\"];i++) printf \"  %-15s %s\\n\", tg[\"General\",i], ds[\"General\",i]; print \"\"; print \"Development:\"; for(i=1;i<=n[\"Development\"];i++) printf \"  %-15s %s\\n\", tg[\"Development\",i], ds[\"Development\",i]; print \"\"; print \"Production:\"; for(i=1;i<=n[\"Production\"];i++) printf \"  %-15s %s\\n\", tg[\"Production\",i], ds[\"Production\",i]; print \"\"; print \"Cleanup:\"; for(i=1;i<=n[\"Cleanup\"];i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\",i], ds[\"Cleanup\",i] }" $(MAKEFILE_LIST)
 
 .PHONY: all help \
-	dev check-node install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed clean-node clean-db fclean purge purge-system re
