@@ -2,6 +2,7 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import type { Recipe } from "@prisma/client";
 
 const MAX_IMAGES = 10
 type RecipeFrontProps = { recipe: Recipe };

@@ -3,6 +3,11 @@
 import { useState, useEffect } from "react";
 import { RecipeFront } from "./RecipeFront";
 import { ArrowButton } from "../reusable-components/Arrow"
+import type { Recipe } from "@prisma/client";
+
+type Props = {
+  recipes: Recipe[];
+};
 
 export function RecipesSection({ recipes }: Props) {
   const [recipeId, setRecipeId] = useState(0);
