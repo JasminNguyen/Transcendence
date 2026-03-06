@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { RecipeFront } from "./RecipeFront";
 import { ArrowButton } from "../reusable-components/Arrow"
+import Link from "next/link";
 
 export function RecipesSection({ recipes }: Props) {
   const [recipeId, setRecipeId] = useState(0);
@@ -18,7 +19,6 @@ export function RecipesSection({ recipes }: Props) {
   };
 
   const recipe = recipes[recipeId];
-
   if (!recipe) return <p>No recipes found</p>;
 
   return ( <div className="flex flex-col items-center space-y-8 bg-blue-200 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
@@ -42,14 +42,16 @@ export function RecipesSection({ recipes }: Props) {
       onClick={() => changeRecipe((recipeId + 1) % recipes.length)}
     />
   </div>
-
-  <div
-    className={`relative w-full max-w-xl sm:max-w-2xl transition-opacity duration-300 ${
-      isFading ? "opacity-0" : "opacity-100"
-    }`}
-  >
-    <RecipeFront recipe={recipe} key={recipe.id}/>
+  <div className="flex flex-col items-center space-y-4">
+  <RecipeFront recipe={recipe} key={recipe.id} />
+  <Link
+    href="/recipeBrowser"
+    className="px-6 py-3 rounded-lg font-medium
+               transition-all duration-300
+               hover:scale-105 hover:-translate-y-0.5
+               active:scale-95 bg-pink-200 hover:bg-pink-300 text-white">
+    All recipes
+  </Link>
   </div>
-</div>
-	 );
+</div>);
 }

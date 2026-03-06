@@ -1,14 +1,63 @@
+import React from "react";
+import Link from "next/link";
+import Image from "next/image";
 
-/*create a basic card with bg color a bold title and a text 
- * exemple in landingPageComponents/BenefitSection.tsx
-*/
-export function Card({ design }: { design: { color: string; title: string; text: string } }) {
-  return (
-    <div className={`${design.color} rounded-xl p-6 text-center transition-transform duration-300
-              hover:scale-102 hover:shadow`}>
-      <h2 className="text-2xl font-bold mb-2">{design.title}</h2>
-      <p>{design.text}</p>
-    </div>
-  );
+interface CardProps {
+  design: { color: string; title: string; text: string }; // existing
+  imageSrc?: string;
+  imageAlt?: string;
+  imageSize?: int;
+  href?: string;
+  onClick?: () => void;
+  className?: string;
 }
 
+export function Card({
+  design,
+  imageSrc,
+  imageAlt,
+  imageSize=100,
+  href,
+  onClick,
+  className = "",
+}: CardProps) {
+  const content = (
+    <div
+      className={`${design.color} rounded-xl p-6 text-center transition-transform duration-300 hover:scale-102 hover:shadow ${className}`}
+    >
+      {imageSrc && (
+        <div className="relative w-full h-48 mb-4">
+          <Image
+            src={imageSrc}
+            alt={imageAlt || design.title}
+            width={imageSize}
+            height={imageSize}
+            className=" rounded"
+          />
+        </div>
+      )}
+      <h2 className="text-2xl font-bold mb-2 whitespace-nowrap truncate "
+          title={design.title}>
+            {design.title}
+      </h2>
+      <p className="line-clamp-2 min-h-[3rem]"
+        title={design.text}>
+          {design.text}
+      </p>
+    </div>
+  );
+
+  if (href) return <Link href={href}>{content}</Link>;
+  if (onClick){
+    return( 
+        <button
+        type="button"
+        onClick={onClick}
+        className="w-full text-left p-0 border-none bg-transparent"
+      >
+          {content}
+        </button>);
+    }
+
+  return content;
+}

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { buildSelect, buildWhere } from "./builders"
+import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders"
+import { controlFields, errorInput } from "./control"
 
 /*Goal: decript request and return asked data. 
  *
@@ -14,16 +15,23 @@ import { buildSelect, buildWhere } from "./builders"
 export async function GET(req: Request) 
 {
   const { searchParams } = new URL(req.url);
-
   const select = buildSelect(searchParams.get("fields"));
   const where = buildWhere(searchParams);
+  const { skip, take } = buildPagination(searchParams);
+  const orderBy = buildOrderBy(searchParams);
 
+  if (!controlFields(select, where))
+    return errorInput(); 
   const recipes = await prisma.recipe.findMany({
     select,
     where,
-    orderBy: { id: "asc" },
+    orderBy,
+    skip,
+    take,
   });
+  
+  const total = await prisma.recipe.count({ where });
 
-  return NextResponse.json(recipes);
+  return NextResponse.json({recipes, total});
 }
 
