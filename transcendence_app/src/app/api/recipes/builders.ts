@@ -65,15 +65,17 @@ export function buildWhere(searchParams: URLSearchParams) {
 
 
 export function buildPagination(searchParams: URLSearchParams) {
-  const page = Number(searchParams.get("page")) || 1;
-  const pageSize = Number(searchParams.get("pageSize")) || 10;
+  let page = Number(searchParams.get("page")) || 1;
+  let pageSize = Number(searchParams.get("pageSize")) || 10;
 
+  page = Math.max(1, page);
+  pageSize = Math.min(Math.max(1, pageSize), 100);
+  
   const skip = (page - 1) * pageSize;
   const take = pageSize;
 
   return { skip, take };
 }
-
 
 export function buildOrderBy(searchParams: URLSearchParams) {
   const field = searchParams.get("orderByField") ?? "id";
