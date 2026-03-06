@@ -22,6 +22,11 @@ COPY transcendence_app/prisma ./prisma
 # Generate Prisma client inside the image (so runtime has the client)
 RUN pnpm exec prisma generate
 
+# Next.js evaluates route modules during `next build`, so DATABASE_URL must
+# exist at image build time as well (runtime env vars are not visible here).
+ARG DATABASE_URL=postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public
+ENV DATABASE_URL=${DATABASE_URL}
+
 # Build Next.js for production (creates the .next output)
 RUN pnpm run build
 
