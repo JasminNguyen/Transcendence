@@ -10,14 +10,20 @@ type Pagination = {
   pageSize: number;
 };
 
+type OrderBy<T extends string = string> = {
+  field: T;
+  direction?: "asc" | "desc";
+};
+
 interface RecipeDisplayProps<T extends Record<string, any>> {
   fields?: (keyof T)[];
   where?: Record<string, any>;
-  pagination: Pagination;
+  pagination?: Pagination;
+  orderBy?: OrderBy
 }
 
-export function RecipeDisplay<T extends Record<string, any>>({ fields = [], where, pagination }: RecipeDisplayProps<T>) {
-  const { recipes = [], loading, error } = useRecipes<T>({ fields, where, pagination });
+export function RecipeDisplay<T extends Record<string, any>>({ fields = [], where, pagination, orderBy }: RecipeDisplayProps<T>) {
+  const { recipes = [], loading, error } = useRecipes<T>({ fields, where, pagination, orderBy });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;

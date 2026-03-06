@@ -1,4 +1,5 @@
 import { buildCondition } from "./builderHelper"
+import { VALID_RECIPE_FIELDS } from "./control";
 
 /* goal : build list of fields
  * receive a string with all the fields
@@ -73,3 +74,14 @@ export function buildPagination(searchParams: URLSearchParams) {
   return { skip, take };
 }
 
+
+export function buildOrderBy(searchParams: URLSearchParams) {
+  const field = searchParams.get("orderByField") ?? "id";
+  const direction = (searchParams.get("orderByDirection") ?? "asc").toLowerCase();
+
+  const orderField = VALID_RECIPE_FIELDS.includes(field) ? field : "id";
+
+  const orderDirection = direction === "desc" ? "desc" : "asc";
+
+  return { [orderField]: orderDirection };
+}

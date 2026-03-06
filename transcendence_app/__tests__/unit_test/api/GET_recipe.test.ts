@@ -115,10 +115,29 @@ describe("GET api/recipes", () => {
     expect(recipes.length).toBeLessThanOrEqual(2);
     expect(recipes[0].id).toBe(3);
 	});
-
-
-
-
+  
+  test("orderby id desc", async () => {
+    const res = await request(baseURL).get("/api/recipes?orderByDirection=desc");
+    expect(res.status).toBe(200);
+    const recipes = res.body;
+    
+    for (let i = 1; i < recipes.length; i++) {
+      expect(recipes[i - 1].id).toBeGreaterThanOrEqual(recipes[i].id);
+    }
+  });
+  
+  test("orderby name asc", async () => {
+    const res = await request(baseURL).get("/api/recipes?orderByField=name&orderByDirection=asc");
+    expect(res.status).toBe(200);
+    const recipes = res.body;
+    
+    for (let i = 1; i < recipes.length; i++) {
+      expect(recipes[i - 1].name.localeCompare(recipes[i].name)).toBeLessThanOrEqual(0);
+    }
+  });
+  
+  
+  
 /* to do one day 
   test ("with contains with a number", async () => {
     const res = await request(baseURL).get("/api/recipes?where_id_contains=1");

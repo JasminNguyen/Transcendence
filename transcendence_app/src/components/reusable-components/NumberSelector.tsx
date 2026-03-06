@@ -17,7 +17,7 @@ export const NumberSelector: React.FC<NumberSelectorProps> = ({
   max = 100,
   step = 1,
   onChange,
-  className = "text-blue-800 ",
+  className = "text-blue-800 text-sm ",
 }) => {
   const increment = () => onChange(Math.min(value + step, max));
   const decrement = () => onChange(Math.max(value - step, min));

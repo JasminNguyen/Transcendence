@@ -13,6 +13,11 @@ export type Pagination = {
   pageSize: number;
 };
 
+export type OrderBy<T extends string = string> = {
+  field: T; 
+  direction?: "asc" | "desc";
+};
+
 /*
  * goal : return data and status
  *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
@@ -23,6 +28,8 @@ export type Pagination = {
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;
+  pagination?: Pagination;
+  orderBy?: OrderBy<keyof Recipe>;
 }): { recipes: Partial<Recipe>[]; loading: boolean; error: Error | null }
 {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);

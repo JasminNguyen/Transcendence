@@ -5,15 +5,19 @@ import { RecipeDisplay } from "./RecipeDisplay";
 import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
 import { NumberSelector } from "../../../components/reusable-components/NumberSelector";
+import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
 import React from "react";
+
 
 export default function RecipeBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dietaryFilter, setDietaryFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
+  const [order, setOrder] = useState<OrderBy>({ field: "id", direction: "asc" });
 
   const where: Record<string, any> | undefined = {};
+
   if (searchTerm) {
     where.name = { contains: searchTerm, mode: "insensitive" };
   }
@@ -27,7 +31,7 @@ export default function RecipeBrowser() {
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
       <FormInput
-        label="Search Recipes"
+        label=""
         name="search"
         placeholder="Type recipe name..."
         value={searchTerm}
@@ -42,8 +46,14 @@ export default function RecipeBrowser() {
 
       <NumberSelector label="Page" value={page} onChange={setPage} min={1} />
       <NumberSelector label="Page Size" value={pageSize} onChange={setPageSize} min={1} max={10} />   
+      
+      <OrderSelector
+        fields={["id", "name", "createdAt"]}
+        value={order}
+        onChange={setOrder}
+      />  
 
-      <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} />
+      <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} orderBy={order} />
     </div>
   );
 }
