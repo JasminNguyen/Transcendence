@@ -38,13 +38,12 @@ export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSect
         {fields.map((field) => {
           // Get the raw value from the user object
           const rawValue = user?.[field.name];
-          
+
           // Apply formatter if provided, otherwise convert to string
-          const displayValue = field.formatter 
+          const displayValue = field.formatter
             ? field.formatter(rawValue)
             : String(rawValue ?? "");
-            
-          return (
+            return (
             <UserDataField
               key={field.name}
               label={field.label}
@@ -59,6 +58,9 @@ export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSect
           );
         })}
       </div>
+      <button className="border rounded-xl border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
+        Change Password
+      </button>
     </div>
   );
 }

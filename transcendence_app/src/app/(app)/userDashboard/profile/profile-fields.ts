@@ -36,6 +36,7 @@ export const privateDataFields: FieldConfig[] = [
   { label: "Username", name: "username", required: true },
   { label: "Email", name: "email", type: "email", required: true },
   { label: "Name", name: "name", required: true },
+  { label: "Password", name: "password", required: true, formatter: () => "••••••••",},
 ];
 
 /**

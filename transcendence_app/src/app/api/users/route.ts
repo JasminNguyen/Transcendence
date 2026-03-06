@@ -34,6 +34,7 @@ export async function POST(req: Request) {
   const name = body.name;
   const username = body.username;
   const password = body.password;
+  const passwordLength = typeof password === "string" ? password.length : 0;
   const dateOfBirth = body.dateOfBirth;
   const country = body.country;
   const city = body.city;
@@ -63,6 +64,13 @@ export async function POST(req: Request) {
   if (typeof password !== "string") {
     return NextResponse.json(
       { error: "Password is required and must be a string" },
+      { status: 400 },
+    );
+  }
+
+  if (passwordLength < 6) {
+    return NextResponse.json(
+      { error: "Password must be at least 6 characters long" },
       { status: 400 },
     );
   }
