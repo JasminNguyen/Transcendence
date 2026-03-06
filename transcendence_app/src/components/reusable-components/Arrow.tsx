@@ -9,7 +9,6 @@ type ArrowButtonProps = {
  * you have to send the function that it trigger with onclick
  * exemple in landing-page-sections/RecipesSection.tsx
 */
-
 export function ArrowButton({
   direction,
   size = 24,

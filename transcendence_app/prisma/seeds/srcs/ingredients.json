@@ -1,0 +1,798 @@
+[
+  {
+    "name": "Allspice",
+    "category": "Spice"
+  },
+  {
+    "name": "Almonds",
+    "category": "Nut"
+  },
+  {
+    "name": "Anchovies",
+    "category": "Seafood"
+  },
+  {
+    "name": "Apple",
+    "category": "Fruit"
+  },
+  {
+    "name": "Apricot",
+    "category": "Fruit"
+  },
+  {
+    "name": "Artichokes",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Asparagus",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Avocado",
+    "category": "Fruit"
+  },
+  {
+    "name": "Bacon",
+    "category": "Meat"
+  },
+  {
+    "name": "Banana",
+    "category": "Fruit"
+  },
+  {
+    "name": "Basil",
+    "category": "Spice"
+  },
+  {
+    "name": "Bass",
+    "category": "Seafood"
+  },
+  {
+    "name": "Bay_Leaves",
+    "category": "Spice"
+  },
+  {
+    "name": "Beans",
+    "category": "Legume"
+  },
+  {
+    "name": "Bechamel",
+    "category": "Dairy"
+  },
+  {
+    "name": "Beef",
+    "category": "Meat"
+  },
+  {
+    "name": "Beet",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Biscuits",
+    "category": "Carbs"
+  },
+  {
+    "name": "Black_Pepper",
+    "category": "Spice"
+  },
+  {
+    "name": "Blonde_Beer",
+    "category" :"Alcohol"
+  },
+  {
+    "name": "Blue_Cheese",
+    "category": "Dairy"
+  },
+  {
+    "name": "Blueberries",
+    "category": "Fruit"
+  },
+  {
+    "name": "Brandy",
+    "category": "Alcohol"
+  },
+  {
+    "name": "Bread",
+    "category": "Carbs"
+  },
+  {
+    "name": "Breadcrumbs",
+    "category": "Carbs"
+  },
+  {
+    "name": "Broccoli",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Butter",
+    "category":"Dairy"
+  },
+  {
+    "name": "Cabbage",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Capers",
+    "category": "Spice"
+  },
+  {
+    "name": "Carp",
+    "category": "Seafood"
+  },
+  {
+    "name": "Carrot",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Cauliflower",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Caviar",
+    "category": "Seafood"
+  },
+  {
+    "name": "Celery",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Cherry",
+    "category": "Fruit"
+  },
+  {
+    "name": "Cherry_Tomato",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Chestnuts",
+    "category": "Nut"
+  },
+  {
+    "name": "Chicken",
+    "category": "Meat"
+  },
+  {
+    "name": "Chickpeas",
+    "category": "Legume"
+  },
+  {
+    "name": "Chicory",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Chili_Pepper",
+    "category": "Spice"
+  },
+  {
+    "name": "Chocolate",
+    "category": "Other"
+  },
+  {
+    "name": "Cinnamon",
+    "category": "Spice"
+  },
+  {
+    "name": "Clams",
+    "category": "Seafood"
+  },
+  {
+    "name": "Cloves",
+    "category": "Spice"
+  },
+  {
+    "name": "Cocoa",
+    "category": "Other"
+  },
+  {
+    "name": "Coconut",
+    "category": "Fruit"
+  },
+  {
+    "name": "Cod",
+    "category": "Seafood"
+  },
+  {
+    "name": "Coffee",
+    "category": "Other"
+  },
+  {
+    "name": "Coriander",
+    "category": "Spice"
+  },
+  {
+    "name": "Corn",
+    "category": "Carbs"
+  },
+  {
+    "name": "Cornstarch",
+    "category": "Other"
+  },
+  {
+    "name": "Cous_Cous",
+    "category": "Carbs"
+  },
+  {
+    "name": "Cow_Cheese",
+    "category": "Dairy"
+  },
+  {
+    "name": "Crab",
+    "category": "Seafood"
+  },
+  {
+    "name": "Crayfish",
+    "category": "Seafood"
+  },
+  {
+    "name": "Cream",
+    "category": "Dairy"
+  },
+  {
+    "name": "Cucumber",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Cumin",
+    "category": "Spice"
+  },
+  {
+    "name": "Curry",
+    "category": "Spice"
+  },
+  {
+    "name": "Cuttlefish",
+    "category": "Seafood"
+  },
+  {
+    "name": "DarkChocolate",
+    "category": "Other"
+  },
+  {
+    "name": "Dates",
+    "category": "Fruit"
+  },
+  {
+    "name": "Duck",
+    "category": "Meat"
+  },
+  {
+    "name": "Egg",
+    "category": "Dairy"
+  },
+  {
+    "name": "Eggplant",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Fennel",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Figs",
+    "category": "Fruit"
+  },
+  {
+    "name": "Flour",
+    "category": "Other"
+  },
+  {
+    "name": "Fresh_Pasta",
+    "category": "Carbs"
+  },
+  {
+    "name": "Garlic",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Gelatine",
+    "category": "Other"
+  },
+  {
+    "name": "Ginger",
+    "category": "Spice"
+  },
+  {
+    "name": "Goat_Cheese",
+    "category": "Dairy"
+  },
+  {
+    "name": "Grapefruit",
+    "category": "Fruit"
+  },
+  {
+    "name": "Green_Onion",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Grouper",
+    "category": "Seafood"
+  },
+  {
+    "name": "Ham",
+    "category": "Meat"
+  },
+  {
+    "name": "Hazelnuts",
+    "category": "Nut"
+  },
+  {
+    "name": "Honey",
+    "category": "Other"
+  },
+  {
+    "name": "Jam",
+    "category": "Other"
+  },
+  {
+    "name": "Ketchup",
+    "category": "Other"
+  },
+  {
+    "name": "Kiwi",
+    "category": "Fruit"
+  },
+  {
+    "name": "Lamb",
+    "category": "Meat"
+  },
+  {
+    "name": "Lard",
+    "category": "Meat"
+  },
+  {
+    "name": "Leek",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Lemon",
+    "category": "Fruit"
+  },
+  {
+    "name": "Lentils",
+    "category": "Legume"
+  },
+  {
+    "name": "Lettuce",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Lime",
+    "category": "Fruit"
+  },
+  {
+    "name": "Lobster",
+    "category": "Seafood"
+  },
+  {
+    "name": "Mango",
+    "category": "Fruit"
+  },
+  {
+    "name": "Maple_Syrup",
+    "category": "Other"
+  },
+  {
+    "name": "Margarine",
+    "category": "Fat"
+  },
+  {
+    "name": "Mascarpone",
+    "category": "Dairy"
+  },
+  {
+    "name": "Mayonnaise",
+    "category": "Other"
+  },
+  {
+    "name": "Melon",
+    "category": "Fruit"
+  },
+  {
+    "name": "Milk",
+    "category": "Dairy"
+  },
+  {
+    "name": "Mint",
+    "category": "Spice"
+  },
+  {
+    "name": "Monkfish",
+    "category": "Seafood"
+  },
+  {
+    "name": "Mortadella",
+    "category": "Meat"
+  },
+  {
+    "name": "Mozzarella",
+    "category": "Dairy"
+  },
+  {
+    "name": "Mullet_Bottarga",
+    "category": "Seafood"
+  },
+  {
+    "name": "Mushrooms",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Mussels",
+    "category": "Seafood"
+  },
+  {
+    "name": "Mustard",
+    "category": "Other"
+  },
+  {
+    "name": "Mutton",
+    "category": "Meat"
+  },
+  {
+    "name": "Noodles",
+    "category": "Carbs"
+  },
+  {
+    "name": "Nutmeg",
+    "category": "Spice"
+  },
+  {
+    "name": "Oats",
+    "category": "Other"
+  },
+  {
+    "name": "Octopus",
+    "category": "Seafood"
+  },
+  {
+    "name": "Olive_Oil",
+    "category": "Fat"
+  },
+  {
+    "name": "Olives",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Onion",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Orange",
+    "category": "Fruit"
+  },
+  {
+    "name": "Oregano",
+    "category": "Spice"
+  },
+  {
+    "name": "Oysters",
+    "category": "Seafood"
+  },
+  {
+    "name": "Papaya",
+    "category": "Fruit"
+  },
+  {
+    "name": "Paprika",
+    "category": "Spice"
+  },
+  {
+    "name": "Parmesan",
+    "category": "Dairy"
+  },
+  {
+    "name": "Parsley",
+    "category": "Spice"
+  },
+  {
+    "name": "Passion_Fruit",
+    "category": "Fruit"
+  },
+  {
+    "name": "Pasta",
+    "category": "Carbs"
+  },
+  {
+    "name": "Peach",
+    "category": "Fruit"
+  },
+  {
+    "name": "Peanuts",
+    "category": "Nut"
+  },
+  {
+    "name": "Pear",
+    "category": "Fruit"
+  },
+  {
+    "name": "Peas",
+    "category": "Legume"
+  },
+  {
+    "name": "Peppers",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Pickles",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Pine_Nuts",
+    "category": "Nut"
+  },
+  {
+    "name": "Pineapple",
+    "category": "Fruit"
+  },
+  {
+    "name": "Pistachio",
+    "category": "Nut"
+  },
+  {
+    "name": "Plum",
+    "category": "Fruit"
+  },
+  {
+    "name": "Porcini_Mushrooms",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Pork",
+    "category": "Meat"
+  },
+  {
+    "name": "Potato",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Prawns",
+    "category": "Seafood"
+  },
+  {
+    "name": "Pumpkin",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Quail",
+    "category": "Meat"
+  },
+  {
+    "name": "Rabbit",
+    "category": "Meat"
+  },
+  {
+    "name": "Raisins",
+    "category": "Fruit"
+  },
+  {
+    "name": "Raspberry",
+    "category": "Fruit"
+  },
+  {
+    "name": "Red_Beer",
+    "category": "Alcohol"
+  },
+  {
+    "name": "Red_Gurnard",
+    "category": "Seafood"
+  },
+  {
+    "name": "Red_Wine",
+    "category": "Alcohol"
+  },
+  {
+    "name": "Rice",
+    "category": "Carbs"
+  },
+  {
+    "name": "Ricotta",
+    "category": "Dairy"
+  },
+  {
+    "name": "Rocket_Salad",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Rosemary",
+    "category": "Spice"
+  },
+  {
+    "name": "Rum",
+    "category": "Alcohol"
+  },
+  {
+    "name": "Saffron",
+    "category": "Spice"
+  },
+  {
+    "name": "Sage",
+    "category": "Spice"
+  },
+  {
+    "name": "Sake",
+    "category": "Alcohol"
+  },
+  {
+    "name": "Salami",
+    "category": "Meat"
+  },
+  {
+    "name": "Salmon",
+    "category": "Seafood"
+  },
+  {
+    "name": "Salt",
+    "category": "Other"
+  },
+  {
+    "name": "Sauerkraut",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Sausage",
+    "category": "Meat"
+  },
+  {
+    "name": "Scallops",
+    "category": "Seafood"
+  },
+  {
+    "name": "Scorpion_Fish",
+    "category": "Seafood"
+  },
+  {
+    "name": "Sea_Bream",
+    "category": "Seafood"
+  },
+  {
+    "name": "Seeds_Oil",
+    "category": "Fat"
+  },
+  {
+    "name": "Shallot",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Sheep_Cheese",
+    "category": "Dairy"
+  },
+  {
+    "name": "Snails",
+    "category": "Meat"
+  },
+  {
+    "name": "Sole",
+    "category": "Seafood"
+  },
+  {
+    "name": "Sour_Cream",
+    "category": "Dairy"
+  },
+  {
+    "name": "Soy",
+    "category": "Legume"
+  },
+  {
+    "name": "Soy_Milk",
+    "category": "Legume"
+  },
+  {
+    "name": "Soy_Sauce",
+    "category": "Legume"
+  },
+  {
+    "name": "Spinach",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Squid",
+    "category": "Seafood"
+  },
+  {
+    "name": "Stock",
+    "category": "Other"
+  },
+  {
+    "name": "Strawberry",
+    "category": "Fruit"
+  },
+  {
+    "name": "Sturgeon",
+    "category": "Seafood"
+  },
+  {
+    "name": "Sugar",
+    "category": "Other"
+  },
+  {
+    "name": "Swordfish",
+    "category": "Seafood"
+  },
+  {
+    "name": "Tarragon",
+    "category": "Spice"
+  },
+  {
+    "name": "Tea_Leaves",
+    "category": "Other"
+  },
+  {
+    "name": "Thyme",
+    "category": "Spice"
+  },
+  {
+    "name": "Tofu",
+    "category": "Other"
+  },
+  {
+    "name": "Tomato",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Trout",
+    "category": "Seafood"
+  },
+  {
+    "name": "Truffle",
+    "category": "Vegetables"
+  },
+  {
+    "name": "Tuna",
+    "category": "Seafood"
+  },
+  {
+    "name": "Turkey",
+    "category": "Meat"
+  },
+  {
+    "name": "Turmeric",
+    "category": "Spice"
+  },
+  {
+    "name": "Vanilla",
+    "category": "Spice"
+  },
+  {
+    "name": "Veal",
+    "category": "Meat"
+  },
+  {
+    "name": "Vegetable_Stock",
+    "category": "Other"
+  },
+  {
+    "name": "Vinegar",
+    "category": "Other"
+  },
+  {
+    "name": "Walnuts",
+    "category": "Nut"
+  },
+  {
+    "name": "Water",
+    "category": "Other"
+  },
+  {
+    "name": "Watermelon",
+    "category": "Fruit"
+  },
+  {
+    "name": "White_Wine",
+    "category":"Alcohol"
+  },
+  {
+    "name": "WhiteChocolate",
+    "category": "Other"
+  },
+  {
+    "name": "Worcestershire_Sauce",
+    "category": "Other"
+  },
+  {
+    "name": "Yogurt",
+    "category": "Dairy"
+  },
+  {
+    "name": "Zucchini",
+    "category": "Vegetables"
+  }
+]

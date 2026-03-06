@@ -1,6 +1,5 @@
 /* Goal : deal with conditions ( greater than, less than ...)
  * receive the field the value and the operator
- * return an error if the operators is not one of the list
  * otherwise return the object with the appropriate value in it.
  * */
 export function buildCondition(
@@ -17,13 +16,9 @@ export function buildCondition(
     lte: "lte",
     contains: "contains",
     equals: "equals",
+    mode: "mode",
   };
   const prismaOp = operator ? prismaOperators[operator] : "equals";
-
-  if (!prismaOp) {
-    throw new Error(`Unsupported operator: ${operator}`);
-  }
-
   const fieldValue = existingField?.[field] ?? {};
   return { [field]: { ...fieldValue, [prismaOp]: value } };
 }
