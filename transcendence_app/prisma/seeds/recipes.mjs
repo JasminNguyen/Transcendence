@@ -14,14 +14,10 @@ export async function seedRecipes() {
     console.log(`↩︎ Recipes already seeded`);
     return false;
   }
+  for (const r of data) {
+   await prisma.recipe.create({ data: buildRecipeData(r) });
+  }
 
-  await Promise.all(
-    data.map((r) =>
-      prisma.recipe.create({
-        data: buildRecipeData(r),
-      })
-    )
-  );
   console.log("recipes seeded");
   return true;
 }

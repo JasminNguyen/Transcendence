@@ -97,7 +97,7 @@ describe("GET api/recipes", () => {
 		const recipes = res.body.recipes;
     expect(recipes[0].id).toBe(1);
     expect(recipes[1].id).toBe(2);
-    expect(recipes[2].id).toBe(3);
+    expect(recipes[2].id).toBe(4);
     expect(recipes[3].id).toBe(5);
 	});
 

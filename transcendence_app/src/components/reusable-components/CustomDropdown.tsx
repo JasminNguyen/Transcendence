@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import type React from "react"
 
 interface CustomDropdownProps {
   options: string[];

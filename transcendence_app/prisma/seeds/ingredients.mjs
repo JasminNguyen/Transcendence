@@ -11,17 +11,15 @@ export async function seedIngredients() {
     console.log(`↩︎ ingredients are already seeded`);
     return false;
   }
- 
-  await Promise.all(
-    data.map((ing) =>
-      prisma.ingredient.create({
-        data: {
-          name: ing.name,
-          category: ing.category || null,
-        },
-      })
-    )
-  );
+
+  for (const ing of data) {
+    await prisma.ingredient.create({
+      data: {
+        name: ing.name,
+        category: ing.category || null,
+      },
+    });
+  } 
   return true;
 }
 
