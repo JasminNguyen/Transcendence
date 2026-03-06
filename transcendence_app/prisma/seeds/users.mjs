@@ -1,7 +1,6 @@
 import fs from "fs";
 import { prisma } from "../tools/client.mjs";
-import { buildUserData } from "./helpers/helperUsers.mjs"
-
+import { buildUserData } from "./helpers/helperUsers.mjs";
 
 export async function seedUsers() {
   const data = JSON.parse(
@@ -9,7 +8,7 @@ export async function seedUsers() {
   );
 
   const existing = await prisma.user.findFirst({
-    select: { id: true }
+    select: { id: true },
   });
 
   if (existing) {
@@ -17,13 +16,16 @@ export async function seedUsers() {
     return false;
   }
 
+  const usersData = await Promise.all(data.map((u) => buildUserData(u)));
+
   await Promise.all(
-    data.map((u) =>
+    usersData.map((u) =>
       prisma.user.create({
-        data: buildUserData(u),
+        data: u,
       })
     )
   );
 
+  console.log("↩︎ Users seeded");
   return true;
 }
