@@ -11,7 +11,7 @@ type Pagination = {
   pageSize: number;
 };
 
-type OrderBy<T extends string = string> = {
+export type OrderBy<T extends string = string> = {
   field: T;
   direction?: "asc" | "desc"; 
 };

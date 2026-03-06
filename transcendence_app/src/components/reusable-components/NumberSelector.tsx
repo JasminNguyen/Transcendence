@@ -26,6 +26,7 @@ export const NumberSelector: React.FC<NumberSelectorProps> = ({
     <div className={`flex items-center gap-2 ${className}`}>
       {label && <span className="font-medium">{label}</span>}
       <button
+        type="button"
         onClick={decrement}
         className="px-2 py-1 rounded bg-blue-200 text-blue-800 hover:bg-blue-300"
       >
@@ -35,6 +36,7 @@ export const NumberSelector: React.FC<NumberSelectorProps> = ({
       <button
         onClick={increment}
         className="px-2 py-1 rounded bg-blue-200 text-blue-800 hover:bg-blue-300"
+        type="button"
       >
         +
       </button>

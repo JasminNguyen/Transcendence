@@ -16,7 +16,7 @@ export function Card({
   design,
   imageSrc,
   imageAlt,
-  imageSize,
+  imageSize=100,
   href,
   onClick,
   className = "",
@@ -48,6 +48,16 @@ export function Card({
   );
 
   if (href) return <Link href={href}>{content}</Link>;
-  if (onClick) return <div onClick={onClick}>{content}</div>;
+  if (onClick){
+    return( 
+        <button
+        type="button"
+        onClick={onClick}
+        className="w-full text-left p-0 border-none bg-transparent"
+      >
+          {content}
+        </button>);
+    }
+
   return content;
 }

@@ -2,6 +2,7 @@ import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
 import { PaginationSelector } from "../../../components/reusable-components/PaginationSelector";
 import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
+import type { OrderBy } from "./RecipeDisplay"
 
 interface RecipeSelectorProps {
   searchTerm: string;

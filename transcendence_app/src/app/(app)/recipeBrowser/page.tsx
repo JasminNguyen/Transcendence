@@ -12,8 +12,8 @@ export default function RecipeBrowser() {
   const [pageSize, setPageSize] = useState(6);
   const [order, setOrder] = useState<OrderBy>({ field: "id", direction: "asc" });
   const [totalRecipes, setTotalRecipes] = useState(0);
-  const maxPage = Math.ceil(totalRecipes / pageSize);
-  const where: Record<string, any> | undefined = {};
+  const maxPage = Math.max(1, Math.ceil(totalRecipes / pageSize));
+  let where: Record<string, any> | undefined = {};
 
   if (searchTerm) {
     where.name = { contains: searchTerm, mode: "insensitive" };
@@ -22,7 +22,7 @@ export default function RecipeBrowser() {
     where.dietaries = { some: { name: dietaryFilter } };
   }
   if (!Object.keys(where).length) {
-    undefined;
+    where = undefined;
   }
   useEffect(() => {
 	  if (page > maxPage) {

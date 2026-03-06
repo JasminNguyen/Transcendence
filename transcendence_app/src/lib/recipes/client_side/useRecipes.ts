@@ -30,7 +30,7 @@ export function useRecipes<K extends keyof Recipe>(options?: {
   where?: Record<string, WhereCondition>;
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
-}): { recipes: Partial<Recipe>[]; loading: boolean; error: Error | null }
+}): { recipes: Partial<Recipe>[]; total: number; loading: boolean; error: Error | null }
 {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);
   const [loading, setLoading] = useState(true);
