@@ -1,13 +1,9 @@
 "use client";
 
+import { useEffect } from "react";
 import { useState } from "react";
 import { RecipeDisplay } from "./RecipeDisplay";
-import FormInput from "../../../components/reusable-components/InputField";
-import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
-import { NumberSelector } from "../../../components/reusable-components/NumberSelector";
-import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
-import React from "react";
-
+import { RecipeSelector } from "./RecipeSelector";
 
 export default function RecipeBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
@@ -28,35 +24,37 @@ export default function RecipeBrowser() {
   if (!Object.keys(where).length) {
     undefined;
   }
-
-
+  useEffect(() => {
+	  if (page > maxPage) {
+	    setPage(maxPage || 1);
+	  }
+	}, [maxPage, page]);
+	
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
-      <FormInput
-        label=""
-        name="search"
-        placeholder="Type recipe name..."
-        value={searchTerm}
-        onChange={(e) => setSearchTerm(e.target.value)}
-        classNameInput= "w-full rounded-xl bg-white px-4 py-2.5 text-blue-500 outline-none transition focus:text-blue-800 font-bold"
+			
+      <RecipeSelector
+			  searchTerm={searchTerm}
+			  onSearchChange={setSearchTerm}
+			  dietaryFilter={dietaryFilter}
+			  onDietaryChange={setDietaryFilter}
+			  page={page}
+			  pageSize={pageSize}
+			  maxPage={maxPage}
+			  onPageChange={setPage}
+			  onPageSizeChange={setPageSize}
+			  order={order}
+			  onOrderChange={setOrder}
+			/>
+
+	     <RecipeDisplay 
+        fields={["id", "name", "descShort"]}
+				where={where}
+				pagination={{page, pageSize}}
+				orderBy={order}
+				onTotalChange={setTotalRecipes} 
       />
 
-      <FilterGroup
-        options={["Vegan", "Vegetarian", "Gluten_Free","Dairy_Free"]}
-        selected={dietaryFilter}
-        onSelect={setDietaryFilter}
-      />
-
-      <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage}/>
-      <NumberSelector label="Page Size" value={pageSize} onChange={setPageSize} min={1} max={10} />   
-      
-      <OrderSelector
-        fields={["id", "name", "createdAt"]}
-        value={order}
-        onChange={setOrder}
-      />  
-
-     <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} orderBy={order} onTotalChange={setTotalRecipes} />
     </div>
   );
 }
