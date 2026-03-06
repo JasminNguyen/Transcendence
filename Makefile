@@ -143,7 +143,7 @@ prod-studio:
 ## Seed database in production mode (container job)
 prod-seed: 
 	@echo "🌱 Seeding database (prod container job)..."
-	@$(COMPOSE_PROD) --profile tools run --rm seed
+	@$(COMPOSE_PROD) --profile tools run --rm -T seed
 	@echo "✅ Prod seed done"
 
 ## Prod setup (app+db+studio+seed)
