@@ -15,7 +15,8 @@ export default function RecipeBrowser() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
   const [order, setOrder] = useState<OrderBy>({ field: "id", direction: "asc" });
-
+  const [totalRecipes, setTotalRecipes] = useState(0);
+  const maxPage = Math.ceil(totalRecipes / pageSize);
   const where: Record<string, any> | undefined = {};
 
   if (searchTerm) {
@@ -27,6 +28,7 @@ export default function RecipeBrowser() {
   if (!Object.keys(where).length) {
     undefined;
   }
+
 
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
@@ -45,7 +47,7 @@ export default function RecipeBrowser() {
         onSelect={setDietaryFilter}
       />
 
-      <NumberSelector label="Page" value={page} onChange={setPage} min={1} />
+      <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage}/>
       <NumberSelector label="Page Size" value={pageSize} onChange={setPageSize} min={1} max={10} />   
       
       <OrderSelector
@@ -54,7 +56,7 @@ export default function RecipeBrowser() {
         onChange={setOrder}
       />  
 
-      <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} orderBy={order} />
+     <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} orderBy={order} onTotalChange={setTotalRecipes} />
     </div>
   );
 }

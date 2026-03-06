@@ -35,7 +35,7 @@ export function useRecipes<K extends keyof Recipe>(options?: {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-
+  const [total, setTotal] = useState(0);
   const optionsKey = JSON.stringify(options ?? {});
 
   useEffect(() => {
@@ -43,11 +43,11 @@ export function useRecipes<K extends keyof Recipe>(options?: {
     setError(null);
 
     fetchRecipes(options)
-    .then(setRecipes)
+    .then(({recipes, total}) => {setRecipes(recipes); setTotal(total);})
     .catch(setError)
     .finally(() => setLoading(false));
   }, [optionsKey]);
 
-  return { recipes, loading, error };
+  return { recipes, total, loading, error };
 }
 

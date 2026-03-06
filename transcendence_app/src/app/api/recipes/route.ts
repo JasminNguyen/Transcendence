@@ -29,7 +29,9 @@ export async function GET(req: Request)
     skip,
     take,
   });
- 
-  return NextResponse.json(recipes);
+  
+  const total = await prisma.recipe.count({ where });
+
+  return NextResponse.json({recipes, total});
 }
 

@@ -51,7 +51,7 @@ export async function fetchRecipes<K extends keyof Recipe>(
   if (!res.ok) {
     throw new Error("Failed to fetch recipes");
   }
-  const data: Partial<Recipe>[] = await res.json();
+  const data: { recipes: Partial<Recipe>[]; total: number } = await res.json();
   return data;
 }
 
