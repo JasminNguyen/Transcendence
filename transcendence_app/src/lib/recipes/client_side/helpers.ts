@@ -1,5 +1,5 @@
 import type { Recipe } from "@prisma/client";
-import type { WhereCondition } from "./useRecipes";
+import type { WhereCondition, Pagination } from "./useRecipes";
 
 function appendRelationFilter(params: URLSearchParams, key: string, value: any) {
   if (typeof value === "object" && value !== null && "some" in value) {
@@ -16,10 +16,14 @@ function appendRelationFilter(params: URLSearchParams, key: string, value: any) 
 }
 
 export function buildRecipeQuery<K extends keyof Recipe>(
-  options?: { fields?: K[]; where?: Record<string, WhereCondition>; }
+  options?: { fields?: K[]; where?: Record<string, WhereCondition>; pagination?: Pagination;}
 ) {
   const params = new URLSearchParams();
-
+  
+  if (options?.pagination) {
+    params.set("page", String(options.pagination.page));
+    params.set("pageSize", String(options.pagination.pageSize));
+  }
   if (options?.fields) {
     params.append("fields", options.fields.join(","));
   }
@@ -34,7 +38,7 @@ export function buildRecipeQuery<K extends keyof Recipe>(
 }
 
 export async function fetchRecipes<K extends keyof Recipe>(
-  options?: { fields?: K[]; where?: Record<string, WhereCondition>; }
+  options?: { fields?: K[]; where?: Record<string, WhereCondition>; pagination?: Pagination;}
 ) {
   const query = buildRecipeQuery(options);
   const res = await fetch(`/api/recipes?${query}`);

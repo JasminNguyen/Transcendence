@@ -8,6 +8,11 @@ export type WhereCondition =
   | string 
   | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };
 
+export type Pagination = {
+  page: number;
+  pageSize: number;
+};
+
 /*
  * goal : return data and status
  *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  

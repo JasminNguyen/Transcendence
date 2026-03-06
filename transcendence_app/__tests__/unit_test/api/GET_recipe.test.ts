@@ -105,7 +105,15 @@ describe("GET api/recipes", () => {
 		expect(res.status).toBe(200);
 		const recipes = res.body;
     expect(recipes.length).toBeLessThanOrEqual(2);
+    expect(recipes[0].id).toBe(1);
+	});
 
+  test ("second page pagination ", async () => {
+		const res = await request(baseURL).get("/api/recipes?page=2&pageSize=2");
+		expect(res.status).toBe(200);
+		const recipes = res.body;
+    expect(recipes.length).toBeLessThanOrEqual(2);
+    expect(recipes[0].id).toBe(3);
 	});
 
 

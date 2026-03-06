@@ -5,13 +5,19 @@ import Link from "next/link";
 import { Grid } from "../../../components/reusable-components/Grid";
 import { Card } from "../../../components/reusable-components/Card";
 
+type Pagination = {
+  page: number;
+  pageSize: number;
+};
+
 interface RecipeDisplayProps<T extends Record<string, any>> {
   fields?: (keyof T)[];
   where?: Record<string, any>;
+  pagination: Pagination;
 }
 
-export function RecipeDisplay<T extends Record<string, any>>({ fields = [], where }: RecipeDisplayProps<T>) {
-  const { recipes = [], loading, error } = useRecipes<T>({ fields, where });
+export function RecipeDisplay<T extends Record<string, any>>({ fields = [], where, pagination }: RecipeDisplayProps<T>) {
+  const { recipes = [], loading, error } = useRecipes<T>({ fields, where, pagination });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>Error: {error.message}</div>;

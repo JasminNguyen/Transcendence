@@ -21,7 +21,6 @@ export async function GET(req: Request)
 
   if (!controlFields(select, where))
     return errorInput(); 
- 
   const recipes = await prisma.recipe.findMany({
     select,
     where,

@@ -4,11 +4,14 @@ import { useState } from "react";
 import { RecipeDisplay } from "./RecipeDisplay";
 import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
+import { NumberSelector } from "../../../components/reusable-components/NumberSelector";
 import React from "react";
 
 export default function RecipeBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dietaryFilter, setDietaryFilter] = useState<string | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(6);
 
   const where: Record<string, any> | undefined = {};
   if (searchTerm) {
@@ -37,7 +40,10 @@ export default function RecipeBrowser() {
         onSelect={setDietaryFilter}
       />
 
-      <RecipeDisplay fields={["id", "name", "descShort"]} where={where} />
+      <NumberSelector label="Page" value={page} onChange={setPage} min={1} />
+      <NumberSelector label="Page Size" value={pageSize} onChange={setPageSize} min={1} max={10} />   
+
+      <RecipeDisplay fields={["id", "name", "descShort"]} where={where} pagination={{page, pageSize}} />
     </div>
   );
 }
