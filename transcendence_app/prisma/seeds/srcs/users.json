@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Alice Martin",
+    "email": "alice@example.com",
+    "username": "alice",
+    "password": "123",
+    "dateOfBirth": "1995-04-12",
+    "country": "France",
+    "city": "Paris"
+  },
+  {
+    "name": "Bob Schmidt",
+    "email": "bob@example.com",
+    "username": "bob",
+    "password": "123",
+    "dateOfBirth": "1992-08-03",
+    "country": "Germany",
+    "city": "Berlin"
+  },
+  {
+    "name": "Carla Rossi",
+    "email": "carla@example.com",
+    "username": "carla",
+    "password": "123",
+    "dateOfBirth": "1998-01-22",
+    "country": "Italy",
+    "city": "Rome"
+  },
+  {
+    "name": "Daniel Brown",
+    "email": "daniel@example.com",
+    "username": "daniel",
+    "password": "123",
+    "dateOfBirth": "1990-11-05",
+    "country": "United Kingdom",
+    "city": "London"
+  },
+  {
+    "name": "Eva Lopez",
+    "email": "eva@example.com",
+    "username": "eva",
+    "password": "123",
+    "dateOfBirth": "1997-06-17",
+    "country": "Spain",
+    "city": "Madrid"
+  }
+]

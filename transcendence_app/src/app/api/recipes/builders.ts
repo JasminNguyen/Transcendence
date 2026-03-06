@@ -1,4 +1,5 @@
 import { buildCondition } from "./builderHelper"
+import { VALID_RECIPE_FIELDS } from "./control";
 
 /* goal : build list of fields
  * receive a string with all the fields
@@ -21,6 +22,14 @@ export function buildSelect(fieldsParam: string | null) {
   return Object.fromEntries(fields.map((f) => [f, true]));
 }
 
+function handleJoinWhere(where: any, field: string, operator: string, val: any) {
+  switch (field) {
+    case "dietaries":
+      if (!where.dietaries) where.dietaries = { some: {} };
+      if (operator === "equals") where.dietaries.some.name = val;
+      break;
+  }
+}
 
 /* goal : build lists of where 
  * receive the complete querry 
@@ -35,10 +44,14 @@ export function buildWhere(searchParams: URLSearchParams) {
       const [, field, operator] = key.split("_");
       const num = Number(value);
       const val = isNaN(num) ? value : num;
+      
+      if (["dietaries"].includes(field)) {
+        handleJoinWhere(where, field, operator, val);
+        return;
+      }
 
       const condition = buildCondition(field, val, operator);
 
-      // merge operators if field already exists
       if (where[field]) {
         Object.assign(where[field], condition[field]);
       } else {
@@ -48,4 +61,29 @@ export function buildWhere(searchParams: URLSearchParams) {
   });
 
   return Object.keys(where).length > 0 ? where : undefined;
+}
+
+
+export function buildPagination(searchParams: URLSearchParams) {
+  let page = Number(searchParams.get("page")) || 1;
+  let pageSize = Number(searchParams.get("pageSize")) || 10;
+
+  page = Math.max(1, page);
+  pageSize = Math.min(Math.max(1, pageSize), 100);
+  
+  const skip = (page - 1) * pageSize;
+  const take = pageSize;
+
+  return { skip, take };
+}
+
+export function buildOrderBy(searchParams: URLSearchParams) {
+  const field = searchParams.get("orderByField") ?? "id";
+  const direction = (searchParams.get("orderByDirection") ?? "asc").toLowerCase();
+
+  const orderField = VALID_RECIPE_FIELDS.includes(field) ? field : "id";
+
+  const orderDirection = direction === "desc" ? "desc" : "asc";
+
+  return { [orderField]: orderDirection };
 }

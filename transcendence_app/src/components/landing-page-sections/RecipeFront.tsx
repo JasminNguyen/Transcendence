@@ -2,6 +2,7 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import Link from "next/link";
 
 const MAX_IMAGES = 10
 type RecipeFrontProps = { recipe: Recipe };
@@ -15,15 +16,15 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
         className="cursor-pointer"
       >
         <Image
-  	  src={`/recipes/${recipe.id}/${imageIndex}.webp`}
- 	  width={150}
-  	  height={150}
-  	  alt={recipe.name}
-  	  onClick={() =>
-    	    setImageIndex((i) => (i + 1) % MAX_IMAGES)}
-  	  onError={() => setImageIndex(0)}
-  	  className="mx-auto rounded-lg mb-4 cursor-pointer"
-/>
+          src={`/recipes/${recipe.id}/${imageIndex}.webp`}
+ 	        width={150}
+  	      height={150}
+  	      alt={recipe.name}
+  	      onClick={() =>
+    	      setImageIndex((i) => (i + 1) % MAX_IMAGES)}
+  	      onError={() => setImageIndex(0)}
+  	      className="mx-auto rounded-lg mb-4 cursor-pointer"
+        />
       </div>
 
       <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">
@@ -33,10 +34,11 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
       <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-4">
         {recipe.descShort}
       </p>
-
-      <button className="bg-pink-200 hover:bg-pink-300 text-white px-4 py-2 rounded-lg transition-transform duration-300 hover:scale-105">
-        View Recipe
-      </button>
+      <Link href={`/recipe/${recipe.id}`}>
+        <button className="bg-pink-200 hover:bg-pink-300 text-white px-4 py-2 rounded-lg transition-transform duration-300 hover:scale-105">
+          View Recipe
+        </button>
+      </Link>
     </section>
   );
 }
