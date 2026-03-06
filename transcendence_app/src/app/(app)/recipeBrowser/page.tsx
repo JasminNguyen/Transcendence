@@ -36,6 +36,7 @@ export default function RecipeBrowser() {
         placeholder="Type recipe name..."
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
+        classNameInput= "w-full rounded-xl bg-white px-4 py-2.5 text-blue-500 outline-none transition focus:text-blue-800 font-bold"
       />
 
       <FilterGroup

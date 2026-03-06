@@ -36,7 +36,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, value, 
         {value}
       </div>
       {open && (
-        <div className="absolute mt-1 w-full border border-blue-300 rounded bg-white shadow-lg z-10">
+        <div className="absolute mt-1 w-full border border-blue-300 rounded bg-white text-blue-800 shadow-lg z-10">
           {options.map((opt) => (
             <div
               key={opt}
