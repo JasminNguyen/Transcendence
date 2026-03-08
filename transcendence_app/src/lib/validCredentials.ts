@@ -22,19 +22,13 @@ export default async function validateCredentials(username_email: string, passwo
         },
       });
 
-      if (!user) {
-        return NextResponse.json(
-          { error: "Invalid username or password" },
-          { status: 401 },
-        );
+      if (!user) { //if no user was found with the provided username/email, return an error response
+        return null; //credentials are invalid, but we will handle the error response in the calling function, so just return null here
       }
       // 5. Check if the password is correct
-      const isPasswordValid = await bcrypt.compare(password, user.password);
+      const isPasswordValid = await bcrypt.compare(password, user.password); 
       if (!isPasswordValid) {
-        return NextResponse.json(
-          { error: "Invalid username or password" },
-          { status: 401 },
-        );
+        return null; //credentials are invalid, but we will handle the error response in the calling function, so just return null here
       }
     
     return user;
