@@ -2,16 +2,17 @@
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import validateCredentials from "@/lib/validCredentials";
 import { prisma } from "@/lib/prisma"; //importing prisma client to interact with the database 
-import checkUserLoggedIn from "@/lib/authCookie";
+import {getAuthenticatedUser} from "@/lib/authCookie";
 import bcrypt from "bcrypt"; //for hash function
 
 export async function POST(req: Request)
 {
     //1. check if user is logged in
-    const loggedInUser = await checkUserLoggedIn();
+    const loggedInUser = await getAuthenticatedUser();
     if (!loggedInUser) {
-        return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+      return NextResponse.json({ error: "Unauthorized user" }, { status: 401 });
     }
+
     let body: any;
     
     // 1. Safely parse JSON from the request
@@ -25,7 +26,7 @@ export async function POST(req: Request)
     const currentPassword = body.currentPassword;
     const newPassword = body.newPassword;
     const confirmPassword = body.confirmPassword;
-    const username = body.username;
+    const username = loggedInUser.username; //get username from the authenticated user, not from the request body to prevent tampering
 
     //3. validate that all required fields are provided and are strings
     if (typeof currentPassword !== "string") {

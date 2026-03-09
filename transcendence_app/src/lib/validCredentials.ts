@@ -1,12 +1,12 @@
 import bcrypt from "bcrypt"; //for hash function for pw
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
-import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
+
 
 /**
  * brief - helper function to validate the user's credentials and return the user object if valid, or an error response if not
  * @param username_email 
  * @param password 
- * @returns the user object if the credentials are valid, or a JSON response with an error message if not
+ * @returns the user object if the credentials are valid, or null if they are invalid (the calling function will handle sending the error response to the client)
  */
 export default async function validateCredentials(username_email: string, password: string) {
 
