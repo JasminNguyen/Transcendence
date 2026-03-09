@@ -1,6 +1,6 @@
 "use client";                                                                                                                                                                                                      
                                                                                                                                                                                                                    
-import { useState, useEffect } from "react";                                                                                                                                                                       
+import { useState } from "react";                                                                                                                                                                       
 import { RecipeFront } from "./RecipeFront";                                                                                                                                                                       
 import { ArrowButton } from "../reusable-components/Arrow"                                                                                                                                                         
 import type { Recipe } from "@prisma/client";                                                                                                                                                                      
