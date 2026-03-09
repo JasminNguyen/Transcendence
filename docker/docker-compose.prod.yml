@@ -14,7 +14,7 @@ services:
       # Production environment variables (Docker DNS hostnames like "db")
       - ../.env.example
     environment:
-      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
     depends_on:
       db:
         condition: service_healthy
@@ -52,7 +52,7 @@ services:
     env_file:
       - ../.env.example
     environment:
-      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
       CI: "true"
     depends_on:
       db:
@@ -81,7 +81,7 @@ services:
     env_file:
       - ../.env.example
     environment:
-      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
       CI: "true"
     depends_on:
       db:
