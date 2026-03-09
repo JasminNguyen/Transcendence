@@ -1,5 +1,10 @@
 ## Recipe Input — TODO (current as of 2026-03-09)
 
+---
+**Starting point:** ingredient & unit resolution plan → `docs/RecipeInput/ingredient_unit_resolution_plan.md`
+Start with: `resolveUnit.ts` (unit lookup) → wire into `draftGenerator.ts` → then publish flow.
+---
+
 ### In progress / next up
 [ ] Wire draftGenerator.ts → resolve unitRaw strings against Unit table → write unitId on RecipeIngredient
 [ ] Draft editor: make the draft page editable (title, ingredients, steps are currently read-only)
@@ -7,7 +12,6 @@
 [ ] GET /api/drafts/:id endpoint (currently only POST exists)
 
 ### Parked / future
-[ ] Client-side retry when POST /api/drafts fails (API error UX)
 [ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
 [ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
 [ ] Serving scaling UI (scale ingredients by servings factor)
@@ -17,6 +21,7 @@
 [ ] URL import adapter (reuses same pipeline, new sourceType)
 
 ### Done
+[x] Client-side retry when POST /api/drafts fails (API error UX)
 [x] RawInput model + RecipeDraft model (with model/promptVersion/providerResponseMeta)
 [x] POST /api/drafts — preprocess → LLM extract → Zod validate → repair → fallback → store
 [x] Deduplication by sha256 hash of cleanedText (reuses existing draft for same promptVersion)
