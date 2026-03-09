@@ -1,5 +1,8 @@
+# The Dockerfiles was split into two stages to optimize the final image size and build time. 
+# The builder stage installs all dependencies and builds the Next.js app, 
+# while the runner stage only contains the built app and its runtime dependencies.
 # Use a fixed Node version for reproducibility
-FROM node:20.20-alpine
+FROM node:20.20-alpine AS builder
 
 # Create and use /app inside the container
 WORKDIR /app
@@ -22,8 +25,30 @@ COPY transcendence_app/prisma ./prisma
 # Generate Prisma client inside the image (so runtime has the client)
 RUN pnpm exec prisma generate
 
+# Next.js may evaluate route modules during `next build`, so DATABASE_URL must
+# exist at build time. Keep it builder-only to avoid persisting secrets in the
+# final runtime image.
+ARG DATABASE_URL
+
 # Build Next.js for production (creates the .next output)
 RUN pnpm run build
+
+# Remove devDependencies before handing artifacts to the runtime image
+RUN pnpm prune --prod
+
+# Runtime image: contains only what is needed to serve the built app.
+FROM node:20.20-alpine AS runner
+
+WORKDIR /app
+
+RUN corepack enable
+
+COPY --from=builder /app/package.json ./
+COPY --from=builder /app/pnpm-lock.yaml ./
+COPY --from=builder /app/next.config.ts ./
+COPY --from=builder /app/public ./public
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/node_modules ./node_modules
 
 # Document the port the app listens on
 EXPOSE 3000

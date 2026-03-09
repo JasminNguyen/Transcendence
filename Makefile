@@ -106,7 +106,7 @@ dev-down:
 ## Alias for `dev-down`
 dev-clean: dev-down
 
-# runs the full dev setup (DB + migrations + seed) in one command
+## Runs the full dev setup (DB + migrations + seed) in one command
 dev-run: dev dev-reset-generated
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev
@@ -143,7 +143,7 @@ prod-studio:
 ## Seed database in production mode (container job)
 prod-seed: 
 	@echo "🌱 Seeding database (prod container job)..."
-	@$(COMPOSE_PROD) --profile tools run --rm seed
+	@$(COMPOSE_PROD) --profile tools run --rm -T seed
 	@echo "✅ Prod seed done"
 
 ## Prod setup (app+db+studio+seed)
