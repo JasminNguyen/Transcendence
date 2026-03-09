@@ -2,7 +2,7 @@ COMPOSE_DEV_FILE := ./docker/docker-compose.dev.yml
 COMPOSE_DEV := docker compose -f $(COMPOSE_DEV_FILE)
 COMPOSE_PROD_FILE := ./docker/docker-compose.prod.yml
 COMPOSE_PROD := docker compose -f $(COMPOSE_PROD_FILE)
-NODE_VERSION := 20.20
+NODE_VERSION := 20
 PNPM_VERSION := 10.6.1
 APP_DIR := transcendence_app
 
@@ -26,7 +26,7 @@ check-node:
 	@command -v node >/dev/null 2>&1 || \
 	{ echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; \
 	exit 1; }
-	@NODE_MAJOR=$$(node -v | cut -d'.' -f1,2 | sed 's/v//'); \
+	@NODE_MAJOR=$$(node -v | cut -d'.' -f1 | sed 's/v//'); \
 	if [ "$$NODE_MAJOR" != "$(NODE_VERSION)" ]; then \
 		echo "❌ Wrong Node.js version. Required: $(NODE_VERSION).x, Found: $$(node -v)"; \
 		exit 1; \
@@ -44,9 +44,11 @@ check-pnpm:
 		echo "  pnpm install"; \
 		exit 1; \
 	fi
-	@echo "Setting up project..."
+	@command -v pnpm >/dev/null 2>&1 || \
+	{ echo "❌ pnpm is not installed. Run 'corepack enable' to install/activate pnpm."; \
+	exit 1; }
 	@corepack enable
-	@cd $(APP_DIR) && pnpm install
+	@cd $(APP_DIR) && pnpm -v >/dev/null
 	@echo "✅ pnpm version: $$(pnpm -v)"
 
 ## Run all local toolchain checks
@@ -76,12 +78,25 @@ dev-db-up:
 	done
 	@echo "✅ Database is ready"
 
-## Apply migrations for dev workflow
+# Apply existing migrations for dev workflow (non-interactive)
 dev-migrate: 
-	@echo "🔄 Running Prisma migrations (dev mode)..."
+	@echo "🔄 Applying existing Prisma migrations (deploy mode)..."
+	# Keep `make dev` non-interactive by applying only committed migrations
+	@cd $(APP_DIR) && pnpm exec prisma migrate deploy
+	@echo "✅ Dev migrations applied"
+
+## Create a new migration explicitly (interactive authoring command)
+## Usage: make dev-migrate-create MIGRATION_NAME=add_user_profile
+dev-migrate-create:
+	@if [ -z "$(MIGRATION_NAME)" ]; then \
+		echo "❌ MIGRATION_NAME is required"; \
+		echo "Usage: make dev-migrate-create MIGRATION_NAME=<migration_name>"; \
+		exit 1; \
+	fi
+	@echo "🛠 Creating Prisma migration: $(MIGRATION_NAME)"
 	# Use local Prisma binary via pnpm to avoid global version drift
-	@cd $(APP_DIR) && pnpm exec prisma migrate dev
-	@echo "✅ Dev Migrations applied"
+	@cd $(APP_DIR) && pnpm exec prisma migrate dev --name "$(MIGRATION_NAME)"
+	@echo "✅ Migration created"
 
 ## Run Prisma Studio for dev (host). Runnable alone. 
 ## Best practice if you want to run both app and studio at the same time: open a second terminal and run 'make dev-pstudio' there.
@@ -92,7 +107,7 @@ dev-pstudio:
 	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555
 
 ## Seed the database (uses Prisma's official seeding command configured in package.json)
-## Called by 'make dev', also runnnable standalone if you just want to update seed data without reapplying migrations
+## Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
 dev-seed:
 	@echo "🌱 Seeding database..."
 	# Use local Prisma binary via pnpm to keep toolchain consistent
@@ -147,7 +162,7 @@ prod-seed:
 	@echo "✅ Prod seed done"
 
 ## Prod setup (app+db+studio+seed)
-prod: prod-up prod-studio prod-seed 
+prod: prod-up 
 	@echo "✅ Production/evaluation environment running."
 	@echo "➡ App URL: http://localhost:3000"
 
@@ -265,6 +280,6 @@ help:
 	}" $(MAKEFILE_LIST)
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
