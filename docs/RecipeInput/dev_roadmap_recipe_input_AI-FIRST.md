@@ -11,7 +11,7 @@
 ## Core Architecture Decisions
 ### **AI-first backbone (MVP)**
 - Use an **LLM extraction step** as the default:
-  - fastest path to “usable draft editor”
+  - fastest path to "usable draft editor"
   - handles messy real-world recipe formats better early on
 - Guard rails are non-negotiable:
   - **strict schema output**
@@ -35,220 +35,130 @@
 
 ---
 
-## Data Model (Prisma)
-### 1) `RawInput`
-- `id`
-- `sourceType` (enum): `"PASTE"` now; later `"OCR"`, `"URL"`
-- `rawText` (Text) — store the paste unchanged
-- `cleanedText` (Text, optional) — preprocessed text used for LLM (useful for reproducibility/debug)
-- `hash` (optional) — sha256 of normalized text (dedupe)
-- `createdAt`
+## Data Model (Prisma) — current state
 
-### 2) `RecipeDraft`
-- `id`
-- `rawInputId` (FK)
-- `draft` (Json) — **entire structured draft**
-- `confidence` (Float)
-- `issues` (Json) — array of warnings/notes
-- **LLM metadata (critical for regression)**
-  - `model` (String) — e.g. provider/model id
-  - `promptVersion` (String or Int) — version your prompt/schema pair
-  - `providerResponseMeta` (Json, optional) — tokens, latency, etc. if you want
+### `RawInput` ✓ implemented
+- `id`, `sourceType` (PASTE/OCR/URL), `rawText`, `cleanedText`, `hash` (sha256 dedupe), `createdAt`, `createdById`
+
+### `RecipeDraft` ✓ implemented
+- `id`, `rawInputId` (FK), `draft` (Json), `confidence`, `issues` (Json)
+- LLM metadata: `model`, `promptVersion`, `providerResponseMeta`
 - `createdAt`, `updatedAt`
 
-### 3) `Recipe` (final)
-- `id`
-- `title` (optional convenience column)
-- `data` (Json) — final, user-confirmed content
-- `createdAt`, `updatedAt`
+### `Recipe` (final) — exists, publish flow not yet wired from draft
+- `id`, `name`, `author`, `desc`, `descShort`, `ingredientsRaw`, `ingredients` (relational), `servings`, `imageCount`, `dietaries`
 
-> Speed lever stays the same: **store draft and final as JSON first**. Avoid early relational modeling for ingredients/steps.
+### Unit system ✓ implemented (2026-03-09)
+- **`Unit`** — 24 units across WEIGHT / VOLUME / COUNT / UNSTRUCTURED; `toBase` multiplier + `aliases[]`
+- **`PreferredUnit`** — threshold rules per dimension (e.g. VOLUME: tsp<15ml → tbsp<60ml → ml<1000ml → l)
+- **`IngredientCategory`** — 12 categories with `preferredDimension`; `Ingredient.categoryId` FK back-filled
+- **`RecipeIngredient.unitId`** FK added alongside legacy `unit String?`
 
 ---
 
-## AI Pipeline Design (Minimal, robust)
-### Adapter (only one now)
-- `pasteTextAdapter(rawText)` → creates `RawInput`
+## AI Pipeline Design — implemented
 
-### Passes
-#### A) Preprocess (still deterministic, small)
-- normalize newlines, whitespace
-- normalize unicode fractions (½ → 1/2)
-- normalize bullets / weird unicode
-- output: `cleanedText`
+### Adapter
+- `pasteTextAdapter` implicit in `POST /api/drafts` — creates `RawInput`
 
-#### B) LLM Extract → `DraftRecipe`
-- single LLM call that returns **strict JSON** in your DraftRecipe shape
-- hard rules:
-  - **JSON only** (no prose)
-  - **don’t invent** missing data
-  - always keep `originalLine` for each ingredient
-  - if uncertain: `parseStatus = "RAW"` + add an issue and/or low confidence
+### Pass A: Preprocess ✓
+- `preprocessRawRecipe(rawText)` → `cleanedText`
+- normalizes newlines, whitespace, unicode fractions (½ → 1/2), bullets
 
-#### C) Validate + Repair + Fallback (server-side)
-- Validate LLM output with **Zod**
-- If invalid:
-  - **Repair attempt (1x)**: “fix JSON to match schema; output JSON only”
-  - If still invalid → **fallback draft**
-    - `title = "Untitled recipe"`
-    - `ingredients = [] or raw bullet lines`
-    - `steps = [cleanedText]`
-    - add issue `SCHEMA_INVALID_FALLBACK`
+### Pass B: LLM Extract ✓
+- `generateDraftFromText(cleanedText)` in `src/lib/recipe/draftGenerator.ts`
+- single LLM call → strict JSON `DraftRecipe` shape
+- rules enforced in prompt: don't invent, keep `originalLine`, PARSED/RAW/AMBIGUOUS status
 
-#### D) Score + Issues
-Compute:
-- found ingredients? found steps?
-- ingredient parse rate (how many PARSED vs RAW)
-- suspicious outputs (e.g. empty arrays, steps are too long, etc.)
+### Pass C: Validate + Repair + Fallback ✓
+- Zod validation of LLM output
+- 1× repair attempt if invalid
+- Fallback draft on repeated failure: `title="Untitled recipe"`, `steps=[cleanedText]`, issue `SCHEMA_INVALID_FALLBACK`
 
-Output:
-- `overallConfidence`
-- `issues[]` (human-readable warnings)
-- **always return a draft; never throw**
+### Pass D: Score + Issues ✓
+- `overallConfidence` computed from per-ingredient confidence
+- `issues[]` with code/message/severity
+- always returns a draft, never throws
 
 ---
 
-## DraftRecipe JSON Shape (suggested)
+## DraftRecipe JSON Shape — implemented
 - `meta`: `{ title?, servings?, time? }`
-- `ingredients`: array of:
-  - `{ originalLine, quantityRaw?, unitRaw?, nameRaw?, noteRaw?, parseStatus, confidence? }`
-- `steps`: array of:
-  - `{ text, confidence? }`
-- `groups` (optional): ingredient subheadings (“Sauce”, “Dough”)
-- `issues`: array of `{ code, message, severity }`
+- `ingredients[]`: `{ originalLine, quantityRaw?, unitRaw?, nameRaw?, noteRaw?, parseStatus, confidence? }`
+- `steps[]`: `{ text, confidence? }`
+- `issues[]`: `{ code, message, severity }`
 - `confidence`: number (0..1)
 
-> For MVP, keep quantity/unit parsing permissive; let the user correct it in the editor.
-
 ---
 
-## API Surface (Minimal)
-### 1) `POST /api/drafts`
-Body:
-- `{ rawText: string }`
+## API Surface
 
-Server:
-- create `RawInput` (rawText + cleanedText + hash)
-- call `runAiPipeline(cleanedText, promptVersion)`
-- validate/repair/fallback
-- create `RecipeDraft` (draft JSON + confidence + issues + model + promptVersion)
-- return `{ draftId, draft, issues, confidence }`
+### `POST /api/drafts` ✓ implemented
+- Body: `{ rawText, sourceType?, createdById? }`
+- Deduplicates by sha256 hash — reuses existing draft for same `promptVersion`
+- Returns `{ rawInput, draft, reused? }`
 
-### 2) `GET /api/drafts/:id`
-- returns `{ rawText, cleanedText?, draft, confidence, issues, model, promptVersion }`
-
-### 3) `POST /api/recipes`
-Body:
-- `{ draftId: string, editedDraftJson: object }`
-
-Server:
-- validate with Zod
-- store `Recipe` final record
-- optional: mark draft as “published”
+### `GET /api/drafts/:id` — not yet implemented
+### `POST /api/recipes` — route exists, publish-from-draft flow not yet wired
 
 ---
 
 ## UI Pages
-### 1) Paste page
-- textarea + “Structure recipe”
-- calls `POST /api/drafts`
-- redirects to `/drafts/:id`
 
-### 2) Draft editor page
-Driven by JSON:
-- Title input
-- Ingredients list editor (rows, add/remove/reorder)
-- Steps list editor (add/remove/reorder)
-- “Show source” drawer (rawText)
-- show `issues[]` and highlight low-confidence lines
-- buttons:
-  - Save draft
-  - Save recipe (final)
+### Paste page ✓ implemented
+- `/recipeInput` — textarea + "Structure recipe" → calls `POST /api/drafts` → redirects to `/drafts/:id`
+
+### Draft viewer page ✓ implemented (read-only)
+- `/recipeInput/drafts/[id]`
+- Shows: title, servings, time, ingredients (with parseStatus + confidence badges), steps, issues, source text drawer
+- **Not yet**: editing, save-as-draft, publish to final Recipe
 
 ---
 
-## Dedupe / Idempotency (Optional but cheap)
-- Compute `sha256(normalizedCleanedText)`
-- Store on `RawInput`
-- If same hash already exists recently:
-  - option A: reuse existing **latest** draft
-  - option B: create a new draft but reference the existing RawInput (depends on your UX)
+## Dedupe / Idempotency ✓ implemented
+- `sha256(cleanedText)` stored on `RawInput`
+- If same hash + same `promptVersion` exists → returns existing draft
+- If same hash but different `promptVersion` → creates new draft against existing `RawInput`
 
 ---
 
-## Fixtures + Regression Workflow (Even more important with AI)
-- Create a `/fixtures` folder with pasted recipes:
-  - start with 10 → grow to 20–40
-- Store per fixture:
-  - input text
-  - expected minimums (non-empty title? ingredient count? steps count?)
-- Add a small script that:
-  - runs pipeline on all fixtures
-  - prints: confidence + top issues + parse rates
-- Track **promptVersion**:
-  - any prompt/schema change increments promptVersion
-  - rerun fixtures; compare quality manually
+## Fixtures + Regression Workflow — not yet started
+- Create `/fixtures` folder with 10+ pasted recipe inputs
+- Store expected minimums per fixture (non-empty title, ingredient count, steps count)
+- Script to run pipeline over all fixtures, print confidence + issues + parse rates
+- Track `promptVersion` — rerun on every prompt/schema change
 
 ---
 
-## 3-Week Schedule (≈60 hours) — **AI-first**
-### Week 1 (20h) — “Paste → AI draft exists”
-- Prisma models: `RawInput`, `RecipeDraft` (+ model/promptVersion)
-- `POST /api/drafts`:
-  - preprocess → LLM extract → Zod validate → store draft
-  - implement repair attempt + fallback draft
-- UI: paste page + draft page (basic editor + show source + issues)
-- 10 fixtures
+## Implementation Progress
 
-**Deliverable**: every paste produces a draft editor (even if messy).
+### Phase 1 — "Paste → AI draft exists" ✓ DONE
+- Prisma models: `RawInput`, `RecipeDraft`
+- `POST /api/drafts`: preprocess → LLM → Zod → repair → fallback → store
+- Draft viewer page (basic, read-only)
+- Dedupe by hash
 
----
+### Phase 2 — "Make AI output reliable + editor usable" 🔄 IN PROGRESS
+- Unit system with conversion + preferred display rules ✓
+- IngredientCategory with preferredDimension ✓
+- unitRaw → unitId resolution in draftGenerator: **TODO**
+- Draft editor (editable fields, add/remove rows): **TODO**
+- `POST /api/recipes` publish flow from draft: **TODO**
+- Client-side retry on API failure: **TODO**
 
-### Week 2 (20h) — “Make AI output reliable + editor usable”
-- Improve prompt & schema stability:
-  - don’t invent rule
-  - `originalLine` always present
-  - RAW vs PARSED status usage
-- Better validation feedback:
-  - issues UX, highlight low confidence
-- Editor upgrades:
-  - row-based list editing, reorder, add/remove
-- Add final save (`Recipe`) + Zod validation
-- Expand fixtures to 20–25
-
-**Deliverable**: most pasted recipes produce a usable editable draft with clear warnings.
-
----
-
-### Week 3 (20h) — “Harden + cost controls + foundations for OCR/URL”
-- Dedupe/idempotency via hash
-- Store promptVersion + model consistently; add provider meta (optional)
-- Robust preprocessing (unicode bullets, wrapped lines, noisy paste)
-- Regression suite workflow in repo docs
-- Optional: lightweight deterministic post-processing (NOT required)
-  - normalize units/fractions
-  - tidy ingredient spacing
-  - keep it safe and reversible
-
-**Deliverable**: stable AI-first MVP that’s debuggable and ready to add OCR/URL adapters.
-
----
-
-## Stack Change?
-- **No change needed**. Next.js + Prisma + Postgres is fine.
-- Speed comes from:
-  - AI-first extraction + strict validation
-  - drafts stored as JSON
-  - promptVersion-based iteration
-  - fixtures-driven regression
+### Phase 3 — "Harden + cost controls + OCR/URL foundations" — not started
+- Fixtures + regression suite
+- Robust preprocessing improvements
+- Serving scaling UI
+- Optional: deterministic post-processing (normalize units/fractions)
+- OCR / URL adapters
 
 ---
 
 ## Definition of Done (MVP)
-- Pasted text always creates a DraftRecipe (never crashes)
-- Draft is editable and can be saved as a final Recipe
-- Raw source is always preserved and viewable
-- Uncertainty is explicit (issues + confidence)
-- LLM output is schema-validated; invalid output repairs/falls back safely
-- Pipeline is modular so OCR/URL can be added later by new adapters that emit raw text
-``
+- Pasted text always creates a DraftRecipe (never crashes) ✓
+- Draft is **editable** and can be saved as a final Recipe — editor pending
+- Raw source is always preserved and viewable ✓
+- Uncertainty is explicit (issues + confidence) ✓
+- LLM output is schema-validated; invalid output repairs/falls back safely ✓
+- Pipeline is modular so OCR/URL can be added later by new adapters that emit raw text ✓

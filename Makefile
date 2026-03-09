@@ -4,7 +4,8 @@ COMPOSE := docker compose -f $(COMPOSE_FILE)
 all: up ## Alias for `up`
 
 up: ## Build and start services
-	$(COMPOSE) up -d --build
+	$(COMPOSE) down --remove-orphans 2>/dev/null || true
+	$(COMPOSE) up -d --build --wait
 
 down: ## Stop and remove services
 	$(COMPOSE) down --remove-orphans

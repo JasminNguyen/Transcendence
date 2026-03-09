@@ -1,4 +1,29 @@
-[ ] currently understanding api/users --> POST to get the syntax.
-[ ] Understand typescript so that i can read and write it.
+## Recipe Input — TODO (current as of 2026-03-09)
 
+### In progress / next up
+[ ] Wire draftGenerator.ts → resolve unitRaw strings against Unit table → write unitId on RecipeIngredient
+[ ] Draft editor: make the draft page editable (title, ingredients, steps are currently read-only)
+[ ] POST /api/recipes: save final confirmed recipe from an edited draft
+[ ] GET /api/drafts/:id endpoint (currently only POST exists)
 
+### Parked / future
+[ ] Client-side retry when POST /api/drafts fails (API error UX)
+[ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
+[ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
+[ ] Serving scaling UI (scale ingredients by servings factor)
+[ ] Cross-dimensional unit conversion (density table per ingredient — needs data)
+[ ] Drop legacy columns: Ingredient.category String?, RecipeIngredient.unit String? (after FK columns are stable)
+[ ] PDF / OCR adapter (reuses same pipeline, new sourceType)
+[ ] URL import adapter (reuses same pipeline, new sourceType)
+
+### Done
+[x] RawInput model + RecipeDraft model (with model/promptVersion/providerResponseMeta)
+[x] POST /api/drafts — preprocess → LLM extract → Zod validate → repair → fallback → store
+[x] Deduplication by sha256 hash of cleanedText (reuses existing draft for same promptVersion)
+[x] preprocessRawRecipe (normalize newlines, unicode fractions, bullets)
+[x] Draft viewer page /recipeInput/drafts/[id] (title, ingredients+parseStatus+confidence, steps, issues, source drawer)
+[x] Input form page /recipeInput
+[x] Unit table — 24 units across WEIGHT / VOLUME / COUNT / UNSTRUCTURED with toBase + aliases
+[x] PreferredUnit table — 8 threshold rules (e.g. VOLUME: tsp<15ml, tbsp<60ml, ml<1000ml, l≥1000ml)
+[x] IngredientCategory table — 12 categories with preferredDimension, Ingredient.categoryId back-filled
+[x] RecipeIngredient.unitId FK added (legacy unit String? kept for compat)
