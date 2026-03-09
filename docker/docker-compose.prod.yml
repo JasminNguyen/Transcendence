@@ -2,8 +2,9 @@ services:
   # ------------------------------
   # Production app (evaluation-ready)
   # ------------------------------
+  # Build a self-contained image (no bind mounts in prod)
   app:
-    # Build a self-contained image (no bind mounts in prod)
+    image: transcendence-app:prod
     build:
       context: ..
       dockerfile: docker/Dockerfile
