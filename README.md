@@ -108,8 +108,9 @@ Recommended setup:
 
 Compatibility fallback:
 
-- `transcendence_app/prisma.config.ts` first loads root `.env`
-- then falls back to `transcendence_app/.env` if needed
+- `transcendence_app/prisma.config.ts` first loads `transcendence_app/.env`
+- then loads root `.env` (`/.env`) as a fallback source
+- because `dotenv.config()` does not override existing variables, values from `transcendence_app/.env` take precedence
 
 Root template:
 
@@ -154,27 +155,6 @@ export HOST_GID=$(id -g)
 
 Optional: add both exports to your shell profile (`~/.bashrc` or `~/.zshrc`).
 
-### Start Development Server
-
-
-## Route Groups and Layout Structure
-
-The application uses **Next.js Route Groups** to organize pages with different layout requirements. Route groups (folder names in parentheses like `(auth)`, `(app)`, `(public)`) don't affect the URL structure but allow each group to have its own `layout.tsx` file.
-
-**Why this approach?**
-
-Without route groups, we would need to:
-- Duplicate header and footer code across every page
-- Manually wrap each page component with layout logic
-- Risk inconsistencies when styling needs to change
-
-Route groups solve this by applying a **single layout.tsx to all pages in that group**. When you add a new page to `(auth)`, it automatically gets the minimal, centered layout. When you add to `(app)`, it automatically gets the full header and footer.
-
-Each route group's `layout.tsx` is minimal, it simply wraps page content with the appropriate layout component. Advantages of this approach
-- Update headers once, all pages update automatically  
-- Add new pages with zero layout boilerplate  
-- Different sections (auth, app, public) can have different visual designs easily
-
 ## Getting Started
 
 Use the `Makefile` as the single entry point for local workflows: run `make help` to see all available targets, then use `make dev` for the local development setup (DB container + migrations + seed) or `make prod` for the production-like Docker setup. The file is structured into clear sections (development, production, and cleanup) so commands stay predictable and safe: each target does one responsibility, larger workflows are composed from smaller targets, and the default `make` target shows help instead of performing destructive actions.
@@ -186,14 +166,14 @@ Use the `Makefile` as the single entry point for local workflows: run `make help
   ("scripts": {
   "dev": "next dev -p 4000"
   })
-* you are free to setup the port in the environmental varibale for your own development setup:
-  env PORT=4000 pnpm dev (or create a enc.local file and define it there)
+* you are free to setup the port in the environmental variable for your own development setup:
+  env PORT=4000 pnpm dev (or create a env.local file and define it there)
 
 **How to access the page in dev-mode?**
 * make dev for setting up the dev-environment
-* make dev-run for setting up the environment && starting dev-server (maybe in seperate terminal)
+* make dev-run for setting up the environment && starting dev-server (maybe in separate terminal)
 * make dev-seed for seeding the database (one-shot-job)
-* (in seperate terminal:) make dev-pstudio to run prisma studio and access it with http://localhost:5555"
+* (in separate terminal:) make dev-pstudio to run prisma studio and access it with http://localhost:5555"
 
 **How to access the page in prod-mode**
 * make prod to run full production/evaluation setup (app + db + studio + seed)
@@ -217,6 +197,24 @@ Use the `Makefile` as the single entry point for local workflows: run `make help
 * If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
 * Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
 * You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
+
+## Route Groups and Layout Structure
+
+The application uses **Next.js Route Groups** to organize pages with different layout requirements. Route groups (folder names in parentheses like `(auth)`, `(app)`, `(public)`) don't affect the URL structure but allow each group to have its own `layout.tsx` file.
+
+**Why this approach?**
+
+Without route groups, we would need to:
+- Duplicate header and footer code across every page
+- Manually wrap each page component with layout logic
+- Risk inconsistencies when styling needs to change
+
+Route groups solve this by applying a **single layout.tsx to all pages in that group**. When you add a new page to `(auth)`, it automatically gets the minimal, centered layout. When you add to `(app)`, it automatically gets the full header and footer.
+
+Each route group's `layout.tsx` is minimal, it simply wraps page content with the appropriate layout component. Advantages of this approach
+- Update headers once, all pages update automatically  
+- Add new pages with zero layout boilerplate  
+- Different sections (auth, app, public) can have different visual designs easily
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## OLD VERSION ##
