@@ -15,14 +15,14 @@ export default function LogoutButton() {
            console.error("Logout request failed:", error);
          }
     }
-return (
-  <button
-    onClick={handleLogout}
-    className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-white 
-    transition-transform duration-300 hover:scale-105 hover:shadow
-    hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900"
-  >
-    Logout
-  </button>
-);
+  return (
+    <button
+      onClick={handleLogout}
+      className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-white 
+      transition-transform duration-300 hover:scale-105 hover:shadow
+      hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+    >
+      Logout
+    </button>
+  );
 }

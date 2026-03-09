@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 interface CardProps {
-  design: { color: string; title: string; text: string };
+  design: { color: string; title: string; text?: string };
   imageSrc?: string;
   imageAlt?: string;
   imageSize?: int;
