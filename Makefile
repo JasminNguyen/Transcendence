@@ -106,7 +106,7 @@ dev-down:
 ## Alias for `dev-down`
 dev-clean: dev-down
 
-# runs the full dev setup (DB + migrations + seed) in one command
+## Runs the full dev setup (DB + migrations + seed) in one command
 dev-run: dev dev-reset-generated
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev

@@ -22,13 +22,19 @@ services:
     ports:
       - "3000:3000"
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
 
   # ------------------------------
   # Database
   # ------------------------------
   db:
     image: postgres:16
-    container_name: postgres-db
+    container_name: postgres-db-prod
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_pw
@@ -47,6 +53,7 @@ services:
   # ------------------------------
   studio:
     image: node:20.20-alpine
+    container_name: prisma-studio-prod
     working_dir: /app
     # Install with pnpm lockfile, generate Prisma client, run Studio
     command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
