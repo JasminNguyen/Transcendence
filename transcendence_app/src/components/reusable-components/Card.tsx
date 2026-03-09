@@ -3,7 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 interface CardProps {
-  design: { color: string; title: string; text: string }; // existing
+  design: { color: string; title: string; text: string };
   imageSrc?: string;
   imageAlt?: string;
   imageSize?: int;
@@ -40,10 +40,11 @@ export function Card({
           title={design.title}>
             {design.title}
       </h2>
-      <p className="line-clamp-2 min-h-[3rem]"
-        title={design.text}>
-          {design.text}
-      </p>
+{design.text && (
+  <p className="line-clamp-2" title={design.text}>
+    {design.text}
+  </p>
+)}
     </div>
   );
 
