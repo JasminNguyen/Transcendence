@@ -18,4 +18,12 @@ describe("test_db", () => {
   });                                                                                                                 
 });  
 
+describe("test_db", () => {
+  test("ingredient db is not empty", async () => {
+    const res = await request("http://localhost:3000").get("/api/recipeIngredients");
+    expect(res.status).toBe(200);
+    expect(res.body.length).toBeGreaterThan(0);
+  });                                                                                                                 
+});  
+
 
