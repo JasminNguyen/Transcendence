@@ -16,7 +16,7 @@ COPY transcendence_app/package.json transcendence_app/pnpm-lock.yaml ./
 # Install dependencies deterministically from the lockfile
 RUN PRISMA_SKIP_POSTINSTALL_GENERATE=true pnpm install --frozen-lockfile 
 
-# TODO: Copy the rest of the project files into the image
+# Copy the rest of the project files into the image
 COPY transcendence_app/next.config.ts transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs transcendence_app/prisma.config.ts ./
 COPY transcendence_app/src ./src
 COPY transcendence_app/public ./public

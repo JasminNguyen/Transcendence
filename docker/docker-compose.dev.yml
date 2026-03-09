@@ -48,12 +48,11 @@ services:
       - "5555:5555"
     volumes:
       # Mount your source code into the tools container
-      - ./transcendence_app:/app
+      - ../transcendence_app:/app
       # Keep node_modules inside Docker (Linux-compatible), not on your host
       - dev_tools_node_modules:/app/node_modules
       # Persist pnpm store between runs to avoid re-downloading packages
       - dev_tools_pnpm_store:/pnpm/store
-    restart: unless-stopped
 
   # ------------------------------
   # Seed job (dev tooling, one-shot)
@@ -72,7 +71,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - ./transcendence_app:/app
+      - ../transcendence_app:/app
       - dev_tools_node_modules:/app/node_modules
       - dev_tools_pnpm_store:/pnpm/store
     profiles:

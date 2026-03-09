@@ -6,3 +6,4 @@ node_modules
 /generated/prisma
 .next
 transcendence_app/.next.root*
+.vscode

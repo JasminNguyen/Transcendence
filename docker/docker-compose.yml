@@ -1,7 +1,7 @@
 services:
   db:
     image: postgres:16
-    container_name: postgres-db
+    container_name: postgres_db
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres_pw
@@ -15,56 +15,34 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
-    restart: unless-stopped
 
   app:
-    image: node:20-alpine
     container_name: node_container
+    image: node:20-alpine
     working_dir: /app
-    # Enable pnpm through Corepack, then use pnpm + local Prisma CLI for reproducible tooling
-    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && pnpm exec prisma migrate deploy && (BROWSER=none pnpm exec prisma studio --port 5555 &) && exec pnpm dev -- -H 0.0.0.0 -p 3000"
+    #command: sh -c "npm install && npx prisma generate && npm run dev"
+    #command: sh -c "npm install && npx prisma generate && npx prisma migrate deploy && npm run dev"
+    command: sh -c "npm install &&  npx prisma generate && npx prisma migrate deploy && (BROWSER=none npx prisma studio --port 5555 &) && exec npm run dev -- -H 0.0.0.0 -p 3000"
     environment:
       DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
-      NODE_ENV: production
+      NODE_ENV: development
     ports:
-      - "3000:3000"
-      - "5555:5555"
+    - "3000:3000"
+    - "5555:5555"
     depends_on:
       db:
         condition: service_healthy
     volumes:
-      - ./transcendence_app:/app
-      - node_modules:/app/node_modules
-      # Persist pnpm's content-addressable store to speed up repeated installs
-      - pnpm_store:/pnpm/store
+    - ./transcendence_app:/app
+    - node_modules:/app/node_modules
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000 || exit 1"]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 60s
-    restart: unless-stopped
 
-  seed:
-    image: node:20-alpine
-    working_dir: /app
-    # Seed job uses same pnpm + Prisma toolchain as app service
-    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile && pnpm exec prisma generate && node prisma/seed.mjs"
-    environment:
-      DATABASE_URL: postgresql://postgres:postgres_pw@db:5432/postgres_db
-      NODE_ENV: production
-    depends_on:
-      db:
-        condition: service_healthy
-    volumes:
-      - ./transcendence_app:/app
-      - node_modules:/app/node_modules
-      # Shared pnpm store between one-shot jobs and app container
-      - pnpm_store:/pnpm/store
-    profiles:
-      - seed
 
 volumes:
   postgres-db-data:
   node_modules:
-  pnpm_store:
