@@ -1,0 +1,7 @@
+[
+  { "name": "Vegetarian" },
+  { "name": "Vegan" },
+  { "name": "Gluten_Free" },
+  { "name": "Dairy_Free" },
+  { "name": "Nut_Free" }
+]

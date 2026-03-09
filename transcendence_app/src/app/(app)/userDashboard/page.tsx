@@ -1,5 +1,6 @@
 import checkUserLoggedIn from "../../../lib/authCookie";
 import LogoutButton from "./LogoutButton";
+import { Card } from "../../../components/reusable-components/Card";
 
 /**
  * User dashboard

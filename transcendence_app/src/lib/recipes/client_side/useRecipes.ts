@@ -8,26 +8,34 @@ export type WhereCondition =
   | string 
   | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };
 
-/*Goal: get information from client side component 
- *argument: not mandatory 
+export type Pagination = {
+  page: number;
+  pageSize: number;
+};
+
+export type OrderBy<T extends string = string> = {
+  field: T; 
+  direction?: "asc" | "desc";
+};
+
+/*
+ * goal : return data and status
  *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })  
- * 
- * return : Partial<Recipes[]> -> filtred data
+ * return : Partial<Recipes[]> -> filtered data
  * loading : return -> true if in progress
  * error : return -> null if nothing wrong <Error> object otherwise
- * optionsKey help us to trigger the fetch only if the options are changing.
- * this avoid continuous loading. It should be done for the registration page as well.
- *
 */
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;
-}): { recipes: Partial<Recipe>[]; loading: boolean; error: Error | null }
+  pagination?: Pagination;
+  orderBy?: OrderBy<keyof Recipe>;
+}): { recipes: Partial<Recipe>[]; total: number; loading: boolean; error: Error | null }
 {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-
+  const [total, setTotal] = useState(0);
   const optionsKey = JSON.stringify(options ?? {});
 
   useEffect(() => {
@@ -35,12 +43,11 @@ export function useRecipes<K extends keyof Recipe>(options?: {
     setError(null);
 
     fetchRecipes(options)
-    .then(setRecipes)
+    .then(({recipes, total}) => {setRecipes(recipes); setTotal(total);})
     .catch(setError)
     .finally(() => setLoading(false));
   }, [optionsKey]);
 
-
-  return { recipes, loading, error };
+  return { recipes, total, loading, error };
 }
 
