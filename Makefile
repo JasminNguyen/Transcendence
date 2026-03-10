@@ -23,33 +23,11 @@ dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
 
 ## Check if correct Node.js version is installed
 check-node:
-	@command -v node >/dev/null 2>&1 || \
-	{ echo "❌ Node.js is not installed. Please install Node.js $(NODE_VERSION).x"; \
-	exit 1; }
-	@NODE_MAJOR=$$(node -v | cut -d'.' -f1 | sed 's/v//'); \
-	if [ "$$NODE_MAJOR" != "$(NODE_VERSION)" ]; then \
-		echo "❌ Wrong Node.js version. Required: $(NODE_VERSION).x, Found: $$(node -v)"; \
-		exit 1; \
-	fi
-	@echo "✅ Node.js version Ok: $$(node -v)"
+	@./scripts/check-node.sh "$(NODE_VERSION)"
 
 ## Ensure project is installed with pnpm
 check-pnpm:
-	@if [ -f $(APP_DIR)/package-lock.json ] || [ -f $(APP_DIR)/yarn.lock ]; then \
-		echo "❌ Detected package-lock.json (npm install was used)."; \
-		echo ""; \
-		echo "Please clean the project before using pnpm:"; \
-		echo "  rm -rf $(APP_DIR)/node_modules $(APP_DIR)/package-lock.json"; \
-		echo "  corepack enable"; \
-		echo "  pnpm install"; \
-		exit 1; \
-	fi
-	@command -v pnpm >/dev/null 2>&1 || \
-	{ echo "❌ pnpm is not installed. Run 'corepack enable' to install/activate pnpm."; \
-	exit 1; }
-	@corepack enable
-	@cd $(APP_DIR) && pnpm -v >/dev/null
-	@echo "✅ pnpm version: $$(pnpm -v)"
+	@./scripts/check-pnpm.sh "$(APP_DIR)"
 
 ## Run all local toolchain checks
 check-tools: check-node check-pnpm
@@ -66,17 +44,7 @@ install-deps:
 dev-db-up: 
 	@echo "🚀 Starting database..."
 	$(COMPOSE_DEV) up -d db
-	@echo "⏳ Waiting for database to accept connections..."
-	@i=0; \
-	until $(COMPOSE_DEV) exec -T db pg_isready -U postgres -q; do \
-		i=$$((i+1)); \
-		if [ $$i -ge 30 ]; then \
-			echo "❌ Database did not become ready in time"; \
-			exit 1; \
-		fi; \
-		sleep 1; \
-	done
-	@echo "✅ Database is ready"
+	@./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30
 
 # Apply existing migrations for dev workflow (non-interactive)
 dev-migrate: 
@@ -233,56 +201,7 @@ test: ## run the suite of tests
 	cd transcendence_app && WIPE_DB=true pnpm exec prisma db seed && pnpm run test:all
 
 help: ## Show this help
-	@printf "Usage: make <target>\n\nTargets:\n"
-	@awk " \
-	BEGIN { pending=\"\" } \
-	/^[a-zA-Z0-9_.-]+:.*##/ { \
-		target=\$$1; \
-		sub(/:.*/, \"\", target); \
-		desc=\$$0; \
-		sub(/^.*##[ \t]*/, \"\", desc); \
-		add(target, desc); \
-		pending=\"\"; \
-		next; \
-	} \
-	/^##[ \t]+/ { \
-		if (pending == \"\") { \
-			pending=\$$0; \
-			sub(/^##[ \t]+/, \"\", pending); \
-		} \
-		next; \
-	} \
-	/^[a-zA-Z0-9_.-]+:[^=]*$$/ { \
-		target=\$$1; \
-		sub(/:.*/, \"\", target); \
-		if (pending != \"\") { \
-			add(target, pending); \
-			pending=\"\"; \
-		} \
-	} \
-	function add(t, d, g) { \
-		if (t == \"all\" || t == \"help\") g = \"General\"; \
-		else if (t ~ /^(dev|check-node|check-pnpm|check-tools|install-deps)/) g = \"Development\"; \
-		else if (t ~ /^prod/) g = \"Production\"; \
-		else g = \"Cleanup\"; \
-		n[g]++; \
-		tg[g, n[g]] = t; \
-		ds[g, n[g]] = d; \
-	} \
-	END { \
-		print \"\"; \
-		print \"General:\"; \
-		for (i = 1; i <= n[\"General\"]; i++) printf \"  %-15s %s\\n\", tg[\"General\", i], ds[\"General\", i]; \
-		print \"\"; \
-		print \"Development:\"; \
-		for (i = 1; i <= n[\"Development\"]; i++) printf \"  %-15s %s\\n\", tg[\"Development\", i], ds[\"Development\", i]; \
-		print \"\"; \
-		print \"Production:\"; \
-		for (i = 1; i <= n[\"Production\"]; i++) printf \"  %-15s %s\\n\", tg[\"Production\", i], ds[\"Production\", i]; \
-		print \"\"; \
-		print \"Cleanup:\"; \
-		for (i = 1; i <= n[\"Cleanup\"]; i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\", i], ds[\"Cleanup\", i]; \
-	}" $(MAKEFILE_LIST)
+	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
