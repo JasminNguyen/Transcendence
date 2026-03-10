@@ -13,14 +13,17 @@ RUN corepack enable
 # Copy only dependency manifests first (enables Docker layer caching)
 COPY transcendence_app/package.json transcendence_app/pnpm-lock.yaml ./
 
+# Prisma generate runs in postinstall, so schema/config must exist before install.
+COPY transcendence_app/prisma.config.ts ./
+COPY transcendence_app/prisma ./prisma
+
 # Install dependencies deterministically from the lockfile
 RUN PRISMA_SKIP_POSTINSTALL_GENERATE=true pnpm install --frozen-lockfile 
 
 # Copy the rest of the project files into the image
-COPY transcendence_app/next.config.ts transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs transcendence_app/prisma.config.ts ./
+COPY transcendence_app/next.config.ts transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs ./
 COPY transcendence_app/src ./src
 COPY transcendence_app/public ./public
-COPY transcendence_app/prisma ./prisma
 
 # Generate Prisma client inside the image (so runtime has the client)
 RUN pnpm exec prisma generate
@@ -33,8 +36,10 @@ ARG DATABASE_URL
 # Build Next.js for production (creates the .next output)
 RUN pnpm run build
 
-# Remove devDependencies before handing artifacts to the runtime image
-RUN pnpm prune --prod
+# Remove devDependencies before handing artifacts to the runtime image.
+# Ignore lifecycle scripts here because `postinstall` calls `prisma generate`,
+# and the prisma CLI is a devDependency that gets removed during prune.
+RUN npm_config_ignore_scripts=true pnpm prune --prod
 
 # Runtime image: contains only what is needed to serve the built app.
 FROM node:20.20-alpine AS runner

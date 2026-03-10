@@ -13,7 +13,7 @@ services:
     container_name: node_container
     env_file:
       # Production environment variables (Docker DNS hostnames like "db")
-      - ../.env.example
+      - ../.env
     environment:
       DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
     depends_on:
@@ -58,7 +58,7 @@ services:
     # Install with pnpm lockfile, generate Prisma client, run Studio
     command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
     env_file:
-      - ../.env.example
+      - ../.env
     environment:
       DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
       CI: "true"
@@ -87,7 +87,7 @@ services:
     # Install with pnpm lockfile, generate client, run seed script
     command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm exec prisma db seed"
     env_file:
-      - ../.env.example
+      - ../.env
     environment:
       DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
       CI: "true"

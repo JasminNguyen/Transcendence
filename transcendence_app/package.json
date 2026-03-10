@@ -14,7 +14,7 @@
     "prisma.seed": "prisma db seed",
     "test:integration": "jest __tests__/integration_test",
     "test:unit": "jest __tests__/unit_test",
-    "test:all": "npm run test:integration && npm run test:unit",
+    "test:all": "pnpm run test:integration && pnpm run test:unit",
     "test:watch": "jest --watch",
     "lint": "eslint",
     "postinstall": "prisma generate"

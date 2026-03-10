@@ -228,7 +228,9 @@ re: fclean prod
 
 ## Show this help
 test: ## run the suite of tests 
-	docker exec -it node_container sh -c "npm run test:all"
+# Keep IDs deterministic for tests asserting exact seeded IDs (e.g. recipe id 1..5).
+# 	docker exec -it node_container sh -c "pnpm run test:all"
+	cd transcendence_app && WIPE_DB=true pnpm exec prisma db seed && pnpm run test:all
 
 help: ## Show this help
 	@printf "Usage: make <target>\n\nTargets:\n"

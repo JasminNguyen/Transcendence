@@ -58,11 +58,5 @@ export function RecipesSection({ recipes }: Props) {
     All recipes
   </Link>
   </div>
-<<<<<<< HEAD
-</div>
-         );
-}
-=======
 </div>);
 }
->>>>>>> origin/main
