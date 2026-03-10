@@ -19,6 +19,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     ports:
       - "3000:3000"
     restart: unless-stopped
@@ -47,6 +49,27 @@ services:
       timeout: 5s
       retries: 10
     restart: unless-stopped
+
+  # ------------------------------
+  # Migration job (one-shot, runs before app)
+  # ------------------------------
+  migrate:
+    image: node:20.20-alpine
+    working_dir: /app
+    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma migrate deploy"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+      CI: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ../transcendence_app:/app
+      - prod_tools_node_modules:/app/node_modules
+      - prod_tools_pnpm_store:/pnpm/store
+    restart: "no"
 
   # ------------------------------
   # Prisma Studio (OPTIONAL tooling)
