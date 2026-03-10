@@ -1,11 +1,13 @@
-## Recipe Input — TODO (current as of 2026-03-09)
+## Recipe Input — TODO (current as of 2026-03-10)
 
 ---
-**Starting point:** ingredient & unit resolution plan → `docs/RecipeInput/ingredient_unit_resolution_plan.md`
-Start with: `resolveUnit.ts` (unit lookup) → wire into `draftGenerator.ts` → then publish flow.
+**Current task:** wire unit resolution into draft pipeline → `docs/RecipeInput/resolveUnits.md`
+**Background:** strategy doc → `docs/RecipeInput/ingredient_unit_resolution_plan.md`
 ---
 
 ### In progress / next up
+[ ] **Wire unit resolution** — `resolvedUnitId` on DraftIngredient type + enrich in both draft route handlers → `docs/RecipeInput/resolveUnits.md`
+[ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/handle_streaming.md`
 [ ] Wire draftGenerator.ts → resolve unitRaw strings against Unit table → write unitId on RecipeIngredient
 [ ] Draft editor: make the draft page editable (title, ingredients, steps are currently read-only)
 [ ] POST /api/recipes: save final confirmed recipe from an edited draft
