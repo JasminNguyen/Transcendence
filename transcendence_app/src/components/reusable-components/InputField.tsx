@@ -10,6 +10,8 @@ export interface FormInputProps {
   value?: string;                // Current value (useful for controlled inputs)
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; // Change handler
   readOnly?: boolean;            // Prevent editing while keeping styling
+  className?: string;
+  classNameInput?: string;
 }
 
 /**
@@ -26,13 +28,15 @@ export const FormInput: React.FC<FormInputProps> = ({
   value,
   onChange,
   readOnly = false,
+  className = "text-base font-medium text-slate-700",
+  classNameInput= "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
 }) => {
   return (
     <div className="space-y-2">
       {/* Label improves accessibility and UX */}
       <label
         htmlFor={name}
-        className="text-base font-medium text-slate-700"
+        className={className}
       >
         {label}
         {required && <span className="text-red-500"> *</span>}
@@ -48,10 +52,8 @@ export const FormInput: React.FC<FormInputProps> = ({
         value={value}
         onChange={onChange}
         readOnly={readOnly}
-        className={`w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200 ${
-          readOnly
-            ? "cursor-not-allowed bg-slate-50 text-slate-500"
-            : ""
+        className={`${classNameInput} ${
+          readOnly ? "cursor-not-allowed bg-slate-50 text-slate-500" : ""
         }`}
       />
     </div>

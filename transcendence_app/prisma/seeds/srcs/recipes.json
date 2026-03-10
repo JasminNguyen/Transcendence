@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Tomato Pasta",
+    "author": "Seed",
+    "descShort": "Quick pasta with tomato sauce.",
+    "desc": "Boil pasta, make a quick tomato-garlic sauce, combine and serve.",
+    "imageCount": 1,
+    "servings": 2,
+    "dietary": ["Vegetarian", "Vegan"],
+    "ingredientsRaw": {
+      "source": "seed",
+      "rawText": "200 g pasta\n2 tomatoes\n1.5 tbsp olive oil\n1 clove garlic\n0.5 tsp salt\nblack pepper (to taste)",
+      "meta": { "servings": 2 }
+    },
+    "ingredients": [
+      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Pasta", "category": "Carb" } },
+      { "position": 2, "quantity": "2.000", "unit": "pcs", "note": "diced", "ingredient": { "name": "Tomato", "category": "Vegetable" } },
+      { "position": 3, "quantity": "1.500", "unit": "tbsp", "ingredient": { "name": "Olive_Oil", "category": "Fat" } },
+      { "position": 4, "quantity": "1.000", "unit": "clove", "note": "minced", "ingredient": { "name": "Garlic", "category": "Vegetable" } },
+      { "position": 5, "quantity": "0.500", "unit": "tsp", "ingredient": { "name": "Salt", "category": "Seasoning" } },
+      { "position": 6, "quantity": null, "unit": null, "note": "to taste", "ingredient": { "name": "Black_Pepper", "category": "Seasoning" } }
+    ]
+  },
+  {
+    "name": "Chocolate Cake",
+    "author": "Seed",
+    "descShort": "Rich and moist chocolate cake.",
+    "desc": "Mix cocoa, flour, sugar, eggs, bake and enjoy a decadent chocolate treat.",
+    "imageCount": 1,
+    "servings": 6,
+    "dietary": ["Vegetarian"],
+    "ingredients": [
+      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Flour", "category": "Carb" } },
+      { "position": 2, "quantity": "50.000", "unit": "g", "ingredient": { "name": "Cocoa_Powder", "category": "Baking" } },
+      { "position": 3, "quantity": "150.000", "unit": "g", "ingredient": { "name": "Sugar", "category": "Other" } },
+      { "position": 4, "quantity": "2.000", "unit": "pcs", "ingredient": { "name": "Egg", "category": "Dairy" } },
+      { "position": 5, "quantity": "120.000", "unit": "ml", "ingredient": { "name": "Milk", "category": "Dairy" } },
+      { "position": 6, "quantity": "80.000", "unit": "g", "ingredient": { "name": "Butter", "category": "Fat" } }
+    ]
+  },
+  {
+    "name": "Hamburger",
+    "author": "Seed",
+    "descShort": "Classic beef burger with toppings.",
+    "desc": "Grill beef patty, assemble with bun, lettuce, tomato, cheese, and Condiments.",
+    "imageCount": 1,
+    "servings": 1,
+    "dietary": [],
+    "ingredients": [
+      { "position": 1, "quantity": "1.000", "unit": "pcs", "ingredient": { "name": "Burger_Bun", "category": "Carb" } },
+      { "position": 2, "quantity": "150.000", "unit": "g", "ingredient": { "name": "Ground_Beef", "category": "Meat" } },
+      { "position": 3, "quantity": "1.000", "unit": "slice", "ingredient": { "name": "Cheese", "category": "Dairy" } },
+      { "position": 4, "quantity": "1.000", "unit": "leaf", "ingredient": { "name": "Lettuce", "category": "Vegetable" } },
+      { "position": 5, "quantity": "1.000", "unit": "slice", "ingredient": { "name": "Tomato", "category": "Vegetable" } },
+      { "position": 6, "quantity": "1.000", "unit": "tbsp", "ingredient": { "name": "Ketchup", "category": "Condiment" } }
+    ]
+  },
+  {
+    "name": "Caesar Salad",
+    "author": "Seed",
+    "descShort": "Crisp romaine lettuce with creamy Caesar dressing.",
+    "desc": "Toss romaine, croutons, and parmesan with Caesar dressing for a refreshing salad.",
+    "imageCount": 1,
+    "servings": 2,
+    "dietary": ["Vegetarian"],
+    "ingredients": [
+      { "position": 1, "quantity": "1.000", "unit": "head", "ingredient": { "name": "Romaine_Lettuce", "category": "Vegetable" } },
+      { "position": 2, "quantity": "50.000", "unit": "g", "ingredient": { "name": "Parmesan", "category": "Dairy" } },
+      { "position": 3, "quantity": "40.000", "unit": "g", "ingredient": { "name": "Croutons", "category": "Carb" } },
+      { "position": 4, "quantity": "3.000", "unit": "tbsp", "ingredient": { "name": "Caesar_Dressing", "category": "Condiment" } }
+    ]
+  },
+  {
+    "name": "Pancakes",
+    "author": "Seed",
+    "descShort": "Fluffy breakfast pancakes with syrup.",
+    "desc": "Mix flour, milk, eggs, cook on a griddle, and serve with maple syrup.",
+    "imageCount": 1,
+    "servings": 4,
+    "dietary": ["Vegetarian"],
+    "ingredients": [
+      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Flour", "category": "Carb" } },
+      { "position": 2, "quantity": "300.000", "unit": "ml", "ingredient": { "name": "Milk", "category": "Dairy" } },
+      { "position": 3, "quantity": "2.000", "unit": "pcs", "ingredient": { "name": "Egg", "category": "Dairy" } },
+      { "position": 4, "quantity": "2.000", "unit": "tbsp", "ingredient": { "name": "Sugar", "category": "Other" } },
+      { "position": 5, "quantity": "30.000", "unit": "g", "ingredient": { "name": "Butter", "category": "Fat" } },
+      { "position": 6, "quantity": null, "unit": null, "note": "for serving", "ingredient": { "name": "Maple_Syrup", "category": "Other" } }
+    ]
+  }
+]

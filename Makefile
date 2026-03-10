@@ -227,7 +227,10 @@ purge-system: ## Aggressive Docker cleanup: prune unused images, volumes, networ
 re: fclean prod
 
 ## Show this help
-help: 
+test: ## run the suite of tests 
+	docker exec -it node_container sh -c "npm run test:all"
+
+help: ## Show this help
 	@printf "Usage: make <target>\n\nTargets:\n"
 	@awk " \
 	BEGIN { pending=\"\" } \
@@ -279,7 +282,11 @@ help:
 		for (i = 1; i <= n[\"Cleanup\"]; i++) printf \"  %-15s %s\\n\", tg[\"Cleanup\", i], ds[\"Cleanup\", i]; \
 	}" $(MAKEFILE_LIST)
 
+<<<<<<< HEAD
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
+=======
+.PHONY: all up down clean fclean purge purge-system re help test seed
+>>>>>>> origin/main
