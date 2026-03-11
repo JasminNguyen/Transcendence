@@ -6,7 +6,7 @@ interface CardProps {
   design: { color: string; title: string; text: string }; // existing
   imageSrc?: string;
   imageAlt?: string;
-  imageSize?: int;
+  imageSize?: number;
   href?: string;
   onClick?: () => void;
   className?: string;

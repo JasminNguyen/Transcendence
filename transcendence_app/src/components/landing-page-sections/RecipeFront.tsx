@@ -1,7 +1,7 @@
-
 "use client";
 import Image from "next/image";
 import { useState } from "react";
+import type { Recipe } from "@prisma/client";
 import Link from "next/link";
 
 const MAX_IMAGES = 10
@@ -42,4 +42,3 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
     </section>
   );
 }
-
