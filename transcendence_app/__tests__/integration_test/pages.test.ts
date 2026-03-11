@@ -1,5 +1,12 @@
 import request from "supertest";
 
+async function loginAs(username_email: string, password: string): Promise<string> {
+  const res = await request("http://localhost:3000")
+    .post("/api/login")
+    .send({ username_email, password });
+  return res.headers["set-cookie"][0];
+}
+
 describe("Landing Page", () => {
   test("returns 200 OK", async () => {
     const res = await request("http://localhost:3000").get("/");
@@ -23,17 +30,52 @@ describe("Login Page", () => {
 
 // without connection return a redirection
 describe("userDashboard Page", () => {
+
 	test("return 307 cause not connected", async () => {
     const res = await request("http://localhost:3000").get("/userDashboard");
     expect(res.status).toBe(307);
   });
-});
 
-describe("browes recipes Page", () => {
-	test("return 200 OK", async () => {
-    const res = await request("http://localhost:3000").get("/recipeBrowser");
+	test("return 200 when logged in ", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000")
+      .get("/userDashboard")
+      .set("Cookie", cookie);
     expect(res.status).toBe(200);
   });
 });
+// without connection return a redirection
+describe("profile Page", () => {
+
+	test("return 307 cause not connected", async () => {
+    const res = await request("http://localhost:3000").get("/userDashboard/profile");
+    expect(res.status).toBe(307);
+  });
+
+	test("return 200 when logged in", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000")
+      .get("/userDashboard/profile")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("browes recipes Page", () => {
+
+	test("return 307 cause not connected", async () => {
+    const res = await request("http://localhost:3000").get("/recipeBrowser");
+    expect(res.status).toBe(307);
+  });
+
+	test("return 200 when logged in", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000")
+      .get("/recipeBrowser")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(200);
+  });
+});
+
 
 

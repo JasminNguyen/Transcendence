@@ -1,5 +1,6 @@
 import { buildCondition } from "./builderHelper"
 import { VALID_RECIPE_FIELDS } from "./control";
+import { WhereClause, SomeCondition, PrismaFieldCondition } from "./types";
 
 /* goal : build list of fields
  * receive a string with all the fields
@@ -22,11 +23,11 @@ export function buildSelect(fieldsParam: string | null) {
   return Object.fromEntries(fields.map((f) => [f, true]));
 }
 
-function handleJoinWhere(where: any, field: string, operator: string, val: any) {
+function handleJoinWhere(where: WhereClause, field: string, operator: string, val: string | number) {
   switch (field) {
     case "dietaries":
       if (!where.dietaries) where.dietaries = { some: {} };
-      if (operator === "equals") where.dietaries.some.name = val;
+      if (operator === "equals") (where.dietaries as SomeCondition).some.name = val;
       break;
   }
 }
@@ -37,7 +38,7 @@ function handleJoinWhere(where: any, field: string, operator: string, val: any) 
  * return an object indicating sql condition
  */
 export function buildWhere(searchParams: URLSearchParams) {
-  const where: Record<string, any> = {};
+  const where: WhereClause = {};
 
   searchParams.forEach((value, key) => {
     if (key.startsWith("where_")) {
@@ -53,7 +54,7 @@ export function buildWhere(searchParams: URLSearchParams) {
       const condition = buildCondition(field, val, operator);
 
       if (where[field]) {
-        Object.assign(where[field], condition[field]);
+        Object.assign(where[field] as PrismaFieldCondition, condition[field]);
       } else {
         Object.assign(where, condition);
       }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { SelectClause, WhereClause } from "./types";
 
 export const VALID_RECIPE_FIELDS = [
   "id",
@@ -25,7 +26,7 @@ export const VALID_PRISMA_OPERATORS = [
   "some"
 ];
 
-function controlSelectField(select: any): boolean {
+function controlSelectField(select: SelectClause | undefined): boolean {
   if (!select || typeof select !== "object")
     return true;
   
@@ -33,7 +34,7 @@ function controlSelectField(select: any): boolean {
   return requestedFields.every(field => VALID_RECIPE_FIELDS.includes(field));
 }
 
-function controlWhereField(where: any): boolean {
+function controlWhereField(where: WhereClause): boolean {
   if (!where || typeof where !== "object")
     return true;
   
@@ -41,19 +42,19 @@ function controlWhereField(where: any): boolean {
   return requestedFields.every(field => VALID_RECIPE_FIELDS.includes(field));
 }
 
-function controlWhereCondition(condition: any): boolean {
+function controlWhereCondition(condition: unknown): boolean {
   if (typeof condition !== "object" || condition === null) return true;
 
   const operators = Object.keys(condition);
   return operators.every(op => VALID_PRISMA_OPERATORS.includes(op));
 }
 
-function controlWhereConditionForEachField(where: any): boolean {
+function controlWhereConditionForEachField(where: WhereClause): boolean {
   const fields = Object.keys(where);
   return fields.every(field => controlWhereCondition(where[field]));
 }
 
-function controlWhere(where: any): boolean {
+function controlWhere(where: WhereClause | null | undefined): boolean {
   if (!where)
     return true;
   if (!controlWhereField(where))
@@ -63,7 +64,7 @@ function controlWhere(where: any): boolean {
   return true;
 }
 
-export function controlFields(select: any, where: any): boolean {
+export function controlFields(select: SelectClause | undefined, where: WhereClause | undefined): boolean {
   return controlSelectField(select) && controlWhere(where);
 }
 

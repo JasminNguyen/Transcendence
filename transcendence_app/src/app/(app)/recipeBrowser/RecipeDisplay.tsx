@@ -4,6 +4,7 @@ import { Grid } from "../../../components/reusable-components/Grid";
 import { Card } from "../../../components/reusable-components/Card";
 import { useEffect } from "react";
 import type { Recipe } from "@prisma/client";
+import type { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 
 type Pagination = {
   page: number;
@@ -17,7 +18,7 @@ export type OrderBy<T extends string = string> = {
 
 interface RecipeDisplayProps<K extends keyof Recipe> {
   fields?: K[];
-  where?: Record<string, any>;
+  where?: Record<string, WhereCondition>;
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
   onTotalChange?: (total: number) => void;

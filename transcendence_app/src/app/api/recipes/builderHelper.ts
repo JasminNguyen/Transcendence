@@ -1,3 +1,5 @@
+import { PrismaFieldCondition } from "./types";
+
 /* Goal : deal with conditions ( greater than, less than ...)
  * receive the field the value and the operator
  * otherwise return the object with the appropriate value in it.
@@ -6,8 +8,8 @@ export function buildCondition(
   field: string,
   value: string | number,
   operator?: string,
-  existingField?: Record<string, any>
-): Record<string, any> {
+  existingField?: Record<string, PrismaFieldCondition>
+): Record<string, PrismaFieldCondition> {
 
   const prismaOperators: Record<string, string> = {
     gt: "gt",

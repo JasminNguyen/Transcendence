@@ -6,7 +6,13 @@ import { fetchRecipes } from "./helpers";
 export type WhereCondition = 
   | number 
   | string 
-  | { gt?: number; gte?: number; lt?: number; lte?: number; equals?: string | number };
+  | {
+      gt?: number; gte?: number; lt?: number; lte?: number;
+      equals?: string | number;
+      contains?: string;
+      mode?: string;
+    }
+  | { some: Record<string, string | number> };
 
 export type Pagination = {
   page: number;
