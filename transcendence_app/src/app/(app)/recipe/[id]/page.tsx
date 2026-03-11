@@ -2,12 +2,71 @@ import { getRecipesWithCondition } from "../../../../lib/recipes/server_side/get
 import Image from "next/image";
 import { getIngredients } from "../../../../lib/recipes/server_side/getterIngredients";
 import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIngredientsImage";
+import { Card } from "@/components/reusable-components/Card";
+import { Grid } from "@/components/reusable-components/Grid";
 
 interface RecipeDetailProps {
   params: { id: string };
 }
 
-export default async function RecipeDetail({ params }: RecipeDetailProps) {
+export function RecipeHeader({ recipe }: { recipe: any }) {
+  return (
+    <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
+      {/* Image responsive avec ratio fixe pour éviter la coupe */}
+      <div className="relative w-full aspect-[4/3] mb-4">
+        <Image
+          src={`/recipes/${recipe.id}/0.webp`}
+          alt={recipe.name}
+          fill
+          className="object-contain rounded-lg"
+        />
+      </div>
+
+      {/* Contenu texte */}
+      <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
+      <p className="text-gray-600 mb-2">{recipe.descShort}</p>
+      <p className="text-sm text-gray-500">Contributor: {recipe.author}</p>
+    </div>
+  );
+}
+export function RecipeIngredients({ ingredients, getIngredientImage }: { ingredients: any[], getIngredientImage: (name: string) => string }) {
+  return (
+    <div className="mt-6 bg-blue-100 p-4 rounded-xl">
+      <h2 className="text-2xl font-semibold mb-4">Ingredients</h2>
+      <Grid gap={4} sm={1} md={2} lg={2} className="">
+        {ingredients.map((i) => (
+          <div
+            key={i.id}
+            className="flex items-center gap-4 p-4 bg-white rounded-lg hover:shadow duration-300 mx-1"
+          >
+            <Image
+              src={getIngredientImage(i.ingredient.name)}
+              alt={i.ingredient.name}
+              width={80}
+              height={80}
+              className="object-cover rounded-full"
+            />
+            <span className="text-gray-700">
+              {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name}
+            </span>
+          </div>
+        ))}
+      </Grid>
+    </div>
+  );
+}
+
+export function RecipeSteps({ recipe }: { recipe: any }) {
+  return (
+    <Card
+      design={{ color: "bg-white", title: "Steps", text: recipe.desc }}
+      className="mt-6 shadow"
+      disableHover={true}
+    />
+  );
+}
+
+export default async function RecipePage({ params }: RecipePageProps) {
   const { id } = await params;
   const recipeId = parseInt(id, 10);
   if (isNaN(recipeId))
@@ -24,36 +83,10 @@ export default async function RecipeDetail({ params }: RecipeDetailProps) {
     return <div>Recipe not found</div>;
 
   return (
-    <div className="p-6">
-      <h1 className="text-2xl font-bold">{recipe.name}</h1>
-      <p>{recipe.descShort}</p> 
-      <p>contributor : {recipe.author}</p>
-      <div className="my-4">
-        <Image
-          src={`/recipes/${recipe.id}/0.webp`}
-          alt={recipe.name}
-          width={400}
-          height={400}
-          className="object-cover"
-        />
-      </div>
-      <ul>
-			  {ingredients.map((i) => (
-					<li key={i.id} className="flex items-center gap-4">
-		      <Image
-		        src={getIngredientImage(i.ingredient.name)}
-		        alt={i.ingredient.name}
-		        width={100}
-		        height={100}
-		        className="object-cover rounded-full"
-		      />
-					  <span>
-					    {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name}
-					  </span>
-					</li>
-			))}
-      </ul>
-      <div>{recipe.desc}</div>
+    <div className="space-y-6">
+      <RecipeHeader recipe={recipe} />
+      <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
+      <RecipeSteps recipe={recipe} />
     </div>
   );
 }

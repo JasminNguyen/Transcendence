@@ -6,24 +6,28 @@ interface CardProps {
   design: { color: string; title: string; text?: string };
   imageSrc?: string;
   imageAlt?: string;
-  imageSize?: int;
+  imageSize?: number;
   href?: string;
   onClick?: () => void;
   className?: string;
+  disableHover?: boolean; // nouvelle prop
 }
 
 export function Card({
   design,
   imageSrc,
   imageAlt,
-  imageSize=100,
+  imageSize = 100,
   href,
   onClick,
   className = "",
+  disableHover = false,
 }: CardProps) {
   const content = (
     <div
-      className={`${design.color} rounded-xl p-6 text-center transition-transform duration-300 hover:scale-102 hover:shadow ${className}`}
+      className={`rounded-xl p-6 text-center transition-transform duration-300 ${
+        disableHover ? "" : "hover:scale-102 hover:shadow"
+      } ${design.color} ${className}`}
     >
       {imageSrc && (
         <div className="relative w-full h-48 mb-4">
@@ -32,33 +36,36 @@ export function Card({
             alt={imageAlt || design.title}
             width={imageSize}
             height={imageSize}
-            className=" rounded"
+            className="rounded"
           />
         </div>
       )}
-      <h2 className="text-2xl font-bold mb-2 whitespace-nowrap truncate "
-          title={design.title}>
-            {design.title}
+      <h2
+        className="text-2xl font-bold mb-2 whitespace-nowrap truncate"
+        title={design.title}
+      >
+        {design.title}
       </h2>
-{design.text && (
-  <p className="line-clamp-2" title={design.text}>
-    {design.text}
-  </p>
-)}
+      {design.text && (
+        <p className="line-clamp-2" title={design.text}>
+          {design.text}
+        </p>
+      )}
     </div>
   );
 
   if (href) return <Link href={href}>{content}</Link>;
-  if (onClick){
-    return( 
-        <button
+  if (onClick) {
+    return (
+      <button
         type="button"
         onClick={onClick}
         className="w-full text-left p-0 border-none bg-transparent"
       >
-          {content}
-        </button>);
-    }
+        {content}
+      </button>
+    );
+  }
 
   return content;
 }
