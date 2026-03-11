@@ -19,6 +19,7 @@ describe("GET api/recipes", () => {
     const recipe_ingredients = res.body[0];
     expect(recipe_ingredients).toHaveProperty("id");
     expect(recipe_ingredients).toHaveProperty("recipeId");
+    expect (res.body.length).toBe(6);
   });
 
 

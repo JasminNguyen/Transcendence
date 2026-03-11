@@ -1,33 +1,18 @@
 import { prisma } from "@/lib/prisma";                                                                                
 import { NextResponse } from "next/server"; 
+import { buildWhere, buildSelect } from "./builders.ts"
 
 
-export function buildWhere() {
-  return undefined;
-}
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
 
-
-
-export async function GET() {
-
-  const where = buildWhere() || {}                                                                           
+  const where = buildWhere(searchParams) ?? {};
+  const select = buildSelect();
 
   const recipeIngredients = await prisma.recipeIngredient.findMany({
-    orderBy: { id: "asc" },
-    select: {
-      id: true,
-      ingredientId: true,
-      quantity: true,
-      unit: true,
-      note: true,
-      position: true,
-      ingredient: {
-        select: {
-          name: true,
-        },
-      },
-    },
-      where,
+    where,
+    orderBy: { position: "asc" },
+    select,
   });
 
   return NextResponse.json(recipeIngredients);
