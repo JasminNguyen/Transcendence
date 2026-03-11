@@ -4,13 +4,15 @@ import { useEffect } from "react";
 import { useState } from "react";
 import { RecipeDisplay } from "./RecipeDisplay";
 import { RecipeSelector } from "./RecipeSelector";
+import type { OrderBy } from "./RecipeDisplay";
+import type { Recipe } from "@prisma/client";
 
 export default function RecipeBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dietaryFilter, setDietaryFilter] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
-  const [order, setOrder] = useState<OrderBy>({ field: "id", direction: "asc" });
+  const [order, setOrder] = useState<OrderBy<keyof Recipe>>({ field: "id", direction: "asc" });
   const [totalRecipes, setTotalRecipes] = useState(0);
   const maxPage = Math.max(1, Math.ceil(totalRecipes / pageSize));
   let where: Record<string, any> | undefined = {};
