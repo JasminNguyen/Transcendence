@@ -99,7 +99,7 @@
 - Returns `{ rawInput, draft, reused? }`
 
 ### `GET /api/drafts/:id` — not yet implemented
-### `POST /api/recipes` — route exists, publish-from-draft flow not yet wired
+### `POST /api/recipes` ✓ implemented — publish from draft (ingredient upsert + RecipeIngredient rows)
 
 ---
 
@@ -138,13 +138,16 @@
 - Draft viewer page (basic, read-only)
 - Dedupe by hash
 
-### Phase 2 — "Make AI output reliable + editor usable" 🔄 IN PROGRESS
+### Phase 2 — "Make AI output reliable + publish flow working" 🔄 IN PROGRESS
 - Unit system with conversion + preferred display rules ✓
 - IngredientCategory with preferredDimension ✓
+- `GET /api/drafts/:id` ✓
+- `PATCH /api/drafts/:id` ✓ (wired, available for editor when deferred)
+- `POST /api/recipes` publish flow from draft ✓
+- Client-side retry on API failure ✓
 - unitRaw → unitId resolution in draftGenerator: **TODO**
-- Draft editor (editable fields, add/remove rows): **TODO**
-- `POST /api/recipes` publish flow from draft: **TODO**
-- Client-side retry on API failure: **TODO**
+- Publish button on draft viewer page (no editor — straight to publish): **TODO**
+- Draft editor UI (editable fields, save-draft, add/remove rows): **DEFERRED** → `docs/RecipeInput/editor_implementation_plan.md`
 
 ### Phase 3 — "Harden + cost controls + OCR/URL foundations" — not started
 - Fixtures + regression suite
@@ -157,7 +160,8 @@
 
 ## Definition of Done (MVP)
 - Pasted text always creates a DraftRecipe (never crashes) ✓
-- Draft is **editable** and can be saved as a final Recipe — editor pending
+- Draft can be published directly to a final Recipe from the viewer (no editor required for MVP) — publish button pending
+- Draft is **editable** before publish — deferred (see `editor_implementation_plan.md`)
 - Raw source is always preserved and viewable ✓
 - Uncertainty is explicit (issues + confidence) ✓
 - LLM output is schema-validated; invalid output repairs/falls back safely ✓

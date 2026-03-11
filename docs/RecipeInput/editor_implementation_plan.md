@@ -1,6 +1,6 @@
 # Draft Editor — Detailed Implementation Plan
 
-**Status:** ready to implement (2026-03-11)
+**Status:** DEFERRED (2026-03-11) — MVP going straight to publish from read-only viewer; full editor to be added after publish flow is validated
 **Replaces:** `draft_editor_plan.md` (high-level planning)
 **Branch:** `Feat/recipe_input`
 

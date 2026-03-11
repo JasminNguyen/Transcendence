@@ -1,6 +1,6 @@
 # Draft Editor — Implementation Plan
 
-**Status:** planning (2026-03-11)
+**Status:** DEFERRED (2026-03-11) — MVP going straight to publish from read-only viewer; revisit after publish flow is validated
 **Depends on:** unit resolution ✓, `GET /api/drafts/:id` (missing), `POST /api/recipes` publish flow (missing)
 
 ---
