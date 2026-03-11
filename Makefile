@@ -102,26 +102,27 @@ prod-up:
 	@echo "🏗 Building and starting production containers..."
 	$(COMPOSE_PROD) up -d --build db app
 
-# Start Prisma Studio in production mode (optional tooling)
+## Start Prisma Studio in production mode (optional tooling)
 prod-studio: 
 	@echo "🧰 Starting Prisma Studio (prod tools)..."
 	@$(COMPOSE_PROD) --profile tools up -d studio
 	@echo "➡ Prisma Studio: http://localhost:5555"
 
-# Seed database in production mode (container job)
+## Seed database in production mode (container job)
 prod-seed: 
 	@echo "🌱 Seeding database (prod container job)..."
 	@$(COMPOSE_PROD) --profile tools run --rm -T seed
 	@echo "✅ Prod seed done"
 
-## Prod setup (app+db+studio+seed)
-prod: prod-up prod-seed prod-studio 
+## Prod setup (app+db+migration-check)
+prod: prod-up 
 	@echo "✅ Production/evaluation environment running."
 	@echo "➡ App URL: http://localhost:3000"
 
 ## Stop production containers
 prod-down:
 	$(COMPOSE_PROD) down
+	$(COMPOSE_PROD) --profile tools down
 
 # Alias for `prod-down`
 prod-clean: prod-down 
@@ -154,6 +155,11 @@ clean-db:
 	@$(COMPOSE_DEV) down --remove-orphans -v
 	@$(COMPOSE_PROD) down --remove-orphans -v
 	@echo "🧹 Removed dev+prod containers and compose volumes"
+
+## Removes containers, networks, images
+fclean: 
+	$(COMPOSE_DEV) down --remove-orphans --rmi local
+	$(COMPOSE_PROD) down --remove-orphans --rmi local
 
 # "Factory reset" for this repo:
 # - removes containers/networks

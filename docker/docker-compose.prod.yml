@@ -54,32 +54,33 @@ services:
   # Migration job (one-shot, runs before app)
   # ------------------------------
   migrate:
-    image: node:20.20-alpine
-    working_dir: /app
-    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma migrate deploy"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
+    container_name: prisma-migrate-prod
+    command: >
+      sh -c "pnpm exec prisma migrate deploy"
     env_file:
       - ../.env
     environment:
       DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
-      CI: "true"
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - ../transcendence_app:/app
-      - prod_tools_node_modules:/app/node_modules
-      - prod_tools_pnpm_store:/pnpm/store
     restart: "no"
 
   # ------------------------------
   # Prisma Studio (OPTIONAL tooling)
   # ------------------------------
   studio:
-    image: node:20.20-alpine
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
     container_name: prisma-studio-prod
-    working_dir: /app
-    # Install with pnpm lockfile, generate Prisma client, run Studio
-    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
+    command: >
+      sh -c "pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
     env_file:
       - ../.env
     environment:
@@ -91,13 +92,6 @@ services:
     ports:
       # Expose Studio only when profile is enabled
       - "5555:5555"
-    volumes:
-      # Bind mount is OK for tools; alternatively build a tools image
-      - ../transcendence_app:/app
-      # Keep node_modules inside Docker to avoid mutating host modules
-      - prod_tools_node_modules:/app/node_modules
-      # Cache pnpm store for tooling containers
-      - prod_tools_pnpm_store:/pnpm/store
     profiles:
       - tools
 
@@ -105,10 +99,13 @@ services:
   # Seed (OPTIONAL one-shot job)
   # ------------------------------
   seed:
-    image: node:20.20-alpine
-    working_dir: /app
-    # Install with pnpm lockfile, generate client, run seed script
-    command: sh -c "corepack enable && corepack prepare pnpm@10.6.1 --activate && pnpm install --frozen-lockfile --config.confirmModulesPurge=false && pnpm exec prisma generate && pnpm exec prisma migrate deploy && pnpm exec prisma db seed"
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
+    container_name: prisma-seed-prod
+    command: >
+      sh -c "pnpm exec prisma db seed"
     env_file:
       - ../.env
     environment:
@@ -117,14 +114,11 @@ services:
     depends_on:
       db:
         condition: service_healthy
-    volumes:
-      - ../transcendence_app:/app
-      - prod_tools_node_modules:/app/node_modules
-      - prod_tools_pnpm_store:/pnpm/store
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
     profiles:
       - tools
 
 volumes:
   prod_postgres_db_data:
-  prod_tools_node_modules:
-  prod_tools_pnpm_store:
