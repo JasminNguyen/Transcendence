@@ -2,7 +2,10 @@ node_modules
 # Keep environment variables out of version control
 # .env
 
+.pnpm-store
 /generated/prisma
 .next
 
-*.swp
+.swp
+transcendence_app/.next.root*
+.vscode
