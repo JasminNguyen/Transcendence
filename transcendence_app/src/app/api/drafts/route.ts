@@ -5,6 +5,8 @@ import { Prisma, RawInputSourceType } from "@prisma/client";
 import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
+import { z } from 'zod';
+
 
 export async function GET(req: {params}) {
 	const {id} = await params;
@@ -185,8 +187,43 @@ export async function POST(req: Request) {
   }
 }
 
-// const patchBody = z.object ({
-// 	meta: z.object ({
-// 		title: z.string
-// 	})
-// })
+const PatchBody = z.object ({
+	draft: z.object({
+		meta: z.object ({
+			title: z.string().nullable(),
+			servings: z.string().nullable(),
+			time: z.string().nullable(),
+		}),
+		ingredients: z.array(z.object({
+			originalLine: z.string(),
+			quantityRaw: z.string().nullable(),
+			unitRaw: z.string().nullable(),
+			nameRaw: z.string().nullable(),
+			noteRaw: z.string().nullable(),
+			parseStatus: z.string(),
+			confidence: z.number().nullable().optional(),
+			})),
+		steps: z.array(z.object({
+			text: z.string(),
+			confidence: z.number().nullable().optional(),
+			})),
+		issues: z.array(z.object({
+			code: z.string(),
+			message: z.string(),
+			severity: z.enum(["info", "warning", "error"]),
+			})),
+		confidence: z.number(),
+	}),
+});
+
+export async function PATCH(req, {params}) {
+	const {id} = await params;
+	const body = PatchBody.safeParse(await req.json());
+	if (!body.success) return NextResponse.json({ error: body.error}, {status: 400});
+
+	const updated = await prisma.recipeDraft.update({
+		where: {id},
+		data: {draft: body.data.draft},
+	});
+	return NextResponse.json({ id: updated.id});
+}
