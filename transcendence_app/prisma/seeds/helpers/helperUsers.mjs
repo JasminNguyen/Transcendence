@@ -13,5 +13,3 @@ export async function buildUserData(u) {
     city: u.city || null,
   };
 }
-
-

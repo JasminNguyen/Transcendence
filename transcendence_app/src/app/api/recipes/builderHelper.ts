@@ -8,7 +8,6 @@ export function buildCondition(
   operator?: string,
   existingField?: Record<string, any>
 ): Record<string, any> {
-
   const prismaOperators: Record<string, string> = {
     gt: "gt",
     gte: "gte",
@@ -22,4 +21,3 @@ export function buildCondition(
   const fieldValue = existingField?.[field] ?? {};
   return { [field]: { ...fieldValue, [prismaOp]: value } };
 }
-

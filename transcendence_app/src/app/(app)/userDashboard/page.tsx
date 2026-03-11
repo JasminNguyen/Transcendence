@@ -5,7 +5,7 @@ import { Card } from "../../../components/reusable-components/Card";
 /**
  * User dashboard
  * Checks whether the user is logged in, and redirects to /login if not
- * @returns JSX element 
+ * @returns JSX element
  */
 export default async function UserDashboard() {
   let user = await checkUserLoggedIn();

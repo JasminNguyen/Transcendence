@@ -22,7 +22,7 @@ export type ProfileSectionProps = {
 /**
  * Reusable ProfileSection component that renders a section with a title and fields.
  * This data-driven approach reduces duplication and makes it easy to add/modify sections.
- * 
+ *
  * @param title - The section heading (e.g., "Your private data")
  * @param fields - Array of field configurations defining what to display
  * @param user - The user data object
@@ -38,12 +38,10 @@ export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSect
         {fields.map((field) => {
           // Get the raw value from the user object
           const rawValue = user?.[field.name];
-          
+
           // Apply formatter if provided, otherwise convert to string
-          const displayValue = field.formatter 
-            ? field.formatter(rawValue)
-            : String(rawValue ?? "");
-            
+          const displayValue = field.formatter ? field.formatter(rawValue) : String(rawValue ?? "");
+
           return (
             <UserDataField
               key={field.name}

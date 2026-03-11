@@ -47,10 +47,7 @@ export function ensureString(value: unknown, errorMessage: string): string {
  * @returns The string value when present, otherwise undefined.
  * @throws RequestValidationError When the value is present but not a string.
  */
-export function ensureOptionalString(
-  value: unknown,
-  errorMessage: string,
-): string | undefined {
+export function ensureOptionalString(value: unknown, errorMessage: string): string | undefined {
   if (typeof value === "undefined" || value === null) {
     return undefined;
   }
@@ -74,7 +71,7 @@ export function ensureOptionalString(
 export function parseOptionalDateString(
   value: unknown,
   typeErrorMessage: string,
-  invalidErrorMessage: string,
+  invalidErrorMessage: string
 ): Date | undefined {
   if (typeof value === "undefined" || value === null) {
     return undefined;
@@ -125,7 +122,7 @@ export function parseNullableString(value: unknown, errorMessage: string): strin
 export function parseRequiredTrimmedString(
   value: unknown,
   typeErrorMessage: string,
-  emptyErrorMessage: string,
+  emptyErrorMessage: string
 ): string {
   const parsedValue = parseNullableString(value, typeErrorMessage);
   if (!parsedValue) {
@@ -147,7 +144,7 @@ export function parseRequiredTrimmedString(
 export function parseNullableDateString(
   value: unknown,
   typeErrorMessage: string,
-  invalidErrorMessage: string,
+  invalidErrorMessage: string
 ): Date | null {
   if (typeof value !== "string") {
     throw new RequestValidationError(typeErrorMessage);

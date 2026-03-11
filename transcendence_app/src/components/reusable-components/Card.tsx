@@ -16,7 +16,7 @@ export function Card({
   design,
   imageSrc,
   imageAlt,
-  imageSize=100,
+  imageSize = 100,
   href,
   onClick,
   className = "",
@@ -36,28 +36,27 @@ export function Card({
           />
         </div>
       )}
-      <h2 className="text-2xl font-bold mb-2 whitespace-nowrap truncate "
-          title={design.title}>
-            {design.title}
+      <h2 className="text-2xl font-bold mb-2 whitespace-nowrap truncate " title={design.title}>
+        {design.title}
       </h2>
-      <p className="line-clamp-2 min-h-[3rem]"
-        title={design.text}>
-          {design.text}
+      <p className="line-clamp-2 min-h-[3rem]" title={design.text}>
+        {design.text}
       </p>
     </div>
   );
 
   if (href) return <Link href={href}>{content}</Link>;
-  if (onClick){
-    return( 
-        <button
+  if (onClick) {
+    return (
+      <button
         type="button"
         onClick={onClick}
         className="w-full text-left p-0 border-none bg-transparent"
       >
-          {content}
-        </button>);
-    }
+        {content}
+      </button>
+    );
+  }
 
   return content;
 }

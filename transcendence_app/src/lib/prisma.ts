@@ -15,9 +15,7 @@ function loadEnvFile(filePath: string): void {
 
     if (line.length === 0 || line.startsWith("#")) continue;
 
-    const withoutExport = line.startsWith("export ")
-      ? line.slice(7).trim()
-      : line;
+    const withoutExport = line.startsWith("export ") ? line.slice(7).trim() : line;
 
     const separatorIndex = withoutExport.indexOf("=");
 
@@ -47,9 +45,7 @@ function getDatabaseUrl(): string {
   const databaseUrl = process.env.DATABASE_URL;
 
   if (typeof databaseUrl !== "string" || databaseUrl.length === 0) {
-    throw new Error(
-      "DATABASE_URL is missing. Define it in transcendence_app/.env or ../.env."
-    );
+    throw new Error("DATABASE_URL is missing. Define it in transcendence_app/.env or ../.env.");
   }
 
   let parsedDatabaseUrl: URL;
@@ -64,9 +60,7 @@ function getDatabaseUrl(): string {
     const fallbackPassword = process.env.POSTGRES_PASSWORD;
 
     if (typeof fallbackPassword !== "string" || fallbackPassword.length === 0) {
-      throw new Error(
-        "DATABASE_URL must include a password, or POSTGRES_PASSWORD must be set."
-      );
+      throw new Error("DATABASE_URL must include a password, or POSTGRES_PASSWORD must be set.");
     }
 
     parsedDatabaseUrl.password = fallbackPassword;
