@@ -28,6 +28,20 @@ describe("Login Page", () => {
   });
 });
 
+describe("Terms and Conditions Page", () => {
+  test("return 200 OK", async () => {
+    const res = await request("http://localhost:3000").get("/termsAndConditions");
+    expect(res.status).toBe(200);
+  });
+});
+
+describe("Privacy Policy Page", () => {
+  test("return 200 OK", async () => {
+    const res = await request("http://localhost:3000").get("/privacyPolicy");
+    expect(res.status).toBe(200);
+  });
+});
+
 // without connection return a redirection
 describe("userDashboard Page", () => {
 
