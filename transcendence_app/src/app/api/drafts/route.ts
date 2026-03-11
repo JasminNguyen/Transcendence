@@ -6,6 +6,16 @@ import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 
+export async function GET(req: {params}) {
+	const {id} = await params;
+	const draft = await prisma.recipeDraft.findUnique({
+		where: { id },
+		include: { rawInput: true},
+	});
+	if (!draft) return NextResponse.json({error: "Not found" }, {status: 404});
+	return NextResponse.json(draft);
+}
+
 // POST /api/drafts - Create a new recipe draft
 export async function POST(req: Request) {
   let body: any;
@@ -174,3 +184,9 @@ export async function POST(req: Request) {
     );
   }
 }
+
+// const patchBody = z.object ({
+// 	meta: z.object ({
+// 		title: z.string
+// 	})
+// })
