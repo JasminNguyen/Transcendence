@@ -170,7 +170,7 @@ clean-db:
 	@$(COMPOSE_DEV) down --remove-orphans -v
 	@$(COMPOSE_PROD) down --remove-orphans -v
 	@echo "🧹 Removed dev+prod containers and compose volumes"
-Added a combined target that runs Next.js and Prisma Studio together, and yes it uses & with cleanup handling.
+
 ## Removes containers, networks, images
 fclean: 
 	$(COMPOSE_DEV) down --remove-orphans --rmi local
