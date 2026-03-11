@@ -12,7 +12,6 @@ interface RecipeDetailProps {
 export function RecipeHeader({ recipe }: { recipe: any }) {
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
-      {/* Image responsive avec ratio fixe pour éviter la coupe */}
       <div className="relative w-full aspect-[4/3] mb-4">
         <Image
           src={`/recipes/${recipe.id}/0.webp`}
@@ -21,8 +20,6 @@ export function RecipeHeader({ recipe }: { recipe: any }) {
           className="object-contain rounded-lg"
         />
       </div>
-
-      {/* Contenu texte */}
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
       <p className="text-sm text-gray-500">Contributor: {recipe.author}</p>
