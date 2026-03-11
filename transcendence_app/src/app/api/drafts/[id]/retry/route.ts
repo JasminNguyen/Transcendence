@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { generateDraftFromText, PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
+import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import { NextResponse } from "next/server";
 
 // POST /api/drafts/[id]/retry - Re-run AI parsing for the same raw input
@@ -20,16 +21,22 @@ export async function POST(
 
   const cleanedText = existing.rawInput.cleanedText ?? existing.rawInput.rawText;
 
-  const draftResult = await generateDraftFromText(cleanedText);
+  const units = await prisma.unit.findMany({
+	select: { id: true, symbol: true, name: true, aliases: true },
+  });
+  const unitLookup = buildUnitLookup(units);
 
+  const draftResult = await generateDraftFromText(cleanedText);
+  const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup)
+  
   const draft = await prisma.recipeDraft.create({
     data: {
       rawInputId: existing.rawInputId,
-      draft: draftResult.draft,
-      confidence: Number.isFinite(draftResult.draft.confidence)
-        ? draftResult.draft.confidence
+      draft: enrichedDraft,
+      confidence: Number.isFinite(enrichedDraft.confidence)
+        ? enrichedDraft.confidence
         : null,
-      issues: draftResult.draft.issues,
+      issues: enrichedDraft.issues,
       model: draftResult.model,
       promptVersion: draftResult.promptVersion,
       providerResponseMeta: draftResult.providerResponseMeta,

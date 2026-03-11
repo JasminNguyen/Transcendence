@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { generateDraftFromText, PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
 import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
 import { Prisma, RawInputSourceType } from "@prisma/client";
+import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 
@@ -67,16 +68,21 @@ export async function POST(req: Request) {
           { status: 200 },
         );
       }
+	  const units = await prisma.unit.findMany({
+		select: { id: true, symbol: true, name: true, aliases: true },
+		});
+		const unitLookup = buildUnitLookup(units);
 
       const draftResult = await generateDraftFromText(existing.cleanedText ?? "");
+	  const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup)
       const draft = await prisma.recipeDraft.create({
         data: {
           rawInputId: existing.id,
-          draft: draftResult.draft,
-          confidence: Number.isFinite(draftResult.draft.confidence)
-            ? draftResult.draft.confidence
+          draft: enrichedDraft,
+          confidence: Number.isFinite(enrichedDraft.confidence)
+            ? enrichedDraft.confidence
             : null,
-          issues: draftResult.draft.issues,
+          issues: enrichedDraft.issues,
           model: draftResult.model,
           promptVersion: draftResult.promptVersion,
           providerResponseMeta: draftResult.providerResponseMeta,
@@ -118,15 +124,21 @@ export async function POST(req: Request) {
       },
     });
 
+	
     const draftResult = await generateDraftFromText(cleanedText);
-    const draft = await prisma.recipeDraft.create({
+
+	const units = await prisma.unit.findMany({ select: { id: true, symbol: true, name: true, aliases: true } });
+	const unitLookup = buildUnitLookup(units);
+	const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup);
+
+	const draft = await prisma.recipeDraft.create({
       data: {
         rawInputId: rawInput.id,
-        draft: draftResult.draft,
-        confidence: Number.isFinite(draftResult.draft.confidence)
-          ? draftResult.draft.confidence
+        draft: enrichedDraft,
+        confidence: Number.isFinite(enrichedDraft.confidence)
+          ? enrichedDraft.confidence
           : null,
-        issues: draftResult.draft.issues,
+        issues: enrichedDraft.issues,
         model: draftResult.model,
         promptVersion: draftResult.promptVersion,
         providerResponseMeta: draftResult.providerResponseMeta,

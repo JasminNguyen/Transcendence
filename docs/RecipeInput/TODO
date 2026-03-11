@@ -6,9 +6,9 @@
 ---
 
 ### In progress / next up
-[ ] **Wire unit resolution** — `resolvedUnitId` on DraftIngredient type + enrich in both draft route handlers → `docs/RecipeInput/resolveUnits.md`
+[x] **Wire unit resolution** — `resolvedUnitId` on DraftIngredient type + enrich in both draft route handlers → `docs/RecipeInput/resolveUnits.md`
 [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/handle_streaming.md`
-[ ] Wire draftGenerator.ts → resolve unitRaw strings against Unit table → write unitId on RecipeIngredient
+[x] Wire draftGenerator.ts → resolve unitRaw strings against Unit table → write unitId on RecipeIngredient
 [ ] Draft editor: make the draft page editable (title, ingredients, steps are currently read-only)
 [ ] POST /api/recipes: save final confirmed recipe from an edited draft
 [ ] GET /api/drafts/:id endpoint (currently only POST exists)
