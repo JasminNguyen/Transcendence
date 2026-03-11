@@ -21,6 +21,20 @@ dev-run: dev dev-reset-generated
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev
 
+## Runs full dev setup and starts Next.js + Prisma Studio in one terminal
+dev-run-pstudio: dev dev-reset-generated
+	@echo "▶ Starting Next.js + Prisma Studio locally..."
+	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
+	@cd $(APP_DIR) && \
+		pnpm exec prisma studio --port 5555 --hostname 127.0.0.1 & \
+		STUDIO_PID=$$!; \
+		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
+		pnpm dev; \
+		STATUS=$$?; \
+		kill $$STUDIO_PID 2>/dev/null || true; \
+		wait $$STUDIO_PID 2>/dev/null || true; \
+		exit $$STATUS
+
 # Prepare dev environment: DB in container + local app + migrations + seed
 dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
@@ -65,7 +79,8 @@ dev-migrate-create:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
 
 # Run Prisma Studio for dev (host). Runnable alone. 
-# Best practice if you want to run both app and studio at the same time: open a second terminal and run 'make dev-pstudio' there.
+# Keep this target for Studio-only usage.
+# If you want app + Studio in one terminal, use: make dev-run-pstudio
 dev-pstudio: 
 	@echo "🧰 Starting Prisma Studio (dev, host)..."
 	@echo "➡ Prisma Studio will open at: http://localhost:5555"
@@ -155,7 +170,7 @@ clean-db:
 	@$(COMPOSE_DEV) down --remove-orphans -v
 	@$(COMPOSE_PROD) down --remove-orphans -v
 	@echo "🧹 Removed dev+prod containers and compose volumes"
-
+Added a combined target that runs Next.js and Prisma Studio together, and yes it uses & with cleanup handling.
 ## Removes containers, networks, images
 fclean: 
 	$(COMPOSE_DEV) down --remove-orphans --rmi local
@@ -165,7 +180,7 @@ fclean:
 # - removes containers/networks
 # - removes compose volumes (if any)
 # - removes project-built images
-fclean: ## Factory reset: remove containers, networks, volumes, and project-built images
+fcleanvolumes: ## Factory reset: remove containers, networks, volumes, and project-built images
 	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
 
@@ -190,6 +205,6 @@ help: ## Show this help
 	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
