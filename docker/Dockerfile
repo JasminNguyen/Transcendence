@@ -21,12 +21,19 @@ COPY transcendence_app/prisma ./prisma
 RUN PRISMA_SKIP_POSTINSTALL_GENERATE=true pnpm install --frozen-lockfile 
 
 # Copy the rest of the project files into the image
-COPY transcendence_app/next.config.ts transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs ./
+COPY transcendence_app/next.config.mjs transcendence_app/tsconfig.json transcendence_app/next-env.d.ts transcendence_app/postcss.config.mjs transcendence_app/eslint.config.mjs ./
 COPY transcendence_app/src ./src
 COPY transcendence_app/public ./public
 
 # Generate Prisma client inside the image (so runtime has the client)
 RUN pnpm exec prisma generate
+
+# Tools image target used by migration/seed/studio services.
+# It includes dependencies + Prisma artifacts but skips Next.js build.
+FROM builder AS tools
+
+# App builder stage keeps Next.js build separate from tooling jobs.
+FROM builder AS app-builder
 
 # Next.js may evaluate route modules during `next build`, so DATABASE_URL must
 # exist at build time. Keep it builder-only to avoid persisting secrets in the
@@ -48,12 +55,12 @@ WORKDIR /app
 
 RUN corepack enable
 
-COPY --from=builder /app/package.json ./
-COPY --from=builder /app/pnpm-lock.yaml ./
-COPY --from=builder /app/next.config.ts ./
-COPY --from=builder /app/public ./public
-COPY --from=builder /app/.next ./.next
-COPY --from=builder /app/node_modules ./node_modules
+COPY --from=app-builder /app/package.json ./
+COPY --from=app-builder /app/pnpm-lock.yaml ./
+COPY --from=app-builder /app/next.config.mjs ./
+COPY --from=app-builder /app/public ./public
+COPY --from=app-builder /app/.next ./.next
+COPY --from=app-builder /app/node_modules ./node_modules
 
 # Document the port the app listens on
 EXPOSE 3000
