@@ -26,7 +26,7 @@ dev-run-pstudio: dev dev-reset-generated
 	@echo "▶ Starting Next.js + Prisma Studio locally..."
 	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
 	@cd $(APP_DIR) || exit $$?; \
-		pnpm exec prisma studio --port 5555 & \
+		pnpm exec prisma studio --port 5555 --browser none & \
 		STUDIO_PID=$$!; \
 		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
 		pnpm dev; \
@@ -78,14 +78,14 @@ dev-migrate:
 dev-migrate-create:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
 
-# Run Prisma Studio for dev (host). Runnable alone. 
+## Run Prisma Studio for dev (host). Runnable alone. 
 # Keep this target for Studio-only usage.
 # If you want app + Studio in one terminal, use: make dev-run-pstudio
 dev-pstudio: 
 	@echo "🧰 Starting Prisma Studio (dev, host)..."
-	@echo "➡ Prisma Studio will open at: http://localhost:5555"
+	@echo "➡ Prisma Studio available at: http://localhost:5555"
 	# Use local Prisma binary via pnpm to avoid global version drift
-	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555
+	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555 --browser none
 
 # Seed the database (uses Prisma's official seeding command configured in package.json)
 # Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
