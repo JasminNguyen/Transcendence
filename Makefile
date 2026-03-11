@@ -25,8 +25,8 @@ dev-run: dev dev-reset-generated
 dev-run-pstudio: dev dev-reset-generated
 	@echo "▶ Starting Next.js + Prisma Studio locally..."
 	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
-	@cd $(APP_DIR) && \
-		pnpm exec prisma studio --port 5555 --hostname 127.0.0.1 & \
+	@cd $(APP_DIR) || exit $$?; \
+		pnpm exec prisma studio --port 5555 & \
 		STUDIO_PID=$$!; \
 		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
 		pnpm dev; \
