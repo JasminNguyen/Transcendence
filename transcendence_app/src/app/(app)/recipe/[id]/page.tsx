@@ -9,7 +9,27 @@ interface RecipeDetailProps {
   params: { id: string };
 }
 
-export function RecipeHeader({ recipe }: { recipe: any }) {
+interface Recipe {
+  id: number;
+  name: string;
+  descShort: string | null;
+  desc: string | null;
+  imageCount: number | null;
+  author: string | null;
+}
+
+interface Ingredient {
+  id: number;
+  quantity: number | null;
+  unit: string | null;
+  note: string | null;
+  position: number | null;
+  ingredient: {
+    name: string;
+  };
+}
+
+export function RecipeHeader({ recipe }: { recipe: Recipe }) {
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
       <div className="relative w-full aspect-[4/3] mb-4">
@@ -26,7 +46,7 @@ export function RecipeHeader({ recipe }: { recipe: any }) {
     </div>
   );
 }
-export function RecipeIngredients({ ingredients, getIngredientImage }: { ingredients: any[], getIngredientImage: (name: string) => string }) {
+export function RecipeIngredients({ ingredients, getIngredientImage }: { ingredients: Ingredient[], getIngredientImage: (name: string) => string }) {
   return (
     <div className="mt-6 bg-blue-100 p-4 rounded-xl">
       <h2 className="text-2xl font-semibold mb-4">Ingredients</h2>
@@ -53,17 +73,17 @@ export function RecipeIngredients({ ingredients, getIngredientImage }: { ingredi
   );
 }
 
-export function RecipeSteps({ recipe }: { recipe: any }) {
+export function RecipeSteps({ recipe }: { recipe: Recipe }) {
   return (
     <Card
-      design={{ color: "bg-white", title: "Steps", text: recipe.desc }}
+      design={{ color: "bg-white", title: "Steps", text: recipe.desc ?? undefined }}
       className="mt-6 shadow"
       disableHover={true}
     />
   );
 }
 
-export default async function RecipePage({ params }: RecipePageProps) {
+export default async function RecipePage({ params }: RecipeDetailProps) {
   const { id } = await params;
   const recipeId = parseInt(id, 10);
   if (isNaN(recipeId))
@@ -74,7 +94,11 @@ export default async function RecipePage({ params }: RecipePageProps) {
     where: { id: { equals: recipeId } },
   });
   const recipe = recipes[0];
-  const ingredients = await getIngredients(recipeId);
+  const rawIngredients = await getIngredients(recipeId);
+  const ingredients: Ingredient[] = rawIngredients.map((ing) => ({
+    ...ing,
+    quantity: ing.quantity !== null ? Number(ing.quantity) : null,
+  }));
 
   if (!recipe)
     return <div>Recipe not found</div>;

@@ -8,7 +8,7 @@ import { Menu } from "./Menu";
  * @returns JSX element 
  */
 export default async function UserDashboard() {
-  let user = await checkUserLoggedIn();
+  const user = await checkUserLoggedIn();
 
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">

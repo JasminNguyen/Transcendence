@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";                                                                                
 import { NextResponse } from "next/server"; 
-import { buildWhere, buildSelect } from "./builders.ts"
+import { buildWhere, buildSelect } from "./builders"
 
 
 export async function GET(req: Request) {
