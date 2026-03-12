@@ -21,6 +21,20 @@ dev-run: dev dev-reset-generated
 	@echo "▶ Starting Next.js locally (dev server)..."
 	cd $(APP_DIR) && pnpm dev
 
+## Runs full dev setup and starts Next.js + Prisma Studio in one terminal
+dev-run-pstudio: dev dev-reset-generated
+	@echo "▶ Starting Next.js + Prisma Studio locally..."
+	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
+	@cd $(APP_DIR) || exit $$?; \
+		pnpm exec prisma studio --port 5555 --browser none & \
+		STUDIO_PID=$$!; \
+		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
+		pnpm dev; \
+		STATUS=$$?; \
+		kill $$STUDIO_PID 2>/dev/null || true; \
+		wait $$STUDIO_PID 2>/dev/null || true; \
+		exit $$STATUS
+
 # Prepare dev environment: DB in container + local app + migrations + seed
 dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
@@ -64,13 +78,14 @@ dev-migrate:
 dev-migrate-create:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
 
-# Run Prisma Studio for dev (host). Runnable alone. 
-# Best practice if you want to run both app and studio at the same time: open a second terminal and run 'make dev-pstudio' there.
+## Run Prisma Studio for dev (host). Runnable alone. 
+# Keep this target for Studio-only usage.
+# If you want app + Studio in one terminal, use: make dev-run-pstudio
 dev-pstudio: 
 	@echo "🧰 Starting Prisma Studio (dev, host)..."
-	@echo "➡ Prisma Studio will open at: http://localhost:5555"
+	@echo "➡ Prisma Studio available at: http://localhost:5555"
 	# Use local Prisma binary via pnpm to avoid global version drift
-	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555
+	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555 --browser none
 
 # Seed the database (uses Prisma's official seeding command configured in package.json)
 # Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
@@ -165,7 +180,7 @@ fclean:
 # - removes containers/networks
 # - removes compose volumes (if any)
 # - removes project-built images
-fclean: ## Factory reset: remove containers, networks, volumes, and project-built images
+fcleanvolumes: ## Factory reset: remove containers, networks, volumes, and project-built images
 	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
 
@@ -190,6 +205,6 @@ help: ## Show this help
 	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
