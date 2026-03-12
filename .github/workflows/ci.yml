@@ -14,7 +14,9 @@ jobs:
       - run: npm install -g pnpm
 
       - name: dev-run
-        run: make dev-run &
+        run: |
+          make dev-run > /tmp/dev-run.log 2>&1 &
+          echo $! > /tmp/dev-run.pid
       
       - name: wait for server
         run: |
@@ -32,7 +34,11 @@ jobs:
 
       - name: dev-down
         if: ${{ always() }}
-        run: make dev-down
+        run: |
+          if [ -f /tmp/dev-run.pid ]; then
+            kill "$(cat /tmp/dev-run.pid)" || true
+          fi
+          make dev-down
 
       - name: try prod
         run: make prod
