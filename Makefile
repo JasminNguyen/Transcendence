@@ -129,10 +129,15 @@ prod-seed:
 	@$(COMPOSE_PROD) --profile tools run --rm -T seed
 	@echo "✅ Prod seed done"
 
+## Start ngrok tunnel in production mode (optional tooling)
+prod-ngrok:
+	@./scripts/prod-ngrok-up.sh "$(COMPOSE_PROD_FILE)"
+
 ## Prod setup (app+db+migration-check)
-prod: prod-up 
+prod: prod-up prod-ngrok
 	@echo "✅ Production/evaluation environment running."
-	@echo "➡ App URL: http://localhost:3000"
+	@echo "➡ Local URL: http://localhost:3000"
+	@./scripts/prod-ngrok-url.sh "$(COMPOSE_PROD_FILE)"
 
 ## Stop production containers
 prod-down:
@@ -206,5 +211,5 @@ help: ## Show this help
 
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
-	prod-up prod-studio prod-seed prod prod-down prod-clean \
+	prod-up prod-studio prod-seed prod-ngrok prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re

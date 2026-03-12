@@ -120,5 +120,23 @@ services:
     profiles:
       - tools
 
+  # ------------------------------
+  # ngrok tunnel (OPTIONAL tooling)
+  # ------------------------------
+  ngrok:
+    image: ngrok/ngrok:latest
+    container_name: ngrok-tunnel
+    command: http app:3000 --log stdout
+    env_file:
+      - ../.env
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:4040:4040"
+    restart: unless-stopped
+    profiles:
+      - tools
+
 volumes:
   prod_postgres_db_data:
