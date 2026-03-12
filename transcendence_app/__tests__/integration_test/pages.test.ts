@@ -72,7 +72,7 @@ describe("profile Page", () => {
   });
 });
 
-describe("browes recipes Page", () => {
+describe("browse recipes Page", () => {
   test("return 307 cause not connected", async () => {
     const res = await request("http://localhost:3000").get("/recipeBrowser");
     expect(res.status).toBe(307);
