@@ -34,15 +34,7 @@ jobs:
 
       - name: dev-down
         if: ${{ always() }}
-        run: |
-          if [ -f /tmp/dev-run.pid ]; then
-            DEV_RUN_PID="$(cat /tmp/dev-run.pid)"
-            pkill -TERM -P "$DEV_RUN_PID" || true
-            kill "$DEV_RUN_PID" || true
-            sleep 1
-            pkill -KILL -P "$DEV_RUN_PID" || true
-          fi
-          make dev-down
+        run: make dev-down
 
       - name: kill listener on 3000
         run: ss -ltnp 'sport = :3000' 2>/dev/null | awk -F'pid=' 'NR>1 && NF>1 {split($2,a,","); print a[1]}' | sort -u | xargs -r kill || true
