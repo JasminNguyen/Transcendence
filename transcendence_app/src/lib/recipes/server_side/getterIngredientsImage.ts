@@ -22,15 +22,8 @@ export function getIngredientImage(name: string): string {
     return cached;
   }
 
-  const fullPath = path.join(
-    process.cwd(),
-    "public",
-    "ingredients",
-    `${safe}.webp`,
-  );
-  const url = fs.existsSync(fullPath)
-    ? `/ingredients/${safe}.webp`
-    : `/ingredients/default.webp`;
+  const fullPath = path.join(process.cwd(), "public", "ingredients", `${safe}.webp`);
+  const url = fs.existsSync(fullPath) ? `/ingredients/${safe}.webp` : `/ingredients/default.webp`;
 
   imageCache.set(safe, url);
   return url;

@@ -7,11 +7,16 @@ import { NumberSelector } from "@/components/reusable-components/NumberSelector"
 
 export default function RecipeBrowserView() {
   const {
-    searchTerm, setSearchTerm,
-    dietaryFilter, setDietaryFilter,
-    page, setPage,
-    pageSize, setPageSize,
-    order, setOrder,
+    searchTerm,
+    setSearchTerm,
+    dietaryFilter,
+    setDietaryFilter,
+    page,
+    setPage,
+    pageSize,
+    setPageSize,
+    order,
+    setOrder,
     setTotalRecipes,
     maxPage,
     where,
@@ -39,13 +44,7 @@ export default function RecipeBrowserView() {
         orderBy={order}
         onTotalChange={setTotalRecipes}
       />
-      <NumberSelector
-        label="Page"
-        value={page}
-        onChange={setPage}
-        min={1}
-        max={maxPage}
-      />
+      <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage} />
     </div>
   );
 }

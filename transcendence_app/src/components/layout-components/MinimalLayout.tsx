@@ -9,7 +9,7 @@ interface MinimalLayoutProps {
 /**
  * MinimalLayout - Simple layout for authentication pages
  * Features centered content with optional logo header
- * 
+ *
  * @param children - Page content (typically login/signup forms)
  * @param showLogo - Whether to display the logo header (default: true)
  */
@@ -22,9 +22,7 @@ export function MinimalLayout({ children, showLogo = true }: MinimalLayoutProps)
         </header>
       )}
       <main className="flex items-center justify-center px-4 py-10">
-        <div className="w-full max-w-md">
-          {children}
-        </div>
+        <div className="w-full max-w-md">{children}</div>
       </main>
     </div>
   );

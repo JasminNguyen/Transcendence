@@ -8,13 +8,7 @@ export type FieldProps = {
   required?: boolean;
 };
 
-export function Field({
-  label,
-  id,
-  type = "text",
-  placeholder,
-  required = false,
-}: FieldProps) {
+export function Field({ label, id, type = "text", placeholder, required = false }: FieldProps) {
   return (
     <div className="space-y-2">
       <label htmlFor={id} className="text-sm font-medium text-slate-700">

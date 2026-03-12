@@ -19,5 +19,3 @@ export async function wipe() {
     RESTART IDENTITY CASCADE
   `);
 }
-
-

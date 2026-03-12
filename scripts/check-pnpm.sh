@@ -20,6 +20,9 @@ if [[ -f "$app_dir/package-lock.json" || -f "$app_dir/yarn.lock" ]]; then
 fi
 
 if ! command -v pnpm >/dev/null 2>&1; then
+  echo "Please clean the project before using pnpm:"
+  echo "  rm -rf ${app_dir}/node_modules ${app_dir}/package-lock.json"
+  echo "(if existent)"
   echo "❌ pnpm is not installed. Run 'corepack enable' to install/activate pnpm."
   exit 1
 fi

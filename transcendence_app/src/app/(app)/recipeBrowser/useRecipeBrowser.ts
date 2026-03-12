@@ -17,24 +17,31 @@ export function useRecipeBrowser() {
   const where: Record<string, WhereCondition> | undefined = buildWhere(searchTerm, dietaryFilter);
 
   return {
-    searchTerm, setSearchTerm,
-    dietaryFilter, setDietaryFilter,
-    page: clampedPage, setPage,
-    pageSize, setPageSize,
-    order, setOrder,
-    totalRecipes, setTotalRecipes,
+    searchTerm,
+    setSearchTerm,
+    dietaryFilter,
+    setDietaryFilter,
+    page: clampedPage,
+    setPage,
+    pageSize,
+    setPageSize,
+    order,
+    setOrder,
+    totalRecipes,
+    setTotalRecipes,
     maxPage,
     where,
   };
 }
 
-function buildWhere(searchTerm: string, dietaryFilter: string | null): Record<string, WhereCondition> | undefined {
+function buildWhere(
+  searchTerm: string,
+  dietaryFilter: string | null
+): Record<string, WhereCondition> | undefined {
   const where: Record<string, WhereCondition> = {};
 
-  if (searchTerm)
-    where.name = { contains: searchTerm, mode: "insensitive" };
-  if (dietaryFilter)
-    where.dietaries = { some: { name: dietaryFilter } };
+  if (searchTerm) where.name = { contains: searchTerm, mode: "insensitive" };
+  if (dietaryFilter) where.dietaries = { some: { name: dietaryFilter } };
 
   return Object.keys(where).length ? where : undefined;
 }

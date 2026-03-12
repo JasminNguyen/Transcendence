@@ -6,4 +6,3 @@ export default async function RecipeBrowser() {
 
   return <RecipeBrowserView />;
 }
-

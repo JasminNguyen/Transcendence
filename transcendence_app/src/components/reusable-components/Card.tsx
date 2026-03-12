@@ -40,10 +40,7 @@ export function Card({
           />
         </div>
       )}
-      <h2
-        className="text-2xl font-bold mb-2 whitespace-nowrap truncate"
-        title={design.title}
-      >
+      <h2 className="text-2xl font-bold mb-2 whitespace-nowrap truncate" title={design.title}>
         {design.title}
       </h2>
       {design.text && (

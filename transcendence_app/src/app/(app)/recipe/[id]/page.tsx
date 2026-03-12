@@ -12,12 +12,10 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
 
   const { id } = await params;
   const recipeId = parseInt(id, 10);
-  if (isNaN(recipeId))
-    return <div>error_in_the_page</div>;
+  if (isNaN(recipeId)) return <div>error_in_the_page</div>;
 
   const data = await loadRecipePage(recipeId);
-  if (!data)
-    return <div>Recipe not found</div>;
+  if (!data) return <div>Recipe not found</div>;
 
   const { recipe, ingredients } = data;
 

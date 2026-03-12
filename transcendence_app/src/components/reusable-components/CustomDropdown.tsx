@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from "react";
-import type React from "react"
+import type React from "react";
 
 interface CustomDropdownProps {
   options: string[];
@@ -9,7 +9,13 @@ interface CustomDropdownProps {
   width?: number;
 }
 
-export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, value, onChange, label, width }) => {
+export const CustomDropdown: React.FC<CustomDropdownProps> = ({
+  options,
+  value,
+  onChange,
+  label,
+  width,
+}) => {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -23,7 +29,7 @@ export const CustomDropdown: React.FC<CustomDropdownProps> = ({ options, value, 
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const longestOptionLength = Math.max(...options.map(o => o.length), value.length);
+  const longestOptionLength = Math.max(...options.map((o) => o.length), value.length);
   const calculatedWidth = width ?? Math.max(100, longestOptionLength * 8); // rough px estimate
 
   return (

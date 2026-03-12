@@ -31,7 +31,12 @@ export function RecipeDisplay<K extends keyof Recipe>({
   orderBy,
   onTotalChange,
 }: RecipeDisplayProps<K>) {
-  const { recipes, total = 0, loading, error } = useRecipes<K>({ fields, where, pagination, orderBy });
+  const {
+    recipes,
+    total = 0,
+    loading,
+    error,
+  } = useRecipes<K>({ fields, where, pagination, orderBy });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);

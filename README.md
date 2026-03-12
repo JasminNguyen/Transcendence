@@ -142,6 +142,27 @@ This will:
 - Seed the database
 - Launch Prisma Studio
 
+### TL;DR (Dev and Prod Setup)
+
+```bash
+# Show all available workflows
+make help
+
+# Development (DB in Docker, app on host)
+make dev-run                # setup + Next.js on http://localhost:3000
+make dev-pstudio            # optional: Prisma Studio on http://localhost:5555
+make dev-run-pstudio        # optional: Next.js + Prisma Studio in one terminal
+
+# Production-like (app + DB in Docker)
+make prod                   # app on http://localhost:3000
+make prod-studio            # optional: Prisma Studio on http://localhost:5555
+make prod-seed              # optional: run seeding job
+
+# Stop stacks
+make dev-down
+make prod-down
+```
+
 ### Linux note: avoid root-owned generated files
 
 Dev tooling containers (`studio`, `seed`) run with your host UID/GID. This prevents root-owned files when bind mounts are used.
