@@ -34,29 +34,54 @@ export type OrderBy<T extends string = string> = {
  * loading : return -> true if in progress
  * error : return -> null if nothing wrong <Error> object otherwise
  */
+
 export function useRecipes<K extends keyof Recipe>(options?: {
   fields?: K[];
   where?: Record<string, WhereCondition>;
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
-}): { recipes: Partial<Recipe>[]; total: number; loading: boolean; error: Error | null } {
+}): {
+  recipes: Partial<Recipe>[];
+  total: number;
+  loading: boolean;
+  error: Error | null;
+} {
   const [recipes, setRecipes] = useState<Partial<Recipe>[]>([]);
+  const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
-  const [total, setTotal] = useState(0);
+
   const optionsKey = JSON.stringify(options ?? {});
 
   useEffect(() => {
-    setLoading(true);
-    setError(null);
+    let cancelled = false;
 
-    fetchRecipes(options)
-      .then(({ recipes, total }) => {
-        setRecipes(recipes);
-        setTotal(total);
-      })
-      .catch(setError)
-      .finally(() => setLoading(false));
+    async function load() {
+      try {
+        const { recipes, total } = await fetchRecipes(options);
+
+        if (!cancelled) {
+          setRecipes(recipes);
+          setTotal(total);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err as Error);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    setLoading(true);
+    load();
+
+    return () => {
+      cancelled = true;
+    };
   }, [optionsKey]);
 
   return { recipes, total, loading, error };

@@ -42,7 +42,6 @@ describe("Privacy Policy Page", () => {
   });
 });
 
-// without connection return a redirection
 describe("userDashboard Page", () => {
   test("return 307 cause not connected", async () => {
     const res = await request("http://localhost:3000").get("/userDashboard");
