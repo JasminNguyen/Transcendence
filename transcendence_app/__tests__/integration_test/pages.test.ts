@@ -72,6 +72,8 @@ describe("profile Page", () => {
       .get("/userDashboard/profile")
       .set("Cookie", cookie);
     expect(res.status).toBe(200);
+    expect(res.text).toContain("User Profile");
+    expect(res.text).toContain("alice@example.com");
   });
 });
 
@@ -88,6 +90,32 @@ describe("browes recipes Page", () => {
       .get("/recipeBrowser")
       .set("Cookie", cookie);
     expect(res.status).toBe(200);
+    expect(res.text).not.toContain("error_in_the_page");
+  });
+
+});
+
+describe("recipe detail Page", () => {
+
+  test("return 307 cause not connected", async () => {
+    const res = await request("http://localhost:3000").get("/recipe/1");
+    expect(res.status).toBe(307);
+  });
+
+  test("return 200 with a valid recipe id when logged in", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000")
+      .get("/recipe/1")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(200);
+  });
+
+  test("recipe/1 body does not contain an error message when logged in", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000")
+      .get("/recipe/1")
+      .set("Cookie", cookie);
+    expect(res.text).not.toContain("error_in_the_page");
   });
 });
 

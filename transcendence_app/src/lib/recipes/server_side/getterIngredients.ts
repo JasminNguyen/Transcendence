@@ -1,5 +1,3 @@
-// lib/recipes/server_side/gettersRecipeIngredients.ts
-
 import { prisma } from "@/lib/prisma";
 
 export async function getIngredients(recipeId: number) {

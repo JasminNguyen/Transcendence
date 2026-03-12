@@ -38,7 +38,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
   }, [total, onTotalChange]);
 
   if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
+  if (error) return <div>error_in_the_page</div>;
   if (!fields.length) return <div>No fields specified</div>;
 
   const displayableRecipes = recipes.filter(

@@ -1,16 +1,19 @@
 import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIngredientsImage";
 import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./components";
 import { loadRecipePage } from "./loader";
+import checkUserLoggedIn from "../../../../lib/authCookie";
 
 interface RecipeDetailProps {
   params: { id: string };
 }
 
 export default async function RecipePage({ params }: RecipeDetailProps) {
+  await checkUserLoggedIn();
+
   const { id } = await params;
   const recipeId = parseInt(id, 10);
   if (isNaN(recipeId))
-    return <div>Invalid recipe ID</div>;
+    return <div>error_in_the_page</div>;
 
   const data = await loadRecipePage(recipeId);
   if (!data)
