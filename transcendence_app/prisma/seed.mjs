@@ -3,7 +3,7 @@ import { seedIngredients } from "./seeds/ingredients.mjs";
 import { seedUsers } from "./seeds/users.mjs";
 import { seedDietary } from "./seeds/dietary.mjs";
 import { prisma } from "./tools/client.mjs";
-import { wipe, WIPE_DB } from "./tools/wipe.mjs"
+import { wipe, WIPE_DB } from "./tools/wipe.mjs";
 import { logStat } from "./tools/logStat.mjs";
 
 async function main() {

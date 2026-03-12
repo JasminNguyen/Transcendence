@@ -15,29 +15,27 @@ export function LogInSection({
   textTitle = "Already member ?",
   textDescription = "",
   colorButton = "bg-green-200 hover:bg-green-300",
-  textButton = "Log in", 
+  textButton = "Log in",
 }: SectionStyle) {
   return (
-    <section
-      id="login"
-      className={`text-center rounded-xl p-10 ${colorBackground}`} >
-      <h2 className={`text-3xl font-bold mb-4 ${colorTitle} transition-transform duration-300 hover:scale-105 hover:-rotate-1`}>
-        {textTitle} 
+    <section id="login" className={`text-center rounded-xl p-10 ${colorBackground}`}>
+      <h2
+        className={`text-3xl font-bold mb-4 ${colorTitle} transition-transform duration-300 hover:scale-105 hover:-rotate-1`}
+      >
+        {textTitle}
       </h2>
 
-      <p className="mb-6 text-gray-700">
-        {textDescription}
-      </p>
-  <Link href="/login" 
-   	  className={`px-6 py-3 inline-block rounded-lg font-medium
+      <p className="mb-6 text-gray-700">{textDescription}</p>
+      <Link
+        href="/login"
+        className={`px-6 py-3 inline-block rounded-lg font-medium
       	  transition-all duration-300
       	  hover:scale-105 hover:-translate-y-0.5
       	  active:scale-95
-          ${colorButton}`} >
-          {textButton} 
+          ${colorButton}`}
+      >
+        {textButton}
       </Link>
     </section>
   );
 }
-
-

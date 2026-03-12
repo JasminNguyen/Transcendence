@@ -1,5 +1,5 @@
-import { WrappedLogInForm } from "./WrappedLogInForm"
+import { WrappedLogInForm } from "./WrappedLogInForm";
 
 export default function LoginPage() {
-    return <WrappedLogInForm />;
+  return <WrappedLogInForm />;
 }

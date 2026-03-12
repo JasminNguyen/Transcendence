@@ -17,13 +17,7 @@ export function PaginationSelector({
 }: PaginationSelectorProps) {
   return (
     <div className="flex gap-4">
-      <NumberSelector
-        label="Page"
-        value={page}
-        onChange={onPageChange}
-        min={1}
-        max={maxPage}
-      />
+      <NumberSelector label="Page" value={page} onChange={onPageChange} min={1} max={maxPage} />
 
       <NumberSelector
         label="Page Size"

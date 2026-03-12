@@ -1,5 +1,5 @@
 import { BenefitSection } from "../../components/landing-page-sections/BenefitSection";
-import { SignUpSection, } from "../../components/landing-page-sections/SignUpSection";
+import { SignUpSection } from "../../components/landing-page-sections/SignUpSection";
 import { LogInSection } from "../../components/landing-page-sections/LogInSection";
 import { RecipesSection } from "../../components/landing-page-sections/RecipesSection";
 import { RecipesClient } from "../../components/landing-page-sections/UseRecipesTest";
@@ -22,4 +22,3 @@ export default async function Home() {
     </>
   );
 }
-

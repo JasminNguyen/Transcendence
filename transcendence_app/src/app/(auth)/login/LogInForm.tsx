@@ -1,10 +1,8 @@
-"use client"
+"use client";
 import { useRouter } from "next/navigation";
 import { Field } from "../../../components/reusable-components/Field";
 
-
 export default function LoginForm() {
-
   const router = useRouter();
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -31,12 +29,7 @@ export default function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-      <Field
-        label="Username or Email"
-        id="username_email"
-        placeholder="you@example.com"
-        required
-      />
+      <Field label="Username or Email" id="username_email" placeholder="you@example.com" required />
 
       <Field
         label="Password"
@@ -55,4 +48,3 @@ export default function LoginForm() {
     </form>
   );
 }
-

@@ -1,14 +1,13 @@
-import { buildCondition } from "./builderHelper"
+import { buildCondition } from "./builderHelper";
 import { VALID_RECIPE_FIELDS } from "./control";
 
 /* goal : build list of fields
  * receive a string with all the fields
  * like that : id,name,servings
- * return fields to be returned 
+ * return fields to be returned
  */
 export function buildSelect(fieldsParam: string | null) {
-  if (!fieldsParam)
-    return undefined;
+  if (!fieldsParam) return undefined;
 
   const fields = fieldsParam
     .split(",")
@@ -31,8 +30,8 @@ function handleJoinWhere(where: any, field: string, operator: string, val: any) 
   }
 }
 
-/* goal : build lists of where 
- * receive the complete querry 
+/* goal : build lists of where
+ * receive the complete querry
  * !if isNan(num) is used to atribute a number if we can, otherwise a string
  * return an object indicating sql condition
  */
@@ -44,7 +43,7 @@ export function buildWhere(searchParams: URLSearchParams) {
       const [, field, operator] = key.split("_");
       const num = Number(value);
       const val = isNaN(num) ? value : num;
-      
+
       if (["dietaries"].includes(field)) {
         handleJoinWhere(where, field, operator, val);
         return;
@@ -63,14 +62,13 @@ export function buildWhere(searchParams: URLSearchParams) {
   return Object.keys(where).length > 0 ? where : undefined;
 }
 
-
 export function buildPagination(searchParams: URLSearchParams) {
   let page = Number(searchParams.get("page")) || 1;
   let pageSize = Number(searchParams.get("pageSize")) || 10;
 
   page = Math.max(1, page);
   pageSize = Math.min(Math.max(1, pageSize), 100);
-  
+
   const skip = (page - 1) * pageSize;
   const take = pageSize;
 
