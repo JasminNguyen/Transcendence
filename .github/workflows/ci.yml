@@ -1,0 +1,43 @@
+name: CI
+
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install -g pnpm
+
+      - name: dev-run
+        run: make dev-run &
+      
+      - name: wait for server
+        run: |
+          until curl -s http://localhost:3000 > /dev/null; do
+            echo "Waiting for server..."
+            sleep 1
+          done
+
+      - name: test
+        run: make dev-test
+
+      - name: typecheck and format
+        run: pnpm typecheck && pnpm format
+        working-directory: transcendence_app
+
+      - name: dev-down
+        if: ${{ always() }}
+        run: make dev-down
+
+      - name: try prod
+        run: make prod
+
+      - name: prod down
+        if: ${{ always() }}
+        run: make prod-down 
+
