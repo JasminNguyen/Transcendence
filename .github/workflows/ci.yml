@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-checks:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        working-directory: ./transcendence_app
+        run: pnpm install --frozen-lockfile
+
+      - name: Run typecheck
+        working-directory: ./transcendence_app
+        run: pnpm run typecheck
+
+      - name: Run format check
+        working-directory: ./transcendence_app
+        run: pnpm run format:check
+
+      - name: Run tests
+        working-directory: ./transcendence_app
+        run: pnpm run test:all
+
+  prod-smoke-test:
+    runs-on: ubuntu-latest
+    needs: quality-checks
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Show Docker versions
+        run: |
+          docker --version
+          docker compose version
+
+      - name: Start production stack
+        run: make prod-up
+
+      - name: Wait for application readiness
+        run: |
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:3000 > /dev/null; then
+              echo "Application is reachable"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Application failed to become reachable"
+          exit 1
+
+      - name: Show compose status
+        if: always()
+        run: docker compose -f ./docker/docker-compose.prod.yml ps
+
+      - name: Show logs when failing
+        if: failure()
+        run: docker compose -f ./docker/docker-compose.prod.yml logs --no-color
+
+      - name: Stop production stack
+        if: always()
+        run: make prod-down
