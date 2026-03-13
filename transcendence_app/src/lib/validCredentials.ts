@@ -24,6 +24,15 @@ export default async function validateCredentials(username_email: string, passwo
   if (!user) {
     return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
   }
+
+  // Check if the user's e-mail has been verified
+  if (!user.emailVerified) {
+    return NextResponse.json(
+      { error: "Please verify your e-mail address before logging in." },
+      { status: 403 }
+    );
+  }
+
   // 5. Check if the password is correct
   const isPasswordValid = await bcrypt.compare(password, user.password);
   if (!isPasswordValid) {

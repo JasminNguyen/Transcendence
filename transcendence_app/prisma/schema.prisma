@@ -13,17 +13,28 @@ datasource db {
 }
 
 model User {
-  id          String    @id @default(cuid())
-  name        String
-  email       String    @unique
-  username    String    @unique
-  password    String
-  dateOfBirth DateTime?
-  country     String?
-  city        String?
-  sessions    Session[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id                        String                    @id @default(cuid())
+  name                      String
+  email                     String                    @unique
+  username                  String                    @unique
+  password                  String
+  dateOfBirth               DateTime?
+  country                   String?
+  city                      String?
+  emailVerified             Boolean                   @default(false)
+  sessions                  Session[]
+  emailVerificationTokens   EmailVerificationToken[]
+  createdAt                 DateTime                  @default(now())
+  updatedAt                 DateTime                  @updatedAt
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Session {
