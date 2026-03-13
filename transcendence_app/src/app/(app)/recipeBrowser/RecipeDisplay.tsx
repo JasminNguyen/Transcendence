@@ -75,9 +75,10 @@ export function RecipeDisplay<K extends keyof Recipe>({
             imageSize={190}
             href={`/recipe/${recipe.id}`}
             className="w-55"
-            topRight={
+            actions={
               onToggleLike ? (
                 <button
+                  type="button"
                   onClick={() => onToggleLike(recipe.id)}
                   className="text-2xl leading-none transition-transform hover:scale-125"
                   aria-label={isLiked ? "Unlike" : "Like"}

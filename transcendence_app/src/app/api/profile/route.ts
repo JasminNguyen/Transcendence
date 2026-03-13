@@ -109,17 +109,32 @@ export async function PATCH(req: Request) {
       }
 
       const names = body.value as string[];
+      const uniqueNames = [...new Set(names)];
+
+      // Validate that all requested dietary names exist in the database.
+      const existingDietaries = await prisma.dietary.findMany({
+        where: { name: { in: uniqueNames } },
+        select: { name: true },
+      });
+      const existingNames = new Set(existingDietaries.map((d) => d.name));
+      const invalid = uniqueNames.filter((n) => !existingNames.has(n));
+      if (invalid.length > 0) {
+        return NextResponse.json(
+          { error: `Unknown dietary preferences: ${invalid.join(", ")}` },
+          { status: 400 }
+        );
+      }
 
       await prisma.user.update({
         where: { id: user.id },
         data: {
           dietaries: {
-            set: names.map((name) => ({ name })),
+            set: uniqueNames.map((name) => ({ name })),
           },
         },
       });
 
-      return NextResponse.json({ dietaries: names }, { status: 200 });
+      return NextResponse.json({ dietaries: uniqueNames }, { status: 200 });
     }
 
     if (field === "username") {

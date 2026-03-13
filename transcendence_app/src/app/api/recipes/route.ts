@@ -24,17 +24,21 @@ export async function GET(req: Request) {
   if (!controlFields(select, Object.keys(where).length > 0 ? where : undefined))
     return errorInput();
 
+  const likedOnly = searchParams.get("likedOnly") === "true";
+  const myPreferenceOnly = searchParams.get("myPreferenceOnly") === "true";
+
+  // Fetch authenticated user once when needed by any filter
+  const user = likedOnly || myPreferenceOnly ? await getAuthenticatedUser() : null;
+
   // likedOnly=true — filters to only the authenticated user's liked recipes
-  if (searchParams.get("likedOnly") === "true") {
-    const user = await getAuthenticatedUser();
+  if (likedOnly) {
     if (user) {
       where.likedBy = { some: { id: user.id } };
     }
   }
 
   // myPreferenceOnly=true — filters recipes matching at least one of user's dietary preferences
-  if (searchParams.get("myPreferenceOnly") === "true") {
-    const user = await getAuthenticatedUser();
+  if (myPreferenceOnly) {
     if (user) {
       const userWithDietaries = await prisma.user.findUnique({
         where: { id: user.id },
