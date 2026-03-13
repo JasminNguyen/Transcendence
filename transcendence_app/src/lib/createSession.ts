@@ -14,8 +14,8 @@ export default async function createSession(user: any) {
   const tokenHash = sha256(sessionToken); //this random pw will be stored in the db as a hash
 
   // Set expiry (7 days here)
-  //const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  const expiresAt = new Date(Date.now() + 60 * 1000); // for testing, set expiry to 1 minute
+  const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  // const expiresAt = new Date(Date.now() + 60 * 1000); // for testing, set expiry to 1 minute
 
   // Store the session in the db (the session is connected to the user)
   await prisma.session.create({
