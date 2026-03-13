@@ -44,5 +44,5 @@ jobs:
 
       - name: prod down
         if: ${{ always() }}
-        run: make prod-down 
+        run: make prod-down
 
