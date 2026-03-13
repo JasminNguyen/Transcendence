@@ -134,5 +134,4 @@ describe("GET api/recipes", () => {
       expect(recipes[i - 1].name.localeCompare(recipes[i].name)).toBeLessThanOrEqual(0);
     }
   });
-
 });
