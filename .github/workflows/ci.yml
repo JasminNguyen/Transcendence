@@ -1,6 +1,6 @@
 name: CI
 
-on: [push]
+on: [pull_request]
 
 jobs:
   validate:
@@ -20,28 +20,28 @@ jobs:
       
       - name: wait for server
         run: |
-          until curl -s http://localhost:3000 > /dev/null; do
+          timeout 60s bash -c 'until curl -s http://localhost:3000 > /dev/null; do
             echo "Waiting for server..."
             sleep 1
-          done
+          done'
 
       - name: test
         run: make dev-test
 
-      - name: typecheck and format
-        run: pnpm typecheck && pnpm format
+      - name: typecheck
+        run: pnpm typecheck && 
         working-directory: transcendence_app
 
-      - name: dev-down
+      - name: format
+        run: pnpm format:check
+
+      - name: fclean
         if: ${{ always() }}
-        run: make dev-down
-
-      - name: kill listener on 3000
-        run: ss -ltnp 'sport = :3000' 2>/dev/null | awk -F'pid=' 'NR>1 && NF>1 {split($2,a,","); print a[1]}' | sort -u | xargs -r kill || true
-
+        run: make fclean
+    
       - name: try prod
         run: make prod
-
+    
       - name: prod down
         if: ${{ always() }}
         run: make prod-down
