@@ -15,12 +15,11 @@ jobs:
       - run: npm install -g pnpm
 
       - name: dev-run
-        run: |
-          make dev-run > /tmp/dev-run.log 2>&1 &
+        run: make dev-run &
       
       - name: wait for server
         run: |
-          timeout 60s bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
             echo "Waiting for server..."
             sleep 1
           done'
