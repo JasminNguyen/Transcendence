@@ -1,4 +1,3 @@
-
 import { Poppins, Inter } from "next/font/google";
 
 export const poppins = Poppins({
@@ -10,4 +9,3 @@ export const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "700"],
 });
-

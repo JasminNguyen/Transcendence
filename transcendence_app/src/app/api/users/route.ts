@@ -41,30 +41,24 @@ export async function POST(req: Request) {
 
   // 3. Validate that all required fields are provided
   if (typeof email !== "string") {
-    return NextResponse.json(
-      { error: "Email is required and must be a string" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Email is required and must be a string" }, { status: 400 });
   }
 
   if (typeof name !== "string") {
-    return NextResponse.json(
-      { error: "Name is required and must be a string" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Name is required and must be a string" }, { status: 400 });
   }
 
   if (typeof username !== "string") {
     return NextResponse.json(
       { error: "Username is required and must be a string" },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
   if (typeof password !== "string") {
     return NextResponse.json(
       { error: "Password is required and must be a string" },
-      { status: 400 },
+      { status: 400 }
     );
   }
 
@@ -76,17 +70,11 @@ export async function POST(req: Request) {
   }
 
   if (typeof country !== "undefined" && typeof country !== "string") {
-    return NextResponse.json(
-      { error: "Country must be a string" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Country must be a string" }, { status: 400 });
   }
 
   if (typeof city !== "undefined" && typeof city !== "string") {
-    return NextResponse.json(
-      { error: "City must be a string" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "City must be a string" }, { status: 400 });
   }
 
   let parsedDateOfBirth: Date | undefined;
@@ -94,16 +82,10 @@ export async function POST(req: Request) {
   if (typeof dateOfBirth === "string" && dateOfBirth.trim() !== "") {
     parsedDateOfBirth = new Date(dateOfBirth);
     if (Number.isNaN(parsedDateOfBirth.getTime())) {
-      return NextResponse.json(
-        { error: "Date of birth must be a valid date" },
-        { status: 400 },
-      );
+      return NextResponse.json({ error: "Date of birth must be a valid date" }, { status: 400 });
     }
   } else if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
-    return NextResponse.json(
-      { error: "Date of birth must be a string" },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: "Date of birth must be a string" }, { status: 400 });
   }
 
   // 4. Hash the password
@@ -142,21 +124,11 @@ export async function POST(req: Request) {
       if (error.code === "P2002") {
         // Unique constraint failed
         const fields = error.meta?.target || [];
-        return NextResponse.json(
-          { error: "Duplicate field(s) found", fields },
-          { status: 409 },
-        );
+        return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }
 
     // 8. Generic error for anything else
-    return NextResponse.json(
-      { error: "Could not create user" },
-      { status: 500 },
-    );
+    return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
 }
-
-
-
-

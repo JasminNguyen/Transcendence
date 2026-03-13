@@ -19,7 +19,7 @@ type UserDataFieldProps = {
  * The component manages its own state for the current value and tracks whether it has been modified (isDirty) to conditionally show a save button. It also handles asynchronous save operations with a loading state (isSaving) to prevent multiple saves at once.
  * readOnly prop allows the field to be displayed without allowing user edits, which is useful for showing non-editable information in a consistent style.
  * The component uses the FormInput component for the input field, and it conditionally renders a save button when the value has been modified and is not read-only. When the save button is clicked, it calls the onSave callback and updates the initial value upon successful save.
- * 
+ *
  * NOTE: Save button can be extracted into a separate component if needed for better separation of concerns and reusability, but it is kept within the UserDataField component for simplicity in this implementation.
  */
 export default function UserDataField({
@@ -56,8 +56,7 @@ export default function UserDataField({
       await onSave?.(currentValue);
       setInitialValue(currentValue);
     } catch (error) {
-      const message =
-        error instanceof Error ? error.message : "Failed to save changes";
+      const message = error instanceof Error ? error.message : "Failed to save changes";
       setErrorMessage(message);
     } finally {
       setIsSaving(false);

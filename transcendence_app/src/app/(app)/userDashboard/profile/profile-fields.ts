@@ -10,7 +10,7 @@ function isDateOrDateString(value: unknown): value is Date | string {
 
 /**
  * Normalize Date values into YYYY-MM-DD strings for date inputs.
- * 
+ *
  * Why this is needed:
  * - HTML date inputs expect a string in the format "YYYY-MM-DD".
  * - Databases / APIs often store dates as ISO strings, timestamps, or Date objects.
@@ -27,10 +27,9 @@ export const formatDateInput = (value: unknown): string => {
   return date.toISOString().slice(0, 10);
 };
 
-
-/** 
+/**
  * Required private data fields from registration
- * 
+ *
  */
 export const privateDataFields: FieldConfig[] = [
   { label: "Username", name: "username", required: true },
@@ -39,8 +38,8 @@ export const privateDataFields: FieldConfig[] = [
 ];
 
 /**
- * Optional personal information 
- * 
+ * Optional personal information
+ *
  * TODO: think about privacy settings
  */
 export const personalInfoFields: FieldConfig[] = [
@@ -65,21 +64,21 @@ export const personalInfoFields: FieldConfig[] = [
 
 /**
  * User preference fields
- * 
- * TODO: 
+ *
+ * TODO:
  * (1) implement saving preferences to database and loading them on profile view
  * (2) think about privacy settings
- * 
+ *
  */
 export const preferencesFields: FieldConfig[] = [
   {
     label: "Dietary preference",
     name: "dietaryPreference",
-    placeholder: "e.g. Vegetarian"
+    placeholder: "e.g. Vegetarian",
   },
   {
     label: "Preferred servings",
     name: "preferredServings",
-    placeholder: "e.g. 2"
+    placeholder: "e.g. 2",
   },
 ];

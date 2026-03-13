@@ -2,11 +2,7 @@
 
 import { useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
-import {
-  privateDataFields,
-  personalInfoFields,
-  preferencesFields,
-} from "./profile-fields";
+import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -40,9 +36,9 @@ export default function ProfilePageView({ user }: Props) {
 
   /**
    * Persists a single profile field to the API and updates local state on success.
-   * 
+   *
    * TODO:
-   * Add funcionality to upload and update the user's avatar image, 
+   * Add funcionality to upload and update the user's avatar image,
    * which will require changes to the API and database to store the image URL or data.
    *
    * @param fieldName - Profile key to update (for example: "name" or "city").
@@ -82,15 +78,12 @@ export default function ProfilePageView({ user }: Props) {
     }));
   };
 
-
   return (
     <>
       <div className="space-y-10">
         {/* HEADER */}
         <div className="text-center space-y-6">
-          <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">
-            User Profile
-          </h1>
+          <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
           <p className="mt-2 text-base text-slate-600">
             Manage your personal info, optional details, and preferences.
           </p>
@@ -138,14 +131,9 @@ export default function ProfilePageView({ user }: Props) {
           />
         </div>
         <div className="mt-2 space-y-6">
-          <ProfileSection
-            title="Your Preferences"
-            fields={preferencesFields}
-            user={profileUser}
-          />
+          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser} />
         </div>
       </div>
     </>
   );
 }
-

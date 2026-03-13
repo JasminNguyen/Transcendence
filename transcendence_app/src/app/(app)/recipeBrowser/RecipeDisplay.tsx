@@ -4,6 +4,7 @@ import { Grid } from "../../../components/reusable-components/Grid";
 import { Card } from "../../../components/reusable-components/Card";
 import { useEffect } from "react";
 import type { Recipe } from "@prisma/client";
+import type { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 
 type Pagination = {
   page: number;
@@ -17,7 +18,7 @@ export type OrderBy<T extends string = string> = {
 
 interface RecipeDisplayProps<K extends keyof Recipe> {
   fields?: K[];
-  where?: Record<string, any>;
+  where?: Record<string, WhereCondition>;
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
   onTotalChange?: (total: number) => void;
@@ -30,14 +31,19 @@ export function RecipeDisplay<K extends keyof Recipe>({
   orderBy,
   onTotalChange,
 }: RecipeDisplayProps<K>) {
-  const { recipes, total = 0, loading, error } = useRecipes<K>({ fields, where, pagination, orderBy });
+  const {
+    recipes,
+    total = 0,
+    loading,
+    error,
+  } = useRecipes<K>({ fields, where, pagination, orderBy });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);
   }, [total, onTotalChange]);
 
   if (loading) return <div>Loading...</div>;
-  if (error) return <div>Error: {error.message}</div>;
+  if (error) return <div>error_in_the_page</div>;
   if (!fields.length) return <div>No fields specified</div>;
 
   const displayableRecipes = recipes.filter(

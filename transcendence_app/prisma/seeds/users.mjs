@@ -3,9 +3,7 @@ import { prisma } from "../tools/client.mjs";
 import { buildUserData } from "./helpers/helperUsers.mjs";
 
 export async function seedUsers() {
-  const data = JSON.parse(
-    fs.readFileSync("./prisma/seeds/srcs/users.json", "utf-8")
-  );
+  const data = JSON.parse(fs.readFileSync("./prisma/seeds/srcs/users.json", "utf-8"));
 
   const existing = await prisma.user.findFirst({
     select: { id: true },

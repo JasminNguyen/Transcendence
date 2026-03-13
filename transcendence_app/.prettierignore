@@ -1,0 +1,9 @@
+.next
+out
+build
+node_modules
+coverage
+pnpm-lock.yaml
+prisma/generated
+public/ingredients/images_webp
+public/recipes

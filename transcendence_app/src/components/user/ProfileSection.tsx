@@ -25,7 +25,7 @@ export type ProfileSectionProps = {
 /**
  * Reusable ProfileSection component that renders a section with a title and fields.
  * This data-driven approach reduces duplication and makes it easy to add/modify sections.
- * 
+ *
  * @param title - The section heading (e.g., "Your private data")
  * @param fields - Array of field configurations defining what to display
  * @param user - The user data object
