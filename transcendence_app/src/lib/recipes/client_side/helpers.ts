@@ -21,6 +21,7 @@ export function buildRecipeQuery<K extends keyof Recipe>(options?: {
   pagination?: Pagination;
   orderBy?: OrderBy;
   likedOnly?: boolean;
+  myPreferenceOnly?: boolean;
 }) {
   const params = new URLSearchParams();
 
@@ -47,6 +48,10 @@ export function buildRecipeQuery<K extends keyof Recipe>(options?: {
     params.set("likedOnly", "true");
   }
 
+  if (options?.myPreferenceOnly) {
+    params.set("myPreferenceOnly", "true");
+  }
+
   return params.toString();
 }
 
@@ -56,6 +61,7 @@ export async function fetchRecipes<K extends keyof Recipe>(options?: {
   pagination?: Pagination;
   orderBy?: OrderBy;
   likedOnly?: boolean;
+  myPreferenceOnly?: boolean;
 }) {
   const query = buildRecipeQuery(options);
   const res = await fetch(`/api/recipes?${query}`);

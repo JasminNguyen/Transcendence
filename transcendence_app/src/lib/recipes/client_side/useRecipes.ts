@@ -41,6 +41,7 @@ export function useRecipes<K extends keyof Recipe>(options?: {
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
   likedOnly?: boolean;
+  myPreferenceOnly?: boolean;
 }): {
   recipes: Partial<Recipe>[];
   total: number;

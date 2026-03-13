@@ -31,6 +31,31 @@ export async function GET(req: Request) {
     }
   }
 
+  // myPreferenceOnly=true — filters recipes matching at least one of user's dietary preferences
+  if (searchParams.get("myPreferenceOnly") === "true") {
+    const user = await getAuthenticatedUser();
+    if (user) {
+      const userWithDietaries = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { dietaries: { select: { id: true } } },
+      });
+
+      const hasPreferences = (userWithDietaries?.dietaries.length ?? 0) > 0;
+
+      if (hasPreferences) {
+        (where as Record<string, unknown>).dietaries = {
+          some: {
+            users: {
+              some: { id: user.id },
+            },
+          },
+        };
+      } else {
+        delete (where as Record<string, unknown>).dietaries;
+      }
+    }
+  }
+
   const whereClause = Object.keys(where).length > 0 ? where : undefined;
 
   const recipes = await prisma.recipe.findMany({

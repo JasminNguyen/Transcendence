@@ -177,7 +177,7 @@ export default function ProfilePageView({ user }: Props) {
               <button
                 onClick={() => void handleDietarySave()}
                 disabled={dietarySaving}
-                className="rounded-xl bg-white py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-300 disabled:opacity-50"
+                className="rounded-xl bg-blue-100 py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-300 disabled:opacity-50"
               >
                 {dietarySaving ? "Saving…" : "Save dietary preferences"}
               </button>

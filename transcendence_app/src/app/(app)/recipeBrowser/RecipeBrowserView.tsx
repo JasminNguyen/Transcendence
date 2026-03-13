@@ -14,6 +14,8 @@ export default function RecipeBrowserView() {
     setDietaryFilter,
     showLikedOnly,
     setShowLikedOnly,
+    myPreferenceOnly,
+    setMyPreferenceOnly,
     page,
     setPage,
     pageSize,
@@ -27,19 +29,32 @@ export default function RecipeBrowserView() {
 
   const { likedIds, toggleLike } = useLikedRecipes();
 
+  const handleDietaryChange = (value: string | null) => {
+    setDietaryFilter(value);
+    if (value) {
+      setMyPreferenceOnly(false);
+    }
+  };
+
+  const handleMyPreferenceOnlyChange = (value: boolean) => {
+    setMyPreferenceOnly(value);
+    if (value) {
+      setDietaryFilter(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
       <RecipeSelector
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
         dietaryFilter={dietaryFilter}
-        onDietaryChange={setDietaryFilter}
+        onDietaryChange={handleDietaryChange}
         showLikedOnly={showLikedOnly}
         onShowLikedOnlyChange={setShowLikedOnly}
-        page={page}
+        myPreferenceOnly={myPreferenceOnly}
+        onMyPreferenceOnlyChange={handleMyPreferenceOnlyChange}
         pageSize={pageSize}
-        maxPage={maxPage}
-        onPageChange={setPage}
         onPageSizeChange={setPageSize}
         order={order}
         onOrderChange={setOrder}
@@ -51,6 +66,7 @@ export default function RecipeBrowserView() {
         orderBy={order}
         onTotalChange={setTotalRecipes}
         likedOnly={showLikedOnly}
+        myPreferenceOnly={myPreferenceOnly}
         likedIds={likedIds}
         onToggleLike={toggleLike}
       />

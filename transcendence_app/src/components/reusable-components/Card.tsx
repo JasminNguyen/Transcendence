@@ -31,11 +31,6 @@ export function Card({
         disableHover ? "" : "hover:scale-102 hover:shadow"
       } ${design.color} ${className}`}
     >
-      {topRight && (
-        <div className="absolute top-3 right-3" onClick={(e) => e.preventDefault()}>
-          {topRight}
-        </div>
-      )}
       {imageSrc && (
         <div className="relative w-full h-48 mb-4">
           <Image
@@ -54,6 +49,11 @@ export function Card({
         <p className="line-clamp-2" title={design.text}>
           {design.text}
         </p>
+      )}
+      {topRight && (
+        <div className="mt-3 flex justify-center" onClick={(e) => e.preventDefault()}>
+          {topRight}
+        </div>
       )}
     </div>
   );

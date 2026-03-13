@@ -1,7 +1,7 @@
 import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
 import { Box } from "../../../components/reusable-components/Box";
-import { PaginationSelector } from "../../../components/reusable-components/PaginationSelector";
+import { NumberSelector } from "../../../components/reusable-components/NumberSelector";
 import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
 import type { OrderBy } from "./RecipeDisplay";
 import type { Recipe } from "@prisma/client";
@@ -16,10 +16,10 @@ interface RecipeSelectorProps {
   showLikedOnly: boolean;
   onShowLikedOnlyChange: (v: boolean) => void;
 
-  page: number;
+  myPreferenceOnly: boolean;
+  onMyPreferenceOnlyChange: (v: boolean) => void;
+
   pageSize: number;
-  maxPage: number;
-  onPageChange: (v: number) => void;
   onPageSizeChange: (v: number) => void;
 
   order: OrderBy<keyof Recipe>;
@@ -33,10 +33,9 @@ export function RecipeSelector({
   onDietaryChange,
   showLikedOnly,
   onShowLikedOnlyChange,
-  page,
+  myPreferenceOnly,
+  onMyPreferenceOnlyChange,
   pageSize,
-  maxPage,
-  onPageChange,
   onPageSizeChange,
   order,
   onOrderChange,
@@ -63,15 +62,14 @@ export function RecipeSelector({
           selected={showLikedOnly}
           onClick={() => onShowLikedOnlyChange(!showLikedOnly)}
         />
+        <Box
+          label="✨ My Preference"
+          selected={myPreferenceOnly}
+          onClick={() => onMyPreferenceOnlyChange(!myPreferenceOnly)}
+        />
       </div>
 
-      <PaginationSelector
-        page={page}
-        pageSize={pageSize}
-        maxPage={maxPage}
-        onPageChange={onPageChange}
-        onPageSizeChange={onPageSizeChange}
-      />
+      <NumberSelector label="Page Size" value={pageSize} onChange={onPageSizeChange} min={1} max={10} />
 
       <OrderSelector
         fields={["id", "name", "createdAt"]}

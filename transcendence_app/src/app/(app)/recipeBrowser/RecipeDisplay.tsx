@@ -23,6 +23,7 @@ interface RecipeDisplayProps<K extends keyof Recipe> {
   orderBy?: OrderBy<keyof Recipe>;
   onTotalChange?: (total: number) => void;
   likedOnly?: boolean;
+  myPreferenceOnly?: boolean;
   likedIds?: Set<number>;
   onToggleLike?: (id: number) => void;
 }
@@ -34,6 +35,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
   orderBy,
   onTotalChange,
   likedOnly,
+  myPreferenceOnly,
   likedIds,
   onToggleLike,
 }: RecipeDisplayProps<K>) {
@@ -42,7 +44,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
     total = 0,
     loading,
     error,
-  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly });
+  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly, myPreferenceOnly });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);
@@ -77,7 +79,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
               onToggleLike ? (
                 <button
                   onClick={() => onToggleLike(recipe.id)}
-                  className="text-xl leading-none transition-transform hover:scale-125"
+                  className="text-2xl leading-none transition-transform hover:scale-125"
                   aria-label={isLiked ? "Unlike" : "Like"}
                 >
                   {isLiked ? "❤️" : "🤍"}
