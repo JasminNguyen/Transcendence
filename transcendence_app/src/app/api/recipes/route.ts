@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { DraftRecipe } from "@/lib/recipe/draftGenerator.types";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders"
 import { controlFields, errorInput } from "./control"
@@ -35,3 +37,14 @@ export async function GET(req: Request)
   return NextResponse.json({recipes, total});
 }
 
+// POST /api/recipes - Publish new Recipe to database
+export async function POST (req: Request) {
+    const draftRecord = await prisma.DraftRecipe.findUnique({
+    where: { draftId },
+    include: { rawInput: true },
+  });
+  if (!draftRecord) {
+	return NextResponse.json({ error: "Draft not found"}, {status: 404});
+  }
+  // ... publish logic
+}

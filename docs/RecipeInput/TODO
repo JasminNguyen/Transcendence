@@ -1,37 +1,37 @@
-## Recipe Input — TODO (current as of 2026-03-11)
+## Recipe Input — TODO (current as of 2026-03-12)
 
 ---
 **Current task:** publish from draft viewer (no editor — straight to publish)
 ---
 
 ### In progress / next up
-[ ] `POST /api/recipes` handler — fetch draft, upsert Ingredient rows, create Recipe + RecipeIngredient rows, return recipeId → `docs/RecipeInput/recipePublishGaps.md`
-[ ] Add "Publish recipe" button to draft viewer (`/recipeInput/drafts/[id]/page.tsx`) — calls `POST /api/recipes` with `{ draftId }`, redirect to `/recipe/[id]` on success (note: singular `/recipe/`)
-[ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/handle_streaming.md`
+- [ ] `POST /api/recipes` handler — fetch draft, upsert Ingredient rows, create Recipe + RecipeIngredient rows, return recipeId → `docs/RecipeInput/FurtherImplementation/publish_flow_implementation_plan.md`
+- [ ] Add `PublishDraftButton` to draft viewer (`/recipeInput/drafts/[id]/page.tsx`) — calls `POST /api/recipes` with `{ draftId }`, redirect to `/recipe/[id]` on success (note: singular `/recipe/`) → same plan
+- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
 
 ### Parked / future
-[ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/editor_implementation_plan.md`
-[ ] Refactor `page.tsx` into server component passing props to `DraftEditor`
-[ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
-[ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
-[ ] Serving scaling UI (scale ingredients by servings factor)
-[ ] Cross-dimensional unit conversion (density table per ingredient — needs data)
-[ ] Drop legacy columns: Ingredient.category String?, RecipeIngredient.unit String? (after FK columns are stable)
-[ ] PDF / OCR adapter (reuses same pipeline, new sourceType)
-[ ] URL import adapter (reuses same pipeline, new sourceType)
+- [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
+- [ ] Refactor `page.tsx` into server component passing props to `DraftEditor`
+- [ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
+- [ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
+- [ ] Serving scaling UI (scale ingredients by servings factor)
+- [ ] Cross-dimensional unit conversion (density table per ingredient — needs data)
+- [ ] Drop legacy columns: Ingredient.category String?, RecipeIngredient.unit String? (after FK columns are stable)
+- [ ] PDF / OCR adapter (reuses same pipeline, new sourceType)
+- [ ] URL import adapter (reuses same pipeline, new sourceType)
 
 ### Done
-[x] GET /api/drafts/:id endpoint (implemented as query or inline in drafts/route.ts)
-[x] PATCH /api/drafts/:id — save edited draft JSON (implemented, unused until editor is built)
-[ ] POST /api/recipes — publish recipe from draft ← MOVED BACK: handler is missing, was incorrectly marked done
-[x] Client-side retry when POST /api/drafts fails (API error UX)
-[x] RawInput model + RecipeDraft model (with model/promptVersion/providerResponseMeta)
-[x] POST /api/drafts — preprocess → LLM extract → Zod validate → repair → fallback → store
-[x] Deduplication by sha256 hash of cleanedText (reuses existing draft for same promptVersion)
-[x] preprocessRawRecipe (normalize newlines, unicode fractions, bullets)
-[x] Draft viewer page /recipeInput/drafts/[id] (title, ingredients+parseStatus+confidence, steps, issues, source drawer)
-[x] Input form page /recipeInput
-[x] Unit table — 24 units across WEIGHT / VOLUME / COUNT / UNSTRUCTURED with toBase + aliases
-[x] PreferredUnit table — 8 threshold rules (e.g. VOLUME: tsp<15ml, tbsp<60ml, ml<1000ml, l≥1000ml)
-[x] IngredientCategory table — 12 categories with preferredDimension, Ingredient.categoryId back-filled
-[x] RecipeIngredient.unitId FK added (legacy unit String? kept for compat)
+- [x] GET /api/drafts/:id endpoint (implemented as query or inline in drafts/route.ts)
+- [x] PATCH /api/drafts/:id — save edited draft JSON (implemented, unused until editor is built)
+- [ ] POST /api/recipes — moved back to "In progress / next up" (handler was never implemented)
+- [x] Client-side retry when POST /api/drafts fails (API error UX)
+- [x] RawInput model + RecipeDraft model (with model/promptVersion/providerResponseMeta)
+- [x] POST /api/drafts — preprocess → LLM extract → Zod validate → repair → fallback → store
+- [x] Deduplication by sha256 hash of cleanedText (reuses existing draft for same promptVersion)
+- [x] preprocessRawRecipe (normalize newlines, unicode fractions, bullets)
+- [x] Draft viewer page /recipeInput/drafts/[id] (title, ingredients+parseStatus+confidence, steps, issues, source drawer)
+- [x] Input form page /recipeInput
+- [x] Unit table — 24 units across WEIGHT / VOLUME / COUNT / UNSTRUCTURED with toBase + aliases
+- [x] PreferredUnit table — 8 threshold rules (e.g. VOLUME: tsp<15ml, tbsp<60ml, ml<1000ml, l≥1000ml)
+- [x] IngredientCategory table — 12 categories with preferredDimension, Ingredient.categoryId back-filled
+- [x] RecipeIngredient.unitId FK added (legacy unit String? kept for compat)

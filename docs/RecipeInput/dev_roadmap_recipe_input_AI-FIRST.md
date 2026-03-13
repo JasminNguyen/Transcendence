@@ -45,7 +45,7 @@
 - LLM metadata: `model`, `promptVersion`, `providerResponseMeta`
 - `createdAt`, `updatedAt`
 
-### `Recipe` (final) — exists, publish flow not yet wired from draft
+### `Recipe` (final) — exists; `POST /api/recipes` publish handler not yet implemented
 - `id`, `name`, `author`, `desc`, `descShort`, `ingredientsRaw`, `ingredients` (relational), `servings`, `imageCount`, `dietaries`
 
 ### Unit system ✓ implemented (2026-03-09)
@@ -98,8 +98,9 @@
 - Deduplicates by sha256 hash — reuses existing draft for same `promptVersion`
 - Returns `{ rawInput, draft, reused? }`
 
-### `GET /api/drafts/:id` — not yet implemented
-### `POST /api/recipes` ✓ implemented — publish from draft (ingredient upsert + RecipeIngredient rows)
+### `GET /api/drafts/:id` ✓ implemented (inline in drafts route)
+### `PATCH /api/drafts/:id` ✓ implemented (unused until editor is built)
+### `POST /api/recipes` — handler missing (GET only exists); publish flow not yet wired
 
 ---
 
@@ -143,11 +144,11 @@
 - IngredientCategory with preferredDimension ✓
 - `GET /api/drafts/:id` ✓
 - `PATCH /api/drafts/:id` ✓ (wired, available for editor when deferred)
-- `POST /api/recipes` publish flow from draft ✓
+- `POST /api/recipes` handler — **TODO** (GET exists, POST missing) → `docs/RecipeInput/FurtherImplementation/publish_flow_implementation_plan.md`
+- Publish button on draft viewer page (no editor — straight to publish) — **TODO** → same plan
 - Client-side retry on API failure ✓
 - unitRaw → unitId resolution in draftGenerator: **TODO**
-- Publish button on draft viewer page (no editor — straight to publish): **TODO**
-- Draft editor UI (editable fields, save-draft, add/remove rows): **DEFERRED** → `docs/RecipeInput/editor_implementation_plan.md`
+- Draft editor UI (editable fields, save-draft, add/remove rows): **DEFERRED** → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
 
 ### Phase 3 — "Harden + cost controls + OCR/URL foundations" — not started
 - Fixtures + regression suite
