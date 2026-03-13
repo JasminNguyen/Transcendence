@@ -11,6 +11,7 @@ export default async function UserProfile() {
     username: user.username,
     email: user.email,
     name: user.name,
+    role: user.role,
     dateOfBirth: user.dateOfBirth?.toISOString() ?? null,
     country: user.country ?? undefined,
     city: user.city ?? undefined,

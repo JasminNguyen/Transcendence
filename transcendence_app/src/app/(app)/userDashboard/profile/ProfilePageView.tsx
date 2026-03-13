@@ -14,6 +14,7 @@ export type ProfileUser = {
   username?: string;
   email?: string;
   name?: string;
+  role?: "USER" | "ADMIN";
   dateOfBirth?: Date | string | null;
   country?: string | null;
   city?: string | null;
@@ -102,6 +103,20 @@ export default function ProfilePageView({ user }: Props) {
                   {profileUser?.name?.[0]?.toUpperCase() ?? "U"}
                 </div>
               </div>
+
+              {profileUser.role && (
+                <div className="flex justify-center">
+                  <span
+                    className={`inline-block rounded-full px-4 py-1 text-sm font-semibold ${
+                      profileUser.role === "ADMIN"
+                        ? "bg-purple-200 text-purple-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
+                    {profileUser.role === "ADMIN" ? "⭐ Admin" : "User"}
+                  </span>
+                </div>
+              )}
 
               <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
                 Change avatar (Coming soon)

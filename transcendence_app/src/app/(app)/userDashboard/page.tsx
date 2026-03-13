@@ -13,7 +13,7 @@ export default async function UserDashboard() {
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="text-4xl font-bold text-gray-900">Welcome, {user.username} ! </h1>
-      <Menu />
+      <Menu isAdmin={user.role === "ADMIN"} />
       <div className="mt-6">
         <LogoutButton />
       </div>

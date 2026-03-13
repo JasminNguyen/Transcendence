@@ -110,3 +110,23 @@ describe("Recipe Detail Page", () => {
     expect(res.text).not.toContain("error_in_the_page");
   });
 });
+
+describe("Admin Dashboard Page", () => {
+  test("returns 307 when unauthenticated", async () => {
+    const res = await request("http://localhost:3000").get("/adminDashboard");
+    expect(res.status).toBe(307);
+  });
+
+  test("returns 307 when logged in as a regular user (redirects to /userDashboard)", async () => {
+    const cookie = await loginAs("bob", "123");
+    const res = await request("http://localhost:3000").get("/adminDashboard").set("Cookie", cookie);
+    expect(res.status).toBe(307);
+  });
+
+  test("returns 200 when logged in as admin", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000").get("/adminDashboard").set("Cookie", cookie);
+    expect(res.status).toBe(200);
+    expect(res.text).toContain("Admin Dashboard");
+  });
+});

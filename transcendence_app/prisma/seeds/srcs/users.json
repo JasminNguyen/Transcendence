@@ -4,6 +4,7 @@
     "email": "alice@example.com",
     "username": "alice",
     "password": "123",
+    "role": "ADMIN",
     "dateOfBirth": "1995-04-12",
     "country": "France",
     "city": "Paris"

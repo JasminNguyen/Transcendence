@@ -75,3 +75,47 @@ export default async function checkUserLoggedIn(): Promise<User> {
 
   return user;
 }
+
+/**
+ * Resolves the authenticated admin user from the current request's session cookie.
+ *
+ * This function does NOT redirect. It is appropriate for API route handlers
+ * that must return `401 Unauthorized` or `403 Forbidden` JSON responses.
+ *
+ * @returns The authenticated admin user, or `null` if no valid admin session is present.
+ */
+export async function getAdminUser(): Promise<User | null> {
+  const user = await getAuthenticatedUser();
+
+  if (!user || user.role !== "ADMIN") {
+    return null;
+  }
+
+  return user;
+}
+
+/**
+ * Enforces admin authentication for page rendering.
+ *
+ * If a valid admin session exists, returns the authenticated admin user.
+ * If not authenticated, redirects to `/login`.
+ * If authenticated but not an admin, redirects to `/userDashboard`.
+ *
+ * Use this in Server Components / admin-protected layouts and pages.
+ * Do NOT use it in API route handlers (prefer `getAdminUser()`).
+ *
+ * @returns The authenticated admin user (never `null`; non-admin requests redirect).
+ */
+export async function checkUserIsAdmin(): Promise<User> {
+  const user = await getAuthenticatedUser();
+
+  if (!user) {
+    redirect("/login");
+  }
+
+  if (user.role !== "ADMIN") {
+    redirect("/userDashboard");
+  }
+
+  return user;
+}
