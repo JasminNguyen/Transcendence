@@ -1,6 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
-import RecoveryCodes from "./RecoveryCodes";  
+import RecoveryCodes from "./RecoveryCodes";
 import { useState } from "react";
 
 /**
@@ -29,21 +29,20 @@ export default function CodeInputForm() {
     if (res.ok) {
       //check if login or setup
       const data = await res.json();
-      if (data.recoveryCodes) //if recovery codes were returned, then this was a setup and we display the recovery codes
+      if (
+        data.recoveryCodes
+      ) //if recovery codes were returned, then this was a setup and we display the recovery codes
       {
         setRecoveryCodes(data.recoveryCodes);
-      }
-      else//if no recovery codes were returned, then this was a login and we redirect to the dashboard
+      } else //if no recovery codes were returned, then this was a login and we redirect to the dashboard
       {
-        router.push("/userDashboard"); 
+        router.push("/userDashboard");
       }
-      
-    }
-    else {
+    } else {
       alert("Invalid code. Please try again.");
     }
- }
- 
+  }
+
   // funcitons to jump to next input after typing a digit
   function focusNext(currentInput: HTMLInputElement) {
     if (currentInput.value.length !== 1) return;
@@ -51,9 +50,7 @@ export default function CodeInputForm() {
     const nextId = currentInput.dataset.focusInputNext;
     if (!nextId) return;
 
-    const nextInput = document.getElementById(
-      nextId,
-    ) as HTMLInputElement | null;
+    const nextInput = document.getElementById(nextId) as HTMLInputElement | null;
     nextInput?.focus();
   }
   function handleInputChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -63,8 +60,8 @@ export default function CodeInputForm() {
     if (digit.length === 1) focusNext(input);
   }
 
-  if(recoveryCodes) {
-    return (<RecoveryCodes recoveryCodes={recoveryCodes} />);
+  if (recoveryCodes) {
+    return <RecoveryCodes recoveryCodes={recoveryCodes} />;
   }
   return (
     <div className="mt-10 flex justify-center">
@@ -167,7 +164,8 @@ export default function CodeInputForm() {
         </div>
         <button
           className="mt-5 block mx-auto h-10 w-18 rounded-md border border-transparent bg-slate-800 px-3 text-center text-sm font-bold text-white transition-all shadow-md hover:bg-slate-700 hover:shadow-lg focus:bg-slate-700 focus:shadow-none active:bg-slate-700 active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
-          type="submit">
+          type="submit"
+        >
           Verify
         </button>
       </form>

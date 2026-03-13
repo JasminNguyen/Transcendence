@@ -14,14 +14,15 @@ export async function POST() {
   const user = await checkUserLoggedIn();
 
   const secret = generateTOTP(); //generates a random secret that will get stored in the database + app (used to generate the TOTP codes for this user)
-  const otpauth = generateOTPAuthUrl({ //generates the otpauth URL (used to generate the QR code which constains also metadata about the user and the app, so that when the user scans the QR code with their 2FA app, it knows which account and app this secret is for)
+  const otpauth = generateOTPAuthUrl({
+    //generates the otpauth URL (used to generate the QR code which constains also metadata about the user and the app, so that when the user scans the QR code with their 2FA app, it knows which account and app this secret is for)
     email: user.email,
     issuer: "RecipeApp",
     secret,
   });
 
   const qrDataUrl = await QRCode.toDataURL(otpauth); //generate QR code image from the otpauth URL
-  
+
   //save the secret to the database for this user, so that when they log in and provide a 2FA code, we can verify it using this secret
   await prisma.user.update({
     where: { id: user.id },

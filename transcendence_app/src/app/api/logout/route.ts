@@ -17,7 +17,13 @@ export async function POST() {
     await prisma.session.deleteMany({ where: { tokenHash } });
   }
 
-     const res = NextResponse.json({ ok: true }, { status: 200 });
-     res.cookies.set("session", "", { path: "/", expires: new Date(0), httpOnly: true, secure: false, sameSite: "lax" });
-     return res;
+  const res = NextResponse.json({ ok: true }, { status: 200 });
+  res.cookies.set("session", "", {
+    path: "/",
+    expires: new Date(0),
+    httpOnly: true,
+    secure: false,
+    sameSite: "lax",
+  });
+  return res;
 }

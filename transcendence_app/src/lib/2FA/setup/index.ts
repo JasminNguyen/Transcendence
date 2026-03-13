@@ -6,7 +6,7 @@ import { generateSecret } from "otplib";
  * @returns - a randomly generated TOTP secret string
  */
 export function generateTOTP() {
-    return generateSecret();
+  return generateSecret();
 }
 
 /**
@@ -14,6 +14,14 @@ export function generateTOTP() {
  * @param  - an object containing the user's email, the issuer (app name), and the secret
  * @returns - a string representing the otpauth URL that can be used to generate a QR code for 2FA setup
  */
-export function generateOTPAuthUrl({ email, issuer, secret }: { email: string; issuer: string; secret: string }) {
-    return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
+export function generateOTPAuthUrl({
+  email,
+  issuer,
+  secret,
+}: {
+  email: string;
+  issuer: string;
+  secret: string;
+}) {
+  return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(email)}?secret=${secret}&issuer=${encodeURIComponent(issuer)}`;
 }
