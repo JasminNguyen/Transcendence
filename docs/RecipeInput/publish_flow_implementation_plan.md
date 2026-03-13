@@ -19,46 +19,97 @@ Two changes close the publish gap:
 
 **File:** `transcendence_app/src/app/api/recipes/route.ts`
 
-Append after the existing `GET` handler. No changes to `GET`.
+An incomplete stub already exists — replace it entirely. No changes to `GET`.
 
-### Logic
+### Full handler
 
+Replace the broken stub with this. Existing `GET` and all imports at the top of the file stay as-is.
+
+```ts
+export async function POST(req: Request) {
+  const { draftId } = await req.json();
+
+  // 1. Fetch draft
+  const draftRecord = await prisma.recipeDraft.findUnique({
+    where: { id: draftId },          // primary key on RecipeDraft is `id`
+  });
+  if (!draftRecord) {
+    return NextResponse.json({ error: "Draft not found" }, { status: 404 });
+  }
+
+  // 2. Cast the stored JSON — draft column contains a DraftRecipe directly
+  const draft = draftRecord.draft as DraftRecipe;
+
+  // 3. Validate
+  if (!draft.meta.title?.trim()) {
+    return NextResponse.json({ error: "Draft has no title" }, { status: 400 });
+  }
+  const validIngredients = draft.ingredients.filter((i) => i.nameRaw?.trim());
+  if (validIngredients.length === 0) {
+    return NextResponse.json({ error: "Draft has no ingredients" }, { status: 400 });
+  }
+
+  // 4. Create Recipe row
+  const recipe = await prisma.recipe.create({
+    data: {
+      name: draft.meta.title.trim(),
+      servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
+    },
+  });
+
+  // 5. Create ingredient rows, skip duplicates
+  for (const [index, ing] of validIngredients.entries()) {
+    const ingredient = await prisma.ingredient.upsert({
+      where:  { name: ing.nameRaw! },
+      create: { name: ing.nameRaw! },
+      update: {},
+    });
+
+    const qty = parseFloat(ing.quantityRaw ?? "");   // NaN on fractions — handled below
+
+    try {
+      await prisma.recipeIngredient.create({
+        data: {
+          recipeId:     recipe.id,
+          ingredientId: ingredient.id,
+          quantity:     Number.isFinite(qty) ? qty : null,
+          unit:         ing.unitRaw          ?? null,
+          unitId:       ing.resolvedUnitId   ?? null,
+          note:         ing.noteRaw          ?? null,
+          position:     index,
+        },
+      });
+    } catch (e) {
+      // @@unique([recipeId, ingredientId]) violation — duplicate, skip
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        continue;
+      }
+      throw e;
+    }
+  }
+
+  return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
+}
 ```
-body: { draftId: string }
 
-1. Fetch RecipeDraft (include rawInput) by draftId → 404 if missing
-2. Cast draft.draft as DraftRecipe
-3. Validate: meta.title non-empty, at least 1 ingredient with nameRaw
-   → 400 with descriptive message if invalid
-4. prisma.recipe.create({ name: meta.title, servings: parseInt(meta.servings) || null })
-5. For each ingredient where nameRaw is non-empty:
-   a. prisma.ingredient.upsert({ where: { name: nameRaw }, create: { name: nameRaw }, update: {} })
-   b. prisma.recipeIngredient.create({
-        recipeId: recipe.id,
-        ingredientId: ingredient.id,
-        quantity: parseFloat(quantityRaw) || null,
-        unit: unitRaw ?? null,
-        unitId: resolvedUnitId ?? null,
-        note: noteRaw ?? null,
-        position: index,
-      })
-      → catch P2002 (unique constraint on [recipeId, ingredientId]): skip, continue
-6. return NextResponse.json({ recipeId: recipe.id }, { status: 201 })
+### Additional imports needed at the top of the file
+
+`DraftRecipe` and `Prisma` are not yet imported. Add them:
+
+```ts
+import type { DraftRecipe } from "@/lib/recipe/draftGenerator.types";
+import { Prisma } from "@prisma/client";
 ```
 
-### Types / imports needed
+`prisma` and `NextResponse` are already there.
 
-- `DraftRecipe` from `@/lib/recipe/draftGenerator.types`
-- `Prisma` from `@prisma/client` (for `PrismaClientKnownRequestError` to catch P2002)
-- `prisma` from `@/lib/prisma`
-- `NextResponse` from `next/server` (already imported)
+### Key facts about the data
 
-### Key parsing notes
-
-- `meta.servings` is a string like `"8 portions"` — use `parseInt`, fall back to `null`
-- `quantityRaw` is a string like `"1/2"` — `parseFloat` will return `NaN` on fractions; use `null` for those
-  - Acceptable for MVP: the raw line is preserved, user can see it
-- Skip ingredients where `nameRaw` is null or empty string (don't throw)
+- `draftRecord.draft` is a `DraftRecipe` directly. The generator stores the enriched draft object in that column; `model`, `promptVersion` etc. are separate columns on `RecipeDraft`.
+- `where: { id: draftId }` — the primary key on `RecipeDraft` is `id` (cuid). The body param is named `draftId` by convention but maps to the `id` column.
+- `meta.servings` is a string like `"8 portions"` — `parseInt` extracts the number, returns `NaN` for null/empty, `|| null` converts that to null.
+- `quantityRaw` is a string like `"1/2"` — `parseFloat` returns `NaN` on fractions. `Number.isFinite` collapses NaN to null. Raw text is preserved in `originalLine` for display.
+- `resolvedUnitId` is already populated in the stored draft by `resolveDraftUnits()` — no extra lookup needed.
 
 ---
 

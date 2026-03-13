@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import RetryDraftButton from "./RetryDraftButton";
+import PublishDraftButton from "./PublishDraftButton";
+
 
 type DraftJson = {
   meta?: {
@@ -66,6 +68,7 @@ export default async function DraftPage({
             </div>
           </div>
           <RetryDraftButton draftId={id} />
+		  <PublishDraftButton draftId={id} />
         </div>
       </section>
 

@@ -38,5 +38,6 @@ export type DraftGenerationResult = {
   model: string;
   promptVersion: string;
   providerResponseMeta: Record<string, unknown>;
+  rejected?: true;
 };
 

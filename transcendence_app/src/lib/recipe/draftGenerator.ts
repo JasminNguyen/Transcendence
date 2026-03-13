@@ -3,7 +3,7 @@ import type { DraftGenerationResult, DraftRecipe } from "./draftGenerator.types"
 import { buildHeuristicDraft } from "./draftGenerator.heuristicDraft";
 import fs from "fs";
 
-export const PROMPT_VERSION = "v3";
+export const PROMPT_VERSION = "v4";
 
 
 function getOutputText(payload: any): string | null {
@@ -55,6 +55,10 @@ function isDraftRecipe(value: unknown): value is DraftRecipe {
   );
 }
 
+function isRejected(draft: DraftRecipe): boolean {
+  return draft.issues.some((i) => i.code === "NOT_A_RECIPE");
+}
+
 
 async function requestOpenAI(
   apiKey: string,
@@ -63,7 +67,7 @@ async function requestOpenAI(
   maxOutputTokens: number,
   reasoningEffort: "low" | "medium" | "high",
 ) {
-  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v3.txt", "utf-8");
+  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
@@ -168,6 +172,7 @@ export async function generateDraftFromText(
               status: responseData?.status,
               usage: responseData?.usage,
             },
+            ...(isRejected(direct) ? { rejected: true as const } : {}),
           };
         }
       } catch {
@@ -191,6 +196,7 @@ export async function generateDraftFromText(
                 usage: responseData?.usage,
                 recovered: true,
               },
+              ...(isRejected(parsed) ? { rejected: true as const } : {}),
             };
           }
         } catch {

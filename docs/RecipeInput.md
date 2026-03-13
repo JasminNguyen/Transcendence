@@ -33,7 +33,7 @@ The recipe input flow accepts raw recipe text (paste, OCR, or URL), normalizes i
 
 **Draft Generation**
 `generateDraftFromText` attempts an OpenAI JSON-schema response and falls back to a heuristic parser if needed.
-- OpenAI request uses the Responses API with strict JSON schema (prompt version `v3`).
+- OpenAI request uses the Responses API with strict JSON schema (prompt version `v4`).
 - All output text fields are always in English; the model translates non-English input.
 - If JSON parsing fails or output is missing, a deterministic heuristic parser builds a draft.
 - If the response is truncated (`status: "incomplete"`), an `OPENAI_INCOMPLETE` issue is added and the heuristic draft is returned.

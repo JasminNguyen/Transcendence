@@ -86,6 +86,9 @@ export async function POST(req: Request) {
 		const unitLookup = buildUnitLookup(units);
 
       const draftResult = await generateDraftFromText(existing.cleanedText ?? "");
+      if (draftResult.rejected) {
+        return NextResponse.json({ error: "Input is not a cooking recipe." }, { status: 422 });
+      }
 	  const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup)
       const draft = await prisma.recipeDraft.create({
         data: {
@@ -138,6 +141,9 @@ export async function POST(req: Request) {
 
 	
     const draftResult = await generateDraftFromText(cleanedText);
+    if (draftResult.rejected) {
+      return NextResponse.json({ error: "Input is not a cooking recipe." }, { status: 422 });
+    }
 
 	const units = await prisma.unit.findMany({ select: { id: true, symbol: true, name: true, aliases: true } });
 	const unitLookup = buildUnitLookup(units);
