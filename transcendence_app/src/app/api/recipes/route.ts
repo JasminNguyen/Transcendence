@@ -21,7 +21,8 @@ export async function GET(req: Request) {
   const orderBy = buildOrderBy(searchParams);
 
   // Validate select/where before adding internal filters (likedBy is not a user-facing field)
-  if (!controlFields(select, Object.keys(where).length > 0 ? where : undefined)) return errorInput();
+  if (!controlFields(select, Object.keys(where).length > 0 ? where : undefined))
+    return errorInput();
 
   // likedOnly=true — filters to only the authenticated user's liked recipes
   if (searchParams.get("likedOnly") === "true") {

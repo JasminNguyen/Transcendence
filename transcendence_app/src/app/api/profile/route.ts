@@ -10,7 +10,14 @@ import {
   RequestValidationError,
 } from "@/lib/requestValidation";
 
-type UpdatableField = "username" | "email" | "name" | "dateOfBirth" | "country" | "city" | "dietaries";
+type UpdatableField =
+  | "username"
+  | "email"
+  | "name"
+  | "dateOfBirth"
+  | "country"
+  | "city"
+  | "dietaries";
 
 type UpdateProfileBody = {
   field?: unknown;

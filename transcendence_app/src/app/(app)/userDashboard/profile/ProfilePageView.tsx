@@ -159,11 +159,7 @@ export default function ProfilePageView({ user }: Props) {
           />
         </div>
         <div className="mt-2 space-y-6">
-          <ProfileSection
-            title="Your Preferences"
-            fields={preferencesFields}
-            user={profileUser}
-          >
+          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser}>
             {/* DIETARY RESTRICTIONS */}
             <div className="space-y-3 pt-2">
               <p className="text-sm font-semibold text-slate-700">Dietary restrictions</p>

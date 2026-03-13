@@ -17,31 +17,34 @@ export function useLikedRecipes() {
       .finally(() => setLoading(false));
   }, []);
 
-  const toggleLike = useCallback(async (recipeId: number) => {
-    const isLiked = likedIds.has(recipeId);
+  const toggleLike = useCallback(
+    async (recipeId: number) => {
+      const isLiked = likedIds.has(recipeId);
 
-    // Optimistic update
-    setLikedIds((prev) => {
-      const next = new Set(prev);
-      if (isLiked) next.delete(recipeId);
-      else next.add(recipeId);
-      return next;
-    });
-
-    try {
-      await fetch(`/api/recipes/${recipeId}/like`, {
-        method: isLiked ? "DELETE" : "POST",
-      });
-    } catch {
-      // Revert on failure
+      // Optimistic update
       setLikedIds((prev) => {
         const next = new Set(prev);
-        if (isLiked) next.add(recipeId);
-        else next.delete(recipeId);
+        if (isLiked) next.delete(recipeId);
+        else next.add(recipeId);
         return next;
       });
-    }
-  }, [likedIds]);
+
+      try {
+        await fetch(`/api/recipes/${recipeId}/like`, {
+          method: isLiked ? "DELETE" : "POST",
+        });
+      } catch {
+        // Revert on failure
+        setLikedIds((prev) => {
+          const next = new Set(prev);
+          if (isLiked) next.add(recipeId);
+          else next.delete(recipeId);
+          return next;
+        });
+      }
+    },
+    [likedIds]
+  );
 
   return { likedIds, loading, toggleLike };
 }

@@ -69,7 +69,13 @@ export function RecipeSelector({
         />
       </div>
 
-      <NumberSelector label="Page Size" value={pageSize} onChange={onPageSizeChange} min={1} max={10} />
+      <NumberSelector
+        label="Page Size"
+        value={pageSize}
+        onChange={onPageSizeChange}
+        min={1}
+        max={10}
+      />
 
       <OrderSelector
         fields={["id", "name", "createdAt"]}

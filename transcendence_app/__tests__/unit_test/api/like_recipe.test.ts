@@ -105,9 +105,7 @@ describe("GET /api/recipes?likedOnly=true", () => {
     await request(baseURL).delete("/api/recipes/1/like").set("Cookie", cookie);
     await request(baseURL).post("/api/recipes/2/like").set("Cookie", cookie);
 
-    const res = await request(baseURL)
-      .get("/api/recipes?likedOnly=true")
-      .set("Cookie", cookie);
+    const res = await request(baseURL).get("/api/recipes?likedOnly=true").set("Cookie", cookie);
 
     expect(res.status).toBe(200);
     const ids: number[] = res.body.recipes.map((r: { id: number }) => r.id);
@@ -126,9 +124,7 @@ describe("GET /api/recipes?likedOnly=true", () => {
       await request(baseURL).delete(`/api/recipes/${id}/like`).set("Cookie", cookie);
     }
 
-    const res = await request(baseURL)
-      .get("/api/recipes?likedOnly=true")
-      .set("Cookie", cookie);
+    const res = await request(baseURL).get("/api/recipes?likedOnly=true").set("Cookie", cookie);
 
     expect(res.status).toBe(200);
     expect(res.body.recipes).toHaveLength(0);
