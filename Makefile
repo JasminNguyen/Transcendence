@@ -36,7 +36,7 @@ dev-run-pstudio: dev dev-reset-generated
 		exit $$STATUS
 
 # Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
+dev: check-node check-pnpm setup-env install-deps dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'pnpm dev' in $(APP_DIR) to start the app locally"
@@ -52,6 +52,15 @@ check-pnpm:
 # Run all local toolchain checks
 check-tools: check-node check-pnpm
 	@echo "✅ Toolchain checks passed"
+
+# Create .env from .env.example if it does not exist yet
+setup-env:
+	@if [ ! -f .env ]; then \
+		cp .env.example .env; \
+		echo "⚠️  Created .env from .env.example — please edit it and set a strong POSTGRES_PASSWORD before proceeding."; \
+	else \
+		echo "✅ .env already exists."; \
+	fi
 
 # Install/update pnpm dependencies (handles new deps after git pull)
 install-deps:
@@ -207,6 +216,6 @@ help: ## Show this help
 	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
+	dev check-node check-pnpm check-tools setup-env install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re
