@@ -12,9 +12,14 @@ The recipe input flow accepts raw recipe text (paste, OCR, or URL), normalizes i
 - Draft view: `transcendence_app/src/app/(app)/recipeInput/drafts/[id]/page.tsx`
 - Models: `transcendence_app/prisma/schema.prisma`
 
+**Key Files (publish)**
+- Publish handler: `transcendence_app/src/app/api/recipes/route.ts`
+- Publish button: `transcendence_app/src/app/(app)/recipeInput/drafts/[id]/PublishDraftButton.tsx`
+
 **Data Model**
 - `RawInput`: stores the original text, cleaned text, source type (`PASTE` | `OCR` | `URL`), a SHA-256 content hash, and an optional `createdById` user reference.
 - `RecipeDraft`: stores the generated draft JSON, issues JSON, confidence float, model name, prompt version, and provider response metadata.
+- `Recipe`: published recipe; currently has `author String?` (placeholder). Planned migration adds `authorId String?` FK to User — see `Recipe_Input_user_management_plan.md`.
 
 **Request Flow**
 1. Client sends a POST to `/api/drafts` with `rawText`, `sourceType` (default `PASTE`), and optional `createdById`.
@@ -23,6 +28,12 @@ The recipe input flow accepts raw recipe text (paste, OCR, or URL), normalizes i
 4. If a matching `RawInput` exists and already has a draft, the latest draft is returned with `reused: true` and HTTP 200.
 5. If a matching `RawInput` exists but has no draft yet, a new draft is generated and stored, returned with `reused: true` and HTTP 201.
 6. Otherwise, a new `RawInput` and a new `RecipeDraft` are created and returned with HTTP 201.
+
+**Publish Flow**
+From the draft viewer, the user clicks "Publish recipe". `PublishDraftButton` POSTs `{ draftId }` to `POST /api/recipes`, which validates the draft, creates a `Recipe` row, upserts `Ingredient` rows, creates `RecipeIngredient` rows, and returns `{ recipeId }`. On success the client redirects to `/recipe/[recipeId]`.
+
+**Auth / Ownership (planned)**
+Auth gates and ownership enforcement are not yet implemented. See `Recipe_Input_user_management_plan.md` for the full plan. Until implemented: any authenticated or unauthenticated user can submit, view, and publish drafts.
 
 **Preprocessing**
 `preprocessRawRecipe` performs light normalization to make parsing more reliable.
@@ -66,3 +77,7 @@ The draft page at `/recipeInput/drafts/[id]` renders:
 - `OPENAI_DRAFT_REASONING_EFFORT` sets reasoning effort: `low` | `medium` | `high` (default `low`).
 - When OpenAI output is invalid, the system still returns a valid draft using heuristics.
 
+**Known Issues (deferred)**
+- Servings field parsing is unreliable — needs value + unit separation (e.g. "8 portions" → `8` + `portions`).
+- Title enforcement in the prompt is weak — title can be missing or vague.
+- Prompt constraints could be tighter to reduce the need for manual editing.

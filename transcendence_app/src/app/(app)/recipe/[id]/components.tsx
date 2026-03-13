@@ -4,6 +4,7 @@ import { Grid } from "@/components/reusable-components/Grid";
 import { Recipe, Ingredient } from "./types";
 
 export function RecipeHeader({ recipe }: { recipe: Recipe }) {
+	
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
       <div className="relative w-full aspect-[4/3] mb-4">

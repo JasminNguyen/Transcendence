@@ -1,29 +1,42 @@
-## Recipe Input — TODO (current as of 2026-03-12)
+## Recipe Input — TODO (current as of 2026-03-13)
 
 ---
-**Current task:** publish from draft viewer (no editor — straight to publish)
+**Current task:** user management — auth gates, ownership enforcement, Recipe.authorId schema migration
+**Plan:** `docs/RecipeInput/Recipe_Input_user_management_plan.md`
 ---
 
 ### In progress / next up
-- [ ] `POST /api/recipes` handler — fetch draft, upsert Ingredient rows, create Recipe + RecipeIngredient rows, return recipeId → `docs/RecipeInput/FurtherImplementation/publish_flow_implementation_plan.md`
-- [ ] Add `PublishDraftButton` to draft viewer (`/recipeInput/drafts/[id]/page.tsx`) — calls `POST /api/recipes` with `{ draftId }`, redirect to `/recipe/[id]` on success (note: singular `/recipe/`) → same plan
-- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+
+- [ ] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan
+- [ ] `POST /api/drafts`: require auth, derive `createdById` from session (remove from body) → Step 2 in plan
+- [ ] `GET` + `PATCH /api/drafts`: auth + ownership check → Step 3 in plan
+- [ ] `POST /api/drafts/[id]/retry`: auth + ownership check → Step 4 in plan
+- [ ] `POST /api/recipes`: auth + ownership check + set `authorId` + save steps to `RecipeStep` → Step 5 in plan
+- [ ] `recipeInput/page.tsx`: add `checkUserLoggedIn()` auth gate → Step 6 in plan
+- [ ] `recipeInput/drafts/[id]/page.tsx`: auth + ownership check (`notFound()` on mismatch) → Step 7 in plan
+- [ ] `recipe/[id]/loader.ts` + `types.ts`: load from `RecipeStep`, remove `desc` → Step 8 in plan
+- [ ] `RecipeSteps` component: render steps array; remove `desc` from `api/recipes/control.ts` → Step 9 in plan
 
 ### Parked / future
+
+- [ ] Restrict number of requests per day a user can send to AI
+- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
 - [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
 - [ ] Refactor `page.tsx` into server component passing props to `DraftEditor`
 - [ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
 - [ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
-- [ ] Serving scaling UI (scale ingredients by servings factor)
+- [ ] Serving scaling UI (scale ingredients by servings factor) — servings field needs value + unit parsing fix
 - [ ] Cross-dimensional unit conversion (density table per ingredient — needs data)
 - [ ] Drop legacy columns: Ingredient.category String?, RecipeIngredient.unit String? (after FK columns are stable)
 - [ ] PDF / OCR adapter (reuses same pipeline, new sourceType)
 - [ ] URL import adapter (reuses same pipeline, new sourceType)
 
 ### Done
-- [x] GET /api/drafts/:id endpoint (implemented as query or inline in drafts/route.ts)
+
+- [x] POST /api/recipes — fetch draft, upsert Ingredient rows, create Recipe + RecipeIngredient rows, return recipeId
+- [x] PublishDraftButton — calls POST /api/recipes, redirects to /recipe/[id] on success, shows error on failure
+- [x] GET /api/drafts/:id endpoint
 - [x] PATCH /api/drafts/:id — save edited draft JSON (implemented, unused until editor is built)
-- [ ] POST /api/recipes — moved back to "In progress / next up" (handler was never implemented)
 - [x] Client-side retry when POST /api/drafts fails (API error UX)
 - [x] RawInput model + RecipeDraft model (with model/promptVersion/providerResponseMeta)
 - [x] POST /api/drafts — preprocess → LLM extract → Zod validate → repair → fallback → store
