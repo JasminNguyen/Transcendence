@@ -41,7 +41,14 @@ jobs:
     
       - name: try prod
         run: make prod
-    
+
+      - name: wait for prod server
+        run: |
+          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+            echo "Waiting for server..."
+            sleep 1
+          done'
+
       - name: prod down
         if: ${{ always() }}
         run: make prod-down
