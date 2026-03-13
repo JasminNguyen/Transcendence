@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
+import sha256 from "@/lib/crypto";
 import { sendVerificationEmail } from "@/lib/sendEmail";
 
 // POST /api/verify-email/resend
@@ -32,10 +33,11 @@ export async function POST(req: Request) {
   await prisma.emailVerificationToken.deleteMany({ where: { userId: user.id } });
 
   const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = sha256(rawToken);
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
   await prisma.emailVerificationToken.create({
-    data: { token: rawToken, userId: user.id, expiresAt },
+    data: { tokenHash, userId: user.id, expiresAt },
   });
 
   sendVerificationEmail(user.email, rawToken).catch((err) =>

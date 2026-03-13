@@ -40,12 +40,13 @@ export async function POST(req: Request) {
 
   // 4. Try to find the user in the database
   try {
-    const user = await validateCredentials(username_email, password);
-    if (!user) {
-      return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
+    const result = await validateCredentials(username_email, password);
+    // validateCredentials returns a NextResponse (error) or a User (success)
+    if (result instanceof Response) {
+      return result;
     }
     //5. if credentials are correct, create session token for user and return success response
-    return await createSession(user);
+    return await createSession(result);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Handle known Prisma errors (e.g., unique constraint violations)

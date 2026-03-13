@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import sha256 from "@/lib/crypto";
 
 // GET /api/verify-email?token=<token>
 // Verifies the user's e-mail address using the token sent in the registration e-mail.
@@ -11,10 +12,11 @@ export async function GET(req: Request) {
     return NextResponse.redirect(new URL("/verifyEmail/error?reason=missing_token", req.url));
   }
 
-  // Look up the token in the database
+  const tokenHash = sha256(token);
+
+  // Look up the hashed token in the database
   const record = await prisma.emailVerificationToken.findUnique({
-    where: { token },
-    include: { user: true },
+    where: { tokenHash },
   });
 
   if (!record) {

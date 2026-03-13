@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client"; //importing prisma types/errors for bet
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import bcrypt from "bcrypt"; //for hash function
 import crypto from "crypto"; //for generating verification tokens
+import sha256 from "@/lib/crypto"; //for hashing verification tokens
 import { sendVerificationEmail } from "@/lib/sendEmail"; //for sending verification emails
 
 // GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
@@ -89,7 +90,7 @@ export async function POST(req: Request) {
   try {
     const user = await prisma.user.create({
       data: {
-        email: email,
+        email: email.toLowerCase().trim(), // normalize to lowercase for consistent lookups
         name: name,
         username: username,
         dateOfBirth: parsedDateOfBirth,
@@ -110,10 +111,11 @@ export async function POST(req: Request) {
 
     // 6. Create an e-mail verification token (valid for 24 hours)
     const rawToken = crypto.randomBytes(32).toString("hex");
+    const tokenHash = sha256(rawToken);
     const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
     await prisma.emailVerificationToken.create({
-      data: { token: rawToken, userId: user.id, expiresAt },
+      data: { tokenHash, userId: user.id, expiresAt },
     });
 
     // 7. Send the verification e-mail (non-blocking — failure is logged, not thrown)
