@@ -4,7 +4,7 @@ import { NextResponse } from "next/server"; //helper object from Next.js that he
 import bcrypt from "bcrypt"; //for hash function
 import crypto from "crypto"; //for generating verification tokens
 import sha256 from "@/lib/crypto"; //for hashing verification tokens
-import { sendVerificationEmail } from "@/lib/sendEmail"; //for sending verification emails
+import { sendVerificationEmail } from "@/lib/email/sendEmail"; //for sending verification emails
 
 // GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
 export async function GET() {

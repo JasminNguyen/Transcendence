@@ -24,7 +24,7 @@ jest.mock("@/lib/crypto", () => ({
   default: (input: string) => `hash(${input})`,
 }));
 
-jest.mock("@/lib/sendEmail", () => ({
+jest.mock("@/lib/email/sendEmail", () => ({
   sendVerificationEmail: jest.fn().mockResolvedValue(undefined),
 }));
 

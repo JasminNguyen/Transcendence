@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import sha256 from "@/lib/crypto";
-import { sendVerificationEmail } from "@/lib/sendEmail";
+import { sendVerificationEmail } from "@/lib/email/sendEmail";
 
 // POST /api/verify-email/resend
 // Resends a verification e-mail to the address given in the request body.
