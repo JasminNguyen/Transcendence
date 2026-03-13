@@ -20,18 +20,15 @@ import type { Recipe, Prisma } from "@prisma/client";
  * // }
  */
 export async function createRawRecipe(data: Prisma.RawInputCreateInput) {
-	const newRawInput = await prisma.rawInput.create({
-		data: {
+  const newRawInput = await prisma.rawInput.create({
+    data: {
       sourceType: data.sourceType,
       rawText: data.rawText,
       createdById: data.createdById,
-    }
-	});
-	return newRawInput;
+    },
+  });
+  return newRawInput;
 }
-
-
-
 
 /**
  * brief - helper function to validate the user's credentials and return the user object if valid, or an error response if not
@@ -40,22 +37,19 @@ export async function createRawRecipe(data: Prisma.RawInputCreateInput) {
  * @returns the user object if the credentials are valid, or a JSON response with an error message if not
  */
 export default async function validateCredentials(username_email: string, password: string) {
+  //find user in the database by username or email
+  const user = await prisma.user.findFirst({
+    //return the first user row matching the criteria, or null if no match is found
+    where: {
+      OR: [
+        //at least one of these must match
+        { username: username_email.trim() }, //match rows where username equals the provided username_email
+        { email: username_email.toLowerCase().trim() }, //email gets normalized to lowercase before matching, since we also store it in lowercase in the db
+      ],
+    },
+  });
 
-    //find user in the database by username or email
-    const user = await prisma.user.findFirst({
-        //return the first user row matching the criteria, or null if no match is found
-        where: {
-          OR: [
-            //at least one of these must match
-            { username: username_email.trim() }, //match rows where username equals the provided username_email
-            { email: username_email.toLowerCase().trim() }, //email gets normalized to lowercase before matching, since we also store it in lowercase in the db
-          ],
-        },
-      });
-
-      if (!user) {
-        return NextResponse.json(
-          { error: "Invalid username or password" },
-          { status: 401 },
-        );
-      }
+  if (!user) {
+    return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
+  }
+}

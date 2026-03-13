@@ -1,6 +1,17 @@
-import { DraftGenerationResult, DraftIngredient, DraftIssue, DraftRecipe } from "./draftGenerator.types";
+import {
+  DraftGenerationResult,
+  DraftIngredient,
+  DraftIssue,
+  DraftRecipe,
+} from "./draftGenerator.types";
 import { DRAFT_SCHEMA } from "./draftGenerator.schema";
-import { BULLET_RE, KNOWN_UNITS, SECTION_INGREDIENTS, SECTION_STEPS, SKIP_LINE_RE } from "./draftGenerator.constants";
+import {
+  BULLET_RE,
+  KNOWN_UNITS,
+  SECTION_INGREDIENTS,
+  SECTION_STEPS,
+  SKIP_LINE_RE,
+} from "./draftGenerator.constants";
 import fs from "fs";
 
 function cleanLines(text: string): string[] {
@@ -86,43 +97,42 @@ function parseIngredientLine(line: string): DraftIngredient | null {
   };
 }
 
-
 export function buildHeuristicDraft(text: string, issue?: DraftIssue): DraftRecipe {
   const { title, servings, time, ingredients, steps } = splitSections(text);
   const parsedIngredients = ingredients
-	.map(parseIngredientLine)
-	.filter((item): item is DraftIngredient => Boolean(item));
+    .map(parseIngredientLine)
+    .filter((item): item is DraftIngredient => Boolean(item));
   const parsedSteps = steps
-	.filter((line) => !SECTION_INGREDIENTS.test(line))
-	.filter((line) => !SECTION_STEPS.test(line))
-	.map((line) => ({ text: line, confidence: null }));
+    .filter((line) => !SECTION_INGREDIENTS.test(line))
+    .filter((line) => !SECTION_STEPS.test(line))
+    .map((line) => ({ text: line, confidence: null }));
 
   const issues: DraftIssue[] = [];
   if (parsedIngredients.length === 0) {
-	issues.push({
-	  code: "MISSING_INGREDIENTS_SECTION",
-	  message: "No ingredients detected; used heuristic parsing.",
-	  severity: "warning",
-	});
+    issues.push({
+      code: "MISSING_INGREDIENTS_SECTION",
+      message: "No ingredients detected; used heuristic parsing.",
+      severity: "warning",
+    });
   }
   if (parsedSteps.length === 0) {
-	issues.push({
-	  code: "MISSING_STEPS_SECTION",
-	  message: "No steps detected; used heuristic parsing.",
-	  severity: "warning",
-	});
+    issues.push({
+      code: "MISSING_STEPS_SECTION",
+      message: "No steps detected; used heuristic parsing.",
+      severity: "warning",
+    });
   }
   if (issue) {
-	issues.push(issue);
+    issues.push(issue);
   }
 
   const confidence = parsedIngredients.length && parsedSteps.length ? 0.35 : 0.15;
 
   return {
-	meta: { title, servings, time },
-	ingredients: parsedIngredients,
-	steps: parsedSteps,
-	issues,
-	confidence,
+    meta: { title, servings, time },
+    ingredients: parsedIngredients,
+    steps: parsedSteps,
+    issues,
+    confidence,
   };
 }

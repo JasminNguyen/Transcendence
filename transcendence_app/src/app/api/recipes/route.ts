@@ -49,47 +49,47 @@ export async function POST(req: Request) {
   const draft = draftRecord.draft as DraftRecipe;
 
   if (!draft.meta.title?.trim()) {
-	return NextResponse.json({ error: "Draft has no title" }, { status: 400 });
+    return NextResponse.json({ error: "Draft has no title" }, { status: 400 });
   }
   const validIngredients = draft.ingredients.filter((i) => i.nameRaw?.trim());
   if (validIngredients.length === 0) {
-	return NextResponse.json({ error: "Draft has no ingredients" }, { status: 400 });
+    return NextResponse.json({ error: "Draft has no ingredients" }, { status: 400 });
   }
 
   const recipe = await prisma.recipe.create({
-	data: {
-		name: draft.meta.title.trim(),
-		servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
-	},
+    data: {
+      name: draft.meta.title.trim(),
+      servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
+    },
   });
   for (const [index, ing] of validIngredients.entries()) {
-	const ingredient = await prisma.ingredient.upsert({
-		where: { name: ing.nameRaw! },
-		create: { name: ing.nameRaw! },
-		update: {},
-	});
+    const ingredient = await prisma.ingredient.upsert({
+      where: { name: ing.nameRaw! },
+      create: { name: ing.nameRaw! },
+      update: {},
+    });
 
-	const qty = parseFloat(ing.quantityRaw ?? "");
+    const qty = parseFloat(ing.quantityRaw ?? "");
 
-	try {
-		await prisma.recipeIngredient.create({
-			data: {
-				recipeId:		recipe.id,
-				ingredientId:	ingredient.id,
-				quantity: 		Number.isFinite(qty)	? qty : null,
-				unit:			ing.unitRaw				?? null,
-				unitId:			ing.resolvedUnitId		?? null,
-				note:			ing.noteRaw				?? null,
-				position: 		index,
-			},
-		});
-	} catch (e) {
-		//@@unique([recipeId, ingredientId]) violation - duplicate, skip
-		if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-			continue;
-		}
-		throw e;
-	}
+    try {
+      await prisma.recipeIngredient.create({
+        data: {
+          recipeId: recipe.id,
+          ingredientId: ingredient.id,
+          quantity: Number.isFinite(qty) ? qty : null,
+          unit: ing.unitRaw ?? null,
+          unitId: ing.resolvedUnitId ?? null,
+          note: ing.noteRaw ?? null,
+          position: index,
+        },
+      });
+    } catch (e) {
+      //@@unique([recipeId, ingredientId]) violation - duplicate, skip
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
+        continue;
+      }
+      throw e;
+    }
   }
-  return NextResponse.json({ recipeId: recipe.id}, { status: 201});
+  return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }

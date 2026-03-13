@@ -1,4 +1,3 @@
-
 export type DraftIssue = {
   code: string;
   message: string;
@@ -40,4 +39,3 @@ export type DraftGenerationResult = {
   providerResponseMeta: Record<string, unknown>;
   rejected?: true;
 };
-

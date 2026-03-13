@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import RetryDraftButton from "./RetryDraftButton";
 import PublishDraftButton from "./PublishDraftButton";
 
-
 type DraftJson = {
   meta?: {
     title?: string | null;
@@ -24,11 +23,7 @@ type DraftJson = {
   confidence?: number;
 };
 
-export default async function DraftPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function DraftPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
 
   if (!id) {
@@ -68,7 +63,7 @@ export default async function DraftPage({
             </div>
           </div>
           <RetryDraftButton draftId={id} />
-		  <PublishDraftButton draftId={id} />
+          <PublishDraftButton draftId={id} />
         </div>
       </section>
 
@@ -80,7 +75,10 @@ export default async function DraftPage({
           ) : (
             <ul className="mt-4 space-y-2 text-sm text-slate-700">
               {ingredients.map((item, idx) => (
-                <li key={`${idx}-${item.originalLine ?? "ingredient"}`} className="flex items-start justify-between gap-2">
+                <li
+                  key={`${idx}-${item.originalLine ?? "ingredient"}`}
+                  className="flex items-start justify-between gap-2"
+                >
                   <span>{item.originalLine ?? "Unnamed ingredient"}</span>
                   <span className="flex shrink-0 gap-1.5">
                     {item.parseStatus && (
@@ -125,9 +123,7 @@ export default async function DraftPage({
             <ul className="mt-4 space-y-2 text-sm text-slate-700">
               {issues.map((issue, idx) => (
                 <li key={`${idx}-${issue.code ?? "issue"}`}>
-                  <span className="font-medium">
-                    {issue.severity ?? "info"}:
-                  </span>{" "}
+                  <span className="font-medium">{issue.severity ?? "info"}:</span>{" "}
                   {issue.message ?? issue.code ?? "Unknown issue"}
                 </li>
               ))}

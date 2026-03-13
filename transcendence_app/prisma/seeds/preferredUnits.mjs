@@ -7,19 +7,19 @@
 export const PREFERRED_UNITS = [
   // ── WEIGHT ───────────────────────────────────────────────────────────────
   // < 1000 g  → g
-  { dimension: "WEIGHT", symbol: "g",  thresholdMin: null, thresholdMax: 1000, position: 1 },
+  { dimension: "WEIGHT", symbol: "g", thresholdMin: null, thresholdMax: 1000, position: 1 },
   // >= 1000 g → kg
   { dimension: "WEIGHT", symbol: "kg", thresholdMin: 1000, thresholdMax: null, position: 2 },
 
   // ── VOLUME ───────────────────────────────────────────────────────────────
   // < 15 ml   → tsp  (≈ 1 tsp)
-  { dimension: "VOLUME", symbol: "tsp",  thresholdMin: null, thresholdMax: 15,   position: 1 },
+  { dimension: "VOLUME", symbol: "tsp", thresholdMin: null, thresholdMax: 15, position: 1 },
   // < 60 ml   → tbsp (≈ 1–4 tbsp)
-  { dimension: "VOLUME", symbol: "tbsp", thresholdMin: 15,   thresholdMax: 60,   position: 2 },
+  { dimension: "VOLUME", symbol: "tbsp", thresholdMin: 15, thresholdMax: 60, position: 2 },
   // < 1000 ml → ml
-  { dimension: "VOLUME", symbol: "ml",   thresholdMin: 60,   thresholdMax: 1000, position: 3 },
+  { dimension: "VOLUME", symbol: "ml", thresholdMin: 60, thresholdMax: 1000, position: 3 },
   // >= 1000 ml → l
-  { dimension: "VOLUME", symbol: "l",    thresholdMin: 1000, thresholdMax: null, position: 4 },
+  { dimension: "VOLUME", symbol: "l", thresholdMin: 1000, thresholdMax: null, position: 4 },
 
   // ── COUNT ─────────────────────────────────────────────────────────────────
   // No threshold logic — keep the original unit as-is.
@@ -27,5 +27,11 @@ export const PREFERRED_UNITS = [
 
   // ── UNSTRUCTURED ──────────────────────────────────────────────────────────
   // No conversion possible — keep the original unit as-is.
-  { dimension: "UNSTRUCTURED", symbol: "pinch", thresholdMin: null, thresholdMax: null, position: 1 },
+  {
+    dimension: "UNSTRUCTURED",
+    symbol: "pinch",
+    thresholdMin: null,
+    thresholdMax: null,
+    position: 1,
+  },
 ];

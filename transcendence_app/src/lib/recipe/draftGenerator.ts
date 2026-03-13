@@ -5,7 +5,6 @@ import fs from "fs";
 
 export const PROMPT_VERSION = "v4";
 
-
 function getOutputText(payload: any): string | null {
   if (typeof payload?.output_text === "string") {
     return payload.output_text;
@@ -59,13 +58,12 @@ function isRejected(draft: DraftRecipe): boolean {
   return draft.issues.some((i) => i.code === "NOT_A_RECIPE");
 }
 
-
 async function requestOpenAI(
   apiKey: string,
   model: string,
   inputText: string,
   maxOutputTokens: number,
-  reasoningEffort: "low" | "medium" | "high",
+  reasoningEffort: "low" | "medium" | "high"
 ) {
   const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
   const response = await fetch("https://api.openai.com/v1/responses", {
@@ -104,13 +102,9 @@ async function requestOpenAI(
   return { ok: response.ok, status: response.status, responseData };
 }
 
-export async function generateDraftFromText(
-  cleanedText: string,
-): Promise<DraftGenerationResult> {
+export async function generateDraftFromText(cleanedText: string): Promise<DraftGenerationResult> {
   const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
-  const maxOutputTokens = Number(
-    process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000",
-  );
+  const maxOutputTokens = Number(process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000");
   const reasoningEffort =
     (process.env.OPENAI_DRAFT_REASONING_EFFORT as "low" | "medium" | "high" | undefined) ?? "low";
   const apiKey = process.env.OPENAI_API_KEY;
@@ -134,13 +128,12 @@ export async function generateDraftFromText(
       model,
       cleanedText,
       maxOutputTokens,
-      reasoningEffort,
+      reasoningEffort
     );
 
     if (!ok) {
       const errorMessage =
-        responseData?.error?.message ??
-        `OpenAI request failed with status ${status}.`;
+        responseData?.error?.message ?? `OpenAI request failed with status ${status}.`;
       return {
         draft: buildHeuristicDraft(cleanedText, {
           code: "OPENAI_HTTP_ERROR",
@@ -244,5 +237,4 @@ export async function generateDraftFromText(
       providerResponseMeta: { error: errorMessage },
     };
   }
-
 }

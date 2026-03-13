@@ -23,11 +23,11 @@ export async function seedPreferredUnits() {
 
     await prisma.preferredUnit.create({
       data: {
-        dimension:    p.dimension,
-        unitId:       unit.id,
+        dimension: p.dimension,
+        unitId: unit.id,
         thresholdMin: p.thresholdMin,
         thresholdMax: p.thresholdMax,
-        position:     p.position,
+        position: p.position,
       },
     });
   }

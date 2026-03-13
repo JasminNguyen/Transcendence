@@ -1,8 +1,7 @@
 "use client";
-import { InputArea } from "../../../components/reusable-components/InputArea"
+import { InputArea } from "../../../components/reusable-components/InputArea";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-
 
 export default function InputForm() {
   const router = useRouter();
@@ -46,9 +45,7 @@ export default function InputForm() {
       {isSubmitting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 px-4">
           <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 text-center shadow-xl">
-            <p className="text-lg font-semibold text-slate-900">
-              Processing your recipe...
-            </p>
+            <p className="text-lg font-semibold text-slate-900">Processing your recipe...</p>
             <p className="mt-2 text-sm text-slate-600">
               This can take up to a minute. You can keep this tab open.
             </p>
