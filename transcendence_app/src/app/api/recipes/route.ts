@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
 /**
  * Handles GET requests for recipes.
@@ -15,20 +16,32 @@ import { controlFields, errorInput } from "./control";
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const select = buildSelect(searchParams.get("fields"));
-  const where = buildWhere(searchParams);
+  const where = buildWhere(searchParams) ?? {};
   const { skip, take } = buildPagination(searchParams);
   const orderBy = buildOrderBy(searchParams);
 
-  if (!controlFields(select, where)) return errorInput();
+  // Validate select/where before adding internal filters (likedBy is not a user-facing field)
+  if (!controlFields(select, Object.keys(where).length > 0 ? where : undefined)) return errorInput();
+
+  // likedOnly=true — filters to only the authenticated user's liked recipes
+  if (searchParams.get("likedOnly") === "true") {
+    const user = await getAuthenticatedUser();
+    if (user) {
+      where.likedBy = { some: { id: user.id } };
+    }
+  }
+
+  const whereClause = Object.keys(where).length > 0 ? where : undefined;
+
   const recipes = await prisma.recipe.findMany({
     select,
-    where,
+    where: whereClause,
     orderBy,
     skip,
     take,
   });
 
-  const total = await prisma.recipe.count({ where });
+  const total = await prisma.recipe.count({ where: whereClause });
 
   return NextResponse.json({ recipes, total });
 }

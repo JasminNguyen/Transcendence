@@ -21,9 +21,11 @@ model User {
   dateOfBirth DateTime?
   country     String?
   city        String?
-  sessions    Session[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  sessions     Session[]
+  dietaries    Dietary[] @relation("UserDietary")
+  likedRecipes Recipe[]  @relation("UserLikedRecipes")
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 }
 
 model Session {
@@ -49,6 +51,7 @@ model Recipe {
   imageCount     Int?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
+  likedBy        User[]             @relation("UserLikedRecipes")
 }
 
 model Ingredient {
@@ -82,4 +85,5 @@ model Dietary {
   id      Int      @id @default(autoincrement())
   name    String   @unique
   recipes Recipe[] @relation("RecipeDietary")
+  users   User[]   @relation("UserDietary")
 }

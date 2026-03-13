@@ -22,6 +22,9 @@ interface RecipeDisplayProps<K extends keyof Recipe> {
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
   onTotalChange?: (total: number) => void;
+  likedOnly?: boolean;
+  likedIds?: Set<number>;
+  onToggleLike?: (id: number) => void;
 }
 
 export function RecipeDisplay<K extends keyof Recipe>({
@@ -30,13 +33,16 @@ export function RecipeDisplay<K extends keyof Recipe>({
   pagination,
   orderBy,
   onTotalChange,
+  likedOnly,
+  likedIds,
+  onToggleLike,
 }: RecipeDisplayProps<K>) {
   const {
     recipes,
     total = 0,
     loading,
     error,
-  } = useRecipes<K>({ fields, where, pagination, orderBy });
+  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);
@@ -53,20 +59,34 @@ export function RecipeDisplay<K extends keyof Recipe>({
 
   return (
     <Grid sm={2} lg={3} gap="6">
-      {displayableRecipes.map((recipe) => (
-        <Card
-          key={recipe.id}
-          design={{
-            color: "bg-blue-50",
-            title: recipe.name,
-            text: recipe.descShort || "",
-          }}
-          imageSrc={`/recipes/${recipe.id}/0.webp`}
-          imageSize={190}
-          href={`/recipe/${recipe.id}`}
-          className="w-55"
-        />
-      ))}
+      {displayableRecipes.map((recipe) => {
+        const isLiked = likedIds?.has(recipe.id) ?? false;
+        return (
+          <Card
+            key={recipe.id}
+            design={{
+              color: "bg-blue-50",
+              title: recipe.name,
+              text: recipe.descShort || "",
+            }}
+            imageSrc={`/recipes/${recipe.id}/0.webp`}
+            imageSize={190}
+            href={`/recipe/${recipe.id}`}
+            className="w-55"
+            topRight={
+              onToggleLike ? (
+                <button
+                  onClick={() => onToggleLike(recipe.id)}
+                  className="text-xl leading-none transition-transform hover:scale-125"
+                  aria-label={isLiked ? "Unlike" : "Like"}
+                >
+                  {isLiked ? "❤️" : "🤍"}
+                </button>
+              ) : undefined
+            }
+          />
+        );
+      })}
     </Grid>
   );
 }

@@ -6,6 +6,7 @@ import type { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 export function useRecipeBrowser() {
   const [searchTerm, setSearchTerm] = useState("");
   const [dietaryFilter, setDietaryFilter] = useState<string | null>(null);
+  const [showLikedOnly, setShowLikedOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
   const [order, setOrder] = useState<OrderBy<keyof Recipe>>({ field: "id", direction: "asc" });
@@ -21,6 +22,8 @@ export function useRecipeBrowser() {
     setSearchTerm,
     dietaryFilter,
     setDietaryFilter,
+    showLikedOnly,
+    setShowLikedOnly,
     page: clampedPage,
     setPage,
     pageSize,

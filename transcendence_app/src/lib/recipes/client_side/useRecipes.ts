@@ -40,6 +40,7 @@ export function useRecipes<K extends keyof Recipe>(options?: {
   where?: Record<string, WhereCondition>;
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
+  likedOnly?: boolean;
 }): {
   recipes: Partial<Recipe>[];
   total: number;

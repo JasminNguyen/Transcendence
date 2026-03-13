@@ -1,5 +1,6 @@
 import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
+import { Box } from "../../../components/reusable-components/Box";
 import { PaginationSelector } from "../../../components/reusable-components/PaginationSelector";
 import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
 import type { OrderBy } from "./RecipeDisplay";
@@ -11,6 +12,9 @@ interface RecipeSelectorProps {
 
   dietaryFilter: string | null;
   onDietaryChange: (v: string | null) => void;
+
+  showLikedOnly: boolean;
+  onShowLikedOnlyChange: (v: boolean) => void;
 
   page: number;
   pageSize: number;
@@ -27,6 +31,8 @@ export function RecipeSelector({
   onSearchChange,
   dietaryFilter,
   onDietaryChange,
+  showLikedOnly,
+  onShowLikedOnlyChange,
   page,
   pageSize,
   maxPage,
@@ -46,11 +52,18 @@ export function RecipeSelector({
         classNameInput="w-full rounded-xl bg-white px-4 py-2.5 text-blue-500 outline-none transition focus:text-blue-800 font-bold"
       />
 
-      <FilterGroup
-        options={["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free"]}
-        selected={dietaryFilter}
-        onSelect={onDietaryChange}
-      />
+      <div className="flex flex-wrap gap-2 items-center">
+        <FilterGroup
+          options={["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free"]}
+          selected={dietaryFilter}
+          onSelect={onDietaryChange}
+        />
+        <Box
+          label="❤ My Likes"
+          selected={showLikedOnly}
+          onClick={() => onShowLikedOnlyChange(!showLikedOnly)}
+        />
+      </div>
 
       <PaginationSelector
         page={page}

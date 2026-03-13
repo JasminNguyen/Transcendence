@@ -10,7 +10,8 @@ interface CardProps {
   href?: string;
   onClick?: () => void;
   className?: string;
-  disableHover?: boolean; // nouvelle prop
+  disableHover?: boolean;
+  topRight?: React.ReactNode;
 }
 
 export function Card({
@@ -22,13 +23,19 @@ export function Card({
   onClick,
   className = "",
   disableHover = false,
+  topRight,
 }: CardProps) {
   const content = (
     <div
-      className={`rounded-xl p-6 text-center transition-transform duration-300 ${
+      className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
         disableHover ? "" : "hover:scale-102 hover:shadow"
       } ${design.color} ${className}`}
     >
+      {topRight && (
+        <div className="absolute top-3 right-3" onClick={(e) => e.preventDefault()}>
+          {topRight}
+        </div>
+      )}
       {imageSrc && (
         <div className="relative w-full h-48 mb-4">
           <Image

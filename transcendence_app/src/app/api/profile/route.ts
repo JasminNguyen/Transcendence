@@ -10,7 +10,7 @@ import {
   RequestValidationError,
 } from "@/lib/requestValidation";
 
-type UpdatableField = "username" | "email" | "name" | "dateOfBirth" | "country" | "city";
+type UpdatableField = "username" | "email" | "name" | "dateOfBirth" | "country" | "city" | "dietaries";
 
 type UpdateProfileBody = {
   field?: unknown;
@@ -26,6 +26,7 @@ const updatableFields = new Set<UpdatableField>([
   "dateOfBirth",
   "country",
   "city",
+  "dietaries",
 ]);
 
 /**
@@ -90,6 +91,29 @@ export async function PATCH(req: Request) {
       country?: string | null;
       city?: string | null;
     } = {};
+
+    // Dietary preferences are a many-to-many relation; handle them separately.
+    if (field === "dietaries") {
+      if (!Array.isArray(body.value) || body.value.some((v) => typeof v !== "string")) {
+        return NextResponse.json(
+          { error: "Value must be an array of dietary names" },
+          { status: 400 }
+        );
+      }
+
+      const names = body.value as string[];
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          dietaries: {
+            set: names.map((name) => ({ name })),
+          },
+        },
+      });
+
+      return NextResponse.json({ dietaries: names }, { status: 200 });
+    }
 
     if (field === "username") {
       data.username = parseRequiredTrimmedString(

@@ -16,24 +16,9 @@ all: help
 #   Only PostgreSQL database is running in Docker.
 
 
-## Runs the full dev setup (DB + migrations + seed) in one command
+## Runs the full dev setup (DB + migrations + seed + studio) in one command
 dev-run: dev dev-reset-generated
-	@echo "▶ Starting Next.js locally (dev server)..."
-	cd $(APP_DIR) && pnpm dev
-
-## Runs full dev setup and starts Next.js + Prisma Studio in one terminal
-dev-run-pstudio: dev dev-reset-generated
-	@echo "▶ Starting Next.js + Prisma Studio locally..."
-	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
-	@cd $(APP_DIR) || exit $$?; \
-		pnpm exec prisma studio --port 5555 --browser none & \
-		STUDIO_PID=$$!; \
-		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
-		pnpm dev; \
-		STATUS=$$?; \
-		kill $$STUDIO_PID 2>/dev/null || true; \
-		wait $$STUDIO_PID 2>/dev/null || true; \
-		exit $$STATUS
+	@bash ./scripts/dev-run.sh "$(APP_DIR)"
 
 # Prepare dev environment: DB in container + local app + migrations + seed
 dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
@@ -77,15 +62,6 @@ dev-migrate:
 # Usage: make dev-migrate-create MIGRATION_NAME=add_user_profile
 dev-migrate-create:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
-
-## Run Prisma Studio for dev (host). Runnable alone. 
-# Keep this target for Studio-only usage.
-# If you want app + Studio in one terminal, use: make dev-run-pstudio
-dev-pstudio: 
-	@echo "🧰 Starting Prisma Studio (dev, host)..."
-	@echo "➡ Prisma Studio available at: http://localhost:5555"
-	# Use local Prisma binary via pnpm to avoid global version drift
-	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555 --browser none
 
 # Seed the database (uses Prisma's official seeding command configured in package.json)
 # Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
@@ -175,8 +151,8 @@ clean-db:
 fclean: 
 	$(COMPOSE_DEV) down --remove-orphans --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --rmi local
-	@echo "🛑 Stopping processes on ports 3000 and 3001 (if any)..."
-	@fuser -k 3000/tcp 3001/tcp >/dev/null 2>&1 || true
+	@echo "🛑 Stopping processes on ports 3000, 3001 and 5555 (if any)..."
+	@fuser -k 3000/tcp 3001/tcp 5555/tcp >/dev/null 2>&1 || true
 
 # "Factory reset" for this repo:
 # - removes containers/networks

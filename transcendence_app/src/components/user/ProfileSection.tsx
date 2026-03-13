@@ -17,6 +17,7 @@ export type ProfileSectionProps = {
   fields: FieldConfig[];
   user?: Record<string, unknown> | null;
   onFieldSave?: (fieldName: string, value: string) => Promise<void>;
+  children?: React.ReactNode;
 };
 
 /**
@@ -28,7 +29,7 @@ export type ProfileSectionProps = {
  * @param user - The user data object
  * @param onFieldSave - Optional callback when a field is saved
  */
-export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSectionProps) {
+export function ProfileSection({ title, fields, user, onFieldSave, children }: ProfileSectionProps) {
   return (
     <div className="flex flex-col items-center space-y-8 bg-blue-200 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
       <h2 className="text-center font-extrabold text-4xl sm:text-5xl md:text-5xl text-pink-300">
@@ -56,6 +57,7 @@ export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSect
             />
           );
         })}
+        {children}
       </div>
     </div>
   );

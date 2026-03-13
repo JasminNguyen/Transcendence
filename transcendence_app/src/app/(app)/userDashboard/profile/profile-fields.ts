@@ -72,11 +72,6 @@ export const personalInfoFields: FieldConfig[] = [
  */
 export const preferencesFields: FieldConfig[] = [
   {
-    label: "Dietary preference",
-    name: "dietaryPreference",
-    placeholder: "e.g. Vegetarian",
-  },
-  {
     label: "Preferred servings",
     name: "preferredServings",
     placeholder: "e.g. 2",
