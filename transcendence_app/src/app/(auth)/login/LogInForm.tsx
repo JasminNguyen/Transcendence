@@ -1,11 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Field } from "../../../components/reusable-components/Field";
-<<<<<<< HEAD
 import { useState } from "react";
 import CodeInputForm from "../2FA/CodeInputForm";
-=======
->>>>>>> origin/main
 
 export default function LoginForm() {
   const router = useRouter();
