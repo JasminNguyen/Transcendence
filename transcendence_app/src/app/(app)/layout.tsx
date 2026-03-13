@@ -1,6 +1,9 @@
 import { StandardLayout } from "@/components/layout-components/StandardLayout";
 import React from "react";
 
+// Authenticated pages depend on request cookies/session state and DB access.
+export const dynamic = "force-dynamic";
+
 /**
  * App Layout - Layout for authenticated user pages
  * Uses StandardLayout wrapper with header and footer

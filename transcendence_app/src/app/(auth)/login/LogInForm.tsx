@@ -1,11 +1,13 @@
-"use client"
+"use client";
 import { useRouter } from "next/navigation";
 import { Field } from "../../../components/reusable-components/Field";
+<<<<<<< HEAD
 import { useState } from "react";
 import CodeInputForm from "../2FA/CodeInputForm";
+=======
+>>>>>>> origin/main
 
 export default function LoginForm() {
-
   const router = useRouter();
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false); //state to track if 2FA is enabled for the user after login\
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
@@ -46,12 +48,7 @@ export default function LoginForm() {
 }
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-      <Field
-        label="Username or Email"
-        id="username_email"
-        placeholder="you@example.com"
-        required
-      />
+      <Field label="Username or Email" id="username_email" placeholder="you@example.com" required />
 
       <Field
         label="Password"
@@ -72,4 +69,3 @@ export default function LoginForm() {
 
   
 }
-

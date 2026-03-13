@@ -8,11 +8,7 @@ interface OrderSelectorProps {
   onChange: (order: { field: string; direction: "asc" | "desc" }) => void;
 }
 
-export const OrderSelector: React.FC<OrderSelectorProps> = ({
-  fields,
-  value,
-  onChange,
-}) => {
+export const OrderSelector: React.FC<OrderSelectorProps> = ({ fields, value, onChange }) => {
   const [field, setField] = useState(value?.field || "id");
   const [direction, setDirection] = useState<"asc" | "desc">(value?.direction || "asc");
 

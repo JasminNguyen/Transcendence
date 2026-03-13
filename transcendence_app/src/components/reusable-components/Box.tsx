@@ -5,12 +5,7 @@ interface BoxProps {
   className?: string;
 }
 
-export const Box: React.FC<BoxProps> = ({
-  label,
-  onClick,
-  selected = false,
-  className = "",
-}) => {
+export const Box: React.FC<BoxProps> = ({ label, onClick, selected = false, className = "" }) => {
   return (
     <div
       onClick={onClick}
@@ -27,5 +22,3 @@ export const Box: React.FC<BoxProps> = ({
     </div>
   );
 };
-
-

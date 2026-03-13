@@ -2,7 +2,8 @@ import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
 import { PaginationSelector } from "../../../components/reusable-components/PaginationSelector";
 import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
-import type { OrderBy } from "./RecipeDisplay"
+import type { OrderBy } from "./RecipeDisplay";
+import type { Recipe } from "@prisma/client";
 
 interface RecipeSelectorProps {
   searchTerm: string;
@@ -17,8 +18,8 @@ interface RecipeSelectorProps {
   onPageChange: (v: number) => void;
   onPageSizeChange: (v: number) => void;
 
-  order: OrderBy;
-  onOrderChange: (v: OrderBy) => void;
+  order: OrderBy<keyof Recipe>;
+  onOrderChange: (v: OrderBy<keyof Recipe>) => void;
 }
 
 export function RecipeSelector({
@@ -62,7 +63,12 @@ export function RecipeSelector({
       <OrderSelector
         fields={["id", "name", "createdAt"]}
         value={order}
-        onChange={onOrderChange}
+        onChange={(next) =>
+          onOrderChange({
+            field: next.field as keyof Recipe,
+            direction: next.direction,
+          })
+        }
       />
     </div>
   );

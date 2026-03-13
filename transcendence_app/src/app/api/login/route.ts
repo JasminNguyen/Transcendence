@@ -2,7 +2,7 @@
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
 import validateCredentials from "@/lib/validCredentials"; // helper function to validate the user's credentials and return the user object if valid, or an error response if not
-import createSession from "@/lib/createSession" //helper function to create session token for user
+import createSession from "@/lib/createSession"; //helper function to create session token for user
 
 /**
  * brief - checks the user's sign-in credentials, creates a session if valid, and returns an appropriate response
@@ -10,26 +10,26 @@ import createSession from "@/lib/createSession" //helper function to create sess
  * @returns a JSON response indicating success or failure of the sign-in attempt, and sets a session cookie if successful
  */
 export async function POST(req: Request) {
-    let body: any;
+  let body: any;
 
-    // 1. Safely parse JSON from the request
-    try {
-        body = await req.json();
-    } catch (error) {
-        return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
-    }
+  // 1. Safely parse JSON from the request
+  try {
+    body = await req.json();
+  } catch (error) {
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
 
-    // 2. Extract each expected field
-    const username_email = body.username_email;
-    const password = body.password;
+  // 2. Extract each expected field
+  const username_email = body.username_email;
+  const password = body.password;
 
-    // 3. Validate that all required fields are provided
-    if (typeof username_email !== "string") {
-        return NextResponse.json(
-            { error: "Username or email is required and must be a string" },
-            { status: 400 },
-        );
-    }
+  // 3. Validate that all required fields are provided
+  if (typeof username_email !== "string") {
+    return NextResponse.json(
+      { error: "Username or email is required and must be a string" },
+      { status: 400 }
+    );
+  }
 
     if (typeof password !== "string") {
         return NextResponse.json(
@@ -71,8 +71,8 @@ export async function POST(req: Request) {
 
     } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-        // Handle known Prisma errors (e.g., unique constraint violations)
-        return NextResponse.json({ error: "Database error: " + error.message }, { status: 500 });
+      // Handle known Prisma errors (e.g., unique constraint violations)
+      return NextResponse.json({ error: "Database error: " + error.message }, { status: 500 });
     }
     // Handle other unexpected errors
     return NextResponse.json({ error: "An unexpected error occurred" }, { status: 500 });

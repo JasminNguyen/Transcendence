@@ -1,0 +1,29 @@
+services:
+  # ------------------------------
+  # Development database (PostgreSQL)
+  # ------------------------------
+  db:
+    image: postgres:16
+    container_name: postgres-db-dev
+    environment:
+      # Database credentials (dev)
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_pw
+      POSTGRES_DB: postgres_db
+    ports:
+      # Expose DB to your HOST so local Node.js can connect via localhost:5432
+      - "5432:5432"
+    volumes:
+      # Persist database data across restarts
+      - postgres-db-data:/var/lib/postgresql/data
+    healthcheck:
+      # DB is considered "healthy" once it accepts connections
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  # Postgres data volume for dev
+  postgres-db-data:

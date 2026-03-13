@@ -1,5 +1,224 @@
 # Transcendence
 
+# Development & Production Environment
+
+Modern web applications typically operate in **multiple environments**, each with different priorities:
+
+| Environment | Primary Goals |
+|------------|--------------|
+| **Development** | Fast feedback, debugging, hot reloading |
+| **Production** | Stability, security, reproducibility, performance |
+
+Using a single configuration for both environments often introduces conflicts.
+
+In earlier iterations of this project, development and production concerns were mixed:
+
+- Node.js ran inside a Docker container
+- Node.js also had to be installed locally for editor tooling (VS Code)
+- Dependencies were installed both:
+  - On the host machine
+  - Inside the container
+
+This resulted in several issues:
+
+- Frequent container rebuilds during development
+- Increased disk space usage (duplicated dependencies)
+- Slower iteration cycles
+- Unnecessary complexity
+
+To address these problems, the environments were deliberately separated.
+
+## Design Principles
+
+The environment setup follows two key principles:
+
+### Development optimizes for Developer Experience (DX)
+
+During development, the focus is on:
+
+- Rapid iteration
+- Easy debugging
+- Hot reloading
+- Editor integration
+
+For this reason:
+
+✅ Node.js runs **locally on the host**  
+✅ Docker is used **only for PostgreSQL**
+
+Running Node.js locally provides full support for:
+
+- Autocomplete
+- Linting
+- Type checking
+- Prisma schema validation
+- Fast hot reload cycles
+
+A Node.js container would not provide advantages here and would instead slow down development.
+
+### Production optimizes for Stability & Reproducibility
+
+During evaluation / production, priorities shift to:
+
+- Consistent runtime behavior
+- Dependency isolation
+- Reproducibility
+- Deployment realism
+
+For this reason:
+
+✅ Node.js runs **inside a Docker container**  
+✅ Dependencies are installed during the **image build phase**
+
+This ensures:
+
+- Deterministic dependency resolution (`pnpm install --frozen-lockfile`)
+- Fast container startup
+- No reliance on host-installed software
+- Environment parity across machines
+
+## Dependency Management Strategy
+
+### Development Environment
+
+Dependencies are installed locally:
+
+```bash
+cd transcendence_app
+pnpm install
+```
+
+The files:
+
+- package.json
+- pnpm-lock.yaml
+
+guarantee identical dependency versions across the team.
+
+## Environment Variables Convention
+
+The project now uses one template naming convention everywhere:
+
+- `.env.example` (never commit real secrets)
+
+Recommended setup:
+
+- Copy `transcendence_app/.env.example` to `transcendence_app/.env`
+- Keep `DATABASE_URL` there for local Prisma workflows
+
+Compatibility fallback:
+
+- `transcendence_app/prisma.config.ts` first loads `transcendence_app/.env`
+- then loads root `.env` (`/.env`) as a fallback source
+- because `dotenv.config()` does not override existing variables, values from `transcendence_app/.env` take precedence
+
+Root template:
+
+- `/.env.example` exists as a project-level reference template
+
+## Production Environment
+
+Dependencies are installed during the Docker build phase, not container startup.
+
+Why this matters:
+
+- Dependencies become part of the image layer
+- Containers start immediately
+- No runtime installation overhead
+- Fully reproducible builds
+
+Installing dependencies at container runtime (`pnpm install` in command:) is considered poor practice in production systems.
+
+
+## Usage
+
+All workflows are managed through the Makefile.
+This will:
+
+- Verify Node.js installation
+- Install/update dependencies
+- Start PostgreSQL container
+- Run Prisma migrations
+- Seed the database
+- Launch Prisma Studio
+
+### TL;DR (Dev and Prod Setup)
+
+```bash
+# Show all available workflows
+make help
+
+# Development (DB in Docker, app on host)
+make dev-run                # setup + Next.js on http://localhost:3000
+make dev-pstudio            # optional: Prisma Studio on http://localhost:5555
+make dev-run-pstudio        # optional: Next.js + Prisma Studio in one terminal
+
+# Production-like (app + DB in Docker)
+make prod                   # app on http://localhost:3000
+make prod-studio            # optional: Prisma Studio on http://localhost:5555
+make prod-seed              # optional: run seeding job
+
+# Stop stacks
+make dev-down
+make prod-down
+```
+
+### Linux note: avoid root-owned generated files
+
+Dev tooling containers (`studio`, `seed`) run with your host UID/GID. This prevents root-owned files when bind mounts are used.
+
+Set these once in your shell before running compose-based tooling:
+
+```bash
+export HOST_UID=$(id -u)
+export HOST_GID=$(id -g)
+```
+
+Optional: add both exports to your shell profile (`~/.bashrc` or `~/.zshrc`).
+
+## Getting Started
+
+Use the `Makefile` as the single entry point for local workflows: run `make help` to see all available targets, then use `make dev` for the local development setup (DB container + migrations + seed) or `make prod` for the production-like Docker setup. The file is structured into clear sections (development, production, and cleanup) so commands stay predictable and safe: each target does one responsibility, larger workflows are composed from smaller targets, and the default `make` target shows help instead of performing destructive actions.
+
+**Which port should be used in dev-mode to access page**
+* the default mode of next.js is 3000 (if 3000 is already in use, it tries 3001->3002->3003->...)
+* if you want to overwrite the default port: pnpm dev -- -p 4000
+* in the development mode, the port setup was NOT hardcoded into package.json (so it is flexible)
+  ("scripts": {
+  "dev": "next dev -p 4000"
+  })
+* you are free to setup the port in the environmental variable for your own development setup:
+  env PORT=4000 pnpm dev (or create a env.local file and define it there)
+
+**How to access the page in dev-mode?**
+* make dev for setting up the dev-environment
+* make dev-run for setting up the environment && starting dev-server (maybe in separate terminal)
+* make dev-seed for seeding the database (one-shot-job)
+* (in separate terminal:) make dev-pstudio to run prisma studio and access it with http://localhost:5555"
+
+**How to access the page in prod-mode**
+* make prod to run full production/evaluation setup (app + db + studio + seed)
+* open the app at: http://localhost:3000
+* make prod-up to build/start only app + db containers
+* make prod-studio to run prisma studio and access it with http://localhost:5555
+* make prod-seed for seeding the database in production mode (one-shot-job)
+* make prod-down to stop the production containers
+
+**How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
+* Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
+* Add a new rule to forward the clients port (of the VM) to the host, e. g.:
+  Field	Value
+  Name	HTTPS
+  Protocol	TCP
+  Host IP	(leave empty)
+  Host Port	3000
+  Guest IP	(leave empty)
+  Guest Port	3000 (next.js-default port)
+* Do the same for postgres-db (by default: 5432)
+* If you have ufw enabled (check: sudo ufw status), allow both the forwarded ports (sudo ufw allow 3000)
+* Now you can access your web-project running on a VM from the browsers host by entering: http://localhost:3000
+* You can also try to test it with curl -k https://localhost (-k = ignore TLS certificate warnings, useful for self-signed certs in dev setups)
+
 ## Route Groups and Layout Structure
 
 The application uses **Next.js Route Groups** to organize pages with different layout requirements. Route groups (folder names in parentheses like `(auth)`, `(app)`, `(public)`) don't affect the URL structure but allow each group to have its own `layout.tsx` file.
@@ -18,11 +237,8 @@ Each route group's `layout.tsx` is minimal, it simply wraps page content with th
 - Add new pages with zero layout boilerplate  
 - Different sections (auth, app, public) can have different visual designs easily
 
-## Getting Started
-
-start project:
-make
-
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+## OLD VERSION ##
 note about `node_modules`:
 `docker-compose.yml` mounts `/app/node_modules` as a named Docker volume (`node_modules:/app/node_modules`).
 That means your host folder `transcendence_app/node_modules` can stay empty even though dependencies are installed

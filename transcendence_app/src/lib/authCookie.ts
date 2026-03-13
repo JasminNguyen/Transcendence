@@ -60,7 +60,6 @@ export async function getAuthenticatedUser(options?: {pageAllowTemp2FASession?: 
   return session.user;
 }
 
-
 /**
  * Enforces authentication for page rendering.
  *
@@ -73,11 +72,11 @@ export async function getAuthenticatedUser(options?: {pageAllowTemp2FASession?: 
  * @returns The authenticated user (never `null`; unauthenticated requests redirect).
  */
 export default async function checkUserLoggedIn(): Promise<User> {
-   const user = await getAuthenticatedUser();
+  const user = await getAuthenticatedUser();
 
    if (!user) { //if there is no user or if the session is a temp session for 2FA setup, redirect to login page (this means they are not fully authenticated yet, they need to complete the 2FA setup process first)
      redirect("/login");
    }
 
-   return user;
+  return user;
 }
