@@ -95,25 +95,25 @@ export async function PATCH(req: Request) {
       data.username = parseRequiredTrimmedString(
         body.value,
         "Value must be a string",
-        "Value cannot be empty",
+        "Value cannot be empty"
       );
     } else if (field === "email") {
       data.email = parseRequiredTrimmedString(
         body.value,
         "Value must be a string",
-        "Value cannot be empty",
+        "Value cannot be empty"
       );
     } else if (field === "name") {
       data.name = parseRequiredTrimmedString(
         body.value,
         "Value must be a string",
-        "Value cannot be empty",
+        "Value cannot be empty"
       );
     } else if (field === "dateOfBirth") {
       data.dateOfBirth = parseNullableDateString(
         body.value,
         "Date of birth must be a string",
-        "Date of birth must be a valid date",
+        "Date of birth must be a valid date"
       );
     } else if (field === "country") {
       data.country = parseNullableString(body.value, "Value must be a string");
@@ -139,10 +139,7 @@ export async function PATCH(req: Request) {
   } catch (error: unknown) {
     // Prisma P2002: unique constraint violation (likely username/email).
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json(
-        { error: "Username or email already in use" },
-        { status: 409 },
-      );
+      return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
     }
 
     // Known request validation failures from helper parsers.

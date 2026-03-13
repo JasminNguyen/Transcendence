@@ -77,7 +77,7 @@
   },
   {
     "name": "Blonde_Beer",
-    "category" :"Alcohol"
+    "category": "Alcohol"
   },
   {
     "name": "Blue_Cheese",
@@ -105,7 +105,7 @@
   },
   {
     "name": "Butter",
-    "category":"Dairy"
+    "category": "Dairy"
   },
   {
     "name": "Cabbage",
@@ -777,7 +777,7 @@
   },
   {
     "name": "White_Wine",
-    "category":"Alcohol"
+    "category": "Alcohol"
   },
   {
     "name": "WhiteChocolate",

@@ -1,10 +1,11 @@
-import "./globals.css"
+import "./globals.css";
 import type { Metadata } from "next";
 import React from "react";
 
 export const metadata: Metadata = {
   title: "AI Recipe Generator",
-  description: "Generate, customize, and store smart recipes powered by AI. Get personalized meals based on your goals and preferences.",
+  description:
+    "Generate, customize, and store smart recipes powered by AI. Get personalized meals based on your goals and preferences.",
 };
 
 export default function RootLayout({
@@ -14,9 +15,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">
-        {children}
-      </body>
+      <body className="antialiased">{children}</body>
     </html>
   );
 }

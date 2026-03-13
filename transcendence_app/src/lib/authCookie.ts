@@ -55,7 +55,6 @@ export async function getAuthenticatedUser(): Promise<User | null> {
   return session.user;
 }
 
-
 /**
  * Enforces authentication for page rendering.
  *
@@ -68,11 +67,11 @@ export async function getAuthenticatedUser(): Promise<User | null> {
  * @returns The authenticated user (never `null`; unauthenticated requests redirect).
  */
 export default async function checkUserLoggedIn(): Promise<User> {
-   const user = await getAuthenticatedUser();
+  const user = await getAuthenticatedUser();
 
-   if (!user) {
-     redirect("/login");
-   }
+  if (!user) {
+    redirect("/login");
+  }
 
-   return user;
+  return user;
 }

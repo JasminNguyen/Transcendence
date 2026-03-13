@@ -5,7 +5,7 @@ import { seedDietary } from "./seeds/dietary.mjs";
 import { seedUnits, seedPreferredUnits } from "./seeds/seedUnits.mjs";
 import { seedIngredientCategories } from "./seeds/seedIngredientCategories.mjs";
 import { prisma } from "./tools/client.mjs";
-import { wipe, WIPE_DB } from "./tools/wipe.mjs"
+import { wipe, WIPE_DB } from "./tools/wipe.mjs";
 import { logStat } from "./tools/logStat.mjs";
 
 async function main() {

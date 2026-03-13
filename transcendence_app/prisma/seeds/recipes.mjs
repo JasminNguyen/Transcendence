@@ -1,11 +1,9 @@
 import { prisma } from "../tools/client.mjs";
 import fs from "fs";
-import { buildRecipeData } from "./helpers/helperRecipes.mjs"
+import { buildRecipeData } from "./helpers/helperRecipes.mjs";
 
 export async function seedRecipes() {
-  const data = JSON.parse(
-    fs.readFileSync("./prisma/seeds/srcs/recipes.json", "utf-8")
-  );
+  const data = JSON.parse(fs.readFileSync("./prisma/seeds/srcs/recipes.json", "utf-8"));
   const existing = await prisma.recipe.findFirst({
     where: { name: "Tomato Pasta", author: "Seed" },
     select: { id: true },
@@ -15,7 +13,7 @@ export async function seedRecipes() {
     return false;
   }
   for (const r of data) {
-   await prisma.recipe.create({ data: buildRecipeData(r) });
+    await prisma.recipe.create({ data: buildRecipeData(r) });
   }
 
   console.log("recipes seeded");

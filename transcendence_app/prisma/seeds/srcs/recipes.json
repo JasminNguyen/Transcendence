@@ -13,12 +13,45 @@
       "meta": { "servings": 2 }
     },
     "ingredients": [
-      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Pasta", "category": "Carb" } },
-      { "position": 2, "quantity": "2.000", "unit": "pcs", "note": "diced", "ingredient": { "name": "Tomato", "category": "Vegetable" } },
-      { "position": 3, "quantity": "1.500", "unit": "tbsp", "ingredient": { "name": "Olive_Oil", "category": "Fat" } },
-      { "position": 4, "quantity": "1.000", "unit": "clove", "note": "minced", "ingredient": { "name": "Garlic", "category": "Vegetable" } },
-      { "position": 5, "quantity": "0.500", "unit": "tsp", "ingredient": { "name": "Salt", "category": "Seasoning" } },
-      { "position": 6, "quantity": null, "unit": null, "note": "to taste", "ingredient": { "name": "Black_Pepper", "category": "Seasoning" } }
+      {
+        "position": 1,
+        "quantity": "200.000",
+        "unit": "g",
+        "ingredient": { "name": "Pasta", "category": "Carb" }
+      },
+      {
+        "position": 2,
+        "quantity": "2.000",
+        "unit": "pcs",
+        "note": "diced",
+        "ingredient": { "name": "Tomato", "category": "Vegetable" }
+      },
+      {
+        "position": 3,
+        "quantity": "1.500",
+        "unit": "tbsp",
+        "ingredient": { "name": "Olive_Oil", "category": "Fat" }
+      },
+      {
+        "position": 4,
+        "quantity": "1.000",
+        "unit": "clove",
+        "note": "minced",
+        "ingredient": { "name": "Garlic", "category": "Vegetable" }
+      },
+      {
+        "position": 5,
+        "quantity": "0.500",
+        "unit": "tsp",
+        "ingredient": { "name": "Salt", "category": "Seasoning" }
+      },
+      {
+        "position": 6,
+        "quantity": null,
+        "unit": null,
+        "note": "to taste",
+        "ingredient": { "name": "Black_Pepper", "category": "Seasoning" }
+      }
     ]
   },
   {
@@ -30,12 +63,42 @@
     "servings": 6,
     "dietary": ["Vegetarian"],
     "ingredients": [
-      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Flour", "category": "Carb" } },
-      { "position": 2, "quantity": "50.000", "unit": "g", "ingredient": { "name": "Cocoa_Powder", "category": "Baking" } },
-      { "position": 3, "quantity": "150.000", "unit": "g", "ingredient": { "name": "Sugar", "category": "Other" } },
-      { "position": 4, "quantity": "2.000", "unit": "pcs", "ingredient": { "name": "Egg", "category": "Dairy" } },
-      { "position": 5, "quantity": "120.000", "unit": "ml", "ingredient": { "name": "Milk", "category": "Dairy" } },
-      { "position": 6, "quantity": "80.000", "unit": "g", "ingredient": { "name": "Butter", "category": "Fat" } }
+      {
+        "position": 1,
+        "quantity": "200.000",
+        "unit": "g",
+        "ingredient": { "name": "Flour", "category": "Carb" }
+      },
+      {
+        "position": 2,
+        "quantity": "50.000",
+        "unit": "g",
+        "ingredient": { "name": "Cocoa_Powder", "category": "Baking" }
+      },
+      {
+        "position": 3,
+        "quantity": "150.000",
+        "unit": "g",
+        "ingredient": { "name": "Sugar", "category": "Other" }
+      },
+      {
+        "position": 4,
+        "quantity": "2.000",
+        "unit": "pcs",
+        "ingredient": { "name": "Egg", "category": "Dairy" }
+      },
+      {
+        "position": 5,
+        "quantity": "120.000",
+        "unit": "ml",
+        "ingredient": { "name": "Milk", "category": "Dairy" }
+      },
+      {
+        "position": 6,
+        "quantity": "80.000",
+        "unit": "g",
+        "ingredient": { "name": "Butter", "category": "Fat" }
+      }
     ]
   },
   {
@@ -47,12 +110,42 @@
     "servings": 1,
     "dietary": [],
     "ingredients": [
-      { "position": 1, "quantity": "1.000", "unit": "pcs", "ingredient": { "name": "Burger_Bun", "category": "Carb" } },
-      { "position": 2, "quantity": "150.000", "unit": "g", "ingredient": { "name": "Ground_Beef", "category": "Meat" } },
-      { "position": 3, "quantity": "1.000", "unit": "slice", "ingredient": { "name": "Cheese", "category": "Dairy" } },
-      { "position": 4, "quantity": "1.000", "unit": "leaf", "ingredient": { "name": "Lettuce", "category": "Vegetable" } },
-      { "position": 5, "quantity": "1.000", "unit": "slice", "ingredient": { "name": "Tomato", "category": "Vegetable" } },
-      { "position": 6, "quantity": "1.000", "unit": "tbsp", "ingredient": { "name": "Ketchup", "category": "Condiment" } }
+      {
+        "position": 1,
+        "quantity": "1.000",
+        "unit": "pcs",
+        "ingredient": { "name": "Burger_Bun", "category": "Carb" }
+      },
+      {
+        "position": 2,
+        "quantity": "150.000",
+        "unit": "g",
+        "ingredient": { "name": "Ground_Beef", "category": "Meat" }
+      },
+      {
+        "position": 3,
+        "quantity": "1.000",
+        "unit": "slice",
+        "ingredient": { "name": "Cheese", "category": "Dairy" }
+      },
+      {
+        "position": 4,
+        "quantity": "1.000",
+        "unit": "leaf",
+        "ingredient": { "name": "Lettuce", "category": "Vegetable" }
+      },
+      {
+        "position": 5,
+        "quantity": "1.000",
+        "unit": "slice",
+        "ingredient": { "name": "Tomato", "category": "Vegetable" }
+      },
+      {
+        "position": 6,
+        "quantity": "1.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Ketchup", "category": "Condiment" }
+      }
     ]
   },
   {
@@ -64,10 +157,30 @@
     "servings": 2,
     "dietary": ["Vegetarian"],
     "ingredients": [
-      { "position": 1, "quantity": "1.000", "unit": "head", "ingredient": { "name": "Romaine_Lettuce", "category": "Vegetable" } },
-      { "position": 2, "quantity": "50.000", "unit": "g", "ingredient": { "name": "Parmesan", "category": "Dairy" } },
-      { "position": 3, "quantity": "40.000", "unit": "g", "ingredient": { "name": "Croutons", "category": "Carb" } },
-      { "position": 4, "quantity": "3.000", "unit": "tbsp", "ingredient": { "name": "Caesar_Dressing", "category": "Condiment" } }
+      {
+        "position": 1,
+        "quantity": "1.000",
+        "unit": "head",
+        "ingredient": { "name": "Romaine_Lettuce", "category": "Vegetable" }
+      },
+      {
+        "position": 2,
+        "quantity": "50.000",
+        "unit": "g",
+        "ingredient": { "name": "Parmesan", "category": "Dairy" }
+      },
+      {
+        "position": 3,
+        "quantity": "40.000",
+        "unit": "g",
+        "ingredient": { "name": "Croutons", "category": "Carb" }
+      },
+      {
+        "position": 4,
+        "quantity": "3.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Caesar_Dressing", "category": "Condiment" }
+      }
     ]
   },
   {
@@ -79,12 +192,43 @@
     "servings": 4,
     "dietary": ["Vegetarian"],
     "ingredients": [
-      { "position": 1, "quantity": "200.000", "unit": "g", "ingredient": { "name": "Flour", "category": "Carb" } },
-      { "position": 2, "quantity": "300.000", "unit": "ml", "ingredient": { "name": "Milk", "category": "Dairy" } },
-      { "position": 3, "quantity": "2.000", "unit": "pcs", "ingredient": { "name": "Egg", "category": "Dairy" } },
-      { "position": 4, "quantity": "2.000", "unit": "tbsp", "ingredient": { "name": "Sugar", "category": "Other" } },
-      { "position": 5, "quantity": "30.000", "unit": "g", "ingredient": { "name": "Butter", "category": "Fat" } },
-      { "position": 6, "quantity": null, "unit": null, "note": "for serving", "ingredient": { "name": "Maple_Syrup", "category": "Other" } }
+      {
+        "position": 1,
+        "quantity": "200.000",
+        "unit": "g",
+        "ingredient": { "name": "Flour", "category": "Carb" }
+      },
+      {
+        "position": 2,
+        "quantity": "300.000",
+        "unit": "ml",
+        "ingredient": { "name": "Milk", "category": "Dairy" }
+      },
+      {
+        "position": 3,
+        "quantity": "2.000",
+        "unit": "pcs",
+        "ingredient": { "name": "Egg", "category": "Dairy" }
+      },
+      {
+        "position": 4,
+        "quantity": "2.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Sugar", "category": "Other" }
+      },
+      {
+        "position": 5,
+        "quantity": "30.000",
+        "unit": "g",
+        "ingredient": { "name": "Butter", "category": "Fat" }
+      },
+      {
+        "position": 6,
+        "quantity": null,
+        "unit": null,
+        "note": "for serving",
+        "ingredient": { "name": "Maple_Syrup", "category": "Other" }
+      }
     ]
   }
 ]

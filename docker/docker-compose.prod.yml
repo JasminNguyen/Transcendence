@@ -1,0 +1,133 @@
+services:
+  # ------------------------------
+  # Production app (evaluation-ready)
+  # ------------------------------
+  # Build a self-contained image (no bind mounts in prod)
+  app:
+    image: transcendence-app:prod
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      args:
+        DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+    container_name: node_container
+    env_file:
+      # Production environment variables (Docker DNS hostnames like "db")
+      - ../.env
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+      OPENAI_API_KEY: ${OPENAI_API_KEY}
+      OPENAI_DRAFT_MODEL: ${OPENAI_DRAFT_MODEL:-gpt-5-nano}
+      OPENAI_DRAFT_MAX_OUTPUT_TOKENS: ${OPENAI_DRAFT_MAX_OUTPUT_TOKENS:-7000}
+      OPENAI_DRAFT_REPAIR_MAX_OUTPUT_TOKENS: ${OPENAI_DRAFT_REPAIR_MAX_OUTPUT_TOKENS:-1200}
+      OPENAI_SERVICE_TIER: ${OPENAI_SERVICE_TIER:-priority}
+      OPENAI_REASONING_EFFORT: ${OPENAI_REASONING_EFFORT:-low}
+      OPENAI_TEXT_VERBOSITY: ${OPENAI_TEXT_VERBOSITY:-low}
+      OPENAI_REPAIR_REASONING_EFFORT: ${OPENAI_REPAIR_REASONING_EFFORT:-low}
+      OPENAI_REPAIR_TEXT_VERBOSITY: ${OPENAI_REPAIR_TEXT_VERBOSITY:-low}
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "3000:3000"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+
+  # ------------------------------
+  # Database
+  # ------------------------------
+  db:
+    image: postgres:16
+    container_name: postgres-db-prod
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres_pw
+      POSTGRES_DB: postgres_db
+    volumes:
+      - prod_postgres_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d postgres_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  # ------------------------------
+  # Migration job (one-shot, runs before app)
+  # ------------------------------
+  migrate:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
+    container_name: prisma-migrate-prod
+    command: >
+      sh -c "pnpm exec prisma migrate deploy"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  # ------------------------------
+  # Prisma Studio (OPTIONAL tooling)
+  # ------------------------------
+  studio:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
+    container_name: prisma-studio-prod
+    command: >
+      sh -c "pnpm exec prisma studio --port 5555 --hostname 0.0.0.0"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+      CI: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      # Expose Studio only when profile is enabled
+      - "5555:5555"
+    profiles:
+      - tools
+
+  # ------------------------------
+  # Seed (OPTIONAL one-shot job)
+  # ------------------------------
+  seed:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: tools
+    container_name: prisma-seed-prod
+    command: >
+      sh -c "pnpm exec prisma db seed"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
+      CI: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
+    profiles:
+      - tools
+
+volumes:
+  prod_postgres_db_data:

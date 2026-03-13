@@ -1,11 +1,11 @@
 interface GridProps {
   children: React.ReactNode[];
-  gap?: string | number;               // spacing between items
-  sm?: number;                         // items per row on small screens
-  md?: number;                         // medium
-  lg?: number;                         // large
-  className?: string;                   // additional container styles
-  itemClassName?: string;               // per-item styling
+  gap?: string | number; // spacing between items
+  sm?: number; // items per row on small screens
+  md?: number; // medium
+  lg?: number; // large
+  className?: string; // additional container styles
+  itemClassName?: string; // per-item styling
 }
 
 export function Grid({
