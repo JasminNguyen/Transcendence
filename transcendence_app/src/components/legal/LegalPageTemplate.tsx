@@ -2,7 +2,7 @@ import Link from "next/link";
 import { inter, poppins } from "@/styles/fonts";
 // This component is designed to be a flexible template for legal pages like Terms of Service, Privacy Policy, etc.
 // It accepts props to customize the content and layout, making it reusable across different legal documents.
-type LegalSection = { 
+type LegalSection = {
   id: string;
   number: string;
   title: string;
@@ -12,7 +12,8 @@ type LegalSection = {
 
 export type { LegalSection };
 
-type LegalPageTemplateProps = { //what does this do? it defines the props that the LegalPageTemplate component will accept, ensuring that the correct data structure is used when rendering the page.
+type LegalPageTemplateProps = {
+  //what does this do? it defines the props that the LegalPageTemplate component will accept, ensuring that the correct data structure is used when rendering the page.
   title: string;
   subtitle: string;
   lastUpdated: string;
@@ -43,9 +44,7 @@ export function LegalPageTemplate({
               >
                 {title}
               </h1>
-              <p className="max-w-2xl text-base leading-7 text-slate-800 sm:text-lg">
-                {subtitle}
-              </p>
+              <p className="max-w-2xl text-base leading-7 text-slate-800 sm:text-lg">{subtitle}</p>
               <div className="flex flex-wrap gap-3 text-sm text-slate-700">
                 <span className="rounded-full bg-white/75 px-4 py-2 font-medium">
                   Last updated: {lastUpdated}
@@ -93,14 +92,10 @@ export function LegalPageTemplate({
                 <p className="text-sm font-semibold uppercase tracking-[0.25em] text-pink-300">
                   {section.number}
                 </p>
-                <h2
-                  className={`${poppins.className} mt-3 text-2xl font-bold text-slate-900`}
-                >
+                <h2 className={`${poppins.className} mt-3 text-2xl font-bold text-slate-900`}>
                   {section.title}
                 </h2>
-                <p className="mt-3 text-sm leading-6 text-slate-700">
-                  {section.description}
-                </p>
+                <p className="mt-3 text-sm leading-6 text-slate-700">{section.description}</p>
                 <ul className="mt-4 space-y-3">
                   {section.points.map((point) => (
                     <li

@@ -6,6 +6,7 @@ describe("test_db", () => {
     expect(res.status).toBe(200);
     const { recipes, total } = res.body;
     expect(recipes.length).toBeGreaterThan(0);
+    expect(total).toBeGreaterThanOrEqual(recipes.length);
   });
 });
 
