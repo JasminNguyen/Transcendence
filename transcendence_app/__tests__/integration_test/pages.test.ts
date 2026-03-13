@@ -1,5 +1,11 @@
 import request from "supertest";
 
+/**
+ * Authenticates a seeded user and returns the session cookie.
+ * @param username_email User login identifier (username or email).
+ * @param password User password.
+ * @returns Session cookie string from the login response.
+ */
 async function loginAs(username_email: string, password: string): Promise<string> {
   const res = await request("http://localhost:3000")
     .post("/api/login")
@@ -15,53 +21,53 @@ describe("Landing Page", () => {
 });
 
 describe("Registration Page", () => {
-  test("return 200 OK", async () => {
+  test("returns 200 OK", async () => {
     const res = await request("http://localhost:3000").get("/registration");
     expect(res.status).toBe(200);
   });
 });
 
 describe("Login Page", () => {
-  test("return 200 OK", async () => {
+  test("returns 200 OK", async () => {
     const res = await request("http://localhost:3000").get("/login");
     expect(res.status).toBe(200);
   });
 });
 
 describe("Terms and Conditions Page", () => {
-  test("return 200 OK", async () => {
+  test("returns 200 OK", async () => {
     const res = await request("http://localhost:3000").get("/termsAndConditions");
     expect(res.status).toBe(200);
   });
 });
 
 describe("Privacy Policy Page", () => {
-  test("return 200 OK", async () => {
+  test("returns 200 OK", async () => {
     const res = await request("http://localhost:3000").get("/privacyPolicy");
     expect(res.status).toBe(200);
   });
 });
 
-describe("userDashboard Page", () => {
-  test("return 307 cause not connected", async () => {
+describe("User Dashboard Page", () => {
+  test("returns 307 when unauthenticated", async () => {
     const res = await request("http://localhost:3000").get("/userDashboard");
     expect(res.status).toBe(307);
   });
 
-  test("return 200 when logged in ", async () => {
+  test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
     const res = await request("http://localhost:3000").get("/userDashboard").set("Cookie", cookie);
     expect(res.status).toBe(200);
   });
 });
 // without connection return a redirection
-describe("profile Page", () => {
-  test("return 307 cause not connected", async () => {
+describe("Profile Page", () => {
+  test("returns 307 when unauthenticated", async () => {
     const res = await request("http://localhost:3000").get("/userDashboard/profile");
     expect(res.status).toBe(307);
   });
 
-  test("return 200 when logged in", async () => {
+  test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
     const res = await request("http://localhost:3000")
       .get("/userDashboard/profile")
@@ -72,13 +78,13 @@ describe("profile Page", () => {
   });
 });
 
-describe("browes recipes Page", () => {
-  test("return 307 cause not connected", async () => {
+describe("Browse Recipes Page", () => {
+  test("returns 307 when unauthenticated", async () => {
     const res = await request("http://localhost:3000").get("/recipeBrowser");
     expect(res.status).toBe(307);
   });
 
-  test("return 200 when logged in", async () => {
+  test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
     const res = await request("http://localhost:3000").get("/recipeBrowser").set("Cookie", cookie);
     expect(res.status).toBe(200);
@@ -86,13 +92,13 @@ describe("browes recipes Page", () => {
   });
 });
 
-describe("recipe detail Page", () => {
-  test("return 307 cause not connected", async () => {
+describe("Recipe Detail Page", () => {
+  test("returns 307 when unauthenticated", async () => {
     const res = await request("http://localhost:3000").get("/recipe/1");
     expect(res.status).toBe(307);
   });
 
-  test("return 200 with a valid recipe id when logged in", async () => {
+  test("returns 200 with a valid recipe ID when logged in", async () => {
     const cookie = await loginAs("alice", "123");
     const res = await request("http://localhost:3000").get("/recipe/1").set("Cookie", cookie);
     expect(res.status).toBe(200);

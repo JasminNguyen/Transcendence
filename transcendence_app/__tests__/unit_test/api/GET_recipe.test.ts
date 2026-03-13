@@ -1,8 +1,5 @@
 import request from "supertest";
 
-/* this test show how the api function work.
- * use console.log(recipe) to see the result from the server
- */
 describe("GET api/recipes", () => {
   const baseURL = "http://localhost:3000";
 
@@ -38,7 +35,7 @@ describe("GET api/recipes", () => {
     expect(recipes[0].author).toBe("Seed");
   });
 
-  test("with where and select ", async () => {
+  test("with where and select", async () => {
     const res = await request(baseURL).get("/api/recipes?fields=id&where_author=Seed");
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
@@ -54,7 +51,7 @@ describe("GET api/recipes", () => {
     expect(recipes[0].author).toBe("Seed");
   });
 
-  test("with insentivie to case", async () => {
+  test("with case insensitive filter", async () => {
     const res = await request(baseURL).get(
       "/api/recipes?where_author_contains=ED&where_author_mode=insensitive"
     );
@@ -92,7 +89,7 @@ describe("GET api/recipes", () => {
     expect(recipes[0].id).toBe(1);
   });
 
-  test("with joinedtable more result", async () => {
+  test("with joined table more results", async () => {
     const res = await request(baseURL).get("/api/recipes?where_dietaries_equals=Vegetarian");
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
@@ -102,7 +99,7 @@ describe("GET api/recipes", () => {
     expect(recipes[3].id).toBe(5);
   });
 
-  test("with pagination ", async () => {
+  test("with pagination", async () => {
     const res = await request(baseURL).get("/api/recipes?page=1&pageSize=2");
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
@@ -110,7 +107,7 @@ describe("GET api/recipes", () => {
     expect(recipes[0].id).toBe(1);
   });
 
-  test("second page pagination ", async () => {
+  test("second page pagination", async () => {
     const res = await request(baseURL).get("/api/recipes?page=2&pageSize=2");
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
@@ -138,12 +135,4 @@ describe("GET api/recipes", () => {
     }
   });
 
-  /* to do one day 
-  test ("with contains with a number", async () => {
-    const res = await request(baseURL).get("/api/recipes?where_id_contains=1");
-    expect(res.status).toBe(400);
-    const recipe = res.body[0];
-    expect(recipe).toBe(undefined);
-});
-*/
 });

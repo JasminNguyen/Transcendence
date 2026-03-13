@@ -2,10 +2,10 @@ import { buildCondition } from "./builderHelper";
 import { VALID_RECIPE_FIELDS } from "./control";
 import { WhereClause, SomeCondition, PrismaFieldCondition } from "./types";
 
-/* goal : build list of fields
- * receive a string with all the fields
- * like that : id,name,servings
- * return fields to be returned
+/**
+ * Builds a Prisma select object from a comma-separated fields string.
+ * @param fieldsParam Comma-separated list of requested fields.
+ * @returns Prisma select clause or undefined when no valid field is provided.
  */
 export function buildSelect(fieldsParam: string | null) {
   if (!fieldsParam) return undefined;
@@ -22,6 +22,13 @@ export function buildSelect(fieldsParam: string | null) {
   return Object.fromEntries(fields.map((f) => [f, true]));
 }
 
+/**
+ * Handles relation-based where filters.
+ * @param where Mutable where object to enrich.
+ * @param field Target relation field.
+ * @param operator Prisma operator for the relation filter.
+ * @param val Value to apply to the relation condition.
+ */
 function handleJoinWhere(
   where: WhereClause,
   field: string,
@@ -36,10 +43,10 @@ function handleJoinWhere(
   }
 }
 
-/* goal : build lists of where
- * receive the complete querry
- * !if isNan(num) is used to atribute a number if we can, otherwise a string
- * return an object indicating sql condition
+/**
+ * Builds a Prisma where object from URL search parameters.
+ * @param searchParams Request query parameters.
+ * @returns Prisma where clause or undefined when no where filter is provided.
  */
 export function buildWhere(searchParams: URLSearchParams) {
   const where: WhereClause = {};
@@ -68,6 +75,11 @@ export function buildWhere(searchParams: URLSearchParams) {
   return Object.keys(where).length > 0 ? where : undefined;
 }
 
+/**
+ * Builds pagination values from URL search parameters.
+ * @param searchParams Request query parameters.
+ * @returns Prisma pagination object containing skip and take.
+ */
 export function buildPagination(searchParams: URLSearchParams) {
   let page = Number(searchParams.get("page")) || 1;
   let pageSize = Number(searchParams.get("pageSize")) || 10;
@@ -81,6 +93,11 @@ export function buildPagination(searchParams: URLSearchParams) {
   return { skip, take };
 }
 
+/**
+ * Builds a Prisma orderBy object from URL search parameters.
+ * @param searchParams Request query parameters.
+ * @returns Prisma orderBy clause with validated field and direction.
+ */
 export function buildOrderBy(searchParams: URLSearchParams) {
   const field = searchParams.get("orderByField") ?? "id";
   const direction = (searchParams.get("orderByDirection") ?? "asc").toLowerCase();

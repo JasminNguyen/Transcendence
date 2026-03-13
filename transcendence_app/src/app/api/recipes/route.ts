@@ -1,16 +1,16 @@
+/**
+ * Recipes API route.
+ * Parses query parameters and returns filtered recipe data with pagination metadata.
+ */
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";
 
-/*Goal: decript request and return asked data.
- *
- * Handler => useRecipes() in /api/helpers/client_side/hookRecipes.ts
- *
- * select and where come from SQL keyword :
- * 	select represent the fields that you want.
- * 	where represent a condition
- * empty condition return the all recipe table.
+/**
+ * Handles GET requests for recipes.
+ * @param req Incoming HTTP request containing recipe query parameters.
+ * @returns JSON response with recipes and total count, or an input error response.
  */
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
