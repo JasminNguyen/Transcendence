@@ -17,8 +17,7 @@ const sections: LegalSection[] = [
     id: "how-we-use-information",
     number: "02",
     title: "How We Use Information",
-    description:
-      "Collected data is used to operate the service and keep the platform reliable.",
+    description: "Collected data is used to operate the service and keep the platform reliable.",
     points: [
       "Create and manage user accounts.",
       "Authenticate users and protect account access.",
@@ -31,8 +30,7 @@ const sections: LegalSection[] = [
     id: "data-storage-and-security",
     number: "03",
     title: "Data Storage and Security",
-    description:
-      "Reasonable technical safeguards are used to protect stored information.",
+    description: "Reasonable technical safeguards are used to protect stored information.",
     points: [
       "Passwords are stored using secure hashing methods.",
       "Database access is limited to authorized systems and services.",
@@ -44,8 +42,7 @@ const sections: LegalSection[] = [
     id: "user-rights",
     number: "04",
     title: "User Rights",
-    description:
-      "Users remain in control of the data connected to their account.",
+    description: "Users remain in control of the data connected to their account.",
     points: [
       "Update profile information through available account settings.",
       "Request account deletion where supported by the project.",
@@ -56,8 +53,7 @@ const sections: LegalSection[] = [
     id: "changes-to-this-policy",
     number: "05",
     title: "Changes to This Policy",
-    description:
-      "This policy may change as the service evolves and features are added.",
+    description: "This policy may change as the service evolves and features are added.",
     points: [
       "Important updates may be communicated through the app, repository, or project documentation.",
       "The latest version on this page replaces earlier versions once published.",

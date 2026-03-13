@@ -5,5 +5,7 @@ node_modules
 .pnpm-store
 /generated/prisma
 .next
+
+.swp
 transcendence_app/.next.root*
 .vscode
