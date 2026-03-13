@@ -1,0 +1,56 @@
+name: CI
+
+on: [pull_request]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+    
+      - name: Enable Corepack (pnpm from packageManager)
+        run: corepack enable
+
+      - name: dev-run
+        run: make dev-run &
+      
+      - name: wait for server
+        run: |
+          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+            echo "Waiting for server..."
+            sleep 1
+          done'
+
+      - name: test
+        run: make dev-test
+
+      - name: typecheck
+        run: pnpm typecheck 
+        working-directory: transcendence_app
+
+      - name: format
+        run: pnpm format:check
+        working-directory: transcendence_app
+
+      - name: fclean
+        if: ${{ always() }}
+        run: make fclean
+    
+      - name: try prod
+        run: make prod
+
+      - name: wait for prod server
+        run: |
+          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+            echo "Waiting for server..."
+            sleep 1
+          done'
+
+      - name: prod down
+        if: ${{ always() }}
+        run: make prod-down
+
