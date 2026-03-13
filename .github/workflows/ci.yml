@@ -12,7 +12,8 @@ jobs:
         with:
           node-version: 20
     
-      - run: npm install -g pnpm
+      - name: Enable Corepack (pnpm from packageManager)
+        run: corepack enable
 
       - name: dev-run
         run: make dev-run &
