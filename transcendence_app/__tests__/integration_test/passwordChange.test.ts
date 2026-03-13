@@ -28,15 +28,12 @@ describe("POST /api/passwordChange", () => {
   });
 
   test("changes password successfully", async () => {
-    const res = await request(baseURL)
-      .post("/api/passwordChange")
-      .set("Cookie", cookie)
-      .send({
-        username: user.username, // remove if your API no longer needs it
-        currentPassword: user.password,
-        newPassword,
-        confirmPassword: newPassword,
-      });
+    const res = await request(baseURL).post("/api/passwordChange").set("Cookie", cookie).send({
+      username: user.username, // remove if your API no longer needs it
+      currentPassword: user.password,
+      newPassword,
+      confirmPassword: newPassword,
+    });
 
     expect(res.status).toBe(200);
   });

@@ -1,5 +1,5 @@
 import UserDataField from "@/components/user/UserDataField";
-import { useState } from "react"; 
+import { useState } from "react";
 import React from "react";
 import PasswordChangeForm from "@/components/user/PasswordChangeForm";
 // Type for field configuration - controls how each field is rendered
@@ -31,11 +31,16 @@ export type ProfileSectionProps = {
  * @param user - The user data object
  * @param onFieldSave - Optional callback when a field is saved
  */
-export function ProfileSection({ title, fields, user, onFieldSave, showPasswordChange }: ProfileSectionProps) {
+export function ProfileSection({
+  title,
+  fields,
+  user,
+  onFieldSave,
+  showPasswordChange,
+}: ProfileSectionProps) {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
-
 
   return (
     <div className="flex flex-col items-center space-y-8 bg-blue-200 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
@@ -53,9 +58,7 @@ export function ProfileSection({ title, fields, user, onFieldSave, showPasswordC
           const rawValue = user?.[field.name];
 
           // Apply formatter if provided, otherwise convert to string
-          const displayValue = field.formatter
-            ? field.formatter(rawValue)
-            : String(rawValue ?? "");
+          const displayValue = field.formatter ? field.formatter(rawValue) : String(rawValue ?? "");
           return (
             <UserDataField
               key={field.name}
@@ -75,8 +78,16 @@ export function ProfileSection({ title, fields, user, onFieldSave, showPasswordC
           );
         })}
       </div>
-      {showPasswordChange && <PasswordChangeForm currentPassword={currentPassword} newPassword={newPassword} confirmPassword={confirmPassword} setCurrentPassword={setCurrentPassword} setNewPassword={setNewPassword} setConfirmPassword={setConfirmPassword} />}
-        
+      {showPasswordChange && (
+        <PasswordChangeForm
+          currentPassword={currentPassword}
+          newPassword={newPassword}
+          confirmPassword={confirmPassword}
+          setCurrentPassword={setCurrentPassword}
+          setNewPassword={setNewPassword}
+          setConfirmPassword={setConfirmPassword}
+        />
+      )}
     </div>
   );
 }
