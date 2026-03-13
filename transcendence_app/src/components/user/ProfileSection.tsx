@@ -3,6 +3,7 @@ import UserDataField from "@/components/user/UserDataField";
 // Type for field configuration - controls how each field is rendered
 export type FieldConfig = {
   label: string;
+  labelInfo?: string;
   name: string;
   type?: string;
   required?: boolean;
@@ -46,6 +47,7 @@ export function ProfileSection({ title, fields, user, onFieldSave }: ProfileSect
             <UserDataField
               key={field.name}
               label={field.label}
+              labelInfo={field.labelInfo}
               name={field.name}
               type={field.type}
               required={field.required}

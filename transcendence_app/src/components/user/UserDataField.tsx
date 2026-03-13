@@ -6,6 +6,7 @@ import { Button } from "@/components/reusable-components/Button";
 
 type UserDataFieldProps = {
   label: string;
+  labelInfo?: string;
   name: string;
   type?: string;
   placeholder?: string;
@@ -25,6 +26,7 @@ type UserDataFieldProps = {
  */
 export default function UserDataField({
   label,
+  labelInfo,
   name,
   type = "text",
   placeholder,
@@ -44,7 +46,7 @@ export default function UserDataField({
   }, [value]);
 
   const isDirty = currentValue !== initialValue;
-  const canShowSaveButton = !readOnly && Boolean(onSave);
+  const canShowSaveButton = !readOnly && isDirty && Boolean(onSave);
 
   const handleSave = async () => {
     if (isSaving) {
@@ -70,6 +72,7 @@ export default function UserDataField({
         <div className="flex-1">
           <FormInput
             label={label}
+            labelInfo={labelInfo}
             name={name}
             type={type}
             placeholder={placeholder}
@@ -87,12 +90,7 @@ export default function UserDataField({
           />
         </div>
         {canShowSaveButton && (
-          <Button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving || !isDirty}
-            variant="surface"
-          >
+          <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
             {isSaving ? "Saving..." : "Save"}
           </Button>
         )}
