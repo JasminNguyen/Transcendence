@@ -1,0 +1,23 @@
+import FormInput from "../../../components/reusable-components/InputField";
+
+interface FriendsFinderProps {
+  searchTerm: string;
+  onSearchChange: (v: string) => void;
+}
+
+export default function FriendsFinder({ searchTerm, onSearchChange }: FriendsFinderProps) {
+  return (
+    <div className="w-full max-w-xl space-y-2">
+      <h2 className="text-3xl font-bold text-gray-800">Search for registered users</h2>
+      <FormInput
+        label="Search by username"
+        name="search"
+        placeholder="Search by username..."
+        value={searchTerm}
+        onChange={(e) => onSearchChange(e.target.value)}
+        className="sr-only"
+        classNameInput="w-full rounded-xl bg-white px-4 py-2.5 text-blue-500 outline-none transition focus:text-blue-800 font-bold"
+      />
+    </div>
+  );
+}
