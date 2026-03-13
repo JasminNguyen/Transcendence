@@ -2,7 +2,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import type { Recipe } from "@prisma/client";
-import Link from "next/link";
+import { ButtonLink } from "../reusable-components/Button";
 
 const MAX_IMAGES = 10;
 type RecipeFrontProps = { recipe: Recipe };
@@ -27,11 +27,9 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
       <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">{recipe.name}</h2>
 
       <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-4">{recipe.descShort}</p>
-      <Link href={`/recipe/${recipe.id}`}>
-        <button className="bg-pink-200 hover:bg-pink-300 text-white px-4 py-2 rounded-lg transition-transform duration-300 hover:scale-105">
-          View Recipe
-        </button>
-      </Link>
+      <ButtonLink href={`/recipe/${recipe.id}`} variant="accent" className="hover:scale-105">
+        View Recipe
+      </ButtonLink>
     </section>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/reusable-components/Button";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -20,13 +21,8 @@ export default function LogoutButton() {
   }
 
   return (
-    <button
-      onClick={handleLogout}
-      className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-white 
-      transition-transform duration-300 hover:scale-105 hover:shadow
-      hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-    >
+    <Button onClick={handleLogout} size="sm">
       Logout
-    </button>
+    </Button>
   );
 }
