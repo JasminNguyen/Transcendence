@@ -11,12 +11,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: "pnpm"
+    
       - run: npm install -g pnpm
 
       - name: dev-run
         run: |
           make dev-run > /tmp/dev-run.log 2>&1 &
-          echo $! > /tmp/dev-run.pid
       
       - name: wait for server
         run: |
@@ -29,11 +30,12 @@ jobs:
         run: make dev-test
 
       - name: typecheck
-        run: pnpm typecheck && 
+        run: pnpm typecheck 
         working-directory: transcendence_app
 
       - name: format
         run: pnpm format:check
+        working-directory: transcendence_app
 
       - name: fclean
         if: ${{ always() }}
