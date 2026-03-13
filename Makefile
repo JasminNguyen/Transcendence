@@ -122,7 +122,7 @@ dev-test:
 # DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
 # Build and start production | evaluation services (app + db in containers)
-prod-up: 
+prod-up: setup-env
 	@echo "🏗 Building and starting production containers..."
 	$(COMPOSE_PROD) up -d --build db app
 
