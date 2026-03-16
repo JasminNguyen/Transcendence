@@ -83,7 +83,7 @@ export default function ProfilePageView({ user }: Props) {
     <>
       <div className="space-y-10">
         {/* HEADER */}
-        <div className="space-y-2">
+        <div className="space-y-4">
           <BackButton href="/userDashboard" />
           <div className="text-center space-y-6">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
