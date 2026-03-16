@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { OrderBy } from "./RecipeDisplay";
+import type { OrderBy } from "../RecipeDisplay";
 import type { Recipe } from "@prisma/client";
 import type { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 

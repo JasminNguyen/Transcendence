@@ -1,9 +1,9 @@
-import FormInput from "../../../components/reusable-components/InputField";
-import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
-import { Box } from "../../../components/reusable-components/Box";
-import { NumberSelector } from "../../../components/reusable-components/NumberSelector";
-import { OrderSelector } from "../../../components/reusable-components/OrderSelector";
-import type { OrderBy } from "./RecipeDisplay";
+import FormInput from "../../../../components/reusable-components/InputField";
+import { FilterGroup } from "../../../../components/reusable-components/FilterGroup";
+import { Box } from "../../../../components/reusable-components/Box";
+import { NumberSelector } from "../../../../components/reusable-components/NumberSelector";
+import { OrderSelector } from "../../../../components/reusable-components/OrderSelector";
+import type { OrderBy } from "../RecipeDisplay";
 import type { Recipe } from "@prisma/client";
 
 interface RecipeSelectorProps {

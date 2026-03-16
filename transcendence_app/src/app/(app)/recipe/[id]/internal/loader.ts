@@ -1,5 +1,5 @@
-import { getRecipesWithCondition } from "../../../../lib/recipes/server_side/gettersRecipe";
-import { getIngredients } from "../../../../lib/recipes/server_side/getterIngredients";
+import { getRecipesWithCondition } from "../../../../../lib/recipes/server_side/gettersRecipe";
+import { getIngredients } from "../../../../../lib/recipes/server_side/getterIngredients";
 import { Recipe, Ingredient } from "./types";
 
 export interface RecipePageData {

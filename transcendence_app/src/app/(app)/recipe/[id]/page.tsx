@@ -1,6 +1,6 @@
 import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIngredientsImage";
-import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./components";
-import { loadRecipePage } from "./loader";
+import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./internal/components";
+import { loadRecipePage } from "./internal/loader";
 import checkUserLoggedIn from "../../../../lib/authCookie";
 import { prisma } from "@/lib/prisma";
 
