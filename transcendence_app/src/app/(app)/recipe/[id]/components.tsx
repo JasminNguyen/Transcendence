@@ -54,12 +54,18 @@ export function RecipeIngredients({
   );
 }
 
-export function RecipeSteps({ recipe }: { recipe: Recipe }) {
+export function RecipeSteps({ steps }: { steps: Array<{ position: number, text:string }> }) {
   return (
-    <Card
-      design={{ color: "bg-white", title: "Steps", text: recipe.desc ?? undefined }}
-      className="mt-6 shadow"
-      disableHover={true}
-    />
+    <Card design={{ color: "bg-white", title: "Steps" }} className="mt-6 shadow" disableHover>
+		{steps.length === 0 ? (
+			<p className="text-sm text-slate-500"> No steps.</p>
+		) : (
+			<ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+			  {steps.map((s) => (
+				<li key={s.position}>{s.text}</li>
+			))}
+		  </ol>
+		)}
+	</Card>
   );
 }

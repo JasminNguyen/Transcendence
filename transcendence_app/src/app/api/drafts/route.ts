@@ -6,19 +6,25 @@ import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
-export async function GET(req: { params }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized"}, { status: 401 });
   const { id } = await params;
   const draft = await prisma.recipeDraft.findUnique({
     where: { id },
     include: { rawInput: true },
   });
   if (!draft) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (draft.rawInput.createdById !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   return NextResponse.json(draft);
 }
 
 // POST /api/drafts - Create a new recipe draft
 export async function POST(req: Request) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized"}, { status: 401 });
   let body: any;
   // 1. Safely parse JSON from the request
   try {
@@ -29,7 +35,7 @@ export async function POST(req: Request) {
   // 2. Extract each expected field
   const rawText = body.rawText;
   const sourceType = body.sourceType ?? "PASTE";
-  const createdById = body.createdById;
+  const createdById = user.id;
 
   // 3. Validate that all required fields are provided before any expensive work
   if (typeof rawText !== "string" || rawText.trim().length === 0) {
@@ -43,13 +49,6 @@ export async function POST(req: Request) {
   if (!VALID_SOURCE_TYPES.includes(sourceType)) {
     return NextResponse.json(
       { error: "sourceType must be one of: PASTE, OCR, URL" },
-      { status: 400 }
-    );
-  }
-
-  if (createdById !== undefined && typeof createdById !== "number") {
-    return NextResponse.json(
-      { error: "createdById must be a number when provided" },
       { status: 400 }
     );
   }
@@ -170,15 +169,6 @@ export async function POST(req: Request) {
   } catch (error: unknown) {
     console.error("Error creating raw input:", error);
 
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2003") {
-        return NextResponse.json(
-          { error: "createdById does not reference an existing user" },
-          { status: 400 }
-        );
-      }
-    }
-
     return NextResponse.json({ error: "Could not create raw input" }, { status: 500 });
   }
 }
@@ -218,8 +208,19 @@ const PatchBody = z.object({
   }),
 });
 
-export async function PATCH(req, { params }) {
+export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const { id } = await params;
+
+  const existing = await prisma.recipeDraft.findUnique({
+    where: { id },
+    include: { rawInput: true },
+  });
+  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (existing.rawInput.createdById !== user.id)
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
   const body = PatchBody.safeParse(await req.json());
   if (!body.success) return NextResponse.json({ error: body.error }, { status: 400 });
 

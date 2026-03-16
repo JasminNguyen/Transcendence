@@ -3,20 +3,23 @@ import { Prisma } from "@prisma/client";
 import { generateDraftFromText, PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
 import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import { NextResponse } from "next/server";
-import { DraftRecipe } from "@lib/recipe/draftGenerator.types";
+import checkUserLoggedIn from "@/lib/authCookie";
 
 // POST /api/drafts/[id]/retry - Re-run AI parsing for the same raw input
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-
-  const existing = await prisma.DraftRecipe.findUnique({
+  const user = await checkUserLoggedIn();
+  const existing = await prisma.recipeDraft.findUnique({
     where: { id },
     include: { rawInput: true },
   });
-
+  
   if (!existing) {
-    return NextResponse.json({ error: "Draft not found" }, { status: 404 });
-  }
+	  return NextResponse.json({ error: "Draft not found" }, { status: 404 });
+	}
+if (existing.rawInput.createdById === user.id) {
+	return NextResponse.json({ error: "Unauthorized"}, { status: 401});
+}
 
   const cleanedText = existing.rawInput.cleanedText ?? existing.rawInput.rawText;
 

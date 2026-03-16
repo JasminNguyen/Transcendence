@@ -2,9 +2,8 @@ export interface Recipe {
   id: number;
   name: string;
   descShort: string | null;
-  desc: string | null;
   imageCount: number | null;
-  author: string | null;
+  authorId: number | null;
 }
 
 export interface Ingredient {
@@ -17,3 +16,10 @@ export interface Ingredient {
     name: string;
   };
 }
+
+export interface RecipeStep {
+	position: number;
+	text: string;
+}
+
+
