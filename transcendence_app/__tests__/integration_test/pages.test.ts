@@ -110,3 +110,19 @@ describe("Recipe Detail Page", () => {
     expect(res.text).not.toContain("error_in_the_page");
   });
 });
+
+describe("My Recipes Page", () => {
+  test("returns 307 when unauthenticated", async () => {
+    const res = await request("http://localhost:3000").get("/my_recipes");
+    expect(res.status).toBe(307);
+  });
+
+  test("returns 200 when logged in", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request("http://localhost:3000").get("/my_recipes").set("Cookie", cookie);
+    expect(res.status).toBe(200);
+    expect(res.text).not.toContain("error_in_the_page");
+    expect(res.text).toContain("My Recipes");
+    expect(res.text).toContain("Favorite Recipes");
+  });
+});
