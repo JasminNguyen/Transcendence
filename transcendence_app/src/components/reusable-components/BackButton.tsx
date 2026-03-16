@@ -1,3 +1,5 @@
+"use client";
+
 import { AppButton } from "./AppButton";
 
 interface BackButtonProps {
