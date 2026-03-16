@@ -7,18 +7,10 @@
 
 ### In progress / next up
 
+- [ ] update the seeds to also fill recipesteps for this condition to not happen. we will take the content of desc and fill it as 1 step in the recipeStep table.
 - [ ] add steps seed to seed recipes
 - [ ] downgrade to prisma v5.22 to view recipeIngredient from recipe.
 - [ ] add recipe discard button to draft page.
-- [x] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan
-- [x] `POST /api/drafts`: require auth, derive `createdById` from session (remove from body) → Step 2 in plan
-- [x] `GET` + `PATCH /api/drafts`: auth + ownership check → Step 3 in plan
-- [x] `POST /api/drafts/[id]/retry`: auth + ownership check → Step 4 in plan
-- [x] `POST /api/recipes`: auth + ownership check + set `authorId` + save steps to `RecipeStep` → Step 5 in plan
-- [x] `recipeInput/page.tsx`: add `checkUserLoggedIn()` auth gate → Step 6 in plan
-- [x] `recipeInput/drafts/[id]/page.tsx`: auth + ownership check (`notFound()` on mismatch) → Step 7 in plan
-- [x] `recipe/[id]/loader.ts` + `types.ts`: load from `RecipeStep`, remove `desc` → Step 8 in plan
-- [x] `RecipeSteps` component: render steps array; remove `desc` from `api/recipes/control.ts` → Step 9 in plan
 
 ### Parked / future
 
@@ -36,6 +28,15 @@
 
 ### Done
 
+- [x] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan
+- [x] `POST /api/drafts`: require auth, derive `createdById` from session (remove from body) → Step 2 in plan
+- [x] `GET` + `PATCH /api/drafts`: auth + ownership check → Step 3 in plan
+- [x] `POST /api/drafts/[id]/retry`: auth + ownership check → Step 4 in plan
+- [x] `POST /api/recipes`: auth + ownership check + set `authorId` + save steps to `RecipeStep` → Step 5 in plan
+- [x] `recipeInput/page.tsx`: add `checkUserLoggedIn()` auth gate → Step 6 in plan
+- [x] `recipeInput/drafts/[id]/page.tsx`: auth + ownership check (`notFound()` on mismatch) → Step 7 in plan
+- [x] `recipe/[id]/loader.ts` + `types.ts`: load from `RecipeStep`, remove `desc` → Step 8 in plan
+- [x] `RecipeSteps` component: render steps array; remove `desc` from `api/recipes/control.ts` → Step 9 in plan
 - [x] POST /api/recipes — fetch draft, upsert Ingredient rows, create Recipe + RecipeIngredient rows, return recipeId
 - [x] PublishDraftButton — calls POST /api/recipes, redirects to /recipe/[id] on success, shows error on failure
 - [x] GET /api/drafts/:id endpoint
