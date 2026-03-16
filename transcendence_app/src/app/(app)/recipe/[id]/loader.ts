@@ -1,7 +1,7 @@
 import { prisma } from "../../../../lib/prisma";
 import { getRecipesWithCondition } from "../../../../lib/recipes/server_side/gettersRecipe";
 import { getIngredients } from "../../../../lib/recipes/server_side/getterIngredients";
-import { Recipe, Ingredient } from "./types";
+import { Recipe, Ingredient, RecipeStep } from "./types";
 
 export interface RecipePageData {
   recipe: Recipe;
@@ -11,7 +11,7 @@ export interface RecipePageData {
 
 export async function loadRecipePage(recipeId: number): Promise<RecipePageData | null> {
   const recipes = await getRecipesWithCondition({
-    fields: ["id", "name", "descShort", "desc", "imageCount", "author"],
+    fields: ["id", "name", "descShort", "imageCount", "authorId"],
     where: { id: { equals: recipeId } },
   });
 
