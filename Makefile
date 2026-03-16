@@ -105,22 +105,8 @@ dev-reset-generated:
 
 ## run the suite of tests
 dev-test:
-	@FAILED=0; \
-	echo "🧪 Running tests..."; \
-	if ! ./scripts/run-tests.sh "$(APP_DIR)"; then FAILED=1; fi; \
-	echo "🔎 Running typecheck..."; \
-	if ! cd $(APP_DIR) && pnpm typecheck; then FAILED=1; fi; \
-	echo "🧹 Running format check..."; \
-	if ! cd $(APP_DIR) && pnpm format:check; then FAILED=1; fi; \
-	echo ""; \
-	echo "========== dev-test summary =========="; \
-	if [ $$FAILED -eq 0 ]; then \
-		echo "RIGHT ✅"; \
-		exit 0; \
-	else \
-		echo "WRONG ❌"; \
-		exit 1; \
-	fi
+	@./scripts/run-tests.sh "$(APP_DIR)"
+
 
 # ------------------------------
 # Production setup

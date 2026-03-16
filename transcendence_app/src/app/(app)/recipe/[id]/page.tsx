@@ -22,10 +22,10 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
 
   return (
     <div className="space-y-6">
-      <BackButton href="/recipeBrowser" />
       <RecipeHeader recipe={recipe} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps recipe={recipe} />
+      <BackButton href="/recipeBrowser" />
     </div>
   );
 }
