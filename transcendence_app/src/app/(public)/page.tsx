@@ -3,22 +3,13 @@ import { SignUpSection } from "../../components/landing-page-sections/SignUpSect
 import { LogInSection } from "../../components/landing-page-sections/LogInSection";
 import { RecipesSection } from "../../components/landing-page-sections/RecipesSection";
 import { getAllRecipes } from "../../lib/recipes/server_side/gettersRecipe";
-import { getAuthenticatedUser } from "../../lib/authCookie";
-import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
+import { redirectIfAuthenticated } from "../../lib/authCookie";
 
 // Home page depends on DB data; render at request time instead of during image build.
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const cookieStore = cookies();
-  const hasAnyCookies = cookieStore.getAll().length > 0;
-
-  const user = hasAnyCookies ? await getAuthenticatedUser() : null;
-
-  if (user) {
-    redirect("/userDashboard");
-  }
+  await redirectIfAuthenticated();
 
   const recipes = await getAllRecipes();
   return (
