@@ -1,5 +1,14 @@
 [
-  {
+	{
+    "name": "JohnDoe",
+    "email": "johndoe@example.com",
+    "username": "johndoe",
+    "password": "123",
+    "dateOfBirth": "1995-04-12",
+    "country": "USA",
+    "city": "Springfield"
+	},
+	{
     "name": "Alice Martin",
     "email": "alice@example.com",
     "username": "alice",

@@ -7,6 +7,7 @@
 
 ### In progress / next up
 
+- [ ] add recipe discard button to draft page.
 - [ ] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan
 - [ ] `POST /api/drafts`: require auth, derive `createdById` from session (remove from body) → Step 2 in plan
 - [ ] `GET` + `PATCH /api/drafts`: auth + ownership check → Step 3 in plan

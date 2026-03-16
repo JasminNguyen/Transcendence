@@ -9,14 +9,14 @@ import type { Recipe, Prisma } from "@prisma/client";
  * const newRawInput = await createRawRecipe({
  *  sourceType: "Paste",
  *  rawText: "1 cup flour\n2 eggs\n1/2 cup milk",
- *  createdById: "123456789",
+ *  createdById: 1,
  * });
  * console.log(newRawInput);
  * // Output: {
  * //   id: "987654321",
  * //   sourceType: "Paste",
  * //   rawText: "1 cup flour\n2 eggs\n1/2 cup milk",
- * //   createdById: "123456789",
+ * //   createdById: 1,
  * // }
  */
 export async function createRawRecipe(data: Prisma.RawInputCreateInput) {

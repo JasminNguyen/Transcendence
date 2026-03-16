@@ -47,9 +47,9 @@ export async function POST(req: Request) {
     );
   }
 
-  if (createdById !== undefined && typeof createdById !== "string") {
+  if (createdById !== undefined && typeof createdById !== "number") {
     return NextResponse.json(
-      { error: "createdById must be a string when provided" },
+      { error: "createdById must be a number when provided" },
       { status: 400 }
     );
   }

@@ -13,7 +13,7 @@ datasource db {
 }
 
 model User {
-  id          String    @id @default(cuid())
+  id          Int       @id @default(autoincrement())
   name        String
   email       String    @unique
   username    String    @unique
@@ -25,12 +25,13 @@ model User {
   rawInputs   RawInput[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  recipes     Recipe[]
 }
 
 model Session {
   id        String   @id @default(cuid())
   tokenHash String   @unique
-  userId    String
+  userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt DateTime
   createdAt DateTime @default(now())
@@ -41,12 +42,15 @@ model Recipe {
   name           String
   // Will be logged in user at some point
   author         String?
+  authorId       Int?               @default(1)   // fallback user ID
+  authorUser     User?              @relation(fields: [authorId], references: [id], onDelete: SetDefault)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
-  desc           String?
+  desc           String?            // deprecated. left for downstream compatibility
   descShort      String?
   ingredientsRaw Json?
   ingredients    RecipeIngredient[] // join rows
+  steps          RecipeStep[]
   imageCount     Int?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
@@ -83,6 +87,16 @@ model RecipeIngredient {
   @@index([recipeId])
 }
 
+model RecipeStep {
+  id       Int    @id @default(autoincrement())
+  recipeId Int
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position Int    // 0-indexed insertion order
+  text     String @db.Text
+
+  @@index([recipeId, position])
+}
+
 enum RawInputSourceType {
   PASTE
   OCR
@@ -96,7 +110,7 @@ model RawInput {
   cleanedText       String?            @db.Text
   hash              String?            @db.VarChar(64)
   createdAt         DateTime           @default(now())
-  createdById       String?
+  createdById       Int?
   createdBy         User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   drafts            RecipeDraft[]
