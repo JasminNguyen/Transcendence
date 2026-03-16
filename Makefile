@@ -107,7 +107,6 @@ dev-reset-generated:
 dev-test:
 	@./scripts/run-tests.sh "$(APP_DIR)"
 
-
 # ------------------------------
 # Production setup
 # ------------------------------
