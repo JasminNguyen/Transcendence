@@ -16,8 +16,8 @@ export default async function UserDashboard() {
       <h1 className="text-4xl font-bold text-gray-900">Welcome, {user.username} ! </h1>
       <Menu />
       <div className="mt-6">
-      <TwoFactorAuthToggle twoFactorEnabled={user.twoFactorEnabled} />
-      </div> 
+        <TwoFactorAuthToggle twoFactorEnabled={user.twoFactorEnabled} />
+      </div>
       <br />
       <LogoutButton />
     </div>
