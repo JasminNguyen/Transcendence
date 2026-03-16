@@ -62,6 +62,12 @@ describe("POST /api/recipes/[id]/like", () => {
     const res = await request(baseURL).post("/api/recipes/abc/like").set("Cookie", cookie);
     expect(res.status).toBe(400);
   });
+
+  test("returns 404 for a non-existent recipe id", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request(baseURL).post("/api/recipes/999999/like").set("Cookie", cookie);
+    expect(res.status).toBe(404);
+  });
 });
 
 // ─── DELETE /api/recipes/[id]/like ───────────────────────────────────────────
@@ -93,6 +99,12 @@ describe("DELETE /api/recipes/[id]/like", () => {
     const cookie = await loginAs("alice", "123");
     const res = await request(baseURL).delete("/api/recipes/abc/like").set("Cookie", cookie);
     expect(res.status).toBe(400);
+  });
+
+  test("returns 404 for a non-existent recipe id", async () => {
+    const cookie = await loginAs("alice", "123");
+    const res = await request(baseURL).delete("/api/recipes/999999/like").set("Cookie", cookie);
+    expect(res.status).toBe(404);
   });
 });
 

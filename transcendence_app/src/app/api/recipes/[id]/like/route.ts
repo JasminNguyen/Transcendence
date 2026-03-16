@@ -15,6 +15,9 @@ export async function POST(_req: Request, { params }: Params) {
   const recipeId = Number((await params).id);
   if (isNaN(recipeId)) return NextResponse.json({ error: "Invalid recipe id" }, { status: 400 });
 
+  const recipe = await prisma.recipe.findUnique({ where: { id: recipeId }, select: { id: true } });
+  if (!recipe) return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
+
   await prisma.user.update({
     where: { id: user.id },
     data: { likedRecipes: { connect: { id: recipeId } } },
@@ -33,6 +36,9 @@ export async function DELETE(_req: Request, { params }: Params) {
 
   const recipeId = Number((await params).id);
   if (isNaN(recipeId)) return NextResponse.json({ error: "Invalid recipe id" }, { status: 400 });
+
+  const recipe = await prisma.recipe.findUnique({ where: { id: recipeId }, select: { id: true } });
+  if (!recipe) return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
 
   await prisma.user.update({
     where: { id: user.id },

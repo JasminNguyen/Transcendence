@@ -11,7 +11,8 @@ interface CardProps {
   onClick?: () => void;
   className?: string;
   disableHover?: boolean;
-  topRight?: React.ReactNode;
+  /** Interactive elements (e.g. like button) rendered below the card, outside any Link wrapper. */
+  actions?: React.ReactNode;
 }
 
 export function Card({
@@ -23,9 +24,9 @@ export function Card({
   onClick,
   className = "",
   disableHover = false,
-  topRight,
+  actions,
 }: CardProps) {
-  const content = (
+  const inner = (
     <div
       className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
         disableHover ? "" : "hover:scale-102 hover:shadow"
@@ -50,15 +51,19 @@ export function Card({
           {design.text}
         </p>
       )}
-      {topRight && (
-        <div className="mt-3 flex justify-center" onClick={(e) => e.preventDefault()}>
-          {topRight}
-        </div>
-      )}
     </div>
   );
 
-  if (href) return <Link href={href}>{content}</Link>;
+  const actionsEl = actions && <div className="mt-3 flex justify-center">{actions}</div>;
+
+  if (href)
+    return (
+      <div>
+        <Link href={href}>{inner}</Link>
+        {actionsEl}
+      </div>
+    );
+
   if (onClick) {
     return (
       <button
@@ -66,10 +71,16 @@ export function Card({
         onClick={onClick}
         className="w-full text-left p-0 border-none bg-transparent"
       >
-        {content}
+        {inner}
+        {actionsEl}
       </button>
     );
   }
 
-  return content;
+  return (
+    <>
+      {inner}
+      {actionsEl}
+    </>
+  );
 }
