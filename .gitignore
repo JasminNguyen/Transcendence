@@ -9,3 +9,4 @@ node_modules
 .swp
 transcendence_app/.next.root*
 .vscode
+.claude
