@@ -22,9 +22,10 @@ export default function LogoutButton() {
   return (
     <button
       onClick={handleLogout}
-      className="rounded-xl bg-slate-900 px-3 py-2 text-sm text-white 
-      transition-transform duration-300 hover:scale-105 hover:shadow
-      hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
+      className="rounded-lg bg-green-200 px-6 py-3 font-medium text-gray-700
+      transition-all duration-300 hover:scale-105 hover:-translate-y-0.5 hover:bg-green-300
+      active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+      focus-visible:outline-green-500"
     >
       Logout
     </button>
