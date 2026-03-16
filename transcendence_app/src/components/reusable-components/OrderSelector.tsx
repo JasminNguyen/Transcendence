@@ -25,7 +25,7 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({ fields, value, onC
   };
 
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex items-center justify-center gap-2">
       <CustomDropdown
         label="Sort by"
         options={fields}

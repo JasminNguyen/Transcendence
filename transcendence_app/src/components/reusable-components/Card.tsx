@@ -11,7 +11,7 @@ interface CardProps {
   onClick?: () => void;
   className?: string;
   disableHover?: boolean;
-  /** Interactive elements (e.g. like button) rendered below the card, outside any Link wrapper. */
+  /** Optional interactive elements rendered as card actions. */
   actions?: React.ReactNode;
 }
 
@@ -29,7 +29,7 @@ export function Card({
   const inner = (
     <div
       className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
-        disableHover ? "" : "hover:scale-102 hover:shadow"
+        disableHover ? "" : "group-hover:scale-102 group-hover:shadow"
       } ${design.color} ${className}`}
     >
       {imageSrc && (
@@ -54,22 +54,28 @@ export function Card({
     </div>
   );
 
-  const actionsEl = actions && <div className="mt-3 flex justify-center">{actions}</div>;
-
   if (href)
     return (
-      <div>
-        <Link href={href}>{inner}</Link>
-        {actionsEl}
+      <div className={`group relative ${actions ? "inline-block" : "block w-full"}`}>
+        <Link href={href} className={actions ? "block" : "block w-full"}>
+          {inner}
+        </Link>
+        {actions && (
+          <div className="pointer-events-none absolute right-3 top-3 z-10">
+            <div className="pointer-events-auto">{actions}</div>
+          </div>
+        )}
       </div>
     );
+
+  const actionsEl = actions && <div className="mt-3 flex justify-center">{actions}</div>;
 
   if (onClick) {
     return (
       <button
         type="button"
         onClick={onClick}
-        className="w-full text-left p-0 border-none bg-transparent"
+        className="group w-full border-none bg-transparent p-0 text-left"
       >
         {inner}
         {actionsEl}
@@ -78,9 +84,9 @@ export function Card({
   }
 
   return (
-    <>
+    <div className="group">
       {inner}
       {actionsEl}
-    </>
+    </div>
   );
 }

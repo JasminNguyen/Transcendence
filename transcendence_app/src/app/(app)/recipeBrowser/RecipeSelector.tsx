@@ -51,11 +51,12 @@ export function RecipeSelector({
         classNameInput="w-full rounded-xl bg-white px-4 py-2.5 text-blue-500 outline-none transition focus:text-blue-800 font-bold"
       />
 
-      <div className="flex flex-wrap gap-2 items-center">
+      <div className="flex flex-wrap items-center justify-center gap-2">
         <FilterGroup
           options={["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free"]}
           selected={dietaryFilter}
           onSelect={onDietaryChange}
+          className="justify-center"
         />
         <Box
           label="❤ My Likes"
@@ -67,15 +68,14 @@ export function RecipeSelector({
           selected={myPreferenceOnly}
           onClick={() => onMyPreferenceOnlyChange(!myPreferenceOnly)}
         />
+        <NumberSelector
+          label="Page Size"
+          value={pageSize}
+          onChange={onPageSizeChange}
+          min={1}
+          max={10}
+        />
       </div>
-
-      <NumberSelector
-        label="Page Size"
-        value={pageSize}
-        onChange={onPageSizeChange}
-        min={1}
-        max={10}
-      />
 
       <OrderSelector
         fields={["id", "name", "createdAt"]}

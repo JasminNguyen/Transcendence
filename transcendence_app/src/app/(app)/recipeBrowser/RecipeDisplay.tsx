@@ -80,7 +80,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
                 <button
                   type="button"
                   onClick={() => onToggleLike(recipe.id)}
-                  className="text-2xl leading-none transition-transform hover:scale-125"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-2xl leading-none shadow-sm transition-transform duration-150 group-hover:scale-105 hover:scale-125"
                   aria-label={isLiked ? "Unlike" : "Like"}
                 >
                   {isLiked ? "❤️" : "🤍"}

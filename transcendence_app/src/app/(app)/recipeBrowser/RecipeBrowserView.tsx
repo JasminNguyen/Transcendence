@@ -3,7 +3,6 @@
 import { RecipeDisplay } from "./RecipeDisplay";
 import { RecipeSelector } from "./RecipeSelector";
 import { useRecipeBrowser } from "./useRecipeBrowser";
-import { NumberSelector } from "@/components/reusable-components/NumberSelector";
 import { useLikedRecipes } from "@/lib/recipes/client_side/useLikedRecipes";
 
 export default function RecipeBrowserView() {
@@ -54,8 +53,11 @@ export default function RecipeBrowserView() {
         onShowLikedOnlyChange={setShowLikedOnly}
         myPreferenceOnly={myPreferenceOnly}
         onMyPreferenceOnlyChange={handleMyPreferenceOnlyChange}
+        page={page}
+        onPageChange={setPage}
         pageSize={pageSize}
         onPageSizeChange={setPageSize}
+        maxPage={maxPage}
         order={order}
         onOrderChange={setOrder}
       />
@@ -70,7 +72,6 @@ export default function RecipeBrowserView() {
         likedIds={likedIds}
         onToggleLike={toggleLike}
       />
-      <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage} />
     </div>
   );
 }
