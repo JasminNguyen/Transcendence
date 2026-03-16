@@ -7,9 +7,7 @@ type FavoriteRecipesSectionProps = {
   pageState: PagedState;
 };
 
-export default function FavoriteRecipesSection({
-  pageState,
-}: FavoriteRecipesSectionProps) {
+export default function FavoriteRecipesSection({ pageState }: FavoriteRecipesSectionProps) {
   return (
     <RecipesSectionBlock
       title="Favorite Recipes"

@@ -31,7 +31,8 @@ export function AppButton(props: AppButtonProps) {
     );
   }
 
-  const { children, type = "button", ...buttonProps } = props;
+  // Only destructure 'type' for ButtonProps
+  const { children, type = "button", ...buttonProps } = props as ButtonProps;
   return (
     <button type={type} {...buttonProps} className={className}>
       {children}

@@ -10,10 +10,7 @@ type MyRecipesSectionProps = {
   pageState: PagedState;
 };
 
-export default function MyRecipesSection({
-  authorUsername,
-  pageState,
-}: MyRecipesSectionProps) {
+export default function MyRecipesSection({ authorUsername, pageState }: MyRecipesSectionProps) {
   const authoredWhere = useMemo<Record<string, WhereCondition>>(
     () => ({
       author: {
@@ -21,7 +18,7 @@ export default function MyRecipesSection({
         mode: "insensitive",
       },
     }),
-    [authorUsername],
+    [authorUsername]
   );
 
   return (
