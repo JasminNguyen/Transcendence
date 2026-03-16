@@ -4,6 +4,7 @@ import { RecipeDisplay } from "./RecipeDisplay";
 import { RecipeSelector } from "./RecipeSelector";
 import { useRecipeBrowser } from "./useRecipeBrowser";
 import { NumberSelector } from "@/components/reusable-components/NumberSelector";
+import { BackButton } from "@/components/reusable-components/BackButton";
 
 export default function RecipeBrowserView() {
   const {
@@ -24,6 +25,9 @@ export default function RecipeBrowserView() {
 
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
+      <div className="w-full">
+        <BackButton href="/userDashboard" />
+      </div>
       <RecipeSelector
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}

@@ -2,6 +2,7 @@ import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIn
 import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./components";
 import { loadRecipePage } from "./loader";
 import checkUserLoggedIn from "../../../../lib/authCookie";
+import { BackButton } from "../../../../components/reusable-components/BackButton";
 
 interface RecipeDetailProps {
   params: { id: string };
@@ -21,6 +22,7 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
 
   return (
     <div className="space-y-6">
+      <BackButton href="/recipeBrowser" />
       <RecipeHeader recipe={recipe} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps recipe={recipe} />
