@@ -12,9 +12,22 @@ import { useState } from "react";
  */
 export function useFriendsFinderState() {
   const [searchTerm, setSearchTerm] = useState("");
+  const where: Record<string> | undefined = buildWhere(searchTerm);
 
   return {
     searchTerm,
     setSearchTerm,
+    where,
   };
+}
+
+
+function buildWhere(
+  searchTerm: string
+): Record<string> {
+  const where: Record<string> = {};
+
+  if (searchTerm) where.name = { contains: searchTerm, mode: "insensitive" };
+
+  return Object.keys(where).length ? where : undefined;
 }
