@@ -1,14 +1,35 @@
 "use client";
 
+/**
+ * User browser page view for searching and listing users.
+ */
+
 import FriendsFinder from "./FriendsFinder";
 import UserTable from "./UserTable";
+import { useFriendsFinderState } from "./useFriendsFinder";
 
+/**
+ * Renders the user browser UI and connects it to friends-search state.
+ * The `useFriendsFinderState` hook is a React custom hook (built on useState).
+ * Next.js provides the page structure, while this state logic is React behavior.
+ * `const { searchTerm, setSearchTerm } = ...` uses object destructuring to
+ * extract named values from the hook return object into local variables.
+ * Because hooks run on the client in the App Router, this file uses "use client".
+ */
 export default function UserBrowserView() {
+  const {
+    searchTerm,
+    setSearchTerm,
+  } = useFriendsFinderState();
+
   return (
     <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
       <h1 className="text-3xl font-bold text-gray-800">Find friends and add them to your list</h1>
       <p className="text-gray-600">This page is under construction. Please check back later.</p>
-      <FriendsFinder searchTerm="" onSearchChange={() => {}} />
+      <FriendsFinder 
+        searchTerm={searchTerm}
+        onSearchChange={setSearchTerm}
+      />
       <UserTable />
     </div>
   );

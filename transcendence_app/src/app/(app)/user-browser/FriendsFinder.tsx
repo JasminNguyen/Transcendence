@@ -7,8 +7,8 @@ interface FriendsFinderProps {
 
 export default function FriendsFinder({ searchTerm, onSearchChange }: FriendsFinderProps) {
   return (
-    <div className="w-full max-w-xl space-y-2">
-      <h2 className="text-3xl font-bold text-gray-800">Search for registered users</h2>
+    <div className="mx-auto w-full max-w-xl space-y-2">
+      <h2 className="text-center text-3xl font-bold text-gray-800">Search for registered users</h2>
       <FormInput
         label="Search by username"
         name="search"
