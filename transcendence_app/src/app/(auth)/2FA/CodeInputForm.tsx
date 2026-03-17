@@ -43,7 +43,7 @@ export default function CodeInputForm() {
     }
   }
 
-  // funcitons to jump to next input after typing a digit
+  // functions to jump to next input after typing a digit
   function focusNext(currentInput: HTMLInputElement) {
     if (currentInput.value.length !== 1) return;
 
@@ -78,7 +78,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-2"
               id="code-1"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -94,7 +94,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-3"
               id="code-2"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -110,7 +110,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-4"
               id="code-3"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -126,7 +126,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-5"
               id="code-4"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -142,7 +142,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-6"
               id="code-5"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -157,7 +157,7 @@ export default function CodeInputForm() {
               data-focus-input-prev="code-5"
               id="code-6"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center "
               required
             />
           </div>

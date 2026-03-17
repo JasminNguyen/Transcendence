@@ -2,6 +2,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation"; //react hook that lets me change pages
 
+/**
+ * brief - renders a toggle switch that allows the user to enable or disable Two Factor Authentication (2FA) for their account. When the toggle is switched on, the user is redirected to the 2FA setup page. When the toggle is switched off, a request is sent to the backend API route to disable 2FA for the user's account. The component also handles error cases and displays appropriate alerts if the API request fails.
+ * @param - an object containing a boolean property "twoFactorEnabled" that indicates whether 2FA is currently enabled for the user's account. This prop is used to set the initial state of the toggle switch when the component is rendered.
+ * @returns - a React component that renders a toggle switch for enabling/disabling Two Factor Authentication and handles the associated logic for redirecting to the setup page or sending a request to disable 2FA based on the user's interaction with the toggle switch.
+ */
 export default function TwoFactorAuthToggle({ twoFactorEnabled }: { twoFactorEnabled: boolean }) {
   const [enabled, setEnabled] = useState(twoFactorEnabled); // default is disabled
   const router = useRouter();
