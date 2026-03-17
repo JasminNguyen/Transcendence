@@ -1,5 +1,6 @@
 /**
- * Provides local state for the friends finder search input.
+ * Shared search-state hook for the user-browser page.
+ * It provides the controlled search term used by `UserBrowserView` and `FriendsFinder`.
  */
 import { useState } from "react";
 

@@ -1,3 +1,7 @@
+/**
+ * Server entry for the user-browser page route.
+ * It validates authentication, then delegates UI rendering to `UserBrowserView`.
+ */
 import checkUserLoggedIn from "@/lib/authCookie";
 import UserBrowserView from "./UserBrowserView";
 

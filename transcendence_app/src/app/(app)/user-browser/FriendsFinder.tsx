@@ -1,3 +1,7 @@
+/**
+ * Search input section for the user-browser page.
+ * It renders the controlled input used to update the page-level search state.
+ */
 import FormInput from "../../../components/reusable-components/InputField";
 
 interface FriendsFinderProps {

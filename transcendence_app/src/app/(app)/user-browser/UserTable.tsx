@@ -1,3 +1,7 @@
+/**
+ * User list table section for the user-browser page.
+ * It renders the tabular user content and action controls shown below the search area.
+ */
 import { Button } from "@/components/reusable-components/Button";
 
 export default function UserTable() {
@@ -13,7 +17,6 @@ export default function UserTable() {
           </tr>
         </thead>
         <tbody>
-          {/* Placeholder user data */}
           <tr>
             <td className="px-4 py-2 border-t">john_doe</td>
             <td className="px-4 py-2 border-t">john.doe@example.com</td>

@@ -1,7 +1,8 @@
 "use client";
 
 /**
- * User browser page view for searching and listing users.
+ * Client view container for the user-browser page.
+ * It composes search state, search input, and the user table into the rendered page UI.
  */
 
 import FriendsFinder from "./FriendsFinder";
