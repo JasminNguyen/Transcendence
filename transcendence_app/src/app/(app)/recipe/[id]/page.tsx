@@ -2,6 +2,7 @@ import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIn
 import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./internal/components";
 import { loadRecipePage } from "./internal/loader";
 import checkUserLoggedIn from "../../../../lib/authCookie";
+import { BackButton } from "@/components/reusable-components/BackButton";
 import { prisma } from "@/lib/prisma";
 
 interface RecipeDetailProps {
@@ -32,6 +33,7 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
       <RecipeHeader recipe={recipe} initialLiked={Boolean(likedByUser)} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps recipe={recipe} />
+      <BackButton href="/recipeBrowser" />
     </div>
   );
 }

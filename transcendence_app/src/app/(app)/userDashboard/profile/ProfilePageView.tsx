@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
+import { BackButton } from "@/components/reusable-components/BackButton";
 import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
 
 /**
@@ -111,11 +112,13 @@ export default function ProfilePageView({ user }: Props) {
     <>
       <div className="space-y-10">
         {/* HEADER */}
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
-          <p className="mt-2 text-base text-slate-600">
-            Manage your personal info, optional details, and preferences.
-          </p>
+        <div className="space-y-4">
+          <div className="text-center space-y-6">
+            <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
+            <p className="mt-2 text-base text-slate-600">
+              Manage your personal info, optional details, and preferences.
+            </p>
+          </div>
         </div>
 
         {/* AVATAR + ACCOUNT */}
@@ -180,6 +183,7 @@ export default function ProfilePageView({ user }: Props) {
             </div>
           </ProfileSection>
         </div>
+        <BackButton href="/userDashboard" />
       </div>
     </>
   );

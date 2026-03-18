@@ -4,6 +4,7 @@ import { RecipeDisplay } from "../RecipeDisplay";
 import { RecipeSelector } from "./RecipeSelector";
 import { useRecipeBrowser } from "./useRecipeBrowser";
 import { NumberSelector } from "@/components/reusable-components/NumberSelector";
+import { BackButton } from "@/components/reusable-components/BackButton";
 import { useLikedRecipes } from "@/lib/recipes/client_side/useLikedRecipes";
 
 export default function RecipeBrowserView() {
@@ -71,6 +72,9 @@ export default function RecipeBrowserView() {
         onToggleLike={toggleLike}
       />
       <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage} />
+      <div className="w-full">
+        <BackButton href="/userDashboard" />
+      </div>
     </div>
   );
 }

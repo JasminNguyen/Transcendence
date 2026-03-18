@@ -63,6 +63,31 @@ export async function getAuthenticatedUser(options?: {
 }
 
 /**
+ * Redirects authenticated users to a target route.
+ *
+ * Useful in public pages where logged-in users should not stay on marketing
+ * or auth entry pages.
+ *
+ * @param destination - Route to redirect authenticated users to.
+ */
+export async function redirectIfAuthenticated(
+  destination: string = "/userDashboard"
+): Promise<void> {
+  // Short-circuit before DB access when no session cookie exists.
+  const token = (await cookies()).get("session")?.value;
+
+  if (!token) {
+    return;
+  }
+
+  const user = await getAuthenticatedUser();
+
+  if (user) {
+    redirect(destination);
+  }
+}
+
+/**
  * Enforces authentication for page rendering.
  *
  * If a valid session exists, returns the authenticated user.
