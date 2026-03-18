@@ -32,7 +32,9 @@ export async function getSessionTokenHashFromCookie(): Promise<string | null> {
  *
  * @returns The authenticated user, or `null` if no valid session is present.
  */
-export async function getAuthenticatedUser(): Promise<User | null> {
+export async function getAuthenticatedUser(options?: {
+  pageAllowTemp2FASession?: boolean;
+}): Promise<User | null> {
   await prisma.session.deleteMany({
     where: { expiresAt: { lt: new Date() } },
   });
@@ -52,6 +54,11 @@ export async function getAuthenticatedUser(): Promise<User | null> {
     return null;
   }
 
+  //!allowTemp2FASession means: this route/page does not permit temp sessions.
+  //session.tempSessionFor2FA === true means: this is a temporary pre-2FA session.
+  if (!options?.pageAllowTemp2FASession && session.tempSessionFor2FA === true) {
+    return null;
+  }
   return session.user;
 }
 
@@ -95,6 +102,7 @@ export default async function checkUserLoggedIn(): Promise<User> {
   const user = await getAuthenticatedUser();
 
   if (!user) {
+    //if there is no user or if the session is a temp session for 2FA setup, redirect to login page (this means they are not fully authenticated yet, they need to complete the 2FA setup process first)
     redirect("/login");
   }
 
