@@ -40,8 +40,14 @@ export async function POST(req: Request) {
   const city = body.city;
 
   // 3. Validate that all required fields are provided
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (typeof email !== "string") {
     return NextResponse.json({ error: "Email is required and must be a string" }, { status: 400 });
+  }
+
+  if (!emailRegex.test(normalizedEmail)) {
+    return NextResponse.json({ error: "Email must be a valid email address" }, { status: 400 });
   }
 
   if (typeof name !== "string") {
