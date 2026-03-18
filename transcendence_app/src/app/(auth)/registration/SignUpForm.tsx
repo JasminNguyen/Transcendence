@@ -22,7 +22,6 @@ export default function SignUpForm() {
     });
 
     if (res.ok) {
-      alert("Form submitted! Check table in database.");
       form.reset();
       router.push("/");
     } else {

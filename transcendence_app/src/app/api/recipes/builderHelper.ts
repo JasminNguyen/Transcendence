@@ -1,9 +1,13 @@
 import { PrismaFieldCondition } from "./types";
 
-/* Goal : deal with conditions ( greater than, less than ...)
- * receive the field the value and the operator
- * otherwise return the object with the appropriate value in it.
- * */
+/**
+ * Builds a Prisma condition object for a single field.
+ * @param field Field name targeted by the condition.
+ * @param value Condition value.
+ * @param operator Optional operator mapped to Prisma operators.
+ * @param existingField Optional existing condition map for field merging.
+ * @returns A field-to-condition object compatible with Prisma where clauses.
+ */
 export function buildCondition(
   field: string,
   value: string | number,

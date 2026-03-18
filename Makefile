@@ -180,6 +180,8 @@ clean-db:
 fclean: 
 	$(COMPOSE_DEV) down --remove-orphans --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --rmi local
+	@echo "🛑 Stopping processes on ports 3000 and 3001 (if any)..."
+	@fuser -k 3000/tcp 3001/tcp >/dev/null 2>&1 || true
 
 # "Factory reset" for this repo:
 # - removes containers/networks
