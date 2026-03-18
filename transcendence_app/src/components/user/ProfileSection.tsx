@@ -37,6 +37,7 @@ export function ProfileSection({
   fields,
   user,
   onFieldSave,
+  children,
   showPasswordChange,
 }: ProfileSectionProps) {
   const [currentPassword, setCurrentPassword] = useState("");
