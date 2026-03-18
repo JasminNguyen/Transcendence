@@ -40,26 +40,19 @@ export async function POST(req: Request) {
 
   // 4. Try to find the user in the database
   try {
-    const user = await validateCredentials(username_email, password);
-    if (!user) {
-      return NextResponse.json({ error: "Invalid username or password" }, { status: 401 });
+    const result = await validateCredentials(username_email, password);
+    // validateCredentials returns a NextResponse (error) or a User (success)
+    if (result instanceof Response) {
+      return result;
     }
 
-    if (user instanceof NextResponse) {
-      //if validateCredentials returned an error response, we return that response
-      return user;
-    }
     //5. if credentials are correct and 2FA ISN'T enabled, create session token for user and return success response
-    if (!user.twoFactorEnabled) {
-      return await createSession(user, false);
+    if (!result.twoFactorEnabled) {
+      return await createSession(result, false);
     }
 
     //6. if credentials are correct and 2FA IS enabled, create a session token with a flag indicating that 2FA verification is required, this session will be short-lived and will be used to track the user's login state during the 2FA verification process, the frontend will check for this flag in the response and if it's present, it will redirect the user to the 2FA code input form instead of the dashboard
-    const sessionResponse = await createSession(user, true);
-    if (sessionResponse instanceof NextResponse) {
-      return sessionResponse; //if createSession returned an error response, we return that response
-    }
-    return sessionResponse; //if createSession was successful, it will return a response with the session cookie set, we return that response to the frontend
+    return await createSession(result, true);
     // return NextResponse.json(
     //   { error: "2FA verification required", twoFactorEnabled: true },
     //   { status: 200 },

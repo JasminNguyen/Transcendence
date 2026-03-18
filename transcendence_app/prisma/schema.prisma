@@ -12,27 +12,42 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
-
 model User {
   id          String    @id @default(cuid())
   name        String
   email       String    @unique
   username    String    @unique
   password    String
+
   dateOfBirth DateTime?
   country     String?
   city        String?
+
+  // Auth / security
+  emailVerified    Boolean @default(false)
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+  twoFactorTemp    String?
+
+  // Relations
+  sessions                Session[]
+  emailVerificationTokens EmailVerificationToken[]
+  recoveryCodes           RecoveryCode[]
+
   dietaries    Dietary[] @relation("UserDietary")
   likedRecipes Recipe[]  @relation("UserLikedRecipes")
-  sessions  Session[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
 
-  twoFactorEnabled Boolean  @default(false)
-  twoFactorSecret  String?  // should be encrypted ideally
-  twoFactorTemp    String?  // used during setup before confirmation
-
-  recoveryCodes    RecoveryCode[]
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 }
 
 model Session {
