@@ -138,8 +138,11 @@ export async function PATCH(req: Request) {
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error: unknown) {
     // Prisma P2002: unique constraint violation (likely username/email).
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+      }
     }
 
     // Known request validation failures from helper parsers.
