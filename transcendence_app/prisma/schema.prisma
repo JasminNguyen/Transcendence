@@ -13,19 +13,23 @@ datasource db {
 }
 
 model User {
-  id                        String                    @id @default(cuid())
-  name                      String
-  email                     String                    @unique
-  username                  String                    @unique
-  password                  String
-  dateOfBirth               DateTime?
-  country                   String?
-  city                      String?
-  emailVerified             Boolean                   @default(false)
-  sessions                  Session[]
-  emailVerificationTokens   EmailVerificationToken[]
-  createdAt                 DateTime                  @default(now())
-  updatedAt                 DateTime                  @updatedAt
+  id                      String                   @id @default(cuid())
+  name                    String
+  email                   String                   @unique
+  username                String                   @unique
+  password                String
+  dateOfBirth             DateTime?
+  country                 String?
+  city                    String?
+  emailVerified           Boolean                  @default(false)
+  twoFactorEnabled        Boolean                  @default(false)
+  twoFactorSecret         String?                  // should be encrypted ideally
+  twoFactorTemp           String?                  // used during setup before confirmation
+  sessions                Session[]
+  emailVerificationTokens EmailVerificationToken[]
+  recoveryCodes           RecoveryCode[]
+  createdAt               DateTime                 @default(now())
+  updatedAt               DateTime                 @updatedAt
 }
 
 model EmailVerificationToken {
@@ -42,8 +46,20 @@ model Session {
   tokenHash String   @unique
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tempSessionFor2FA Boolean  @default(false)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model RecoveryCode {
+  id       String   @id @default(uuid())
+  userId   String
+  codeHash String
+  usedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Recipe {

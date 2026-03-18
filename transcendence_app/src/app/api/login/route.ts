@@ -45,8 +45,18 @@ export async function POST(req: Request) {
     if (result instanceof Response) {
       return result;
     }
-    //5. if credentials are correct, create session token for user and return success response
-    return await createSession(result);
+
+    //5. if credentials are correct and 2FA ISN'T enabled, create session token for user and return success response
+    if (!result.twoFactorEnabled) {
+      return await createSession(result, false);
+    }
+
+    //6. if credentials are correct and 2FA IS enabled, create a session token with a flag indicating that 2FA verification is required, this session will be short-lived and will be used to track the user's login state during the 2FA verification process, the frontend will check for this flag in the response and if it's present, it will redirect the user to the 2FA code input form instead of the dashboard
+    return await createSession(result, true);
+    // return NextResponse.json(
+    //   { error: "2FA verification required", twoFactorEnabled: true },
+    //   { status: 200 },
+    // );
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Handle known Prisma errors (e.g., unique constraint violations)
