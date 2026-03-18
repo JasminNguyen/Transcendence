@@ -21,6 +21,7 @@ export default function UserBrowserView() {
   const {
     searchTerm,
     setSearchTerm,
+    where
   } = useFriendsFinderState();
 
   return (
@@ -31,7 +32,10 @@ export default function UserBrowserView() {
         searchTerm={searchTerm}
         onSearchChange={setSearchTerm}
       />
-      <UserTable />
+      <UserTable
+        fields={["id", "username", "email"]}
+        where={where}
+      />
     </div>
   );
 }

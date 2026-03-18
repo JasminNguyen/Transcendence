@@ -2,6 +2,7 @@
  * Shared search-state hook for the user-browser page.
  * It provides the controlled search term used by `UserBrowserView` and `FriendsFinder`.
  */
+import { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 import { useState } from "react";
 
 /**
@@ -12,7 +13,7 @@ import { useState } from "react";
  */
 export function useFriendsFinderState() {
   const [searchTerm, setSearchTerm] = useState("");
-  const where: Record<string> | undefined = buildWhere(searchTerm);
+  const where: Record<string, WhereCondition> | undefined = buildWhere(searchTerm);
 
   return {
     searchTerm,
@@ -24,8 +25,8 @@ export function useFriendsFinderState() {
 
 function buildWhere(
   searchTerm: string
-): Record<string> {
-  const where: Record<string> = {};
+): Record<string, WhereCondition> | undefined {
+  const where: Record<string, WhereCondition> = {};
 
   if (searchTerm) where.name = { contains: searchTerm, mode: "insensitive" };
 
