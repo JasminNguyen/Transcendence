@@ -6,30 +6,39 @@
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
   provider = "postgresql"
 }
-
 model User {
-  id                      String                   @id @default(cuid())
-  name                    String
-  email                   String                   @unique
-  username                String                   @unique
-  password                String
-  dateOfBirth             DateTime?
-  country                 String?
-  city                    String?
-  emailVerified           Boolean                  @default(false)
-  twoFactorEnabled        Boolean                  @default(false)
-  twoFactorSecret         String?                  // should be encrypted ideally
-  twoFactorTemp           String?                  // used during setup before confirmation
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  username    String    @unique
+  password    String
+
+  dateOfBirth DateTime?
+  country     String?
+  city        String?
+
+  // Auth / security
+  emailVerified    Boolean @default(false)
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+  twoFactorTemp    String?
+
+  // Relations
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   recoveryCodes           RecoveryCode[]
-  createdAt               DateTime                 @default(now())
-  updatedAt               DateTime                 @updatedAt
+
+  dietaries    Dietary[] @relation("UserDietary")
+  likedRecipes Recipe[]  @relation("UserLikedRecipes")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model EmailVerificationToken {
@@ -76,6 +85,7 @@ model Recipe {
   imageCount     Int?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
+  likedBy        User[]             @relation("UserLikedRecipes")
 }
 
 model Ingredient {
@@ -109,4 +119,5 @@ model Dietary {
   id      Int      @id @default(autoincrement())
   name    String   @unique
   recipes Recipe[] @relation("RecipeDietary")
+  users   User[]   @relation("UserDietary")
 }

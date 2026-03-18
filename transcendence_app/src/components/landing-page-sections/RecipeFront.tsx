@@ -4,11 +4,11 @@ import { useState } from "react";
 import type { Recipe } from "@prisma/client";
 import Link from "next/link";
 
-const MAX_IMAGES = 10;
 type RecipeFrontProps = { recipe: Recipe };
 
 export function RecipeFront({ recipe }: RecipeFrontProps) {
   const [imageIndex, setImageIndex] = useState(0);
+  const maxImages = Math.max(1, recipe.imageCount ?? 1);
 
   return (
     <section className="bg-blue-50 max-w-sm sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto rounded-xl shadow-md overflow-hidden text-center p-4">
@@ -18,8 +18,10 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
           width={150}
           height={150}
           alt={recipe.name}
-          onClick={() => setImageIndex((i) => (i + 1) % MAX_IMAGES)}
-          onError={() => setImageIndex(0)}
+          onClick={() => setImageIndex((i) => (i + 1) % maxImages)}
+          onError={() => {
+            if (imageIndex !== 0) setImageIndex(0);
+          }}
           className="mx-auto rounded-lg mb-4 cursor-pointer"
         />
       </div>

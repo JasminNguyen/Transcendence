@@ -57,10 +57,14 @@ export async function POST(req: Request) {
     //   { error: "2FA verification required", twoFactorEnabled: true },
     //   { status: 200 },
     // );
-  } catch (error) {
+  } catch (error: unknown) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Handle known Prisma errors (e.g., unique constraint violations)
-      return NextResponse.json({ error: "Database error: " + error.message }, { status: 500 });
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      return NextResponse.json(
+        { error: "Database error: " + prismaError.message },
+        { status: 500 }
+      );
     }
     // Handle other unexpected errors
     return NextResponse.json({ error: "An unexpected error occurred" }, { status: 500 });

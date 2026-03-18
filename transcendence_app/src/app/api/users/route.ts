@@ -37,13 +37,20 @@ export async function POST(req: Request) {
   const name = body.name;
   const username = body.username;
   const password = body.password;
+  const passwordLength = typeof password === "string" ? password.length : 0;
   const dateOfBirth = body.dateOfBirth;
   const country = body.country;
   const city = body.city;
 
   // 3. Validate that all required fields are provided
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (typeof email !== "string") {
     return NextResponse.json({ error: "Email is required and must be a string" }, { status: 400 });
+  }
+
+  if (!emailRegex.test(normalizedEmail)) {
+    return NextResponse.json({ error: "Email must be a valid email address" }, { status: 400 });
   }
 
   if (typeof name !== "string") {
@@ -60,6 +67,13 @@ export async function POST(req: Request) {
   if (typeof password !== "string") {
     return NextResponse.json(
       { error: "Password is required and must be a string" },
+      { status: 400 }
+    );
+  }
+
+  if (passwordLength < 6) {
+    return NextResponse.json(
+      { error: "Password must be at least 6 characters long" },
       { status: 400 }
     );
   }
@@ -130,9 +144,10 @@ export async function POST(req: Request) {
 
     // 7. Safe type narrowing
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
         // Unique constraint failed
-        const fields = error.meta?.target || [];
+        const fields = prismaError.meta?.target || [];
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }

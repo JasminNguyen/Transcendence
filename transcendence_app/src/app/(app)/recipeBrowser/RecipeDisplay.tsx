@@ -22,6 +22,10 @@ interface RecipeDisplayProps<K extends keyof Recipe> {
   pagination?: Pagination;
   orderBy?: OrderBy<keyof Recipe>;
   onTotalChange?: (total: number) => void;
+  likedOnly?: boolean;
+  myPreferenceOnly?: boolean;
+  likedIds?: Set<number>;
+  onToggleLike?: (id: number) => void;
 }
 
 export function RecipeDisplay<K extends keyof Recipe>({
@@ -30,13 +34,17 @@ export function RecipeDisplay<K extends keyof Recipe>({
   pagination,
   orderBy,
   onTotalChange,
+  likedOnly,
+  myPreferenceOnly,
+  likedIds,
+  onToggleLike,
 }: RecipeDisplayProps<K>) {
   const {
     recipes,
     total = 0,
     loading,
     error,
-  } = useRecipes<K>({ fields, where, pagination, orderBy });
+  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly, myPreferenceOnly });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);
@@ -53,20 +61,35 @@ export function RecipeDisplay<K extends keyof Recipe>({
 
   return (
     <Grid sm={2} lg={3} gap="6">
-      {displayableRecipes.map((recipe) => (
-        <Card
-          key={recipe.id}
-          design={{
-            color: "bg-blue-50",
-            title: recipe.name,
-            text: recipe.descShort || "",
-          }}
-          imageSrc={`/recipes/${recipe.id}/0.webp`}
-          imageSize={190}
-          href={`/recipe/${recipe.id}`}
-          className="w-55"
-        />
-      ))}
+      {displayableRecipes.map((recipe) => {
+        const isLiked = likedIds?.has(recipe.id) ?? false;
+        return (
+          <Card
+            key={recipe.id}
+            design={{
+              color: "bg-blue-50",
+              title: recipe.name,
+              text: recipe.descShort || "",
+            }}
+            imageSrc={`/recipes/${recipe.id}/0.webp`}
+            imageSize={190}
+            href={`/recipe/${recipe.id}`}
+            className="w-55"
+            actions={
+              onToggleLike ? (
+                <button
+                  type="button"
+                  onClick={() => onToggleLike(recipe.id)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-2xl leading-none shadow-sm transition-transform duration-150 group-hover:scale-105 hover:scale-125"
+                  aria-label={isLiked ? "Unlike" : "Like"}
+                >
+                  {isLiked ? "❤️" : "🤍"}
+                </button>
+              ) : undefined
+            }
+          />
+        );
+      })}
     </Grid>
   );
 }

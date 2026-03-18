@@ -1,14 +1,16 @@
 import { getIngredientImage } from "../../../../lib/recipes/server_side/getterIngredientsImage";
-import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./components";
-import { loadRecipePage } from "./loader";
+import { RecipeHeader, RecipeIngredients, RecipeSteps } from "./internal/components";
+import { loadRecipePage } from "./internal/loader";
 import checkUserLoggedIn from "../../../../lib/authCookie";
+import { BackButton } from "@/components/reusable-components/BackButton";
+import { prisma } from "@/lib/prisma";
 
 interface RecipeDetailProps {
   params: { id: string };
 }
 
 export default async function RecipePage({ params }: RecipeDetailProps) {
-  await checkUserLoggedIn();
+  const user = await checkUserLoggedIn();
 
   const { id } = await params;
   const recipeId = parseInt(id, 10);
@@ -18,12 +20,20 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
   if (!data) return <div>Recipe not found</div>;
 
   const { recipe, ingredients } = data;
+  const likedByUser = await prisma.recipe.findFirst({
+    where: {
+      id: recipeId,
+      likedBy: { some: { id: user.id } },
+    },
+    select: { id: true },
+  });
 
   return (
     <div className="space-y-6">
-      <RecipeHeader recipe={recipe} />
+      <RecipeHeader recipe={recipe} initialLiked={Boolean(likedByUser)} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps recipe={recipe} />
+      <BackButton href="/recipeBrowser" />
     </div>
   );
 }

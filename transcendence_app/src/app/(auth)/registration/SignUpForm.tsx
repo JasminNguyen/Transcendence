@@ -44,6 +44,7 @@ export default function SignUpForm() {
         id="password"
         type="password"
         placeholder="Enter your password"
+        minLength={6}
         required
       />
 

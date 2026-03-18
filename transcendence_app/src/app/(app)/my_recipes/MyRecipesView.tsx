@@ -1,0 +1,27 @@
+"use client";
+
+import { AppButton } from "@/components/reusable-components/AppButton";
+import FavoriteRecipesSection from "./internal/FavoriteRecipesSection";
+import MyRecipesSection from "./internal/MyRecipesSection";
+import { usePagedSection } from "./internal/usePagedSection";
+
+type MyRecipesViewProps = {
+  authorUsername: string;
+};
+
+export default function MyRecipesView({ authorUsername }: MyRecipesViewProps) {
+  const myRecipesState = usePagedSection();
+  const favoriteRecipesState = usePagedSection();
+
+  return (
+    <div className="min-h-screen space-y-10 bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
+      <MyRecipesSection authorUsername={authorUsername} pageState={myRecipesState} />
+
+      <FavoriteRecipesSection pageState={favoriteRecipesState} />
+
+      <div className="flex justify-start">
+        <AppButton href="/userDashboard">Back</AppButton>
+      </div>
+    </div>
+  );
+}
