@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt"; //for hash function for pw
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
+import { NextResponse } from "next/server";
 
 /**
  * brief - helper function to validate the user's credentials and return the user object if valid, or an error response if not

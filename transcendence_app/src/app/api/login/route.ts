@@ -41,9 +41,13 @@ export async function POST(req: Request) {
   // 4. Try to find the user in the database
   try {
     const result = await validateCredentials(username_email, password);
-    // validateCredentials returns a NextResponse (error) or a User (success)
+    // validateCredentials returns a NextResponse (error), null (invalid credentials), or a User (success)
     if (result instanceof Response) {
       return result;
+    }
+
+    if (result === null) {
+      return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
     //5. if credentials are correct and 2FA ISN'T enabled, create session token for user and return success response

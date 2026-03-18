@@ -1,4 +1,5 @@
 import request from "supertest";
+import { prisma } from "@/lib/prisma";
 
 const baseURL = "http://localhost:3000";
 
@@ -16,6 +17,11 @@ describe("POST /api/passwordChange", () => {
 
   test("setup: create user + login", async () => {
     await request(baseURL).post("/api/users").send(user);
+
+    await prisma.user.update({
+      where: { username: user.username },
+      data: { emailVerified: true },
+    });
 
     const loginRes = await request(baseURL).post("/api/login").send({
       username_email: user.username,
