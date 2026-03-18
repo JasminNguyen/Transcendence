@@ -68,7 +68,10 @@ export async function POST(req: Request) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       // Handle known Prisma errors (e.g., unique constraint violations)
       const prismaError = error as Prisma.PrismaClientKnownRequestError;
-      return NextResponse.json({ error: "Database error: " + prismaError.message }, { status: 500 });
+      return NextResponse.json(
+        { error: "Database error: " + prismaError.message },
+        { status: 500 }
+      );
     }
     // Handle other unexpected errors
     return NextResponse.json({ error: "An unexpected error occurred" }, { status: 500 });
