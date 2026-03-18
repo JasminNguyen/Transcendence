@@ -6,6 +6,7 @@
 
 generator client {
   provider = "prisma-client-js"
+  output   = "../node_modules/.prisma/client"
 }
 
 datasource db {
@@ -21,9 +22,15 @@ model User {
   dateOfBirth DateTime?
   country     String?
   city        String?
-  sessions    Session[]
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  sessions  Session[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?  // should be encrypted ideally
+  twoFactorTemp    String?  // used during setup before confirmation
+
+  recoveryCodes    RecoveryCode[]
 }
 
 model Session {
@@ -31,8 +38,20 @@ model Session {
   tokenHash String   @unique
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tempSessionFor2FA Boolean  @default(false)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model RecoveryCode {
+  id       String   @id @default(uuid())
+  userId   String
+  codeHash String
+  usedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Recipe {

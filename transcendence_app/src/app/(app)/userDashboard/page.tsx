@@ -1,6 +1,7 @@
 import checkUserLoggedIn from "../../../lib/authCookie";
 import LogoutButton from "./LogoutButton";
 import { Menu } from "./Menu";
+import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
 
 /**
  * User dashboard
@@ -16,6 +17,9 @@ export default async function UserDashboard() {
       <Menu />
       <div className="mt-auto pt-10 text-center">
         <LogoutButton />
+      </div>
+      <div className="mt-6">
+        <TwoFactorAuthToggle twoFactorEnabled={user.twoFactorEnabled} />
       </div>
     </div>
   );
