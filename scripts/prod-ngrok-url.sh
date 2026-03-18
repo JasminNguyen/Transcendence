@@ -10,7 +10,7 @@ fi
 
 ngrok_url=""
 for _ in 1 2 3 4 5 6 7 8 9 10; do
-  ngrok_url="$(curl -fsS http://127.0.0.1:4040/api/tunnels 2>/dev/null | sed -n 's/.*"public_url":"\(https:[^"]*\)".*/\1/p' | head -n1)"
+  ngrok_url="$(curl -fsS http://127.0.0.1:4040/api/tunnels 2>/dev/null | sed -n 's/.*"public_url":"\(https:[^"]*\)".*/\1/p' | head -n1 || true)"
   [[ -n "$ngrok_url" ]] && break
   sleep 1
 done

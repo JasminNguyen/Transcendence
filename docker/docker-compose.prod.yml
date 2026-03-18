@@ -124,7 +124,7 @@ services:
   # ngrok tunnel (OPTIONAL tooling)
   # ------------------------------
   ngrok:
-    image: ngrok/ngrok:3.13.0
+    image: ngrok/ngrok:latest
     container_name: ngrok-tunnel
     command: http app:3000 --log stdout
     env_file:
