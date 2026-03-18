@@ -6,6 +6,8 @@ interface PaginationSelectorProps {
   maxPage: number;
   onPageChange: (v: number) => void;
   onPageSizeChange: (v: number) => void;
+  pageSizeMax?: number;
+  className?: string;
 }
 
 export function PaginationSelector({
@@ -14,9 +16,11 @@ export function PaginationSelector({
   maxPage,
   onPageChange,
   onPageSizeChange,
+  pageSizeMax = 10,
+  className = "flex gap-4",
 }: PaginationSelectorProps) {
   return (
-    <div className="flex gap-4">
+    <div className={className}>
       <NumberSelector label="Page" value={page} onChange={onPageChange} min={1} max={maxPage} />
 
       <NumberSelector
@@ -24,7 +28,7 @@ export function PaginationSelector({
         value={pageSize}
         onChange={onPageSizeChange}
         min={1}
-        max={10}
+        max={pageSizeMax}
       />
     </div>
   );

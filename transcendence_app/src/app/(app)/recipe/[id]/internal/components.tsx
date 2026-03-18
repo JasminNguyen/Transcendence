@@ -2,21 +2,23 @@ import Image from "next/image";
 import { Card } from "@/components/reusable-components/Card";
 import { Grid } from "@/components/reusable-components/Grid";
 import { Recipe, Ingredient } from "./types";
+import LikeRecipeButton from "./LikeRecipeButton";
+import RecipeHeaderImage from "./RecipeHeaderImage";
 
-export function RecipeHeader({ recipe }: { recipe: Recipe }) {
+export function RecipeHeader({ recipe, initialLiked }: { recipe: Recipe; initialLiked: boolean }) {
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
-      <div className="relative w-full aspect-[4/3] mb-4">
-        <Image
-          src={`/recipes/${recipe.id}/0.webp`}
-          alt={recipe.name}
-          fill
-          className="object-contain rounded-lg"
-        />
-      </div>
+      <RecipeHeaderImage
+        recipeId={recipe.id}
+        recipeName={recipe.name}
+        imageCount={recipe.imageCount}
+      />
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
       <p className="text-sm text-gray-500">Contributor: {recipe.author}</p>
+      <div className="mt-4 flex justify-center">
+        <LikeRecipeButton recipeId={recipe.id} initialLiked={initialLiked} />
+      </div>
     </div>
   );
 }

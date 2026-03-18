@@ -21,7 +21,7 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "lint": "eslint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate && node -e \"const {execSync}=require('child_process');const {readdirSync}=require('fs');const dirs=readdirSync('node_modules/.pnpm').filter(d=>d.startsWith('@prisma+client@'));dirs.forEach(d=>execSync('rsync -a --delete node_modules/.prisma/client/ node_modules/.pnpm/'+d+'/node_modules/.prisma/client/'))\""
   },
   "dependencies": {
     "@prisma/adapter-pg": "^7.3.0",
