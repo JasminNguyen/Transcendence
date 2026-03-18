@@ -113,9 +113,10 @@ export async function POST(req: Request) {
 
     // 7. Safe type narrowing
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
         // Unique constraint failed
-        const fields = error.meta?.target || [];
+        const fields = prismaError.meta?.target || [];
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }
