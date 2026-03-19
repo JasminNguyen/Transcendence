@@ -39,7 +39,12 @@ export default function PublishDraftButton({ draftId }: { draftId: string }) {
       >
         {isPublishing ? "Publishing..." : "Publish recipe"}
       </button>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+          <p className="font-medium">Something went wrong</p>
+          <p className="mt-1 text-red-600">{error}</p>
+        </div>
+      )}
     </div>
   );
 }

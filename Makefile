@@ -35,8 +35,15 @@ dev-run-pstudio: dev dev-reset-generated
 		wait $$STUDIO_PID 2>/dev/null || true; \
 		exit $$STATUS
 
+## Create .env symlink in app dir if missing (points to repo-root .env)
+dev-env-link:
+	@if [ ! -e "$(APP_DIR)/.env" ]; then \
+		ln -s ../.env $(APP_DIR)/.env; \
+		echo "🔗 Created $(APP_DIR)/.env -> ../.env"; \
+	fi
+
 ## Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
+dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'pnpm dev' in $(APP_DIR) to start the app locally"
@@ -206,6 +213,6 @@ help: ## Show this help
 	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-env-link dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re

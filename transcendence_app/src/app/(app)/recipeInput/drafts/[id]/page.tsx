@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import RetryDraftButton from "./RetryDraftButton";
 import PublishDraftButton from "./PublishDraftButton";
+import DiscardDraftButton from "./DiscardDraftButton";
 
 type DraftJson = {
   meta?: {
@@ -19,7 +20,6 @@ type DraftJson = {
     confidence?: number | null;
   }>;
   steps?: Array<{ text?: string; confidence?: number | null }>;
-  issues?: Array<{ code?: string; message?: string; severity?: string }>;
   confidence?: number;
 };
 
@@ -32,7 +32,6 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
 
   const draftRecord = await prisma.recipeDraft.findUnique({
     where: { id },
-    include: { rawInput: true },
   });
 
   if (!draftRecord) {
@@ -48,8 +47,6 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
   const time = draft.meta?.time ?? null;
   const ingredients = Array.isArray(draft.ingredients) ? draft.ingredients : [];
   const steps = Array.isArray(draft.steps) ? draft.steps : [];
-  const issues = Array.isArray(draft.issues) ? draft.issues : [];
-
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -64,6 +61,7 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
           </div>
           <RetryDraftButton draftId={id} />
           <PublishDraftButton draftId={id} />
+          <DiscardDraftButton draftId={id} />
         </div>
       </section>
 
@@ -114,30 +112,6 @@ export default async function DraftPage({ params }: { params: Promise<{ id: stri
         </div>
       </section>
 
-      <section className="mt-6 grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Issues</h2>
-          {issues.length === 0 ? (
-            <p className="mt-3 text-sm text-slate-500">No issues reported.</p>
-          ) : (
-            <ul className="mt-4 space-y-2 text-sm text-slate-700">
-              {issues.map((issue, idx) => (
-                <li key={`${idx}-${issue.code ?? "issue"}`}>
-                  <span className="font-medium">{issue.severity ?? "info"}:</span>{" "}
-                  {issue.message ?? issue.code ?? "Unknown issue"}
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Source Text</h2>
-          <pre className="mt-4 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-50 p-4 text-xs text-slate-700">
-            {draftRecord.rawInput.cleanedText ?? draftRecord.rawInput.rawText}
-          </pre>
-        </div>
-      </section>
     </main>
   );
 }
