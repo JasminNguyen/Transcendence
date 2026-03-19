@@ -42,7 +42,7 @@ if (existing.rawInput.createdById === user.id) {
       issues: enrichedDraft.issues,
       model: draftResult.model,
       promptVersion: draftResult.promptVersion,
-      providerResponseMeta: draftResult.providerResponseMeta,
+      providerResponseMeta: draftResult.providerResponseMeta as Prisma.InputJsonValue,
     },
     select: { id: true },
   });

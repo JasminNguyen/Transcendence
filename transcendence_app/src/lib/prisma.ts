@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
+import { Pool } from "pg";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -75,7 +76,7 @@ const databaseUrl = getDatabaseUrl();
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    adapter: new PrismaPg({ connectionString: databaseUrl }),
+    adapter: new PrismaPg(new Pool({ connectionString: databaseUrl })),
   });
 
 if (process.env.NODE_ENV !== "production") globalForPrisma.prisma = prisma;

@@ -20,6 +20,13 @@ function buildIngredientRows(ingredients) {
   };
 }
 
+function buildStepRows(desc) {
+  if (!desc) return undefined;
+  return {
+    create: [{ position: 0, text: desc }],
+  };
+}
+
 function buildDietaryRows(dietary) {
   if (!dietary || dietary.length === 0) return undefined;
 
@@ -38,6 +45,7 @@ export function buildRecipeData(r) {
     servings: r.servings,
     ingredientsRaw: r.ingredientsRaw || undefined,
     ingredients: buildIngredientRows(r.ingredients),
+    steps: buildStepRows(r.desc),
     dietaries: buildDietaryRows(r.dietary),
   };
 }

@@ -96,7 +96,7 @@ export async function POST(req: Request) {
           issues: enrichedDraft.issues,
           model: draftResult.model,
           promptVersion: draftResult.promptVersion,
-          providerResponseMeta: draftResult.providerResponseMeta,
+          providerResponseMeta: draftResult.providerResponseMeta as Prisma.InputJsonValue,
         },
         select: {
           id: true,
@@ -151,7 +151,7 @@ export async function POST(req: Request) {
         issues: enrichedDraft.issues,
         model: draftResult.model,
         promptVersion: draftResult.promptVersion,
-        providerResponseMeta: draftResult.providerResponseMeta,
+        providerResponseMeta: draftResult.providerResponseMeta as Prisma.InputJsonValue,
       },
       select: {
         id: true,

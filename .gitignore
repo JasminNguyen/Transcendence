@@ -1,6 +1,7 @@
 node_modules
 # Keep environment variables out of version control
 # .env
+transcendence_app/.env
 
 .pnpm-store
 /generated/prisma

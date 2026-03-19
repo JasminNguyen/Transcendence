@@ -7,13 +7,17 @@
 
 ### In progress / next up
 
-- [ ] update the seeds to also fill recipesteps for this condition to not happen. we will take the content of desc and fill it as 1 step in the recipeStep table.
-- [ ] add steps seed to seed recipes
+- [x] update the seeds to also fill recipesteps for this condition to not happen. we will take the content of desc and fill it as 1 step in the recipeStep table.
+- [x] add steps seed to seed recipes
 - [ ] downgrade to prisma v5.22 to view recipeIngredient from recipe.
 - [ ] add recipe discard button to draft page.
 
 ### Parked / future
-
+- [ ] Malicious Prompt didn't work
+- [ ] sending html messes up the --> Escape prompt correctly to not accept html
+- [ ] Add discard draft button to recipe draft view.
+- [ ] fix created by id on reparsing
+- [ ] generate Short description during ai parsing
 - [ ] Restrict number of requests per day a user can send to AI
 - [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
 - [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
