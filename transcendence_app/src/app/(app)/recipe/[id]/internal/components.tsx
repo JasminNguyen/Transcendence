@@ -42,21 +42,21 @@ export function RecipeIngredients({
   return (
     <div className="mt-6 bg-blue-100 p-4 rounded-xl">
       <h2 className="text-2xl font-semibold mb-4">Ingredients</h2>
-      <div className="max-h-[370px] overflow-y-auto pr-1">
+      <div className="max-h-56 md:max-h-[370px] overflow-y-auto pr-1">
         <Grid gap={4} sm={1} md={2} lg={2} className="">
           {ingredients.map((i) => (
             <div
               key={i.id}
-              className="flex items-center gap-4 p-4 bg-white rounded-lg hover:shadow duration-300 mx-1"
+              className="flex items-center gap-2 p-2 md:gap-4 md:p-4 bg-white rounded-lg hover:shadow duration-300 mx-1"
             >
               <Image
                 src={getIngredientImage(i.ingredient.name)}
                 alt={i.ingredient.name}
                 width={80}
                 height={80}
-                className="object-cover rounded-full"
+                className="object-cover rounded-full w-12 h-12 md:w-20 md:h-20"
               />
-              <span className="text-gray-700">
+              <span className="text-gray-700 text-sm md:text-base">
                 {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name.replace(/_/g, " ")}
               </span>
             </div>
