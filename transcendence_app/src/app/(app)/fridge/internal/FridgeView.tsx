@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Image from "next/image";
+import ReactMarkdown from "react-markdown";
 
 type TimeOption = "fast" | "full";
 
@@ -206,8 +207,26 @@ export default function FridgeView() {
 
       {/* Result */}
       {recipe && (
-        <div className="bg-blue-50 rounded-xl p-6 whitespace-pre-wrap text-gray-800 text-sm leading-relaxed">
-          {recipe}
+        <div className="bg-blue-50 rounded-xl p-6 text-gray-800 text-sm leading-relaxed">
+          <ReactMarkdown
+            components={{
+              h1: ({ children }) => <h1 className="text-xl font-bold mt-4 mb-2">{children}</h1>,
+              h2: ({ children }) => <h2 className="text-lg font-bold mt-4 mb-2">{children}</h2>,
+              h3: ({ children }) => <h3 className="text-base font-bold mt-3 mb-1">{children}</h3>,
+              h4: ({ children }) => <h4 className="font-bold mt-2 mb-1">{children}</h4>,
+              strong: ({ children }) => <strong className="font-bold">{children}</strong>,
+              ul: ({ children }) => (
+                <ul className="list-disc list-inside my-2 space-y-1">{children}</ul>
+              ),
+              ol: ({ children }) => (
+                <ol className="list-decimal list-inside my-2 space-y-1">{children}</ol>
+              ),
+              li: ({ children }) => <li className="ml-2">{children}</li>,
+              p: ({ children }) => <p className="my-1">{children}</p>,
+            }}
+          >
+            {recipe}
+          </ReactMarkdown>
         </div>
       )}
     </div>
