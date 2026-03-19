@@ -67,6 +67,7 @@ export async function POST(req: Request) {
       name: draft.meta.title.trim(),
 	  authorId: user.id,
       servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
+      descShort: draft.meta.descShort ?? null,
     },
   });
   for (const [index, ing] of validIngredients.entries()) {

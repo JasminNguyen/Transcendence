@@ -97,6 +97,14 @@ function parseIngredientLine(line: string): DraftIngredient | null {
   };
 }
 
+export function shouldRejectHeuristic(text: string): boolean {
+  // Reject if 3+ lines look like code or SQL — conservative to avoid false positives
+  const codeLines = text.split("\n").filter((l) =>
+    /^\s*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|import|export|const |let |var |def |function |class )\b/i.test(l)
+  );
+  return codeLines.length >= 3;
+}
+
 export function buildHeuristicDraft(text: string, issue?: DraftIssue): DraftRecipe {
   const { title, servings, time, ingredients, steps } = splitSections(text);
   const parsedIngredients = ingredients
@@ -129,7 +137,7 @@ export function buildHeuristicDraft(text: string, issue?: DraftIssue): DraftReci
   const confidence = parsedIngredients.length && parsedSteps.length ? 0.35 : 0.15;
 
   return {
-    meta: { title, servings, time },
+    meta: { title, servings, time, descShort: null },
     ingredients: parsedIngredients,
     steps: parsedSteps,
     issues,

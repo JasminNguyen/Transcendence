@@ -25,6 +25,7 @@ export type DraftRecipe = {
     title: string | null;
     servings: string | null;
     time: string | null;
+    descShort: string | null;
   };
   ingredients: DraftIngredient[];
   steps: DraftStep[];

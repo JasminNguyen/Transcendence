@@ -1,6 +1,6 @@
 import { DRAFT_SCHEMA } from "./draftGenerator.schema";
 import type { DraftGenerationResult, DraftRecipe } from "./draftGenerator.types";
-import { buildHeuristicDraft } from "./draftGenerator.heuristicDraft";
+import { buildHeuristicDraft, shouldRejectHeuristic } from "./draftGenerator.heuristicDraft";
 import fs from "fs";
 
 export const PROMPT_VERSION = "v4";
@@ -102,7 +102,25 @@ async function requestOpenAI(
   return { ok: response.ok, status: response.status, responseData };
 }
 
+const HEURISTIC_REJECTION_DRAFT = {
+  meta: { title: null, servings: null, time: null, descShort: null },
+  ingredients: [],
+  steps: [],
+  issues: [{ code: "NOT_A_RECIPE", severity: "error" as const, message: "Input is not a cooking recipe." }],
+  confidence: 0,
+};
+
 export async function generateDraftFromText(cleanedText: string): Promise<DraftGenerationResult> {
+  if (shouldRejectHeuristic(cleanedText)) {
+    return {
+      draft: HEURISTIC_REJECTION_DRAFT,
+      model: "heuristic",
+      promptVersion: PROMPT_VERSION,
+      providerResponseMeta: { source: "heuristic-reject" },
+      rejected: true,
+    };
+  }
+
   const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
   const maxOutputTokens = Number(process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000");
   const reasoningEffort =

@@ -17,7 +17,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!existing) {
 	  return NextResponse.json({ error: "Draft not found" }, { status: 404 });
 	}
-if (existing.rawInput.createdById === user.id) {
+if (existing.rawInput.createdById !== user.id) {
 	return NextResponse.json({ error: "Unauthorized"}, { status: 401});
 }
 

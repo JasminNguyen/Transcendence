@@ -1,29 +1,33 @@
 ## Recipe Input — TODO (current as of 2026-03-19)
 
 ---
-**Current task:** housekeeping — seed steps, Prisma downgrade, discard draft button
+**Current task:** Cluster B — Draft editor UI
 ---
 
-### In progress / next up
+### Cluster B — Draft editor UI
+Big feature. Depends on pipeline being stable (Cluster A ideally done first).
 
-- [ ] add recipe discard button to draft page.
-
-### Parked / future
-- [ ] Malicious Prompt didn't work
-- [ ] sending html messes up the --> Escape prompt correctly to not accept html
-- [ ] fix created by id on reparsing
-- [ ] generate Short description during ai parsing
-- [ ] Restrict number of requests per day a user can send to AI
-- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+- [ ] Refactor `drafts/[id]/page.tsx` into server component passing props to `DraftEditor`
 - [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
-- [ ] Refactor `page.tsx` into server component passing props to `DraftEditor`
+- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+
+### Cluster C — Unit & scaling system
+Self-contained data/display feature. No hard dependency on A or B.
+
+- [ ] Wire `IngredientCategory.preferredDimension` into unit suggestion / serving scale display
+- [ ] Serving scaling UI — scale ingredients by servings factor; `servings` field needs value + unit parsing fix
+- [ ] Cross-dimensional unit conversion (density table per ingredient — needs external data)
+
+### Cluster D — Hardening & ops
+Can be done anytime, no UX dependency.
+
 - [ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
-- [ ] IngredientCategory.preferredDimension used in unit suggestion / serving scale display
-- [ ] Serving scaling UI (scale ingredients by servings factor) — servings field needs value + unit parsing fix
-- [ ] Cross-dimensional unit conversion (density table per ingredient — needs data)
-- [ ] Drop legacy columns: Ingredient.category String?, RecipeIngredient.unit String? (after FK columns are stable)
-- [ ] PDF / OCR adapter (reuses same pipeline, new sourceType)
-- [ ] URL import adapter (reuses same pipeline, new sourceType)
+- [ ] Restrict number of AI requests per user per day
+- [ ] Drop legacy columns: `Ingredient.category String?`, `RecipeIngredient.unit String?` (after FK columns are stable)
+
+### Cluster E — Import adapters (future)
+- [ ] PDF / OCR adapter (reuses same pipeline, new `sourceType`)
+- [ ] URL import adapter (reuses same pipeline, new `sourceType`)
 
 ### Done
 
@@ -53,3 +57,5 @@
 - [x] RecipeIngredient.unitId FK added (legacy unit String? kept for compat)
 - [x] Seed `RecipeStep` rows for existing seeded recipes — `desc` content as step 0 (`helperRecipes.mjs`)
 - [x] Downgrade Prisma to v5.22 — fixes Prisma Studio not showing `RecipeIngredient` rows from `Recipe`; added `transcendence_app/.env` symlink, `previewFeatures`, `pg.Pool` adapter pattern
+- [x] Add discard draft button to draft page (done in separate branch)
+- [x] Cluster A — Pipeline quality: HTML stripping in preprocess, fix inverted auth in retry route, heuristic rejection (`shouldRejectHeuristic`), `descShort` through prompt → types → schema → publish

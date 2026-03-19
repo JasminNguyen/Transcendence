@@ -9,8 +9,9 @@ export const DRAFT_SCHEMA: Record<string, unknown> = {
         title: { type: ["string", "null"] },
         servings: { type: ["string", "null"] },
         time: { type: ["string", "null"] },
+        descShort: { type: ["string", "null"] },
       },
-      required: ["title", "servings", "time"],
+      required: ["title", "servings", "time", "descShort"],
     },
     ingredients: {
       type: "array",

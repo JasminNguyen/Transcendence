@@ -32,6 +32,13 @@ function sumupNumbers(text: string): string {
 
 export function preprocessRawRecipe(raw: string): string {
   raw = raw
+    .replace(/<[^>]*>/g, " ") // strip HTML tags
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
     .trim()
     .replace(/\r\n?/g, "\n") // Windows/Mac newlines -> \n
     .replace(/\u00A0/g, ""); // NBSP -> (or use " " if you prefer)
