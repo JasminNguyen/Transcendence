@@ -17,8 +17,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!existing) {
 	  return NextResponse.json({ error: "Draft not found" }, { status: 404 });
 	}
-if (existing.rawInput.createdById === user.id) {
-	return NextResponse.json({ error: "Unauthorized"}, { status: 401});
+if (existing.rawInput.createdById !== user.id) {
+  return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
 
   const cleanedText = existing.rawInput.cleanedText ?? existing.rawInput.rawText;
