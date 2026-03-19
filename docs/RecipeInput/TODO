@@ -1,21 +1,16 @@
-## Recipe Input — TODO (current as of 2026-03-13)
+## Recipe Input — TODO (current as of 2026-03-19)
 
 ---
-**Current task:** user management — auth gates, ownership enforcement, Recipe.authorId schema migration
-**Plan:** `docs/RecipeInput/Recipe_Input_user_management_plan.md`
+**Current task:** housekeeping — seed steps, Prisma downgrade, discard draft button
 ---
 
 ### In progress / next up
 
-- [x] update the seeds to also fill recipesteps for this condition to not happen. we will take the content of desc and fill it as 1 step in the recipeStep table.
-- [x] add steps seed to seed recipes
-- [ ] downgrade to prisma v5.22 to view recipeIngredient from recipe.
 - [ ] add recipe discard button to draft page.
 
 ### Parked / future
 - [ ] Malicious Prompt didn't work
 - [ ] sending html messes up the --> Escape prompt correctly to not accept html
-- [ ] Add discard draft button to recipe draft view.
 - [ ] fix created by id on reparsing
 - [ ] generate Short description during ai parsing
 - [ ] Restrict number of requests per day a user can send to AI
@@ -56,3 +51,5 @@
 - [x] PreferredUnit table — 8 threshold rules (e.g. VOLUME: tsp<15ml, tbsp<60ml, ml<1000ml, l≥1000ml)
 - [x] IngredientCategory table — 12 categories with preferredDimension, Ingredient.categoryId back-filled
 - [x] RecipeIngredient.unitId FK added (legacy unit String? kept for compat)
+- [x] Seed `RecipeStep` rows for existing seeded recipes — `desc` content as step 0 (`helperRecipes.mjs`)
+- [x] Downgrade Prisma to v5.22 — fixes Prisma Studio not showing `RecipeIngredient` rows from `Recipe`; added `transcendence_app/.env` symlink, `previewFeatures`, `pg.Pool` adapter pattern
