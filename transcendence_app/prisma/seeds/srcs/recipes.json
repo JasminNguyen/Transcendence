@@ -281,6 +281,36 @@
         "quantity": "200.000",
         "unit": "g",
         "ingredient": { "name": "Rice", "category": "Carb" }
+      },
+      {
+        "position": 8,
+        "quantity": "1.000",
+        "unit": "tsp",
+        "ingredient": { "name": "Ginger", "category": "Seasoning" }
+      },
+      {
+        "position": 9,
+        "quantity": "1.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Oyster_Sauce", "category": "Condiment" }
+      },
+      {
+        "position": 10,
+        "quantity": "1.000",
+        "unit": "tsp",
+        "ingredient": { "name": "Cornstarch", "category": "Baking" }
+      },
+      {
+        "position": 11,
+        "quantity": "2.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Vegetable_Oil", "category": "Fat" }
+      },
+      {
+        "position": 12,
+        "quantity": "0.500",
+        "unit": "tsp",
+        "ingredient": { "name": "Black_Pepper", "category": "Seasoning" }
       }
     ]
   }
