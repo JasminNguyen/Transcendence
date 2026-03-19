@@ -3,9 +3,8 @@ import OpenAI from "openai";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
 export async function POST(req: Request) {
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

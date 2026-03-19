@@ -6,9 +6,8 @@ import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 import checkUserLoggedIn from "@/lib/authCookie";
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
-
 export async function POST(req: Request) {
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   await checkUserLoggedIn();
 
   const { recipeId } = await req.json();

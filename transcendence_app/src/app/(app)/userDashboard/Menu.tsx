@@ -22,6 +22,10 @@ export function Menu() {
         href="/recipeInput"
         design={{ color: "bg-yellow-100", title: "Add recipe", text: "" }}
       />
+      <Card
+        href="/fridge"
+        design={{ color: "bg-red-200", title: "Generate recipe", text: "" }}
+      />
     </Grid>
   );
 }
