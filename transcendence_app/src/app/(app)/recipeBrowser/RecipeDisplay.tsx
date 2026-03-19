@@ -71,7 +71,11 @@ export function RecipeDisplay<K extends keyof Recipe>({
               title: recipe.name,
               text: recipe.descShort || "",
             }}
-            imageSrc={`/recipes/${recipe.id}/0.webp`}
+            imageSrc={
+              (recipe as { imageExists?: boolean }).imageExists
+                ? `/recipes/${recipe.id}/0.webp`
+                : "/recipes/default.webp"
+            }
             imageSize={190}
             href={`/recipe/${recipe.id}`}
             className="w-55"

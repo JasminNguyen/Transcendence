@@ -7,18 +7,20 @@ type RecipeHeaderImageProps = {
   recipeId: number;
   recipeName: string;
   imageCount: number | null;
+  hasImage: boolean;
 };
 
 export default function RecipeHeaderImage({
   recipeId,
   recipeName,
   imageCount,
+  hasImage,
 }: RecipeHeaderImageProps) {
   const maxImages = useMemo(() => Math.max(1, imageCount ?? 1), [imageCount]);
   const [imageIndex, setImageIndex] = useState(0);
   const [failed, setFailed] = useState(false);
 
-  if (failed) return null;
+  if (!hasImage || failed) return null;
 
   return (
     <div className="relative w-full aspect-[4/3] mb-4">

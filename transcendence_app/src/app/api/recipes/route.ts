@@ -2,6 +2,8 @@
  * Recipes API route.
  * Parses query parameters and returns filtered recipe data with pagination metadata.
  */
+import { existsSync } from "fs";
+import { join } from "path";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
@@ -73,5 +75,14 @@ export async function GET(req: Request) {
 
   const total = await prisma.recipe.count({ where: whereClause });
 
-  return NextResponse.json({ recipes, total });
+  const recipesWithImageFlag = recipes.map((recipe) => {
+    if (!("id" in recipe)) return recipe;
+    const id = (recipe as { id: number }).id;
+    return {
+      ...recipe,
+      imageExists: existsSync(join(process.cwd(), "public", "recipes", String(id), "0.webp")),
+    };
+  });
+
+  return NextResponse.json({ recipes: recipesWithImageFlag, total });
 }

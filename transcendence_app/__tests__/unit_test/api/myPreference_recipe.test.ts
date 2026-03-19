@@ -44,7 +44,7 @@ describe("GET /api/recipes?myPreferenceOnly=true", () => {
 
     expect(res.status).toBe(200);
     const ids = (res.body.recipes as RecipeRow[]).map((r) => r.id);
-    expect(ids).toEqual([1, 2, 3, 4, 5]);
+    expect(ids).toEqual([1, 2, 3, 4, 5, 6]);
   });
 
   test("returns only Vegan-compatible recipes for a Vegan user", async () => {

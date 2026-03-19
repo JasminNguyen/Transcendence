@@ -1,10 +1,12 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
 interface CardProps {
   design: { color: string; title: string; text?: string };
   imageSrc?: string;
+  imageFallbackSrc?: string;
   imageAlt?: string;
   imageSize?: number;
   href?: string;
@@ -18,6 +20,7 @@ interface CardProps {
 export function Card({
   design,
   imageSrc,
+  imageFallbackSrc,
   imageAlt,
   imageSize = 100,
   href,
@@ -26,20 +29,23 @@ export function Card({
   disableHover = false,
   actions,
 }: CardProps) {
+  const [src, setSrc] = useState(imageSrc);
+
   const inner = (
     <div
       className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
         disableHover ? "" : "group-hover:scale-102 group-hover:shadow"
       } ${design.color} ${className}`}
     >
-      {imageSrc && (
+      {src && (
         <div className="relative w-full h-48 mb-4">
           <Image
-            src={imageSrc}
+            src={src}
             alt={imageAlt || design.title}
             width={imageSize}
             height={imageSize}
             className="rounded"
+            onError={() => setSrc(imageFallbackSrc)}
           />
         </div>
       )}

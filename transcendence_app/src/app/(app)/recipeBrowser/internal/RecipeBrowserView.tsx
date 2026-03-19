@@ -61,7 +61,7 @@ export default function RecipeBrowserView() {
         onOrderChange={setOrder}
       />
       <RecipeDisplay
-        fields={["id", "name", "descShort"]}
+        fields={["id", "name", "descShort", "imageCount"]}
         where={where}
         pagination={{ page, pageSize }}
         orderBy={order}

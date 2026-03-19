@@ -3,6 +3,8 @@ import { prisma } from "@/lib/prisma";
 
 const baseURL = "http://localhost:3000";
 
+afterAll(() => prisma.$disconnect());
+
 describe("POST /api/passwordChange", () => {
   const id = Date.now();
   const user = {

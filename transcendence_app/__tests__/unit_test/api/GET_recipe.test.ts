@@ -14,7 +14,7 @@ describe("GET api/recipes", () => {
     const res = await request(baseURL).get("/api/recipes?fields=id,name");
     expect(res.status).toBe(200);
     const recipe = res.body.recipes[0];
-    expect(Object.keys(recipe).length).toBe(2);
+    expect(Object.keys(recipe).length).toBe(3); // id, name + imageExists
   });
 
   test("with where", async () => {
@@ -39,7 +39,7 @@ describe("GET api/recipes", () => {
     const res = await request(baseURL).get("/api/recipes?fields=id&where_author=Seed");
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
-    expect(Object.keys(recipes[0]).length).toBe(1);
+    expect(Object.keys(recipes[0]).length).toBe(2); // id + imageExists
     expect(recipes[0].id).toBe(1);
   });
 

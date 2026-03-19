@@ -5,13 +5,22 @@ import { Recipe, Ingredient } from "./types";
 import LikeRecipeButton from "./LikeRecipeButton";
 import RecipeHeaderImage from "./RecipeHeaderImage";
 
-export function RecipeHeader({ recipe, initialLiked }: { recipe: Recipe; initialLiked: boolean }) {
+export function RecipeHeader({
+  recipe,
+  initialLiked,
+  hasImage,
+}: {
+  recipe: Recipe;
+  initialLiked: boolean;
+  hasImage: boolean;
+}) {
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
       <RecipeHeaderImage
         recipeId={recipe.id}
         recipeName={recipe.name}
         imageCount={recipe.imageCount}
+        hasImage={hasImage}
       />
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
