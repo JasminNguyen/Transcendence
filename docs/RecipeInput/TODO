@@ -1,39 +1,41 @@
 ## Recipe Input — TODO (current as of 2026-03-19)
 
 ---
-**Current task:** Cluster B — Draft editor UI
+**Current task:** Cluster A — Hardening & ops (fixture suite + re-parse fix + PR prep)
 ---
 
 next up:
-- [x] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
 
-### Cluster B — Draft editor UI
-Big feature. Depends on pipeline being stable (Cluster A ideally done first).
+### Cluster A — Hardening & ops
+Can be done anytime, no UX dependency.
 
-- [ ] Refactor `drafts/[id]/page.tsx` into server component passing props to `DraftEditor`
-- [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
+- [ ] Fixture regression suite — 10–15 recipe fixtures (varied: clean, scraped, multilingual, messy), run pipeline over all, assert minimums (ingredient count, step count, no false rejections) → `docs/RecipeInput/FurtherImplementation/fixture_suite_plan.md`
+- [ ] Fix re-parse route — `POST /api/drafts/[id]/retry` currently uses non-streaming `generateDraftFromText`; align with streaming path used by initial generation
+- [ ] PR-ready pass — coding rules, inline comments on non-obvious logic, consistent naming across draft pipeline
+- [ ] Restrict number of AI requests per user per day
+- [ ] Drop legacy columns: `Ingredient.category String?`, `RecipeIngredient.unit String?` (after FK columns are stable)
 
-
-### Cluster C — Unit & scaling system
-Self-contained data/display feature. No hard dependency on A or B.
+### Cluster B — Unit & scaling system
+Self-contained data/display feature. No hard dependency on A.
 
 - [ ] Wire `IngredientCategory.preferredDimension` into unit suggestion / serving scale display
 - [ ] Serving scaling UI — scale ingredients by servings factor; `servings` field needs value + unit parsing fix
 - [ ] Cross-dimensional unit conversion (density table per ingredient — needs external data)
 
-### Cluster D — Hardening & ops
-Can be done anytime, no UX dependency.
+### Cluster C — Draft editor UI
+Big feature. Depends on pipeline being stable.
 
-- [ ] Fixtures + regression suite (10 input fixtures, expected minimums, script to run pipeline over all)
-- [ ] Restrict number of AI requests per user per day
-- [ ] Drop legacy columns: `Ingredient.category String?`, `RecipeIngredient.unit String?` (after FK columns are stable)
+- [ ] Refactor `drafts/[id]/page.tsx` into server component passing props to `DraftEditor`
+- [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
 
-### Cluster E — Import adapters (future)
+### Cluster D — Import adapters (future)
 - [ ] PDF / OCR adapter (reuses same pipeline, new `sourceType`)
 - [ ] URL import adapter (reuses same pipeline, new `sourceType`)
 
 ### Done
 
+- [x] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+- [x] Prompt v5 — fix false NOT_A_RECIPE rejection on website-scraped recipe text (GUARD RULE tightened, MIXED CONTENT section added)
 - [x] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan
 - [x] `POST /api/drafts`: require auth, derive `createdById` from session (remove from body) → Step 2 in plan
 - [x] `GET` + `PATCH /api/drafts`: auth + ownership check → Step 3 in plan
