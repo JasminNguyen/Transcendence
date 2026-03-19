@@ -9,6 +9,9 @@
 
 */
 -- DropForeignKey
+ALTER TABLE "RecoveryCode" DROP CONSTRAINT "RecoveryCode_userId_fkey";
+
+-- DropForeignKey
 ALTER TABLE "RawInput" DROP CONSTRAINT "RawInput_createdById_fkey";
 
 -- DropForeignKey
@@ -30,6 +33,10 @@ ALTER TABLE "Session" DROP COLUMN "userId",
 ADD COLUMN     "userId" INTEGER NOT NULL;
 
 -- AlterTable
+ALTER TABLE "RecoveryCode" DROP COLUMN "userId",
+ADD COLUMN     "userId" INTEGER NOT NULL;
+
+-- AlterTable
 ALTER TABLE "User" DROP CONSTRAINT "User_pkey",
 DROP COLUMN "id",
 ADD COLUMN     "id" SERIAL NOT NULL,
@@ -43,3 +50,6 @@ ALTER TABLE "Recipe" ADD CONSTRAINT "Recipe_authorId_fkey" FOREIGN KEY ("authorI
 
 -- AddForeignKey
 ALTER TABLE "RawInput" ADD CONSTRAINT "RawInput_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+-- AddForeignKey
+ALTER TABLE "RecoveryCode" ADD CONSTRAINT "RecoveryCode_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
