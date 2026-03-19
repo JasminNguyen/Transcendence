@@ -58,7 +58,7 @@ export default function FridgeView() {
       {error && <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm">{error}</div>}
 
       {recipe && <RecipeResult recipe={recipe} />}
-      
+
       <div className="flex justify-start">
         <AppButton href="/userDashboard">Back</AppButton>
       </div>
