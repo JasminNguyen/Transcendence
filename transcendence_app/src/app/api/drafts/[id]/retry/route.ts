@@ -13,13 +13,13 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     where: { id },
     include: { rawInput: true },
   });
-  
+
   if (!existing) {
-	  return NextResponse.json({ error: "Draft not found" }, { status: 404 });
-	}
-if (existing.rawInput.createdById !== user.id) {
-  return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-}
+    return NextResponse.json({ error: "Draft not found" }, { status: 404 });
+  }
+  if (existing.rawInput.createdById !== user.id) {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  }
 
   const cleanedText = existing.rawInput.cleanedText ?? existing.rawInput.rawText;
 

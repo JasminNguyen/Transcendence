@@ -99,9 +99,13 @@ function parseIngredientLine(line: string): DraftIngredient | null {
 
 export function shouldRejectHeuristic(text: string): boolean {
   // Reject if 3+ lines look like code or SQL — conservative to avoid false positives
-  const codeLines = text.split("\n").filter((l) =>
-    /^\s*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|import|export|const |let |var |def |function |class )\b/i.test(l)
-  );
+  const codeLines = text
+    .split("\n")
+    .filter((l) =>
+      /^\s*(SELECT|INSERT|UPDATE|DELETE|DROP|CREATE|import|export|const |let |var |def |function |class )\b/i.test(
+        l
+      )
+    );
   return codeLines.length >= 3;
 }
 

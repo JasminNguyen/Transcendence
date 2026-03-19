@@ -13,10 +13,7 @@ import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.
 import type { DraftGenerationResult } from "@/lib/recipe/draftGenerator.types";
 import { Prisma, DraftStatus } from "@prisma/client";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthenticatedUser();
   if (!user) {
     return new Response(JSON.stringify({ error: "Unauthorized" }), {
@@ -115,7 +112,11 @@ export async function GET(
                 where: { id },
                 data: { status: DraftStatus.FAILED },
               });
-              send({ type: "error", code: "MISSING_RESULT", message: "Generation completed without result data." });
+              send({
+                type: "error",
+                code: "MISSING_RESULT",
+                message: "Generation completed without result data.",
+              });
               controller.enqueue("data: [DONE]\n\n");
               controller.close();
               return;
@@ -126,7 +127,11 @@ export async function GET(
                 where: { id },
                 data: { status: DraftStatus.FAILED },
               });
-              send({ type: "error", code: "NOT_A_RECIPE", message: "Input is not a cooking recipe." });
+              send({
+                type: "error",
+                code: "NOT_A_RECIPE",
+                message: "Input is not a cooking recipe.",
+              });
               controller.enqueue("data: [DONE]\n\n");
               controller.close();
               return;
@@ -138,7 +143,9 @@ export async function GET(
               where: { id },
               data: {
                 draft: enrichedDraft as Prisma.InputJsonValue,
-                confidence: Number.isFinite(enrichedDraft.confidence) ? enrichedDraft.confidence : null,
+                confidence: Number.isFinite(enrichedDraft.confidence)
+                  ? enrichedDraft.confidence
+                  : null,
                 issues: enrichedDraft.issues as Prisma.InputJsonValue,
                 model: draftResult.model,
                 promptVersion: draftResult.promptVersion,
@@ -154,10 +161,12 @@ export async function GET(
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        await prisma.recipeDraft.update({
-          where: { id },
-          data: { status: DraftStatus.FAILED },
-        }).catch(() => {});
+        await prisma.recipeDraft
+          .update({
+            where: { id },
+            data: { status: DraftStatus.FAILED },
+          })
+          .catch(() => {});
         send({ type: "error", code: "STREAM_ERROR", message });
         controller.enqueue("data: [DONE]\n\n");
         controller.close();

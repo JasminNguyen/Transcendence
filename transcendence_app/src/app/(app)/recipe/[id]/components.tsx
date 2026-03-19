@@ -16,7 +16,9 @@ export function RecipeHeader({ recipe }: { recipe: Recipe }) {
       </div>
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
-      <p className="text-sm text-gray-500">Contributor: {recipe.authorId != null ? `User #${recipe.authorId}` : "Unknown"}</p>
+      <p className="text-sm text-gray-500">
+        Contributor: {recipe.authorId != null ? `User #${recipe.authorId}` : "Unknown"}
+      </p>
     </div>
   );
 }
@@ -54,18 +56,18 @@ export function RecipeIngredients({
   );
 }
 
-export function RecipeSteps({ steps }: { steps: Array<{ position: number, text:string }> }) {
+export function RecipeSteps({ steps }: { steps: Array<{ position: number; text: string }> }) {
   return (
     <Card design={{ color: "bg-white", title: "Steps" }} className="mt-6 shadow" disableHover>
-		{steps.length === 0 ? (
-			<p className="text-sm text-slate-500 text-left"> No steps.</p>
-		) : (
-			<ol className="mt-4 list-decimal space-y-3 pl-5 text-base text-slate-700 text-left">
-			  {steps.map((s) => (
-				<li key={s.position}>{s.text.replace(/^\d+\.\s*/, "")}</li>
-			))}
-		  </ol>
-		)}
-	</Card>
+      {steps.length === 0 ? (
+        <p className="text-sm text-slate-500 text-left"> No steps.</p>
+      ) : (
+        <ol className="mt-4 list-decimal space-y-3 pl-5 text-base text-slate-700 text-left">
+          {steps.map((s) => (
+            <li key={s.position}>{s.text.replace(/^\d+\.\s*/, "")}</li>
+          ))}
+        </ol>
+      )}
+    </Card>
   );
 }

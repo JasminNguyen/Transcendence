@@ -5,26 +5,12 @@ import { Prisma, RawInputSourceType } from "@prisma/client";
 import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
-import { z } from "zod";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-
-export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized"}, { status: 401 });
-  const { id } = await params;
-  const draft = await prisma.recipeDraft.findUnique({
-    where: { id },
-    include: { rawInput: true },
-  });
-  if (!draft) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (draft.rawInput.createdById !== user.id) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  return NextResponse.json(draft);
-}
 
 // POST /api/drafts - Create a new recipe draft
 export async function POST(req: Request) {
   const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized"}, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   let body: any;
   // 1. Safely parse JSON from the request
   try {
@@ -171,62 +157,4 @@ export async function POST(req: Request) {
 
     return NextResponse.json({ error: "Could not create raw input" }, { status: 500 });
   }
-}
-
-const PatchBody = z.object({
-  draft: z.object({
-    meta: z.object({
-      title: z.string().nullable(),
-      servings: z.string().nullable(),
-      time: z.string().nullable(),
-    }),
-    ingredients: z.array(
-      z.object({
-        originalLine: z.string(),
-        quantityRaw: z.string().nullable(),
-        unitRaw: z.string().nullable(),
-        nameRaw: z.string().nullable(),
-        noteRaw: z.string().nullable(),
-        parseStatus: z.string(),
-        confidence: z.number().nullable().optional(),
-      })
-    ),
-    steps: z.array(
-      z.object({
-        text: z.string(),
-        confidence: z.number().nullable().optional(),
-      })
-    ),
-    issues: z.array(
-      z.object({
-        code: z.string(),
-        message: z.string(),
-        severity: z.enum(["info", "warning", "error"]),
-      })
-    ),
-    confidence: z.number(),
-  }),
-});
-
-export async function PATCH(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  const { id } = await params;
-
-  const existing = await prisma.recipeDraft.findUnique({
-    where: { id },
-    include: { rawInput: true },
-  });
-  if (!existing) return NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (existing.rawInput.createdById !== user.id)
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-
-  const body = PatchBody.safeParse(await req.json());
-  if (!body.success) return NextResponse.json({ error: body.error }, { status: 400 });
-
-  const updated = await prisma.recipeDraft.update({
-    where: { id },
-    data: { draft: body.data.draft },
-  });
-  return NextResponse.json({ id: updated.id });
 }

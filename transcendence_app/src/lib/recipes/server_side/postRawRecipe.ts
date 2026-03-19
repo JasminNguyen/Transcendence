@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import type { Recipe, Prisma } from "@prisma/client";
+import { NextResponse } from "next/server";
 
 /**
  * brief - helper function to create a new rawInput in the database with the given data

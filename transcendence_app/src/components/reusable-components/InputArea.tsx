@@ -3,7 +3,6 @@
 export type InputAreaProps = {
   label: string;
   id: string;
-  type?: string;
   placeholder?: string;
   required?: boolean;
   rows?: number;
@@ -13,7 +12,6 @@ export type InputAreaProps = {
 export function InputArea({
   label,
   id,
-  type = "textarea",
   placeholder,
   required = false,
   rows,
@@ -27,7 +25,6 @@ export function InputArea({
       <textarea
         id={id}
         name={id}
-        type={type}
         placeholder={placeholder}
         required={required}
         rows={rows}

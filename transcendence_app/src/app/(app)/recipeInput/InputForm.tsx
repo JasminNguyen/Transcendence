@@ -26,7 +26,7 @@ export default function InputForm() {
         body: JSON.stringify({ rawText, sourceType: "PASTE" }),
       });
 
-      const data = await response.json().catch(() => ({})) as Record<string, unknown>;
+      const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
 
       if (!response.ok) {
         setError((data.error as string | undefined) ?? "Something went wrong. Please try again.");
@@ -48,7 +48,6 @@ export default function InputForm() {
         id="rawText"
         placeholder="Paste your recipe text here..."
         required
-        as="textarea"
         rows={6}
         className="w-full min-h-48 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none"
       />

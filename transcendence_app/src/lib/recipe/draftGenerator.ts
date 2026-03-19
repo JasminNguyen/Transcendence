@@ -147,7 +147,9 @@ const HEURISTIC_REJECTION_DRAFT = {
   meta: { title: null, servings: null, time: null, descShort: null },
   ingredients: [],
   steps: [],
-  issues: [{ code: "NOT_A_RECIPE", severity: "error" as const, message: "Input is not a cooking recipe." }],
+  issues: [
+    { code: "NOT_A_RECIPE", severity: "error" as const, message: "Input is not a cooking recipe." },
+  ],
   confidence: 0,
 };
 
@@ -159,7 +161,7 @@ const HEURISTIC_REJECTION_DRAFT = {
  * @param cleanedText Pre-processed recipe text (output of preprocessRawRecipe)
  */
 export async function* streamDraftFromText(
-  cleanedText: string,
+  cleanedText: string
 ): AsyncGenerator<DraftStreamEvent & { _result?: DraftGenerationResult }> {
   if (shouldRejectHeuristic(cleanedText)) {
     yield {
@@ -207,12 +209,18 @@ export async function* streamDraftFromText(
 
   try {
     const response = await requestOpenAIStream(
-      apiKey, model, cleanedText, maxOutputTokens, reasoningEffort, timeoutMs
+      apiKey,
+      model,
+      cleanedText,
+      maxOutputTokens,
+      reasoningEffort,
+      timeoutMs
     );
 
     if (!response.ok) {
       const errData = await response.json().catch(() => ({}));
-      const errorMessage = (errData as any)?.error?.message ?? `OpenAI request failed with status ${response.status}.`;
+      const errorMessage =
+        (errData as any)?.error?.message ?? `OpenAI request failed with status ${response.status}.`;
       yield { type: "error", code: "OPENAI_HTTP_ERROR", message: errorMessage };
       return;
     }
@@ -242,7 +250,11 @@ export async function* streamDraftFromText(
         if (raw === "[DONE]") continue;
 
         let event: any;
-        try { event = JSON.parse(raw); } catch { continue; }
+        try {
+          event = JSON.parse(raw);
+        } catch {
+          continue;
+        }
 
         if (event?.type === "response.output_text.delta" && typeof event?.delta === "string") {
           accumulatedText += event.delta;

@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
-import { preprocessRawRecipe } from "../src/lib/recipe/preprocess.ts";
+import { preprocessRawRecipe } from "../src/lib/recipe/preprocess";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const raw = readFileSync(resolve(here, "../example_recipes/Pad_Thai.rcp"), "utf8");

@@ -19,12 +19,12 @@ export async function loadRecipePage(recipeId: number): Promise<RecipePageData |
   if (!recipe) return null;
 
   const [rawIngredients, rawSteps] = await Promise.all([
-	getIngredients(recipeId),
-	prisma.recipeStep.findMany({
-		where: { recipeId },
-		orderBy: { position: "asc"},
-		select: { position: true, text: true },
-	}),
+    getIngredients(recipeId),
+    prisma.recipeStep.findMany({
+      where: { recipeId },
+      orderBy: { position: "asc" },
+      select: { position: true, text: true },
+    }),
   ]);
 
   const ingredients: Ingredient[] = rawIngredients.map((ing) => ({
@@ -32,5 +32,5 @@ export async function loadRecipePage(recipeId: number): Promise<RecipePageData |
     quantity: ing.quantity !== null ? Number(ing.quantity) : null,
   }));
 
-  return { recipe, ingredients, steps: rawSteps};
+  return { recipe, ingredients, steps: rawSteps };
 }

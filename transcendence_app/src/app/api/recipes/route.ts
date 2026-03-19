@@ -40,17 +40,17 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   const { draftId } = await req.json();
   const user = await getAuthenticatedUser();
-  if (!user) return NextResponse.json({ error: "Unauthorized"}, { status: 401 });
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   const draftRecord = await prisma.recipeDraft.findUnique({
     where: { id: draftId },
-	include: { rawInput: true }
+    include: { rawInput: true },
   });
   if (!draftRecord) {
     return NextResponse.json({ error: "Draft not found" }, { status: 404 });
   }
 
   if (draftRecord.rawInput.createdById !== user.id)
-    return NextResponse.json({error: "Forbidden"}, { status: 403 });
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
   const draft = draftRecord.draft as DraftRecipe;
 
@@ -65,7 +65,7 @@ export async function POST(req: Request) {
   const recipe = await prisma.recipe.create({
     data: {
       name: draft.meta.title.trim(),
-	  authorId: user.id,
+      authorId: user.id,
       servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
       descShort: draft.meta.descShort ?? null,
     },
@@ -101,13 +101,13 @@ export async function POST(req: Request) {
   }
   const validSteps = draft.steps.filter((s) => s.text?.trim());
   if (validSteps.length > 0) {
-	await prisma.recipeStep.createMany({
-	  data: validSteps.map((s, i) => ({
-	    recipeId: recipe.id,
-	    position: i,
-		text: s.text.trim(),
-	  })),
-	});
+    await prisma.recipeStep.createMany({
+      data: validSteps.map((s, i) => ({
+        recipeId: recipe.id,
+        position: i,
+        text: s.text.trim(),
+      })),
+    });
   }
   return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }

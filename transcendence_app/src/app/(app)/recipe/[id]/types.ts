@@ -18,8 +18,6 @@ export interface Ingredient {
 }
 
 export interface RecipeStep {
-	position: number;
-	text: string;
+  position: number;
+  text: string;
 }
-
-
