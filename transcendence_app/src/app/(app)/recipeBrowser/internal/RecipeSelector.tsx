@@ -80,7 +80,7 @@ export function RecipeSelector({
       <OrderSelector
         fields={[
           { value: "name", label: "Name" },
-          { value: "createdAt", label: "Date added" },
+          { value: "createdAt", label: "Date" },
         ]}
         value={order}
         onChange={(next) =>
