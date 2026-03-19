@@ -1,5 +1,6 @@
 "use client";
 
+import { AppButton } from "@/components/reusable-components/AppButton";
 import { useFridgeForm } from "./internal/useFridgeForm";
 import { ImageUpload } from "./internal/ImageUpload";
 import { TagSelector, TAGS } from "./internal/TagSelector";
@@ -46,18 +47,21 @@ export default function FridgeView() {
 
       <TimeSelector value={timeOption} onChange={setTimeOption} />
 
-      <button
-        type="button"
+      <AppButton
         disabled={images.length === 0 || loading}
         onClick={handleSubmit}
-        className="w-full py-3 rounded-xl bg-blue-500 text-white font-semibold hover:bg-blue-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+        className="w-full py-3 justify-center disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? "Generating recipe…" : "Generate Recipe"}
-      </button>
+      </AppButton>
 
       {error && <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm">{error}</div>}
 
       {recipe && <RecipeResult recipe={recipe} />}
+      
+      <div className="flex justify-start">
+        <AppButton href="/userDashboard">Back</AppButton>
+      </div>
     </div>
   );
 }
