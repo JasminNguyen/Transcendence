@@ -19,7 +19,7 @@ import type { Recipe, Prisma } from "@prisma/client";
  * //   createdById: 1,
  * // }
  */
-export async function createRawRecipe(data: Prisma.RawInputCreateInput) {
+export async function createRawRecipe(data: Prisma.RawInputUncheckedCreateInput) {
   const newRawInput = await prisma.rawInput.create({
     data: {
       sourceType: data.sourceType,

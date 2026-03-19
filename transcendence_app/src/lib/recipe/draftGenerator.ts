@@ -63,7 +63,8 @@ async function requestOpenAI(
   model: string,
   inputText: string,
   maxOutputTokens: number,
-  reasoningEffort: "low" | "medium" | "high"
+  reasoningEffort: "low" | "medium" | "high",
+  timeoutMs: number
 ) {
   const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
   const response = await fetch("https://api.openai.com/v1/responses", {
@@ -73,7 +74,7 @@ async function requestOpenAI(
       "Content-Type": "application/json",
     },
     cache: "no-store",
-    signal: AbortSignal.timeout(30_000),
+    signal: AbortSignal.timeout(timeoutMs),
     body: JSON.stringify({
       model,
       reasoning: { effort: reasoningEffort },
@@ -123,6 +124,7 @@ export async function generateDraftFromText(cleanedText: string): Promise<DraftG
 
   const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
   const maxOutputTokens = Number(process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000");
+  const timeoutMs = Number(process.env.OPENAI_DRAFT_TIMEOUT_MS ?? "90000");
   const reasoningEffort =
     (process.env.OPENAI_DRAFT_REASONING_EFFORT as "low" | "medium" | "high" | undefined) ?? "low";
   const apiKey = process.env.OPENAI_API_KEY;
@@ -146,7 +148,8 @@ export async function generateDraftFromText(cleanedText: string): Promise<DraftG
       model,
       cleanedText,
       maxOutputTokens,
-      reasoningEffort
+      reasoningEffort,
+      timeoutMs
     );
 
     if (!ok) {
@@ -240,7 +243,7 @@ export async function generateDraftFromText(cleanedText: string): Promise<DraftG
       "name" in error &&
       (error as { name?: string }).name === "TimeoutError";
     const errorMessage = isTimeout
-      ? "OpenAI request timed out after 30s."
+      ? `OpenAI request timed out after ${timeoutMs / 1000}s.`
       : error instanceof Error
         ? error.message
         : String(error);

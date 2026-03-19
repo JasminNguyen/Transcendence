@@ -1,4 +1,3 @@
-import pg from "pg";
 import { PrismaClient } from "@prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
@@ -8,5 +7,5 @@ if (!connectionString) {
 }
 
 export const prisma = new PrismaClient({
-  adapter: new PrismaPg(new pg.Pool({ connectionString })),
+  adapter: new PrismaPg({ connectionString }),
 });
