@@ -3,24 +3,23 @@
  * It renders the tabular user content and action controls shown below the search area.
  */
 import { Button } from "@/components/reusable-components/Button";
-import { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
-import { useFriendsFinderState } from "./useFriendsFinder";
+import useUsers from "@/lib/users/useUsers";
+import { UserWhere } from "./useUserSearch";
 import type { User } from "@prisma/client";
 
 interface UserTableProps<K extends keyof User> {
-  fields: K[];
-  where: Record<string, WhereCondition> | undefined;
-};
+  selectedFields: K[];
+  userWhere: UserWhere;
+}
 
-export default function UserTable<K extends keyof User>({ fields, where }: UserTableProps<K>) {
-  fields; // This is just to avoid the "declared but not used" error for now, since the table is static.
-  where
-  const {
+export default function UserTable<K extends keyof User>({ selectedFields, userWhere}: UserTableProps<K>) {
+  useUsers<K>({ selectedFields, userWhere });
+    const {
     users,
     total = 0,
     loading,
     error,
-  } = useFriendsFinderState<K>({ fields, where });
+  } = useUsers<K>({ selectedFields, userWhere });
 
   return (
     <div className="w-full max-w-4xl bg-white rounded-xl shadow-md p-6">
@@ -35,8 +34,8 @@ export default function UserTable<K extends keyof User>({ fields, where }: UserT
         </thead>
         <tbody>
           <tr>
-            <td className="px-4 py-2 border-t">{where?.name?.contains}</td>
-            <td className="px-4 py-2 border-t">{where?.email?.contains}</td>
+            <td className="px-4 py-2 border-t">"-"</td>
+            <td className="px-4 py-2 border-t">-</td>
             <td className="px-4 py-2 border-t">
               <Button variant="surface">Add Friend</Button>
             </td>

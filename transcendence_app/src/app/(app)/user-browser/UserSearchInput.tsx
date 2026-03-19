@@ -4,12 +4,12 @@
  */
 import FormInput from "../../../components/reusable-components/InputField";
 
-interface FriendsFinderProps {
+interface UserSearchInputProps {
   searchTerm: string;
-  onSearchChange: (v: string) => void;
+  onSearchChange: (value: string) => void;
 }
 
-export default function FriendsFinder({ searchTerm, onSearchChange }: FriendsFinderProps) {
+export default function UserSearchInput({ searchTerm, onSearchChange }: UserSearchInputProps) {
   return (
     <div className="mx-auto w-full max-w-xl space-y-2">
       <h2 className="text-center text-3xl font-bold text-gray-800">Search for registered users</h2>
