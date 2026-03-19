@@ -4,12 +4,15 @@
 **Current task:** Cluster B — Draft editor UI
 ---
 
+next up:
+- [x] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+
 ### Cluster B — Draft editor UI
 Big feature. Depends on pipeline being stable (Cluster A ideally done first).
 
 - [ ] Refactor `drafts/[id]/page.tsx` into server component passing props to `DraftEditor`
 - [ ] Draft editor UI: `DraftEditor.tsx` + `IngredientRow.tsx` — editable title, ingredients, steps → `docs/RecipeInput/FurtherImplementation/editor_implementation_plan.md`
-- [ ] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
+
 
 ### Cluster C — Unit & scaling system
 Self-contained data/display feature. No hard dependency on A or B.

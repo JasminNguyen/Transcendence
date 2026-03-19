@@ -103,6 +103,12 @@ enum RawInputSourceType {
   URL
 }
 
+enum DraftStatus {
+  GENERATING
+  COMPLETE
+  FAILED
+}
+
 model RawInput {
   id                String             @id @default(cuid())
   sourceType        RawInputSourceType
@@ -122,9 +128,10 @@ model RecipeDraft {
   rawInputId           String
   rawInput             RawInput @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
 
-  draft                Json
+  draft                Json?
   confidence           Float?
   issues               Json?
+  status               DraftStatus @default(COMPLETE)
 
   model                String
   promptVersion        String

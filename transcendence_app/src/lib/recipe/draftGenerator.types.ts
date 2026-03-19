@@ -40,3 +40,8 @@ export type DraftGenerationResult = {
   providerResponseMeta: Record<string, unknown>;
   rejected?: true;
 };
+
+export type DraftStreamEvent =
+  | { type: "delta"; text: string }
+  | { type: "complete"; draftId: string }
+  | { type: "error"; code: string; message: string };

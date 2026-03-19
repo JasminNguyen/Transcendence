@@ -1,0 +1,83 @@
+/**
+ * POST /api/drafts/prepare
+ * Creates a RawInput and a pending RecipeDraft (status: GENERATING), then returns the draftId.
+ * The client should redirect to /recipeInput/drafts/[id] immediately.
+ * Actual generation is driven by GET /api/drafts/[id]/generate.
+ */
+import { NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/authCookie";
+import { prisma } from "@/lib/prisma";
+import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
+import { PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
+import { Prisma, RawInputSourceType, DraftStatus } from "@prisma/client";
+import { createHash } from "node:crypto";
+import { z } from "zod";
+
+const PrepareBody = z.object({
+  rawText: z.string().min(1, "rawText is required and must be a non-empty string"),
+  sourceType: z.enum(["PASTE", "OCR", "URL"]).default("PASTE"),
+});
+
+export async function POST(req: Request) {
+  const user = await getAuthenticatedUser();
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
+
+  const parsed = PrepareBody.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "Invalid request body" }, { status: 400 });
+  }
+
+  const { rawText, sourceType } = parsed.data;
+
+  const cleanedText = preprocessRawRecipe(rawText);
+  const hash = createHash("sha256").update(cleanedText).digest("hex");
+
+  // Deduplication check — skip generation if same input + same prompt version already processed
+  const existing = await prisma.rawInput.findFirst({
+    where: { hash },
+    orderBy: { createdAt: "desc" },
+    include: {
+      drafts: {
+        where: { promptVersion: PROMPT_VERSION },
+        orderBy: { createdAt: "desc" },
+        take: 1,
+      },
+    },
+  });
+
+  if (existing?.drafts[0]) {
+    return NextResponse.json({ draftId: existing.drafts[0].id, reused: true });
+  }
+
+  const rawInput = await prisma.rawInput.create({
+    data: {
+      rawText,
+      sourceType: sourceType as RawInputSourceType,
+      cleanedText,
+      hash,
+      createdById: user.id,
+    },
+    select: { id: true },
+  });
+
+  const draft = await prisma.recipeDraft.create({
+    data: {
+      rawInputId: rawInput.id,
+      draft: Prisma.JsonNull,
+      status: DraftStatus.GENERATING,
+      model: "pending",
+      promptVersion: PROMPT_VERSION,
+      providerResponseMeta: {},
+    },
+    select: { id: true },
+  });
+
+  return NextResponse.json({ draftId: draft.id }, { status: 201 });
+}

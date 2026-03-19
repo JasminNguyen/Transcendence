@@ -1,5 +1,5 @@
 import { DRAFT_SCHEMA } from "./draftGenerator.schema";
-import type { DraftGenerationResult, DraftRecipe } from "./draftGenerator.types";
+import type { DraftGenerationResult, DraftRecipe, DraftStreamEvent } from "./draftGenerator.types";
 import { buildHeuristicDraft, shouldRejectHeuristic } from "./draftGenerator.heuristicDraft";
 import fs from "fs";
 
@@ -103,6 +103,46 @@ async function requestOpenAI(
   return { ok: response.ok, status: response.status, responseData };
 }
 
+async function requestOpenAIStream(
+  apiKey: string,
+  model: string,
+  inputText: string,
+  maxOutputTokens: number,
+  reasoningEffort: "low" | "medium" | "high",
+  timeoutMs: number
+): Promise<Response> {
+  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
+  return fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
+    cache: "no-store",
+    signal: AbortSignal.timeout(timeoutMs),
+    body: JSON.stringify({
+      model,
+      stream: true,
+      reasoning: { effort: reasoningEffort },
+      ...(Number.isFinite(maxOutputTokens) && maxOutputTokens > 0
+        ? { max_output_tokens: maxOutputTokens }
+        : {}),
+      input: [
+        { role: "system", content: prompt },
+        { role: "user", content: inputText },
+      ],
+      text: {
+        format: {
+          type: "json_schema",
+          name: "recipe_draft",
+          schema: DRAFT_SCHEMA,
+          strict: true,
+        },
+      },
+    }),
+  });
+}
+
 const HEURISTIC_REJECTION_DRAFT = {
   meta: { title: null, servings: null, time: null, descShort: null },
   ingredients: [],
@@ -110,6 +150,186 @@ const HEURISTIC_REJECTION_DRAFT = {
   issues: [{ code: "NOT_A_RECIPE", severity: "error" as const, message: "Input is not a cooking recipe." }],
   confidence: 0,
 };
+
+/**
+ * Streams a recipe draft from cleaned input text via the OpenAI Responses API.
+ * Yields delta events for each text chunk, a complete event with the saved draftId
+ * when the response finishes, or an error event on failure.
+ * Unit resolution and DB persistence are handled by the caller on the complete event.
+ * @param cleanedText Pre-processed recipe text (output of preprocessRawRecipe)
+ */
+export async function* streamDraftFromText(
+  cleanedText: string,
+): AsyncGenerator<DraftStreamEvent & { _result?: DraftGenerationResult }> {
+  if (shouldRejectHeuristic(cleanedText)) {
+    yield {
+      type: "complete",
+      draftId: "",
+      _result: {
+        draft: HEURISTIC_REJECTION_DRAFT,
+        model: "heuristic",
+        promptVersion: PROMPT_VERSION,
+        providerResponseMeta: { source: "heuristic-reject" },
+        rejected: true,
+      },
+    };
+    return;
+  }
+
+  const model = process.env.OPENAI_DRAFT_MODEL ?? "gpt-5-nano";
+  const maxOutputTokens = Number(process.env.OPENAI_DRAFT_MAX_OUTPUT_TOKENS ?? "7000");
+  const timeoutMs = 120_000;
+  const reasoningEffort =
+    (process.env.OPENAI_DRAFT_REASONING_EFFORT as "low" | "medium" | "high" | undefined) ?? "low";
+  const apiKey = process.env.OPENAI_API_KEY;
+
+  if (!apiKey) {
+    yield {
+      type: "complete",
+      draftId: "",
+      _result: {
+        draft: buildHeuristicDraft(cleanedText, {
+          code: "OPENAI_KEY_MISSING",
+          message: "OPENAI_API_KEY is not set.",
+          severity: "error",
+        }),
+        model: "heuristic",
+        promptVersion: PROMPT_VERSION,
+        providerResponseMeta: { source: "heuristic" },
+      },
+    };
+    return;
+  }
+
+  let accumulatedText = "";
+  let resolvedModel = model;
+  let providerResponseMeta: Record<string, unknown> = {};
+
+  try {
+    const response = await requestOpenAIStream(
+      apiKey, model, cleanedText, maxOutputTokens, reasoningEffort, timeoutMs
+    );
+
+    if (!response.ok) {
+      const errData = await response.json().catch(() => ({}));
+      const errorMessage = (errData as any)?.error?.message ?? `OpenAI request failed with status ${response.status}.`;
+      yield { type: "error", code: "OPENAI_HTTP_ERROR", message: errorMessage };
+      return;
+    }
+
+    const reader = response.body?.getReader();
+    if (!reader) {
+      yield { type: "error", code: "OPENAI_NO_BODY", message: "No response body from OpenAI." };
+      return;
+    }
+
+    const decoder = new TextDecoder();
+    let sseBuffer = "";
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      sseBuffer += decoder.decode(value, { stream: true });
+
+      const parts = sseBuffer.split("\n\n");
+      sseBuffer = parts.pop() ?? "";
+
+      for (const part of parts) {
+        // Each SSE message may have an `event:` line before `data:` — find the data line explicitly
+        const dataLine = part.split("\n").find((l) => l.startsWith("data: "));
+        if (!dataLine) continue;
+        const raw = dataLine.slice(6).trim();
+        if (raw === "[DONE]") continue;
+
+        let event: any;
+        try { event = JSON.parse(raw); } catch { continue; }
+
+        if (event?.type === "response.output_text.delta" && typeof event?.delta === "string") {
+          accumulatedText += event.delta;
+          yield { type: "delta", text: event.delta };
+        } else if (event?.type === "response.completed") {
+          resolvedModel = event?.response?.model ?? model;
+          providerResponseMeta = {
+            id: event?.response?.id,
+            status: event?.response?.status,
+            usage: event?.response?.usage,
+          };
+        }
+      }
+    }
+
+    // Parse accumulated text into DraftGenerationResult
+    let draftResult: DraftGenerationResult;
+    try {
+      const direct = JSON.parse(accumulatedText);
+      if (isDraftRecipe(direct)) {
+        draftResult = {
+          draft: direct,
+          model: resolvedModel,
+          promptVersion: PROMPT_VERSION,
+          providerResponseMeta,
+          ...(isRejected(direct) ? { rejected: true as const } : {}),
+        };
+      } else {
+        throw new Error("not a DraftRecipe");
+      }
+    } catch {
+      const extracted = extractJson(accumulatedText);
+      if (extracted) {
+        try {
+          const parsed = JSON.parse(extracted);
+          if (isDraftRecipe(parsed)) {
+            draftResult = {
+              draft: parsed,
+              model: resolvedModel,
+              promptVersion: PROMPT_VERSION,
+              providerResponseMeta: { ...providerResponseMeta, recovered: true },
+              ...(isRejected(parsed) ? { rejected: true as const } : {}),
+            };
+          } else {
+            throw new Error("extracted JSON not a DraftRecipe");
+          }
+        } catch {
+          draftResult = {
+            draft: buildHeuristicDraft(cleanedText, {
+              code: "OPENAI_PARSE_FAILED",
+              message: "OpenAI output was not valid DraftRecipe JSON.",
+              severity: "warning",
+            }),
+            model: resolvedModel,
+            promptVersion: PROMPT_VERSION,
+            providerResponseMeta,
+          };
+        }
+      } else {
+        draftResult = {
+          draft: buildHeuristicDraft(cleanedText, {
+            code: "OPENAI_PARSE_FAILED",
+            message: "OpenAI output was not valid DraftRecipe JSON.",
+            severity: "warning",
+          }),
+          model: resolvedModel,
+          promptVersion: PROMPT_VERSION,
+          providerResponseMeta,
+        };
+      }
+    }
+
+    yield { type: "complete", draftId: "", _result: draftResult };
+  } catch (error: unknown) {
+    const isTimeout =
+      typeof error === "object" &&
+      error !== null &&
+      "name" in error &&
+      (error as { name?: string }).name === "TimeoutError";
+    const message = isTimeout
+      ? `OpenAI request timed out after ${timeoutMs / 1000}s.`
+      : error instanceof Error
+        ? error.message
+        : String(error);
+    yield { type: "error", code: "OPENAI_REQUEST_FAILED", message };
+  }
+}
 
 export async function generateDraftFromText(cleanedText: string): Promise<DraftGenerationResult> {
   if (shouldRejectHeuristic(cleanedText)) {
