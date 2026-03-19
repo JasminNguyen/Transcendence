@@ -112,27 +112,32 @@ dev-test:
 # ------------------------------
 # DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
-# Build and start production | evaluation services (app + db in containers)
-prod-up: 
+# Generate self-signed TLS certificates (if not already present)
+prod-certs:
+	@./scripts/generate-certs.sh
+
+# Build and start production | evaluation services (app + db + nginx + monitoring)
+prod-up: prod-certs
 	@echo "🏗 Building and starting production containers..."
-	$(COMPOSE_PROD) up -d --build db app
+	$(COMPOSE_PROD) up -d --build
 
 ## Start Prisma Studio in production mode (optional tooling)
-prod-studio: 
+prod-studio:
 	@echo "🧰 Starting Prisma Studio (prod tools)..."
 	@$(COMPOSE_PROD) --profile tools up -d studio
 	@echo "➡ Prisma Studio: http://localhost:5555"
 
 ## Seed database in production mode (container job)
-prod-seed: 
+prod-seed:
 	@echo "🌱 Seeding database (prod container job)..."
 	@$(COMPOSE_PROD) --profile tools run --rm -T seed
 	@echo "✅ Prod seed done"
 
-## Prod setup (app+db+migration-check)
-prod: prod-up 
+## Prod setup (app+db+nginx+monitoring)
+prod: prod-up
 	@echo "✅ Production/evaluation environment running."
-	@echo "➡ App URL: http://localhost:3000"
+	@echo "➡ App URL:   https://localhost (HTTPS)"
+	@echo "➡ Grafana:   https://localhost/grafana (admin / see .env GRAFANA_ADMIN_PASSWORD)"
 
 ## Stop production containers
 prod-down:
@@ -208,5 +213,5 @@ help: ## Show this help
 
 .PHONY: all help \
 	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
-	prod-up prod-studio prod-seed prod prod-down prod-clean \
+	prod-certs prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re

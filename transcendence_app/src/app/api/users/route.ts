@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import bcrypt from "bcrypt"; //for hashing passwords before storing them in the database, and for comparing hashed passwords during login
+import { signupTotal } from "@/lib/metrics";
 
 // GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
 export async function GET() {
@@ -121,6 +122,7 @@ export async function POST(req: Request) {
     });
 
     // 6. Return the created user with status 201 (Created)
+    signupTotal.inc();
     return NextResponse.json(user, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating user:", error);
