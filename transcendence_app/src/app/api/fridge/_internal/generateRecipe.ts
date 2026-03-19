@@ -18,10 +18,7 @@ export async function generateRecipe({
       { role: "system", content: SYSTEM_PROMPT },
       {
         role: "user",
-        content: [
-          ...imageContents,
-          { type: "text", text: userPromptText },
-        ],
+        content: [...imageContents, { type: "text", text: userPromptText }],
       },
     ],
     max_tokens: 800,

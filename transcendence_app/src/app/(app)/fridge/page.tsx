@@ -1,5 +1,5 @@
 import checkUserLoggedIn from "@/lib/authCookie";
-import FridgeView from "./internal/FridgeView";
+import FridgeView from "./FridgeView";
 
 export default async function FridgePage() {
   await checkUserLoggedIn();
