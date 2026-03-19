@@ -22,7 +22,6 @@ export default function SignUpForm() {
     });
 
     if (res.ok) {
-      alert("Form submitted! Check table in database.");
       form.reset();
       router.push("/");
     } else {
@@ -43,6 +42,7 @@ export default function SignUpForm() {
         id="password"
         type="password"
         placeholder="Enter your password"
+        minLength={6}
         required
       />
 

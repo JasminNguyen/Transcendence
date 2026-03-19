@@ -26,6 +26,12 @@ model User {
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   recipes     Recipe[]
+
+  twoFactorEnabled Boolean  @default(false)
+  twoFactorSecret  String?  // should be encrypted ideally
+  twoFactorTemp    String?  // used during setup before confirmation
+
+  recoveryCodes    RecoveryCode[]
 }
 
 model Session {
@@ -33,8 +39,20 @@ model Session {
   tokenHash String   @unique
   userId    Int
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tempSessionFor2FA Boolean  @default(false)
   expiresAt DateTime
   createdAt DateTime @default(now())
+}
+
+model RecoveryCode {
+  id       String   @id @default(uuid())
+  userId   Int
+  codeHash String
+  usedAt   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Recipe {
