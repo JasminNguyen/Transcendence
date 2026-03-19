@@ -24,7 +24,7 @@ export default function useUsers<K extends string>(options: {
     loading: boolean;
     error: Error | null;
   } {
-  const [recipes, setRecipes] = useState<Partial<User>[]>([]);
+  const [users, setUsers] = useState<Partial<User>[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
