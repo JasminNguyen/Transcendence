@@ -13,13 +13,21 @@ interface UserTableProps<K extends keyof User> {
 }
 
 export default function UserTable<K extends keyof User>({ selectedFields, userWhere}: UserTableProps<K>) {
-  useUsers<K>({ selectedFields, userWhere });
-    const {
+  const {
     users,
     total = 0,
     loading,
     error,
   } = useUsers<K>({ selectedFields, userWhere });
+  
+  if (loading) return <div>Loading...</div>;
+  if (error) return <div>error_in_the_page</div>;
+  if (!selectedFields.length) return <div>No fields specified</div>;
+  
+  const displayableUsers= users.filter(
+    (user): user is Partial<User> & Pick<User, "id"> =>
+      user.id !== undefined
+  );
 
   return (
     <div className="w-full max-w-4xl bg-white rounded-xl shadow-md p-6">
@@ -33,13 +41,15 @@ export default function UserTable<K extends keyof User>({ selectedFields, userWh
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <td className="px-4 py-2 border-t">"-"</td>
-            <td className="px-4 py-2 border-t">-</td>
+          {displayableUsers.map((user) => (
+          <tr key={user.id}>
+            <td className="px-4 py-2 border-t">{ user.username ?? "--"}</td>
+            <td className="px-4 py-2 border-t">{ user.email ?? "--"}</td>
             <td className="px-4 py-2 border-t">
               <Button variant="surface">Add Friend</Button>
             </td>
           </tr>
+          ))}
         </tbody>
       </table>
     </div>

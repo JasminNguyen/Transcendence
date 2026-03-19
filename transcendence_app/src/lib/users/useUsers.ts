@@ -15,7 +15,7 @@ interface UseUsersParams<K extends string> {
   userWhere: Prisma.UserWhereInput | undefined;
 }
 
-export default function useUser<K extends string>(options: { 
+export default function useUsers<K extends string>(options: { 
   selectedFields?: K[] | undefined;
   userWhere?: Prisma.UserWhereInput | undefined;
 }): {
