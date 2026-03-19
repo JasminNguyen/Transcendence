@@ -3,7 +3,7 @@ import type { DraftGenerationResult, DraftRecipe, DraftStreamEvent } from "./dra
 import { buildHeuristicDraft, shouldRejectHeuristic } from "./draftGenerator.heuristicDraft";
 import fs from "fs";
 
-export const PROMPT_VERSION = "v4";
+export const PROMPT_VERSION = "v5";
 
 function getOutputText(payload: any): string | null {
   if (typeof payload?.output_text === "string") {
@@ -66,7 +66,7 @@ async function requestOpenAI(
   reasoningEffort: "low" | "medium" | "high",
   timeoutMs: number
 ) {
-  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
+  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v5.txt", "utf-8");
   const response = await fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
@@ -111,7 +111,7 @@ async function requestOpenAIStream(
   reasoningEffort: "low" | "medium" | "high",
   timeoutMs: number
 ): Promise<Response> {
-  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v4.txt", "utf-8");
+  const prompt = fs.readFileSync("./src/llm/recipe_draft_prompt_v5.txt", "utf-8");
   return fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
