@@ -16,6 +16,9 @@ export default function RecipeHeaderImage({
 }: RecipeHeaderImageProps) {
   const maxImages = useMemo(() => Math.max(1, imageCount ?? 1), [imageCount]);
   const [imageIndex, setImageIndex] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  if (failed) return null;
 
   return (
     <div className="relative w-full aspect-[4/3] mb-4">
@@ -31,6 +34,7 @@ export default function RecipeHeaderImage({
         }}
         onError={() => {
           if (imageIndex !== 0) setImageIndex(0);
+          else setFailed(true);
         }}
       />
 

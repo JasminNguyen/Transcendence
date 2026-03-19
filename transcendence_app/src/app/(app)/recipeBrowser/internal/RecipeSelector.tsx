@@ -53,7 +53,7 @@ export function RecipeSelector({
 
       <div className="flex flex-wrap items-center justify-center gap-2">
         <FilterGroup
-          options={["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free"]}
+          options={["Vegan", "Vegetarian", "Gluten Free", "Dairy Free"]}
           selected={dietaryFilter}
           onSelect={onDietaryChange}
           className="justify-center"
@@ -78,7 +78,10 @@ export function RecipeSelector({
       </div>
 
       <OrderSelector
-        fields={["id", "name", "createdAt"]}
+        fields={[
+          { value: "name", label: "Name" },
+          { value: "createdAt", label: "Date added" },
+        ]}
         value={order}
         onChange={(next) =>
           onOrderChange({

@@ -47,7 +47,7 @@ export function RecipeIngredients({
               className="object-cover rounded-full"
             />
             <span className="text-gray-700">
-              {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name}
+              {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name.replace(/_/g, " ")}
             </span>
           </div>
         ))}

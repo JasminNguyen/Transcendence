@@ -230,5 +230,58 @@
         "ingredient": { "name": "Maple_Syrup", "category": "Other" }
       }
     ]
+  },
+  {
+    "name": "Chicken Stir-Fry",
+    "author": "Seed",
+    "descShort": "Quick and colorful chicken stir-fry with vegetables.",
+    "desc": "Slice chicken and vegetables, stir-fry in a hot wok with soy sauce and sesame oil, serve over rice.",
+    "imageCount": 1,
+    "servings": 2,
+    "dietary": [],
+    "ingredients": [
+      {
+        "position": 1,
+        "quantity": "300.000",
+        "unit": "g",
+        "ingredient": { "name": "Chicken_Breast", "category": "Meat" }
+      },
+      {
+        "position": 2,
+        "quantity": "1.000",
+        "unit": "pcs",
+        "ingredient": { "name": "Bell_Pepper", "category": "Vegetable" }
+      },
+      {
+        "position": 3,
+        "quantity": "100.000",
+        "unit": "g",
+        "ingredient": { "name": "Broccoli", "category": "Vegetable" }
+      },
+      {
+        "position": 4,
+        "quantity": "2.000",
+        "unit": "cloves",
+        "ingredient": { "name": "Garlic", "category": "Vegetable" }
+      },
+      {
+        "position": 5,
+        "quantity": "3.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Soy_Sauce", "category": "Condiment" }
+      },
+      {
+        "position": 6,
+        "quantity": "1.000",
+        "unit": "tbsp",
+        "ingredient": { "name": "Sesame_Oil", "category": "Fat" }
+      },
+      {
+        "position": 7,
+        "quantity": "200.000",
+        "unit": "g",
+        "ingredient": { "name": "Rice", "category": "Carb" }
+      }
+    ]
   }
 ]

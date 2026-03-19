@@ -17,6 +17,11 @@ export function Menu() {
         design={{ color: "bg-blue-200", title: "Your profile", text: "" }}
       />
       <Card design={{ color: "bg-green-200", title: "Community", text: "" }} />
+
+      <Card
+        href="/recipeInput"
+        design={{ color: "bg-yellow-100", title: "Add recipe", text: "" }}
+      />
     </Grid>
   );
 }
