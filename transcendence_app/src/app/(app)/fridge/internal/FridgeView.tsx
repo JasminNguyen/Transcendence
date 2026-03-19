@@ -202,9 +202,7 @@ export default function FridgeView() {
       </button>
 
       {/* Error */}
-      {error && (
-        <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm">{error}</div>
-      )}
+      {error && <div className="bg-red-50 text-red-600 rounded-xl p-4 text-sm">{error}</div>}
 
       {/* Result */}
       {recipe && (

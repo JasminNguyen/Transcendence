@@ -48,9 +48,7 @@ export async function POST(req: Request) {
       : "";
 
   const tagInstruction =
-    tags.length > 0
-      ? `The recipe style should match: ${tags.join(", ")}.`
-      : "";
+    tags.length > 0 ? `The recipe style should match: ${tags.join(", ")}.` : "";
 
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
