@@ -30,6 +30,7 @@ model User {
   twoFactorTemp    String?  // used during setup before confirmation
 
   recoveryCodes    RecoveryCode[]
+  avatar    Asset?  @relation("UserAvatar")
 }
 
 model Session {
@@ -53,6 +54,31 @@ model RecoveryCode {
   @@index([userId])
 }
 
+model Asset {
+  id          String   @id @default(cuid())
+  kind        AssetKind
+  storageKey  String   @unique
+  url         String
+  mimeType    String
+  sizeBytes   Int
+  width       Int?
+  height      Int?
+  createdAt   DateTime @default(now())
+
+  userAvatarId String? @unique
+  userAvatar   User?   @relation("UserAvatar", fields: [userAvatarId], references: [id], onDelete: Cascade)
+
+  recipeId     Int?
+  recipe       Recipe? @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  sortOrder    Int?
+}
+
+enum AssetKind {
+  AVATAR
+  RECIPE_IMAGE
+}
+
 model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
@@ -67,6 +93,7 @@ model Recipe {
   imageCount     Int?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
+  images    Asset[]
 }
 
 model Ingredient {

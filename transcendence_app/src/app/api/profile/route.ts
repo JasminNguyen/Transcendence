@@ -10,12 +10,43 @@ import {
   RequestValidationError,
 } from "@/lib/requestValidation";
 
-type UpdatableField = "username" | "email" | "name" | "dateOfBirth" | "country" | "city";
+type UpdatableField =
+  | "username"
+  | "email"
+  | "name"
+  | "dateOfBirth"
+  | "country"
+  | "city"
+  | "avatarUrl";
 
 type UpdateProfileBody = {
   field?: unknown;
   value?: unknown;
 };
+
+/**
+ * brief - figures out the MIME type of a file based on its URL extension. This is used to set the correct MIME type when updating the user's avatar URL in the database, which can help with proper handling and display of the avatar image across different clients and browsers.
+ * @param url
+ * @returns - the inferred MIME type as a string (e.g., "image/png" for .png files, "image/jpeg" for .jpg/.jpeg files, etc.). If the URL does not match any known image extensions, it defaults to "application/octet-stream".
+ */
+function inferMimeTypeFromUrl(url: string): string {
+  const normalizedUrl = url.toLowerCase();
+
+  if (normalizedUrl.endsWith(".png")) {
+    return "image/png";
+  }
+  if (normalizedUrl.endsWith(".jpg") || normalizedUrl.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  if (normalizedUrl.endsWith(".gif")) {
+    return "image/gif";
+  }
+  if (normalizedUrl.endsWith(".webp")) {
+    return "image/webp";
+  }
+
+  return "application/octet-stream";
+}
 
 // Explicit allow-list of profile fields that can be updated through this route.
 // Keeping this centralized prevents accidental updates to sensitive columns.
@@ -26,6 +57,7 @@ const updatableFields = new Set<UpdatableField>([
   "dateOfBirth",
   "country",
   "city",
+  "avatarUrl",
 ]);
 
 /**
@@ -79,7 +111,61 @@ export async function PATCH(req: Request) {
 
   const field = body.field as UpdatableField;
 
+  //if the field being updated is the avatarUrl, we need to handle it differently by updating the Asset table and linking it to the user's avatar relation. For other fields, we can directly update the User table.
   try {
+    if (field === "avatarUrl") {
+      const avatarUrl =
+        body.value === null ? null : parseNullableString(body.value, "Value must be a string"); // Allow null to remove avatar, otherwise validate as string
+
+      if (avatarUrl === null) {
+        // If avatarUrl is null, remove the user's avatar by deleting the related Asset and disconnecting the relation. This assumes a one-to-one relationship between User and Asset for avatars.
+        await prisma.asset.deleteMany({
+          where: { userAvatarId: user.id },
+        });
+      } else {
+        await prisma.asset.upsert({
+          //update the Asset record with the new avatar URL
+          where: { userAvatarId: user.id },
+          update: {
+            kind: "AVATAR",
+            storageKey: avatarUrl,
+            url: avatarUrl,
+            mimeType: inferMimeTypeFromUrl(avatarUrl),
+          },
+          create: {
+            // If no existing avatar Asset, create a new one and connect it to the user's avatar relation
+            kind: "AVATAR",
+            storageKey: avatarUrl,
+            url: avatarUrl,
+            mimeType: inferMimeTypeFromUrl(avatarUrl),
+            sizeBytes: 0,
+            userAvatar: {
+              connect: { id: user.id },
+            },
+          },
+        });
+      }
+
+      const updatedUser = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: {
+          username: true,
+          email: true,
+          name: true,
+          dateOfBirth: true,
+          country: true,
+          city: true,
+          avatar: {
+            select: {
+              url: true,
+            },
+          },
+        },
+      });
+
+      return NextResponse.json(updatedUser, { status: 200 });
+    }
+
     // Build a partial Prisma update payload containing only the selected field.
     // This guarantees one-field updates and avoids unintended side effects.
     const data: {
@@ -132,6 +218,11 @@ export async function PATCH(req: Request) {
         dateOfBirth: true,
         country: true,
         city: true,
+        avatar: {
+          select: {
+            url: true,
+          },
+        },
       },
     });
 

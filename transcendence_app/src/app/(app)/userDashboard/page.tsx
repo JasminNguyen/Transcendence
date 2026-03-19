@@ -2,7 +2,6 @@ import checkUserLoggedIn from "../../../lib/authCookie";
 import LogoutButton from "./LogoutButton";
 import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
 import { Menu } from "./Menu";
-import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
 
 /**
  * User dashboard
