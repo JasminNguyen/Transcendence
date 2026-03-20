@@ -4,13 +4,14 @@ import { Prisma } from "@prisma/client"; //importing prisma types/errors for bet
 import validateCredentials from "@/lib/validCredentials"; // helper function to validate the user's credentials and return the user object if valid, or an error response if not
 import createSession from "@/lib/createSession"; //helper function to create session token for user
 import { loginTotal } from "@/lib/metrics";
+import { withMetrics } from "@/lib/withMetrics";
 
 /**
  * brief - checks the user's sign-in credentials, creates a session if valid, and returns an appropriate response
  * @param req - the incoming HTTP request containing the user's sign-in credentials in JSON format
  * @returns a JSON response indicating success or failure of the sign-in attempt, and sets a session cookie if successful
  */
-export async function POST(req: Request) {
+export const POST = withMetrics("/api/login", async function POST(req: Request) {
   let body: any;
 
   // 1. Safely parse JSON from the request
@@ -76,4 +77,4 @@ export async function POST(req: Request) {
     // Handle other unexpected errors
     return NextResponse.json({ error: "An unexpected error occurred" }, { status: 500 });
   }
-}
+});

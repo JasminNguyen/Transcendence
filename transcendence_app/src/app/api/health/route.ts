@@ -7,7 +7,7 @@ export async function GET() {
   const uptime = process.uptime();
 
   try {
-    await prisma.$queryRawUnsafe("SELECT 1");
+    await prisma.$queryRaw`SELECT 1`;
     return NextResponse.json(
       { status: "healthy", db: "connected", uptime: Math.floor(uptime) },
       { status: 200 }

@@ -43,8 +43,9 @@
       "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "pg_stat_activity_count{datname=\"postgres_db\"}", "legendFormat": "Connections" }
+        { "expr": "sum(pg_stat_activity_count{datname=\"postgres_db\"})", "legendFormat": "Connections", "instant": true }
       ],
+      "options": { "graphMode": "none", "reduceOptions": { "calcs": ["lastNotNull"] } },
       "fieldConfig": {
         "defaults": {
           "thresholds": { "steps": [{ "color": "green", "value": null }, { "color": "yellow", "value": 50 }, { "color": "red", "value": 80 }] }
@@ -73,8 +74,7 @@
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "pg_stat_activity_count{datname=\"postgres_db\"}", "legendFormat": "Active" },
-        { "expr": "pg_stat_activity_count{datname=\"postgres_db\", state=\"idle\"}", "legendFormat": "Idle" }
+        { "expr": "sum(pg_stat_activity_count{datname=\"postgres_db\"}) by (state)", "legendFormat": "{{ state }}" }
       ],
       "fieldConfig": {
         "defaults": { "custom": { "drawStyle": "line", "fillOpacity": 10 } },

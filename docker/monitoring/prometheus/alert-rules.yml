@@ -49,7 +49,7 @@ groups:
 
       # Alert when too many database connections are in use
       - alert: HighDatabaseConnections
-        expr: pg_stat_activity_count > 80
+        expr: sum(pg_stat_activity_count) > 80
         for: 5m
         labels:
           severity: warning
@@ -62,14 +62,14 @@ groups:
       # Alert when container memory usage exceeds 80%
       - alert: HighContainerMemory
         expr: |
-          (container_memory_usage_bytes{name!=""}
-          / container_spec_memory_limit_bytes{name!=""}) > 0.8
+          (container_memory_usage_bytes{id=~"/docker/.+"}
+          / container_spec_memory_limit_bytes{id=~"/docker/.+"} > 0) > 0.8
         for: 5m
         labels:
           severity: warning
         annotations:
-          summary: "High memory usage in container {{ $labels.name }}"
-          description: "Container {{ $labels.name }} is using more than 80% of its memory limit."
+          summary: "High memory usage in container {{ $labels.id }}"
+          description: "Container is using more than 80% of its memory limit."
 
       # Alert when Node.js event loop lag is high
       - alert: HighEventLoopLag

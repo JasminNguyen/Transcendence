@@ -75,7 +75,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "process_uptime_seconds{job=\"nextjs-app\"}",
+          "expr": "time() - process_start_time_seconds{job=\"nextjs-app\"}",
+          "instant": true,
           "legendFormat": "Uptime"
         }
       ],

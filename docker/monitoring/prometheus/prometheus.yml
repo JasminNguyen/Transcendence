@@ -34,6 +34,12 @@ scrape_configs:
       - targets: ["cadvisor:8080"]
         labels:
           service: "containers"
+    metric_relabel_configs:
+      # Extract short container ID and use as "container" label
+      - source_labels: [id]
+        regex: "/docker/([a-f0-9]{12}).*"
+        target_label: container_short_id
+        replacement: "$1"
 
   # Prometheus self-monitoring
   - job_name: "prometheus"
