@@ -2,12 +2,10 @@
  * this hook manages state and lifetime, fetching is done in file ./helpers.ts
  */
 
-import { prisma } from "@/lib/prisma"; //necessary?
+import { fetchUsers } from "./usersApi";
 import { useState, useEffect } from "react";
 import { Prisma } from "@prisma/client";
 import type { User } from "@prisma/client";
-import { parseOptionalDateString } from "../requestValidation";
-// (not as a run-time value)
 
 interface UseUsersParams<K extends string> {
   selectedFields: K[];
@@ -29,13 +27,38 @@ export default function useUsers<K extends string>(options: {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
 
+  const optionsKey = JSON.stringify(options ?? {});
 
-  // This is a placeholder for the actual data-fetching logic.
-  // In a real implementation, this would likely use React Query or SWR to fetch data from an API route.
-  return {
-    users: [], // This would be the array of user data fetched from the server.
-    total: 0, // Total number of users matching the search criteria.
-    loading: false, // Whether the data is currently being loaded.
-    error: null, // Any error that occurred during fetching.
-  };
+  useEffect(() => {
+    let cancelled = false;
+
+    async function load() {
+      try {
+        const { users, total } = await fetchUsers(options);
+
+        if (!cancelled) {
+          setUsers(users);
+          setTotal(total);
+          setError(null);
+        }
+      } catch (err) {
+        if (!cancelled) {
+          setError(err as Error);
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    }
+
+    setLoading(true);
+    load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [optionsKey]);
+
+  return {users, total, loading, error};
 }
