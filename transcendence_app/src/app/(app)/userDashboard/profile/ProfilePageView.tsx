@@ -187,6 +187,7 @@ export default function ProfilePageView({ user }: Props) {
               fields={privateDataFields}
               user={profileUser}
               onFieldSave={handleFieldSave}
+              showPasswordChange={true} // Show password change form in this section
             />
           </div>
         </div>
