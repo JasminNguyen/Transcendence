@@ -113,14 +113,15 @@ export default function ProfilePageView({ user }: Props) {
       });
 
       if (!response.ok) {
-        throw new Error("Failed to upload avatar image");
+          const body = (await response.json()) as { error?: string };
+          throw new Error(body.error ?? "Failed to upload avatar image");
       }
 
       const data = await response.json(); //this returns the URL of the uploaded avatar image from the API response
       //save the returned avatar URL in the database and update the user's profile to display the new avatar image
       await handleFieldSave("avatarUrl", data.url);
     } catch (error) {
-      console.error("Failed to upload avatar image", error);
+      alert(error instanceof Error ? error.message : "Upload failed");
     }
   }
 
