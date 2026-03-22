@@ -27,29 +27,28 @@ type UsersApiResponse = { users: Partial<User>[]; total: number };
 /**
  * Appends one where condition entry to URL query parameters.
  *
- * Query format follows the shared convention used by recipe helpers:
- * `where_field_operator=value`.
+ *  * Supported query formats:
+ * - where_field=value
+ * - where_field_equals=value
+ * - where_field_contains=value
  *
  * @param params Mutable query parameter collection.
  * @param key Target field name.
- * @param value Field condition value (primitive or operator object), as it is unknown it must be checked before using it
+ * @param value Filter condition value, either a string or an object with operators (equals, contains). 
  */
-function appendWhereFilter(params: URLSearchParams, key: string, value: unknown) {
-  if (typeof value === "object" && value !== null && "some" in value) {
-    Object.entries((value as { some: Record<string, unknown> }).some).forEach(([op, val]) => {
-      params.append(`where_${key}_${op}`, String(val));
-    });
+function appendWhereFilter(params: URLSearchParams, key: string, value: UserWhereCondition) {
+  if (typeof value === "string") {
+    params.append(`where_${key}`, value);
     return;
   }
 
-  if (typeof value === "object" && value !== null) {
-    Object.entries(value).forEach(([op, val]) => {
-      params.append(`where_${key}_${op}`, String(val));
-    });
-    return;
+  if (value.equals !== undefined) {
+    params.append(`where_${key}_equals`, value.equals);
   }
 
-  params.append(`where_${key}`, String(value));
+  if (value.contains !== undefined) {
+    params.append(`where_${key}_contains`, value.contains);
+  }
 }
 
 /**
@@ -61,7 +60,7 @@ function appendWhereFilter(params: URLSearchParams, key: string, value: unknown)
 export function buildUserQuery<K extends keyof User>(options?: UsersQueryOptions<K>) {
   const params = new URLSearchParams();
 
-  if (options?.selectedFields) {
+  if (options?.selectedFields?.length) {
     params.append("selectedFields", options.selectedFields.join(","));
   }
 
