@@ -1,18 +1,19 @@
 /**
  * Client-side API helpers for user browsing.
  *
- * This module converts UI options into URL query parameters, calls the users
- * endpoint, and normalizes the response into a stable shape used by hooks and
- * components.
+ * This module 
+ * (1) converts UI options into URL query parameters, 
+ * (2) calls the users (API) endpoint, and 
+ * (3) normalizes the response into a stable shape used by hooks and components.
  */
 
-import { Prisma } from "@prisma/client";
-import type { User } from "@prisma/client";
+// this file only needs type information, not runtime values
+import type { Prisma, User } from "@prisma/client";
 
 /**
  * Input options accepted by user-fetch helpers.
  */
-type UsersQueryOptions<K extends string> = {
+type UsersQueryOptions<K extends keyof User> = {
   selectedFields?: K[];
   userWhere?: Prisma.UserWhereInput;
 };
@@ -30,7 +31,7 @@ type UsersApiResponse = { users: Partial<User>[]; total: number };
  *
  * @param params Mutable query parameter collection.
  * @param key Target field name.
- * @param value Field condition value (primitive or operator object).
+ * @param value Field condition value (primitive or operator object), as it is unknown it must be check before using it
  */
 function appendWhereFilter(params: URLSearchParams, key: string, value: unknown) {
   if (typeof value === "object" && value !== null && "some" in value) {
@@ -56,7 +57,7 @@ function appendWhereFilter(params: URLSearchParams, key: string, value: unknown)
  * @param options Optional field selection and filter options.
  * @returns Encoded query string used for `/api/users` requests.
  */
-export function buildUserQuery<K extends string>(options?: UsersQueryOptions<K>) {
+export function buildUserQuery<K extends keyof User>(options?: UsersQueryOptions<K>) {
   const params = new URLSearchParams();
 
   if (options?.selectedFields) {
@@ -109,7 +110,7 @@ function normalizeUsersResponse(data: unknown): UsersApiResponse {
  * @returns Promise resolving to normalized users and total count.
  * @throws Error when the HTTP request fails or payload format is invalid.
  */
-export async function fetchUsers<K extends string>(
+export async function fetchUsers<K extends keyof User>(
   options?: UsersQueryOptions<K>
 ): Promise<UsersApiResponse> {
   const query = buildUserQuery(options);
