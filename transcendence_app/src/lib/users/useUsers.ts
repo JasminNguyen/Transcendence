@@ -16,13 +16,30 @@ import { useState, useEffect } from "react";
 import type { Prisma, User } from "@prisma/client";
 
 /**
+ * Customized where-filter type for field selection and filtering.
+ * Instead of using the Prisma.UserWhereInput directly, it serves to 
+ * (1) reduce complexity of client API options (Prisma.UserWhereInput allows a huge query language) and
+ * (2) avoid exposing Prisma types to the client API surface.
+ * 
+ * These are the only kinds of filters the client API supports
+ */
+export type UserWhereCondition =
+  | string
+  | {
+    equals?: string;
+    contains?: string;
+  };
+
+/**
  * Options accepted by `useUsers` for field selection and filtering.
- * all parameters have to ke part of table User (== "extends keyof User")
+ * 
+ * K extends keyof User means that selected fields must be valid
+ * property names from the User type.
  * 
  */
 type UseUsersOptions<K extends keyof User> = {
   selectedFields?: K[];
-  userWhere?: Prisma.UserWhereInput;
+  userWhere?: Partial<Record<keyof User, UserWhereCondition>>;
 };
 
 /**
@@ -59,7 +76,7 @@ export default function useUsers<K extends keyof User>(options?: UseUsersOptions
 
     async function load() {
       try {
-        const { users : fetchedUsers, total : fetchedTotal} = await fetchUsers(options);
+        const { users: fetchedUsers, total: fetchedTotal } = await fetchUsers(options);
 
         if (!cancelled) {
           setUsers(fetchedUsers);
@@ -89,5 +106,5 @@ export default function useUsers<K extends keyof User>(options?: UseUsersOptions
     // rerun the effect only when optionsKey changes
   }, [optionsKey]);
 
-  return {users, total, loading, error};
+  return { users, total, loading, error };
 }
