@@ -8,14 +8,15 @@
  */
 
 // this file only needs type information, not runtime values
-import type { Prisma, User } from "@prisma/client";
+import type { User } from "@prisma/client";
+import type { UserWhereCondition } from "./useUsers";
 
 /**
  * Input options accepted by user-fetch helpers.
  */
 type UsersQueryOptions<K extends keyof User> = {
   selectedFields?: K[];
-  userWhere?: Prisma.UserWhereInput;
+  userWhere?: Partial<Record<keyof User, UserWhereCondition>>;
 };
 
 /**
@@ -31,7 +32,7 @@ type UsersApiResponse = { users: Partial<User>[]; total: number };
  *
  * @param params Mutable query parameter collection.
  * @param key Target field name.
- * @param value Field condition value (primitive or operator object), as it is unknown it must be check before using it
+ * @param value Field condition value (primitive or operator object), as it is unknown it must be checked before using it
  */
 function appendWhereFilter(params: URLSearchParams, key: string, value: unknown) {
   if (typeof value === "object" && value !== null && "some" in value) {
