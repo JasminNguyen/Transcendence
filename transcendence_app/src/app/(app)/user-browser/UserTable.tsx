@@ -12,6 +12,33 @@ interface UserTableProps<K extends keyof User> {
   userWhere: UserWhere;
 }
 
+// const handleAddFriend = async (fieldName: string, value: string) => {
+//     const response = await fetch("/api/friends", {
+//       method: "POST",
+//       headers: {
+//         "Content-Type": "application/json",
+//       },
+//       body: JSON.stringify({
+//         field: fieldName,
+//         value,
+//       }),
+//     });
+
+//     if (!response.ok) {
+//       let errorMessage = "Could not save field";
+
+//       try {
+//         const body = (await response.json()) as { error?: string };
+//         if (body.error) {
+//           errorMessage = body.error;
+//         }
+//       } catch (parseError) {
+//         console.error("Failed to parse profile update error response as JSON", parseError);
+//       }
+
+//       throw new Error(errorMessage);
+//     }
+
 export default function UserTable<K extends keyof User>({
   selectedFields,
   userWhere,
