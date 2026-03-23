@@ -8,7 +8,7 @@ export function Menu() {
         href="/recipeBrowser"
         design={{ color: "bg-pink-200", title: "Recipe Browser", text: "" }}
       />
-      <Card design={{ color: "bg-purple-200", title: "Your Recipes", text: "" }} />
+      <Card href="/testRecipeImageUpload" design={{ color: "bg-purple-200", title: "Your Recipes", text: "" }} />
       <Card
         href="/userDashboard/profile"
         design={{ color: "bg-blue-200", title: "Your profile", text: "" }}
