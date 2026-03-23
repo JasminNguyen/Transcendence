@@ -11,8 +11,8 @@ import { NextResponse } from "next/server";
 
 /**
  * Fields clients are allowed to request in the `selectedFields` parameter.
- * 
- * CONSIDER: if user model grows significantly, it could be worth using a Set for O(1) lookups instead of an array, 
+ *
+ * CONSIDER: if user model grows significantly, it could be worth using a Set for O(1) lookups instead of an array,
  * especially since this validation runs on every request.
  */
 export const VALID_USER_FIELDS = [

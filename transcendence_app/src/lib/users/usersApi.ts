@@ -1,9 +1,9 @@
 /**
  * Client-side API helpers for user browsing.
  *
- * This module 
- * (1) converts UI options into URL query parameters, 
- * (2) calls the users (API) endpoint, and 
+ * This module
+ * (1) converts UI options into URL query parameters,
+ * (2) calls the users (API) endpoint, and
  * (3) normalizes the response into a stable shape used by hooks and components.
  */
 
@@ -34,7 +34,7 @@ type UsersApiResponse = { users: Partial<User>[]; total: number };
  *
  * @param params Mutable query parameter collection.
  * @param key Target field name.
- * @param value Filter condition value, either a string or an object with operators (equals, contains). 
+ * @param value Filter condition value, either a string or an object with operators (equals, contains).
  */
 function appendWhereFilter(params: URLSearchParams, key: string, value: UserWhereCondition) {
   if (typeof value === "string") {

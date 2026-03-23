@@ -18,12 +18,12 @@ import { validateCreateUserInput } from "./createUserValidation";
  *
  * Parses query parameters, validates requested filters/fields,
  * and returns matching users ordered by newest creation date.
- * 
+ *
  * TO CONSIDER:
- * if project becomes bigger, query efficiency might become a concern, 
- * as currently we run two separate queries (findMany + count) 
- * which can lead to inconsistencies if data changes between the two queries. 
- * In that case, we could consider using `prisma.$transaction` to run both queries in a single transaction, 
+ * if project becomes bigger, query efficiency might become a concern,
+ * as currently we run two separate queries (findMany + count)
+ * which can lead to inconsistencies if data changes between the two queries.
+ * In that case, we could consider using `prisma.$transaction` to run both queries in a single transaction,
  * ensuring data consistency and potentially improving performance.
  *
  * @param req Incoming request carrying query parameters.
@@ -73,7 +73,10 @@ export async function POST(req: Request) {
 
   const validatedInput = validateCreateUserInput(body);
   if (!validatedInput.ok) {
-    return NextResponse.json({ error: validatedInput.error.message }, { status: validatedInput.error.status });
+    return NextResponse.json(
+      { error: validatedInput.error.message },
+      { status: validatedInput.error.status }
+    );
   }
   const { email, name, username, password, dateOfBirth, country, city } = validatedInput.data;
 

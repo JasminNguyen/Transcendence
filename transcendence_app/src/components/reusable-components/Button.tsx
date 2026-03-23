@@ -85,10 +85,7 @@ export function ButtonLink({
   ...props
 }: ButtonLinkProps) {
   return (
-    <Link
-      className={buildButtonClassName({ variant, size, fullWidth, className })}
-      {...props}
-    >
+    <Link className={buildButtonClassName({ variant, size, fullWidth, className })} {...props}>
       {children}
     </Link>
   );

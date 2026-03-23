@@ -5,8 +5,8 @@
  *
  * This hook owns request lifecycle state (`loading`, `error`) and stores
  * normalized user data (`users`, `total`) returned by `fetchUsers`.
- * 
- * TODO: 
+ *
+ * TODO:
  * Think about a custom filter type instead of exposing Prisma types to the client API surface.
  * (Prisma.UserWhereInput)
  */
@@ -18,10 +18,10 @@ import type { UserWhereCondition } from "./types";
 
 /**
  * Options accepted by `useUsers` for field selection and filtering.
- * 
+ *
  * K extends keyof User means that selected fields must be valid
  * property names from the User type.
- * 
+ *
  */
 type UseUsersOptions<K extends keyof User> = {
   selectedFields?: K[];
@@ -48,7 +48,9 @@ type UseUsersResult = {
  * @param options Optional field selection and where-filter options.
  * @returns Current users list, total count, loading flag, and possible error.
  */
-export default function useUsers<K extends keyof User>(options?: UseUsersOptions<K>): UseUsersResult {
+export default function useUsers<K extends keyof User>(
+  options?: UseUsersOptions<K>
+): UseUsersResult {
   const [users, setUsers] = useState<Partial<User>[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);

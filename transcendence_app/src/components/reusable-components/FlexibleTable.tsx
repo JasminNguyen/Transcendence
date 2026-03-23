@@ -68,10 +68,7 @@ export default function FlexibleTable<T>({
             {columns.map((column) => (
               <th
                 key={column.id}
-                className={[
-                  "px-4 py-2 text-left text-gray-600",
-                  column.headerClassName ?? "",
-                ]
+                className={["px-4 py-2 text-left text-gray-600", column.headerClassName ?? ""]
                   .filter(Boolean)
                   .join(" ")}
               >
@@ -106,16 +103,14 @@ export default function FlexibleTable<T>({
             </tr>
           )}
 
-          {!loading && !error &&
+          {!loading &&
+            !error &&
             rows.map((row, index) => (
               <tr key={rowKey(row, index)}>
                 {columns.map((column) => (
                   <td
                     key={column.id}
-                    className={[
-                      "px-4 py-2 border-t",
-                      column.cellClassName ?? "",
-                    ]
+                    className={["px-4 py-2 border-t", column.cellClassName ?? ""]
                       .filter(Boolean)
                       .join(" ")}
                   >
