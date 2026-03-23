@@ -35,6 +35,13 @@ model Session {
   createdAt DateTime @default(now())
 }
 
+model Friend {
+  id        String    @id @default(cuid())
+  userId    String
+  friendId  String
+  createdAt DateTime  @default(now())
+}
+
 model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
