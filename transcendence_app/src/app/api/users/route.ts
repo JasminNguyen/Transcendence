@@ -18,12 +18,22 @@ import { validateCreateUserInput } from "./createUserValidation";
  *
  * Parses query parameters, validates requested filters/fields,
  * and returns matching users ordered by newest creation date.
+ * 
+ * TO CONSIDER:
+ * if project becomes bigger, query efficiency might become a concern, 
+ * as currently we run two separate queries (findMany + count) 
+ * which can lead to inconsistencies if data changes between the two queries. 
+ * In that case, we could consider using `prisma.$transaction` to run both queries in a single transaction, 
+ * ensuring data consistency and potentially improving performance.
  *
  * @param req Incoming request carrying query parameters.
  * @returns JSON payload with `users` and `total`, or `400` for invalid query input.
  */
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
+  // Alternative parsing approach if needed:
+  // const requestUrl = new URL(req.url);
+  // const queryParams = requestUrl.searchParams;
 
   if (!controlQuery(searchParams)) {
     return errorInput();

@@ -12,7 +12,7 @@
 import { Prisma } from "@prisma/client";
 
 /**
- * Default projection returned when the client does not request specific fields.
+ * Default fields returned when the client does not request specific fields.
  */
 const DEFAULT_USER_SELECT = {
   id: true,
@@ -24,6 +24,7 @@ const DEFAULT_USER_SELECT = {
 
 /**
  * Allowlist for fields accepted in the `selectedFields` query parameter.
+ * a set is more efficient for lookups than an array, especially as the list grows.
  */
 const ALLOWED_USER_SELECT_FIELDS = new Set([
   "id",
