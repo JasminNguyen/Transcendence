@@ -37,13 +37,13 @@ export type ValidatedCreateUserInput = {
  */
 type ValidationResult =
   | {
-      ok: true;
-      data: ValidatedCreateUserInput;
-    }
+    ok: true;
+    data: ValidatedCreateUserInput;
+  }
   | {
-      ok: false;
-      error: ValidationError;
-    };
+    ok: false;
+    error: ValidationError;
+  };
 
 /**
  * Validates and normalizes the create-user request payload.
@@ -60,8 +60,15 @@ export function validateCreateUserInput(body: any): ValidationResult {
   const country = body.country;
   const city = body.city;
 
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
   if (typeof email !== "string") {
     return { ok: false, error: { message: "Email is required and must be a string", status: 400 } };
+  }
+
+  if (!emailRegex.test(normalizedEmail)) {
+    return { ok: false, error: { message: "Email must be a valid email address", status: 400 } };
   }
 
   if (typeof name !== "string") {
@@ -80,6 +87,10 @@ export function validateCreateUserInput(body: any): ValidationResult {
       ok: false,
       error: { message: "Password is required and must be a string", status: 400 },
     };
+  }
+
+  if (password.length < 6) {
+    return { ok: false, error: { message: "Password must be at least 6 characters long", status: 400 } };
   }
 
   if (typeof country !== "undefined" && typeof country !== "string") {
