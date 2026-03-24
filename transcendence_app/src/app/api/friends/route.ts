@@ -22,8 +22,8 @@ export async function POST(req: Request) {
     try {
         const friendship = await prisma.friend.create({
             data: {
-                userId1: body.userId1,
-                userId2: body.userId2
+                userId: body.idUser,
+                friendId: body.idFriend,
             }
         });
         return NextResponse.json(friendship, { status: 201 });

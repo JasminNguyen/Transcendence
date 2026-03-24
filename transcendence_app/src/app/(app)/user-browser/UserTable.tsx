@@ -10,38 +10,41 @@ import type { User } from "@prisma/client";
 interface UserTableProps<K extends keyof User> {
   selectedFields: K[];
   userWhere: UserWhere;
+  userId: string;
 }
 
-// const handleAddFriend = async (fieldName: string, value: string) => {
-//     const response = await fetch("/api/friends", {
-//       method: "POST",
-//       headers: {
-//         "Content-Type": "application/json",
-//       },
-//       body: JSON.stringify({
-//         field: fieldName,
-//         value,
-//       }),
-//     });
+const handleAddFriend = async (idUser: string, idFriend: string) => {
+  const response = await fetch("/api/friends", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      idUser,
+      idFriend,
+    }),
+  });
 
-//     if (!response.ok) {
-//       let errorMessage = "Could not save field";
+  if (!response.ok) {
+    let errorMessage = "Could not add friend";
 
-//       try {
-//         const body = (await response.json()) as { error?: string };
-//         if (body.error) {
-//           errorMessage = body.error;
-//         }
-//       } catch (parseError) {
-//         console.error("Failed to parse profile update error response as JSON", parseError);
-//       }
+    try {
+      const body = (await response.json()) as { error?: string };
+      if (body.error) {
+        errorMessage = body.error;
+      }
+    } catch (parseError) {
+      console.error("Failed to parse friendadd error response as JSON", parseError);
+    }
 
-//       throw new Error(errorMessage);
-//     }
+    throw new Error(errorMessage);
+  }
+}
 
 export default function UserTable<K extends keyof User>({
   selectedFields,
   userWhere,
+  userId
 }: UserTableProps<K>) {
   const { users, total = 0, loading, error } = useUsers<K>({ selectedFields, userWhere });
 
@@ -70,12 +73,17 @@ export default function UserTable<K extends keyof User>({
               <td className="px-4 py-2 border-t">{user.username ?? "--"}</td>
               <td className="px-4 py-2 border-t">{user.email ?? "--"}</td>
               <td className="px-4 py-2 border-t">
-                <Button variant="surface">Add Friend</Button>
+                {/* <Button variant="surface">Add Friend</Button> */}
+                <Button type="button" onClick={() => handleAddFriend(userId, user.id)} variant="surface">
+                  Add Friend</Button>
+                {/* <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
+            {isSaving ? "Saving..." : "Save"} */}
+                {/* </Button> */}
               </td>
             </tr>
           ))}
         </tbody>
       </table>
-    </div>
+    </div >
   );
 }

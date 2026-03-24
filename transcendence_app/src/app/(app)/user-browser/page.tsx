@@ -13,7 +13,13 @@ import UserBrowserView from "./UserBrowserView";
  */
 
 export default async function UserBrowser() {
-  await checkUserLoggedIn();
+  const user = await checkUserLoggedIn();
+  const userId = user?.id;
 
-  return <UserBrowserView />;
+  if (!userId) {
+    // This case should be handled by checkUserLoggedIn, but we add this safeguard to satisfy TypeScript and ensure we don't render the view without a user ID.
+    throw new Error("User ID is required to render the user browser view");
+  }
+
+  return <UserBrowserView userId={userId} />;
 }
