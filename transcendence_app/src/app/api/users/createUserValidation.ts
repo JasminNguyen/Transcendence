@@ -37,13 +37,13 @@ export type ValidatedCreateUserInput = {
  */
 type ValidationResult =
   | {
-    ok: true;
-    data: ValidatedCreateUserInput;
-  }
+      ok: true;
+      data: ValidatedCreateUserInput;
+    }
   | {
-    ok: false;
-    error: ValidationError;
-  };
+      ok: false;
+      error: ValidationError;
+    };
 
 /**
  * Validates and normalizes the create-user request payload.
@@ -90,7 +90,10 @@ export function validateCreateUserInput(body: any): ValidationResult {
   }
 
   if (password.length < 6) {
-    return { ok: false, error: { message: "Password must be at least 6 characters long", status: 400 } };
+    return {
+      ok: false,
+      error: { message: "Password must be at least 6 characters long", status: 400 },
+    };
   }
 
   if (typeof country !== "undefined" && typeof country !== "string") {

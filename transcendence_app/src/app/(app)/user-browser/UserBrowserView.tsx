@@ -25,7 +25,11 @@ export default function UserBrowserView({ userId }: { userId: string }) {
       <h1 className="text-3xl font-bold text-gray-800">Find friends and add them to your list</h1>
       <p className="text-gray-600">This page is under construction. Please check back later.</p>
       <UserSearchInput searchTerm={searchTerm} onSearchChange={setSearchTerm} />
-      <UserTable selectedFields={["id", "username", "email"]} userWhere={userWhere} userId={userId} />
+      <UserTable
+        selectedFields={["id", "username", "email"]}
+        userWhere={userWhere}
+        userId={userId}
+      />
     </div>
   );
 }

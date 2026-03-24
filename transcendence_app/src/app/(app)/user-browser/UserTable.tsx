@@ -39,12 +39,12 @@ const handleAddFriend = async (idUser: string, idFriend: string) => {
 
     throw new Error(errorMessage);
   }
-}
+};
 
 export default function UserTable<K extends keyof User>({
   selectedFields,
   userWhere,
-  userId
+  userId,
 }: UserTableProps<K>) {
   const { users, total = 0, loading, error } = useUsers<K>({ selectedFields, userWhere });
 
@@ -74,8 +74,13 @@ export default function UserTable<K extends keyof User>({
               <td className="px-4 py-2 border-t">{user.email ?? "--"}</td>
               <td className="px-4 py-2 border-t">
                 {/* <Button variant="surface">Add Friend</Button> */}
-                <Button type="button" onClick={() => handleAddFriend(userId, user.id)} variant="surface">
-                  Add Friend</Button>
+                <Button
+                  type="button"
+                  onClick={() => handleAddFriend(userId, user.id)}
+                  variant="surface"
+                >
+                  Add Friend
+                </Button>
                 {/* <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
             {isSaving ? "Saving..." : "Save"} */}
                 {/* </Button> */}
@@ -84,6 +89,6 @@ export default function UserTable<K extends keyof User>({
           ))}
         </tbody>
       </table>
-    </div >
+    </div>
   );
 }
