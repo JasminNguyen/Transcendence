@@ -4,10 +4,13 @@ import { InputArea } from "../../../components/reusable-components/InputArea";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+type RateLimitState = { limit: number; resetAt: string } | null;
+
 export default function InputForm() {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [rateLimit, setRateLimit] = useState<RateLimitState>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -15,6 +18,7 @@ export default function InputForm() {
 
     setIsSubmitting(true);
     setError(null);
+    setRateLimit(null);
 
     const formData = new FormData(e.currentTarget);
     const rawText = String(formData.get("rawText") ?? "");
@@ -27,6 +31,15 @@ export default function InputForm() {
       });
 
       const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
+
+      if (response.status === 429) {
+        setRateLimit({
+          limit: data.limit as number,
+          resetAt: data.resetAt as string,
+        });
+        setIsSubmitting(false);
+        return;
+      }
 
       if (!response.ok) {
         setError((data.error as string | undefined) ?? "Something went wrong. Please try again.");
@@ -51,6 +64,19 @@ export default function InputForm() {
         rows={6}
         className="w-full min-h-48 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none"
       />
+
+      {rateLimit && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <p className="font-medium">Daily limit reached ({rateLimit.limit} recipes/day)</p>
+          <p className="mt-1 text-amber-700">
+            Resets at midnight &mdash;{" "}
+            {new Date(rateLimit.resetAt).toLocaleTimeString([], {
+              hour: "2-digit",
+              minute: "2-digit",
+            })}
+          </p>
+        </div>
+      )}
 
       {error && (
         <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

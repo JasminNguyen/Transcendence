@@ -44,7 +44,7 @@ export async function POST(req: Request) {
 
   // Deduplication check — skip generation if same input + same prompt version already processed
   const existing = await prisma.rawInput.findFirst({
-    where: { hash },
+    where: { hash, createdById: user.id },
     orderBy: { createdAt: "desc" },
     include: {
       drafts: {
@@ -57,6 +57,32 @@ export async function POST(req: Request) {
 
   if (existing?.drafts[0]) {
     return NextResponse.json({ draftId: existing.drafts[0].id, reused: true });
+  }
+
+  const DAILY_LIMIT = Number(process.env.AI_REQUESTS_PER_USER_PER_DAY ?? "10");
+
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const todayCount = await prisma.recipeDraft.count({
+    where: {
+      rawInput: { createdById: user.id },
+      createdAt: { gte: startOfDay },
+      status: { not: DraftStatus.FAILED },
+    },
+  });
+
+  if (todayCount >= DAILY_LIMIT) {
+    const resetAt = new Date(startOfDay);
+    resetAt.setDate(resetAt.getDate() + 1);
+    return NextResponse.json(
+      {
+        error: "Daily AI request limit reached",
+        limit: DAILY_LIMIT,
+        resetAt: resetAt.toISOString(),
+      },
+      { status: 429 }
+    );
   }
 
   const rawInput = await prisma.rawInput.create({

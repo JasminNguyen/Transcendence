@@ -166,6 +166,16 @@ if (res.status === 429) {
 
 ---
 
+### Reparse-with-AI exception
+
+- [ ] Add reparse-with-AI flow: if a COMPLETE draft exists with no error-level issues, the user can trigger a new AI parse of the same raw input without it counting against the daily limit.
+  - Rationale: reparse is not a new submission — same raw input, user just wants a second attempt after reviewing the draft.
+  - Implementation: in `POST /api/drafts/prepare`, after the dedup check, if an existing COMPLETE draft is found for the same hash, skip the rate limit check and create a new GENERATING draft from the same `rawInputId`.
+  - Alternative: add a dedicated `POST /api/drafts/[id]/reparse` endpoint (similar to retry but explicitly for limit-exempt re-generation on complete drafts).
+  - Decision needed: should reparse still be limited (just more generously), or fully exempt? Default: exempt once per complete draft.
+
+---
+
 ## Item 3 — Drop Legacy Columns
 
 **Columns to drop:**
@@ -302,7 +312,7 @@ A focused code quality pass across the draft pipeline files. **Do not refactor f
 - [ ] `draftGenerator.ts`: check `isDraftRecipe` function — make sure it catches all invalid shapes; doesn't need to be exhaustive but shouldn't silently accept nulls
 
 **Dead code:**
-- [ ] Check `transcendence_app/src/app/api/drafts/stream/route.ts` — appears to be an old streaming route. If unused, delete it.
+- [ ] Remove `transcendence_app/src/app/api/drafts/stream/route.ts` — old SSE route, superseded by `/api/drafts/[id]/generate`. Verify no client code still fetches `/api/drafts/stream` before deleting. Check with: `grep -rn "drafts/stream" transcendence_app/src/`
 - [ ] After retry route fix: check if `generateDraftFromText` (blocking version) is still exported and used. If not, remove the export.
 
 **Non-obvious logic — add comments:**
@@ -323,10 +333,40 @@ A focused code quality pass across the draft pipeline files. **Do not refactor f
 **Imports:**
 - [ ] Remove unused imports after retry route rewrite (`generateDraftFromText`, `buildUnitLookup`, `resolveDraftUnits` if no longer imported)
 
+**Heuristic necessity:**
+- [ ] Assess whether the heuristic fallback (`draftGenerator.heuristicDraft.ts`) is still needed. Check: when does `streamDraftFromText` fall back to heuristics? Is it reachable in practice (e.g. when `OPENAI_API_KEY` is unset, or on parse failure)? If the AI path is reliable and the fallback path has known quality issues, consider removing it and failing cleanly instead. Document the decision either way.
+
+---
+
+### DRY Audit
+
+Scan the following files for duplicated logic, copy-pasted blocks, or parallel implementations that should share code:
+
+1. `src/lib/recipe/draftGenerator.ts`
+2. `src/lib/recipe/draftGenerator.heuristicDraft.ts`
+3. `src/lib/recipe/draftGenerator.resolveUnit.ts`
+4. `src/lib/recipe/preprocess.ts`
+5. `src/lib/recipe/draftGenerator.schema.ts`
+6. `src/lib/recipe/draftGenerator.constants.ts`
+7. `src/app/api/drafts/prepare/route.ts`
+8. `src/app/api/drafts/[id]/generate/route.ts`
+9. `src/app/api/drafts/[id]/retry/route.ts`
+10. `src/app/api/drafts/[id]/route.ts`
+11. `src/app/api/drafts/route.ts`
+12. `src/app/api/recipes/route.ts`
+
+**Known candidates to check:**
+
+- [ ] Auth + ownership check pattern — `getAuthenticatedUser()` + draft fetch + `createdById !== user.id` check appears in multiple routes. Extract to a shared `getDraftForUser(id, userId)` helper if repeated 3+ times.
+- [ ] `buildUnitLookup` / `resolveDraftUnits` — are they called in multiple places? After the retry rewrite they should only be in `generate/route.ts`. Confirm and remove any duplicate invocations.
+- [ ] Draft status transition logic — GENERATING → COMPLETE / FAILED. Does it appear in both `generate/route.ts` and `retry/route.ts`? Consolidate if so.
+- [ ] Error response construction — `NextResponse.json({ error: "..." }, { status: N })` — check for inconsistency in shape (`error` vs `message`), not necessarily duplication to eliminate.
+- [ ] `preprocess.ts` normalization steps — are any of the regex transforms also defined in `draftGenerator.constants.ts`? One file should own them.
+
 ---
 
 ### Out of scope for this pass
 
-- Refactoring the heuristic parser's internal logic
+- Refactoring the heuristic parser's internal logic (unless flagged in the heuristic necessity check above)
 - Changing the streaming protocol
 - Adding new features or improving error messages beyond what's obviously wrong

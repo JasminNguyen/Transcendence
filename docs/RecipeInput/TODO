@@ -32,6 +32,9 @@ Big feature. Depends on pipeline being stable.
 - [ ] PDF / OCR adapter (reuses same pipeline, new `sourceType`)
 - [ ] URL import adapter (reuses same pipeline, new `sourceType`)
 
+### Cluster E — Social / discovery (future)
+- [ ] Cross-user dedup UX: when a user submits a recipe identical to one already published by another user, refer them to the existing recipe instead of generating a duplicate
+
 ### Done
 
 - [x] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
