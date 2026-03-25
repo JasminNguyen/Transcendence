@@ -23,29 +23,37 @@ groups:
 
   - name: error_rates
     rules:
-      # Alert when nginx error rate exceeds 10% over 5 minutes
-      - alert: HighNginxErrorRate
-        expr: |
-          (rate(nginx_http_requests_total{status=~"5.."}[5m])
-          / rate(nginx_http_requests_total[5m])) > 0.1
+      # Alert when nginx has many waiting connections (sign of upstream problems)
+      - alert: HighNginxWaitingConnections
+        expr: nginx_connections_waiting > 20
         for: 2m
         labels:
           severity: warning
         annotations:
-          summary: "High nginx error rate"
-          description: "More than 10% of requests are returning 5xx errors."
+          summary: "High number of waiting nginx connections"
+          description: "Nginx has {{ $value }} waiting connections, indicating potential upstream issues."
 
   - name: database_health
     rules:
-      # Alert when PostgreSQL is down
-      - alert: PostgresDown
+      # Alert when PostgreSQL exporter is unreachable
+      - alert: PostgresExporterDown
         expr: up{job="postgres"} == 0
         for: 30s
         labels:
           severity: critical
         annotations:
-          summary: "PostgreSQL is down"
+          summary: "PostgreSQL exporter is down"
           description: "The PostgreSQL database exporter is not responding."
+
+      # Alert when PostgreSQL database is actually unreachable
+      - alert: PostgresDown
+        expr: pg_up == 0
+        for: 15s
+        labels:
+          severity: critical
+        annotations:
+          summary: "PostgreSQL is down"
+          description: "The PostgreSQL database is not accepting connections."
 
       # Alert when too many database connections are in use
       - alert: HighDatabaseConnections
@@ -59,11 +67,13 @@ groups:
 
   - name: resources
     rules:
-      # Alert when container memory usage exceeds 80%
+      # Alert when container memory usage exceeds 80% (only for containers with a memory limit set)
       - alert: HighContainerMemory
         expr: |
           (container_memory_usage_bytes{id=~"/docker/.+"}
-          / container_spec_memory_limit_bytes{id=~"/docker/.+"} > 0) > 0.8
+          / container_spec_memory_limit_bytes{id=~"/docker/.+"}) > 0.8
+          and container_spec_memory_limit_bytes{id=~"/docker/.+"} > 0
+          and container_spec_memory_limit_bytes{id=~"/docker/.+"} < 1e15
         for: 5m
         labels:
           severity: warning

@@ -9,7 +9,7 @@
       "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
-        { "expr": "up{job=\"postgres\"}", "legendFormat": "Status" }
+        { "expr": "pg_up", "legendFormat": "Status" }
       ],
       "fieldConfig": {
         "defaults": {

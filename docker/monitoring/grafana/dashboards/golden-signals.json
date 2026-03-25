@@ -33,7 +33,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "up{job=\"postgres\"}",
+          "expr": "pg_up",
           "legendFormat": "PostgreSQL"
         }
       ],
@@ -136,17 +136,18 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(app_login_total{success=\"true\"}[5m])",
+          "expr": "increase(app_login_total{success=\"true\"}[5m])",
           "legendFormat": "Successful"
         },
         {
-          "expr": "rate(app_login_total{success=\"false\"}[5m])",
+          "expr": "increase(app_login_total{success=\"false\"}[5m])",
           "legendFormat": "Failed"
         }
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "ops",
+          "unit": "short",
+          "decimals": 0,
           "custom": { "drawStyle": "line", "fillOpacity": 10 }
         },
         "overrides": [
@@ -161,8 +162,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(app_signup_total[5m])",
-          "legendFormat": "Signups/sec"
+          "expr": "increase(app_signup_total[5m])",
+          "legendFormat": "Signups"
         }
       ],
       "fieldConfig": {
