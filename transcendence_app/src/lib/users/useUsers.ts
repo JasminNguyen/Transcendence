@@ -13,8 +13,9 @@
 
 import { fetchUsers } from "./usersApi";
 import { useState, useEffect } from "react";
-import type { Prisma, User } from "@prisma/client";
+import type { User } from "@prisma/client";
 import type { UserWhereCondition } from "./types";
+import { unselectFriends } from "./friendsApi";
 
 /**
  * Options accepted by `useUsers` for field selection and filtering.
@@ -48,7 +49,7 @@ type UseUsersResult = {
  * @param options Optional field selection and where-filter options.
  * @returns Current users list, total count, loading flag, and possible error.
  */
-export default function useUsers<K extends keyof User>(
+export default function useUsers<K extends keyof User>(userId: string, 
   options?: UseUsersOptions<K>
 ): UseUsersResult {
   const [users, setUsers] = useState<Partial<User>[]>([]);
@@ -65,10 +66,11 @@ export default function useUsers<K extends keyof User>(
     async function load() {
       try {
         const { users: fetchedUsers, total: fetchedTotal } = await fetchUsers(options);
+        const { users: reducedUsers, total: reducedTotal } = await unselectFriends(fetchedUsers, fetchedTotal, userId);
 
         if (!cancelled) {
-          setUsers(fetchedUsers);
-          setTotal(fetchedTotal);
+          setUsers(reducedUsers);
+          setTotal(reducedTotal);
           setError(null);
         }
       } catch (err) {
