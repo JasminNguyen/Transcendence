@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ActionButton } from "@/components/reusable-components/ActionButton";
+import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 
 export default function PublishDraftButton({ draftId }: { draftId: string }) {
   const router = useRouter();
@@ -31,20 +33,10 @@ export default function PublishDraftButton({ draftId }: { draftId: string }) {
   }
   return (
     <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
-        onClick={handlePublish}
-        disabled={isPublishing}
-        className="rounded-xl bg-green-100 px-4 py-2 text-sm font-medium text-green-700 transition hover:bg-green-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-300 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <ActionButton color="green" onClick={handlePublish} disabled={isPublishing}>
         {isPublishing ? "Publishing..." : "Publish recipe"}
-      </button>
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <p className="font-medium">Something went wrong</p>
-          <p className="mt-1 text-red-600">{error}</p>
-        </div>
-      )}
+      </ActionButton>
+      <ErrorMessage error={error} />
     </div>
   );
 }

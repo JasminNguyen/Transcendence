@@ -9,7 +9,8 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
 import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
 import { PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
-import { Prisma, RawInputSourceType, DraftStatus } from "@prisma/client";
+import { RawInputSourceType, DraftStatus } from "@prisma/client";
+import { createGeneratingDraft } from "../_createGeneratingDraft";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
@@ -110,17 +111,7 @@ export async function POST(req: Request) {
     select: { id: true },
   });
 
-  const draft = await prisma.recipeDraft.create({
-    data: {
-      rawInputId: rawInput.id,
-      draft: Prisma.JsonNull,
-      status: DraftStatus.GENERATING,
-      model: "pending",
-      promptVersion: PROMPT_VERSION,
-      providerResponseMeta: {},
-    },
-    select: { id: true },
-  });
+  const draft = await createGeneratingDraft(rawInput.id);
 
   return NextResponse.json({ draftId: draft.id }, { status: 201 });
 }

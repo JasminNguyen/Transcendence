@@ -4,10 +4,8 @@
  * Returns immediately with the new draftId; the client redirects to the new draft
  * page which then connects to the Server-Sent Events (SSE) generate endpoint.
  */
-import { prisma } from "@/lib/prisma";
-import { Prisma, DraftStatus } from "@prisma/client";
-import { PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
 import { getDraftForUser } from "../../_getDraftForUser";
+import { createGeneratingDraft } from "../../_createGeneratingDraft";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { NextResponse } from "next/server";
 
@@ -27,17 +25,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (notFound) return NextResponse.json({ error: "Draft not found" }, { status: 404 });
   if (forbidden) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const newDraft = await prisma.recipeDraft.create({
-    data: {
-      rawInputId: existing.rawInputId,
-      draft: Prisma.JsonNull,
-      status: DraftStatus.GENERATING,
-      model: "pending",
-      promptVersion: PROMPT_VERSION,
-      providerResponseMeta: {},
-    },
-    select: { id: true },
-  });
+  const newDraft = await createGeneratingDraft(existing.rawInputId);
 
   return NextResponse.json({ draftId: newDraft.id }, { status: 201 });
 }

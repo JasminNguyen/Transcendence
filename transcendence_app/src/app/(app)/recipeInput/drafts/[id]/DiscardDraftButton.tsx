@@ -1,6 +1,8 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { ActionButton } from "@/components/reusable-components/ActionButton";
+import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 
 export default function DiscardDraftButton({ draftId }: { draftId: string }) {
   const router = useRouter();
@@ -28,20 +30,10 @@ export default function DiscardDraftButton({ draftId }: { draftId: string }) {
 
   return (
     <div className="flex flex-col items-start gap-2">
-      <button
-        type="button"
-        onClick={handleDiscard}
-        disabled={isDiscarding}
-        className="rounded-xl bg-red-100 px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-300 disabled:cursor-not-allowed disabled:opacity-60"
-      >
+      <ActionButton color="red" onClick={handleDiscard} disabled={isDiscarding}>
         {isDiscarding ? "Discarding..." : "Discard draft"}
-      </button>
-      {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
-          <p className="font-medium">Something went wrong</p>
-          <p className="mt-1 text-red-600">{error}</p>
-        </div>
-      )}
+      </ActionButton>
+      <ErrorMessage error={error} />
     </div>
   );
 }
