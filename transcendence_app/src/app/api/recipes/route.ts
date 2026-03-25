@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { z } from "zod";
 
 /**
  * Handles GET requests for recipes.
@@ -36,20 +37,27 @@ export async function GET(req: Request) {
   return NextResponse.json({ recipes, total });
 }
 
+const PublishBody = z.object({ draftId: z.string().min(1) });
+
 /**
  * Publishes a completed RecipeDraft as a Recipe.
- * Creates Recipe, RecipeIngredient (one per valid ingredient), and RecipeStep rows in a loop.
+ * Creates Recipe, RecipeIngredient (one per valid ingredient), and RecipeStep rows atomically.
  * Duplicate ingredients (same recipeId + ingredientId) are silently skipped due to
  * the @@unique constraint — this is intentional, not an error.
  * Ingredients without a nameRaw and steps without text are filtered out before insertion.
  * @param req Request body: { draftId: string }
  * @returns 201 { recipeId } on success, 400 if draft has no title or no valid ingredients,
- *          401 if unauthenticated, 403 if not the draft owner, 404 if draft not found.
+ *          401 if unauthenticated, 403 if not the draft owner, 404 if draft not found,
+ *          409 if draft is not in COMPLETE status.
  */
 export async function POST(req: Request) {
-  const { draftId } = await req.json();
+  const parsed = PublishBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  const { draftId } = parsed.data;
+
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   const draftRecord = await prisma.recipeDraft.findUnique({
     where: { id: draftId },
     include: { rawInput: true },
@@ -61,6 +69,10 @@ export async function POST(req: Request) {
   if (draftRecord.rawInput.createdById !== user.id)
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
+  if (draftRecord.status !== "COMPLETE" || !draftRecord.draft) {
+    return NextResponse.json({ error: "Draft is not ready to publish" }, { status: 409 });
+  }
+
   const draft = draftRecord.draft as DraftRecipe;
 
   if (!draft.meta.title?.trim()) {
@@ -71,48 +83,61 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Draft has no ingredients" }, { status: 400 });
   }
 
-  const recipe = await prisma.recipe.create({
-    data: {
-      name: draft.meta.title.trim(),
-      authorId: user.id,
-      servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
-      descShort: draft.meta.descShort ?? null,
-    },
-  });
-  for (const [index, ing] of validIngredients.entries()) {
-    const ingredient = await prisma.ingredient.upsert({
-      where: { name: ing.nameRaw! },
-      create: { name: ing.nameRaw! },
-      update: {},
-    });
-
-    const qty = parseFloat(ing.quantityRaw ?? "");
-
-    try {
-      await prisma.recipeIngredient.create({
-        data: {
-          recipeId: recipe.id,
-          ingredientId: ingredient.id,
-          quantity: Number.isFinite(qty) ? qty : null,
-          unitId: ing.resolvedUnitId ?? null,
-          note: ing.noteRaw ?? null,
-          position: index,
-        },
+  // Pre-resolve ingredients outside the transaction — upserts are idempotent
+  const ingredients = await Promise.all(
+    validIngredients.map((ing) => {
+      const name = ing.nameRaw!.trim();
+      return prisma.ingredient.upsert({
+        where: { name },
+        create: { name },
+        update: {},
       });
-    } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
-      throw e;
-    }
-  }
+    })
+  );
+
   const validSteps = draft.steps.filter((s) => s.text?.trim());
-  if (validSteps.length > 0) {
-    await prisma.recipeStep.createMany({
-      data: validSteps.map((s, i) => ({
-        recipeId: recipe.id,
-        position: i,
-        text: s.text.trim(),
-      })),
+
+  const recipe = await prisma.$transaction(async (tx) => {
+    const created = await tx.recipe.create({
+      data: {
+        name: draft.meta.title!.trim(),
+        authorId: user.id,
+        servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
+        descShort: draft.meta.descShort ?? null,
+      },
     });
-  }
+
+    for (const [index, ing] of validIngredients.entries()) {
+      const qty = parseFloat(ing.quantityRaw ?? "");
+      try {
+        await tx.recipeIngredient.create({
+          data: {
+            recipeId: created.id,
+            ingredientId: ingredients[index].id,
+            quantity: Number.isFinite(qty) ? qty : null,
+            unitId: ing.resolvedUnitId ?? null,
+            note: ing.noteRaw ?? null,
+            position: index,
+          },
+        });
+      } catch (e) {
+        if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
+        throw e;
+      }
+    }
+
+    if (validSteps.length > 0) {
+      await tx.recipeStep.createMany({
+        data: validSteps.map((s, i) => ({
+          recipeId: created.id,
+          position: i,
+          text: s.text.trim(),
+        })),
+      });
+    }
+
+    return created;
+  });
+
   return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }

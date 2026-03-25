@@ -110,7 +110,7 @@ dev-reset-generated:
 	@./scripts/reset-generated.sh "$(APP_DIR)"
 
 ## run the suite of tests
-dev-test:
+dev-test: dev-db-up
 	@./scripts/run-tests.sh "$(APP_DIR)"
 
 # ------------------------------
