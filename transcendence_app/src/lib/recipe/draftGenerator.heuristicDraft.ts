@@ -5,11 +5,7 @@
  * and does a best-effort ingredient tokenisation (quantity / unit / name).
  * Output confidence is capped at 0.35 — significantly lower than AI-generated drafts.
  */
-import {
-  DraftIngredient,
-  DraftIssue,
-  DraftRecipe,
-} from "./draftGenerator.types";
+import { DraftIngredient, DraftIssue, DraftRecipe } from "./draftGenerator.types";
 import {
   BULLET_RE,
   KNOWN_UNITS,

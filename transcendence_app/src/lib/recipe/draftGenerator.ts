@@ -11,7 +11,6 @@ import fs from "fs";
 
 export const PROMPT_VERSION = "v5";
 
-
 /**
  * Extracts the outermost JSON object from a string by finding the first "{" and last "}".
  * Used as a recovery step when the AI streams extra text around the JSON payload.
@@ -227,16 +226,21 @@ export async function* streamDraftFromText(
         }
 
         const eventObj = event as { type?: string; delta?: unknown; response?: unknown };
-        if (eventObj?.type === "response.output_text.delta" && typeof eventObj?.delta === "string") {
+        if (
+          eventObj?.type === "response.output_text.delta" &&
+          typeof eventObj?.delta === "string"
+        ) {
           accumulatedText += eventObj.delta;
           yield { type: "delta", text: eventObj.delta };
         } else if (eventObj?.type === "response.completed") {
-          const res = eventObj.response as {
-            model?: string;
-            id?: string;
-            status?: string;
-            usage?: unknown;
-          } | undefined;
+          const res = eventObj.response as
+            | {
+                model?: string;
+                id?: string;
+                status?: string;
+                usage?: unknown;
+              }
+            | undefined;
           resolvedModel = res?.model ?? model;
           providerResponseMeta = {
             id: res?.id,

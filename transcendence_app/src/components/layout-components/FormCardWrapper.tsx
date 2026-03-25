@@ -13,7 +13,12 @@ interface FormCardWrapperProps {
  * Fills the viewport height minus the header and centers content vertically.
  * @param wide Removes max-w-md constraint for forms that need more horizontal space.
  */
-export function FormCardWrapper({ title, description, children, wide = false }: FormCardWrapperProps) {
+export function FormCardWrapper({
+  title,
+  description,
+  children,
+  wide = false,
+}: FormCardWrapperProps) {
   const outerClass = wide
     ? "flex min-h-[calc(100vh-5rem)] w-full items-center justify-center"
     : "mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-md items-center justify-center";

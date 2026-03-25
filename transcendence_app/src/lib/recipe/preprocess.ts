@@ -73,18 +73,11 @@ export function preprocessRawRecipe(raw: string): string {
     .replace(/\u00A0/g, "");
   const text = sumupNumbers(makeFractionsDecimal(removeFractions(raw)));
 
-  const lines = text.split("\n").map(
-    (line) =>
-      line
-        .replace(/[ \t]+/g, " ")
-        .replace(/\s+$/g, "")
-  );
+  const lines = text.split("\n").map((line) => line.replace(/[ \t]+/g, " ").replace(/\s+$/g, ""));
 
   const bulletNormalized = lines.map((line) => line.replace(/^\s*[•·▪◦▢*]\s*/u, "- "));
 
   const joined = bulletNormalized.join("\n");
 
-  return joined
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  return joined.replace(/\n{3,}/g, "\n\n").trim();
 }

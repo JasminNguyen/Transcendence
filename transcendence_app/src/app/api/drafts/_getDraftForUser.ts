@@ -20,6 +20,7 @@ export async function getDraftForUser(id: string, userId: number) {
     include: { rawInput: true },
   });
   if (!draft) return { draft: null, notFound: true, forbidden: false } as const;
-  if (draft.rawInput.createdById !== userId) return { draft: null, notFound: false, forbidden: true } as const;
+  if (draft.rawInput.createdById !== userId)
+    return { draft: null, notFound: false, forbidden: true } as const;
   return { draft, notFound: false, forbidden: false } as const;
 }
