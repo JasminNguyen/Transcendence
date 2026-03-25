@@ -18,6 +18,21 @@ const PrepareBody = z.object({
   sourceType: z.enum(["PASTE", "OCR", "URL"]).default("PASTE"),
 });
 
+/**
+ * Creates a RawInput record and an empty RecipeDraft (status: GENERATING),
+ * then returns the new draftId for the client to redirect to.
+ *
+ * Deduplication: hashes the cleaned text with SHA-256; if a draft with the same
+ * hash and current promptVersion already exists for this user, returns that draftId
+ * with reused: true instead of creating a new one.
+ *
+ * Rate limiting: enforces AI_REQUESTS_PER_USER_PER_DAY (default 10). Excludes
+ * FAILED drafts from the count. Returns 429 with resetAt timestamp when exceeded.
+ *
+ * @param req Request body: { rawText: string, sourceType?: "PASTE" | "OCR" | "URL" }
+ * @returns 201 { draftId } on new draft, 200 { draftId, reused: true } on dedup hit,
+ *          400 on invalid input, 401 if unauthenticated, 429 if daily limit reached.
+ */
 export async function POST(req: Request) {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -42,7 +57,6 @@ export async function POST(req: Request) {
   const cleanedText = preprocessRawRecipe(rawText);
   const hash = createHash("sha256").update(cleanedText).digest("hex");
 
-  // Deduplication check — skip generation if same input + same prompt version already processed
   const existing = await prisma.rawInput.findFirst({
     where: { hash, createdById: user.id },
     orderBy: { createdAt: "desc" },

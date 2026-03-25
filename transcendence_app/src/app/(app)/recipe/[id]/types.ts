@@ -9,7 +9,7 @@ export interface Recipe {
 export interface Ingredient {
   id: number;
   quantity: number | null;
-  unit: string | null;
+  unitRef: { symbol: string } | null;
   note: string | null;
   position: number | null;
   ingredient: {

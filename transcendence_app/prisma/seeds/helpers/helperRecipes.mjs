@@ -5,14 +5,12 @@ function buildIngredientRows(ingredients) {
     create: ingredients.map((i) => ({
       position: i.position,
       quantity: i.quantity,
-      unit: i.unit,
       note: i.note || null,
       ingredient: {
         connectOrCreate: {
           where: { name: i.ingredient.name },
           create: {
             name: i.ingredient.name,
-            category: i.ingredient.category || null,
           },
         },
       },

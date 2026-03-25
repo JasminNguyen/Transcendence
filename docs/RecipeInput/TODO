@@ -1,19 +1,13 @@
-## Recipe Input — TODO (current as of 2026-03-19)
+## Recipe Input — TODO (current as of 2026-03-25)
 
 ---
-**Current task:** Cluster A — Hardening & ops (fixture suite + re-parse fix + PR prep)
+**Current task:** Cluster B — Unit & scaling system
 ---
 
 next up:
 
 ### Cluster A — Hardening & ops
-Can be done anytime, no UX dependency.
-
 - [ ] Fixture regression suite — 10–15 recipe fixtures (varied: clean, scraped, multilingual, messy), run pipeline over all, assert minimums (ingredient count, step count, no false rejections) → `docs/RecipeInput/FurtherImplementation/fixture_suite_plan.md`
-- [ ] Fix re-parse route — `POST /api/drafts/[id]/retry` currently uses non-streaming `generateDraftFromText`; align with streaming path used by initial generation
-- [ ] PR-ready pass — coding rules, inline comments on non-obvious logic, consistent naming across draft pipeline
-- [ ] Restrict number of AI requests per user per day
-- [ ] Drop legacy columns: `Ingredient.category String?`, `RecipeIngredient.unit String?` (after FK columns are stable)
 
 ### Cluster B — Unit & scaling system
 Self-contained data/display feature. No hard dependency on A.
@@ -37,6 +31,11 @@ Big feature. Depends on pipeline being stable.
 
 ### Done
 
+- [x] Cluster A — Hardening & ops (Items 1–4):
+  - [x] Fix re-parse route — `POST /api/drafts/[id]/retry` now creates a GENERATING draft and returns immediately; client streams via SSE like initial flow
+  - [x] Rate limiting — `POST /api/drafts/prepare` enforces `AI_REQUESTS_PER_USER_PER_DAY` (default 10); 429 shown as amber banner on input page
+  - [x] Drop legacy columns — `Ingredient.category String?` and `RecipeIngredient.unit String?` removed from schema, seeds, and API routes; migration applied
+  - [x] PR-ready pass — deleted dead routes (`drafts/route.ts`, `drafts/stream/route.ts`), removed blocking `generateDraftFromText`, fixed `any` types, extracted `getDraftForUser` helper, added inline comments
 - [x] Streaming draft display — stream OpenAI response to client, show draft progressively → `docs/RecipeInput/FurtherImplementation/handle_streaming.md`
 - [x] Prompt v5 — fix false NOT_A_RECIPE rejection on website-scraped recipe text (GUARD RULE tightened, MIXED CONTENT section added)
 - [x] Schema: add `RecipeStep` table, replace `Recipe.author String?` with `authorId String?` FK, drop `Recipe.desc String?` — single migration → Step 1 in plan

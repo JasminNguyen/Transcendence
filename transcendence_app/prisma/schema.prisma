@@ -77,7 +77,6 @@ model Recipe {
 model Ingredient {
   id         Int                  @id @default(autoincrement())
   name       String               @unique
-  category   String?              // legacy free-text; kept for compat — drop after categoryId is stable
   categoryId Int?
   categoryRef IngredientCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
@@ -94,7 +93,6 @@ model RecipeIngredient {
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
 
   quantity Decimal? @db.Decimal(10, 3)
-  unit     String?  // legacy free-text; kept for downstream compat — drop after unitId is stable
   unitId   Int?
   unitRef  Unit?    @relation(fields: [unitId], references: [id], onDelete: SetNull)
   note     String?  // e.g. "finely chopped"

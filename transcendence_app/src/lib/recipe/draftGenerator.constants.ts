@@ -1,3 +1,9 @@
+/**
+ * Regex constants and lookup sets used by the heuristic recipe draft parser.
+ * BULLET_RE strips list markers; SECTION_* identify section headings;
+ * SKIP_LINE_RE filters noise lines copied from recipe websites (e.g. "Print", "Cook Mode").
+ * KNOWN_UNITS is the vocabulary the heuristic parser uses to split quantity from ingredient name.
+ */
 export const BULLET_RE = /^\s*(?:-|\*|\u2022|\u25A2|\u25A3|\u25A1|\u25CF|\u25CB)\s*/;
 export const SECTION_INGREDIENTS = /^ingredients\b/i;
 export const SECTION_STEPS = /^(instructions|preparation|method|directions)\b/i;

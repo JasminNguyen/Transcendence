@@ -1,18 +1,35 @@
 /**
  * GET /api/drafts/[id]/generate
- * SSE endpoint that runs AI generation for a GENERATING draft and streams deltas back.
+ * Server-Sent Events (SSE) endpoint that runs AI generation for a GENERATING draft and streams deltas back.
  * On complete, saves the final draft to the DB and sets status to COMPLETE.
- * If draft is already COMPLETE, returns a no-op SSE event immediately.
+ * If draft is already COMPLETE, returns a no-op Server-Sent Events (SSE) event immediately.
  */
 export const dynamic = "force-dynamic";
 
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
+import { getDraftForUser } from "../../_getDraftForUser";
 import { streamDraftFromText } from "@/lib/recipe/draftGenerator";
 import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
 import type { DraftGenerationResult } from "@/lib/recipe/draftGenerator.types";
 import { Prisma, DraftStatus } from "@prisma/client";
 
+/**
+ * Server-Sent Events (SSE) endpoint that drives AI generation for a draft in GENERATING status.
+ * Streams delta events (type: "delta", text) as JSON arrives from OpenAI,
+ * then persists the final DraftRecipe and sets status to COMPLETE.
+ *
+ * Early-exit cases:
+ * - COMPLETE: emits a single "already_complete" event (client should reload the draft).
+ * - FAILED: emits an error event immediately.
+ *
+ * On completion, resolves unit strings against the DB unit table before saving.
+ * If the draft is rejected (NOT_A_RECIPE), status is set to FAILED.
+ *
+ * @param req Incoming request (used only for auth cookie).
+ * @param params.id The RecipeDraft.id to generate for.
+ * @returns Server-Sent Events (SSE) stream (Content-Type: text/event-stream).
+ */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthenticatedUser();
   if (!user) {
@@ -24,26 +41,20 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
 
   const { id } = await params;
 
-  const draftRecord = await prisma.recipeDraft.findUnique({
-    where: { id },
-    include: { rawInput: true },
-  });
-
-  if (!draftRecord) {
+  const { draft: draftRecord, notFound, forbidden } = await getDraftForUser(id, user.id);
+  if (notFound) {
     return new Response(JSON.stringify({ error: "Not found" }), {
       status: 404,
       headers: { "Content-Type": "application/json" },
     });
   }
-
-  if (draftRecord.rawInput.createdById !== user.id) {
+  if (forbidden) {
     return new Response(JSON.stringify({ error: "Forbidden" }), {
       status: 403,
       headers: { "Content-Type": "application/json" },
     });
   }
 
-  // If already complete, just tell the client to refresh
   if (draftRecord.status === DraftStatus.COMPLETE) {
     const stream = new ReadableStream({
       start(controller) {

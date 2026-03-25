@@ -26,18 +26,5 @@ export async function seedIngredientCategories() {
     });
   }
 
-  // Back-fill categoryId on existing Ingredient rows from the legacy category string.
-  const categories = await prisma.ingredientCategory.findMany();
-  const byName = Object.fromEntries(categories.map((c) => [c.name, c.id]));
-
-  for (const [name, id] of Object.entries(byName)) {
-    await prisma.ingredient.updateMany({
-      where: { category: name, categoryId: null },
-      data: { categoryId: id },
-    });
-  }
-
-  console.log(
-    `✔ IngredientCategories seeded (${CATEGORIES.length}), Ingredient.categoryId back-filled`
-  );
+  console.log(`✔ IngredientCategories seeded (${CATEGORIES.length})`);
 }

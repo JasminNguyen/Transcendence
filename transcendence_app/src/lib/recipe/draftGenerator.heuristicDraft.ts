@@ -1,10 +1,15 @@
+/**
+ * Heuristic fallback parser for recipe text.
+ * Used when OPENAI_API_KEY is absent or when AI output cannot be parsed.
+ * Detects section headings (ingredients / steps), strips bullets,
+ * and does a best-effort ingredient tokenisation (quantity / unit / name).
+ * Output confidence is capped at 0.35 — significantly lower than AI-generated drafts.
+ */
 import {
-  DraftGenerationResult,
   DraftIngredient,
   DraftIssue,
   DraftRecipe,
 } from "./draftGenerator.types";
-import { DRAFT_SCHEMA } from "./draftGenerator.schema";
 import {
   BULLET_RE,
   KNOWN_UNITS,
@@ -12,8 +17,13 @@ import {
   SECTION_STEPS,
   SKIP_LINE_RE,
 } from "./draftGenerator.constants";
-import fs from "fs";
 
+/**
+ * Splits text into non-empty lines, trims whitespace, and removes noise lines
+ * matching SKIP_LINE_RE (e.g. "Print", "Cook Mode").
+ * @param text Preprocessed recipe text.
+ * @returns Filtered array of trimmed, non-empty lines.
+ */
 function cleanLines(text: string): string[] {
   return text
     .split(/\r?\n/)
@@ -22,6 +32,14 @@ function cleanLines(text: string): string[] {
     .filter((line) => !SKIP_LINE_RE.test(line));
 }
 
+/**
+ * Partitions lines into title, servings, time, ingredients, and steps
+ * by detecting section heading patterns (SECTION_INGREDIENTS, SECTION_STEPS).
+ * Handles both normal order (ingredients before steps) and reversed order.
+ * Falls back to treating all lines after the first as steps when no headings are found.
+ * @param text Preprocessed recipe text.
+ * @returns Object with title, servings, time as strings (or null), and ingredients/steps as string arrays.
+ */
 function splitSections(text: string) {
   const lines = cleanLines(text);
   const lower = lines.map((line) => line.toLowerCase());
@@ -38,11 +56,9 @@ function splitSections(text: string) {
 
   if (ingredientsIdx !== -1 && stepsIdx !== -1) {
     if (ingredientsIdx < stepsIdx) {
-      // Normal order: ingredients section then steps section
       ingredients = lines.slice(ingredientsIdx + 1, stepsIdx);
       steps = lines.slice(stepsIdx + 1);
     } else {
-      // Reversed order: steps section precedes ingredients section
       steps = lines.slice(stepsIdx + 1, ingredientsIdx);
       ingredients = lines.slice(ingredientsIdx + 1);
     }
@@ -57,6 +73,14 @@ function splitSections(text: string) {
   return { title, servings, time, ingredients, steps };
 }
 
+/**
+ * Parses a single ingredient line into a DraftIngredient structure.
+ * Strips bullet characters, then tokenises quantity (leading number),
+ * unit (first word if it matches KNOWN_UNITS), and name (remainder).
+ * Returns null for header-like lines (ending in ":") or empty lines.
+ * @param line A single cleaned ingredient line.
+ * @returns Parsed DraftIngredient, or null if the line should be discarded.
+ */
 function parseIngredientLine(line: string): DraftIngredient | null {
   if (/:\s*$/.test(line)) {
     return null;
@@ -81,7 +105,6 @@ function parseIngredientLine(line: string): DraftIngredient | null {
       unitRaw = parts[0] ?? null;
       nameRaw = parts.slice(1).join(" ") || null;
     } else {
-      // First word is not a known unit — treat the whole remainder as the name
       nameRaw = remainder || null;
     }
   }
@@ -97,8 +120,15 @@ function parseIngredientLine(line: string): DraftIngredient | null {
   };
 }
 
+/**
+ * Returns true if the text looks like code or SQL rather than a recipe.
+ * Triggers rejection when 3 or more lines match common programming keywords.
+ * The threshold of 3 is intentionally conservative to avoid false positives
+ * on recipes that happen to contain words like "import" or "class".
+ * @param text Preprocessed input text.
+ * @returns True if the input should be rejected as non-recipe content.
+ */
 export function shouldRejectHeuristic(text: string): boolean {
-  // Reject if 3+ lines look like code or SQL — conservative to avoid false positives
   const codeLines = text
     .split("\n")
     .filter((l) =>
@@ -109,6 +139,15 @@ export function shouldRejectHeuristic(text: string): boolean {
   return codeLines.length >= 3;
 }
 
+/**
+ * Assembles a DraftRecipe from heuristically parsed input text.
+ * Confidence is 0.35 if both ingredients and steps were found, 0.15 otherwise.
+ * An optional issue (e.g. OPENAI_KEY_MISSING, OPENAI_PARSE_FAILED) is appended
+ * to describe why the heuristic path was taken.
+ * @param text Preprocessed recipe text to parse.
+ * @param issue Optional issue to append (typically describes the AI failure reason).
+ * @returns A DraftRecipe with best-effort parsed content and low confidence score.
+ */
 export function buildHeuristicDraft(text: string, issue?: DraftIssue): DraftRecipe {
   const { title, servings, time, ingredients, steps } = splitSections(text);
   const parsedIngredients = ingredients

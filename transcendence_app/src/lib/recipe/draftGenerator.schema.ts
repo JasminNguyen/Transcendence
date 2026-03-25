@@ -1,3 +1,8 @@
+/**
+ * JSON schema for OpenAI structured output mode (strict: true).
+ * Passed as the `text.format.schema` field in the Responses API request.
+ * Must stay in sync with the DraftRecipe type in draftGenerator.types.ts.
+ */
 export const DRAFT_SCHEMA: Record<string, unknown> = {
   type: "object",
   additionalProperties: false,

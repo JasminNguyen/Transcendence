@@ -36,7 +36,16 @@ export async function GET(req: Request) {
   return NextResponse.json({ recipes, total });
 }
 
-// POST /api/recipes - Publish new Recipe to database
+/**
+ * Publishes a completed RecipeDraft as a Recipe.
+ * Creates Recipe, RecipeIngredient (one per valid ingredient), and RecipeStep rows in a loop.
+ * Duplicate ingredients (same recipeId + ingredientId) are silently skipped due to
+ * the @@unique constraint — this is intentional, not an error.
+ * Ingredients without a nameRaw and steps without text are filtered out before insertion.
+ * @param req Request body: { draftId: string }
+ * @returns 201 { recipeId } on success, 400 if draft has no title or no valid ingredients,
+ *          401 if unauthenticated, 403 if not the draft owner, 404 if draft not found.
+ */
 export async function POST(req: Request) {
   const { draftId } = await req.json();
   const user = await getAuthenticatedUser();
@@ -85,17 +94,13 @@ export async function POST(req: Request) {
           recipeId: recipe.id,
           ingredientId: ingredient.id,
           quantity: Number.isFinite(qty) ? qty : null,
-          unit: ing.unitRaw ?? null,
           unitId: ing.resolvedUnitId ?? null,
           note: ing.noteRaw ?? null,
           position: index,
         },
       });
     } catch (e) {
-      //@@unique([recipeId, ingredientId]) violation - duplicate, skip
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-        continue;
-      }
+      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
       throw e;
     }
   }
