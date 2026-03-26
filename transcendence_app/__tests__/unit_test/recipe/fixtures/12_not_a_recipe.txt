@@ -1,0 +1,38 @@
+// UserRepository.ts
+import { PrismaClient } from "@prisma/client";
+import { hashPassword } from "./utils/crypto";
+
+const prisma = new PrismaClient();
+
+interface CreateUserInput {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export async function createUser(input: CreateUserInput) {
+  const hashedPassword = await hashPassword(input.password);
+
+  const user = await prisma.user.create({
+    data: {
+      email: input.email,
+      passwordHash: hashedPassword,
+      name: input.name,
+    },
+  });
+
+  return user;
+}
+
+export async function findUserByEmail(email: string) {
+  return prisma.user.findUnique({
+    where: { email },
+  });
+}
+
+export async function deleteUser(id: string) {
+  await prisma.user.delete({ where: { id } });
+}
+
+// SELECT * FROM users WHERE email = $1;
+// UPDATE users SET password_hash = $1 WHERE id = $2;
