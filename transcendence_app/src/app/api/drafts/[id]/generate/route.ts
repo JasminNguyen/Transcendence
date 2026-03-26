@@ -143,12 +143,24 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
             const draftResult = (event as { _result?: DraftGenerationResult })._result;
 
             if (!draftResult) {
-              await failStream(id, controller, send, "MISSING_RESULT", "Generation completed without result data.");
+              await failStream(
+                id,
+                controller,
+                send,
+                "MISSING_RESULT",
+                "Generation completed without result data."
+              );
               return;
             }
 
             if (draftResult.rejected) {
-              await failStream(id, controller, send, "NOT_A_RECIPE", "Input is not a cooking recipe.");
+              await failStream(
+                id,
+                controller,
+                send,
+                "NOT_A_RECIPE",
+                "Input is not a cooking recipe."
+              );
               return;
             }
 
