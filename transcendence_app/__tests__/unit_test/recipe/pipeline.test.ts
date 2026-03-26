@@ -26,12 +26,8 @@ import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.typ
 // "//   console.log(JSON.stringify(result.draft, null, 2));"
 // before the "return result;" in "runPipeline"
 
-
 function fixture(name: string): string {
-  return fs.readFileSync(
-    path.join(__dirname, "fixtures", name),
-    "utf-8",
-  );
+  return fs.readFileSync(path.join(__dirname, "fixtures", name), "utf-8");
 }
 
 async function runPipeline(raw: string): Promise<DraftGenerationResult> {
@@ -44,7 +40,10 @@ async function runPipeline(raw: string): Promise<DraftGenerationResult> {
   return result;
 }
 
-async function runPipelineWithRetry(raw: string, maxAttempts: number): Promise<DraftGenerationResult> {
+async function runPipelineWithRetry(
+  raw: string,
+  maxAttempts: number
+): Promise<DraftGenerationResult> {
   let lastResult: DraftGenerationResult | null = null;
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -86,21 +85,21 @@ describe("recipe pipeline — heuristic path (no AI)", () => {
   // Fixture 09 has "Instructions:" so steps are captured; ingredients headings
   // ("Cake Batter:", "Cream Cheese Frosting:") are not recognised → 0.
   const cases = [
-    { file: "01_clean_simple.txt",        minIng: 4, minSteps: 3, reject: false },
-    { file: "02_website_scraped.txt",      minIng: 5, minSteps: 3, reject: false },
-    { file: "03_german.txt",               minIng: 0, minSteps: 0, reject: false }, // non-English headings
-    { file: "04_french.txt",               minIng: 0, minSteps: 0, reject: false }, // non-English headings
-    { file: "05_unusual_units.txt",        minIng: 5, minSteps: 3, reject: false },
-    { file: "06_fractions.txt",            minIng: 4, minSteps: 2, reject: false },
-    { file: "07_no_section_headings.txt",  minIng: 0, minSteps: 0, reject: false }, // no headings
-    { file: "08_minimal.txt",              minIng: 0, minSteps: 0, reject: false }, // no headings
-    { file: "09_multi_section.txt",        minIng: 0, minSteps: 2, reject: false }, // non-std ing. headings
-    { file: "10_ocr_messy.txt",            minIng: 0, minSteps: 0, reject: false }, // mangled headings
-    { file: "11_html_entities.txt",        minIng: 3, minSteps: 2, reject: false },
-    { file: "12_not_a_recipe.txt",         minIng: 0, minSteps: 0, reject: true  },
+    { file: "01_clean_simple.txt", minIng: 4, minSteps: 3, reject: false },
+    { file: "02_website_scraped.txt", minIng: 5, minSteps: 3, reject: false },
+    { file: "03_german.txt", minIng: 0, minSteps: 0, reject: false }, // non-English headings
+    { file: "04_french.txt", minIng: 0, minSteps: 0, reject: false }, // non-English headings
+    { file: "05_unusual_units.txt", minIng: 5, minSteps: 3, reject: false },
+    { file: "06_fractions.txt", minIng: 4, minSteps: 2, reject: false },
+    { file: "07_no_section_headings.txt", minIng: 0, minSteps: 0, reject: false }, // no headings
+    { file: "08_minimal.txt", minIng: 0, minSteps: 0, reject: false }, // no headings
+    { file: "09_multi_section.txt", minIng: 0, minSteps: 2, reject: false }, // non-std ing. headings
+    { file: "10_ocr_messy.txt", minIng: 0, minSteps: 0, reject: false }, // mangled headings
+    { file: "11_html_entities.txt", minIng: 3, minSteps: 2, reject: false },
+    { file: "12_not_a_recipe.txt", minIng: 0, minSteps: 0, reject: true },
     { file: "13_ingredient_list_only.txt", minIng: 0, minSteps: 0, reject: false }, // no headings
-    { file: "14_mixed_language.txt",       minIng: 4, minSteps: 2, reject: false },
-    { file: "15_long_complex.txt",         minIng: 8, minSteps: 6, reject: false },
+    { file: "14_mixed_language.txt", minIng: 4, minSteps: 2, reject: false },
+    { file: "15_long_complex.txt", minIng: 8, minSteps: 6, reject: false },
   ] as const;
 
   test.each(cases)("$file", async ({ file, minIng, minSteps, reject }) => {
@@ -127,20 +126,18 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
   "recipe pipeline — AI path (requires OPENAI_API_KEY)",
   () => {
     const aiCases = [
-      { file: "01_clean_simple.txt",    minIng: 4, minSteps: 3, reject: false },
+      { file: "01_clean_simple.txt", minIng: 4, minSteps: 3, reject: false },
       { file: "02_website_scraped.txt", minIng: 5, minSteps: 4, reject: false },
-      { file: "03_german.txt",          minIng: 4, minSteps: 3, reject: false },
-      { file: "12_not_a_recipe.txt",    minIng: 0, minSteps: 0, reject: true  },
-      { file: "15_long_complex.txt",    minIng: 8, minSteps: 6, reject: false },
+      { file: "03_german.txt", minIng: 4, minSteps: 3, reject: false },
+      { file: "12_not_a_recipe.txt", minIng: 0, minSteps: 0, reject: true },
+      { file: "15_long_complex.txt", minIng: 8, minSteps: 6, reject: false },
     ] as const;
 
     test.each(aiCases)(
       "$file",
       async ({ file, minIng, minSteps, reject }) => {
         const raw = fixture(file);
-        const result = reject
-          ? await runPipeline(raw)
-          : await runPipelineWithRetry(raw, 2);
+        const result = reject ? await runPipeline(raw) : await runPipelineWithRetry(raw, 2);
 
         if (reject) {
           expect(result.rejected).toBe(true);
@@ -161,5 +158,5 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
       },
       90_000 // 90 seconds for OpenAI API calls with retries
     );
-  },
+  }
 );

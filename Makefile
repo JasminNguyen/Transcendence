@@ -27,7 +27,7 @@ dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-s
 		exit $$STATUS
 
 ## Run the test suite
-test: dev-db-up
+test: check-node check-pnpm install-deps dev-db-up dev-migrate
 	@./scripts/run-tests.sh "$(APP_DIR)"
 
 ## Create a new migration: make migrate MIGRATION_NAME=<name>

@@ -15,20 +15,10 @@ jobs:
       - name: Enable Corepack (pnpm from packageManager)
         run: corepack enable
 
-      - name: dev-run
-        run: make dev-run &
-      
-      - name: wait for server
-        run: |
-          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
-            echo "Waiting for server..."
-            sleep 1
-          done'
-
       - name: test
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: make dev-test
+        run: make test
 
       - name: typecheck
         run: pnpm typecheck 
@@ -54,5 +44,5 @@ jobs:
 
       - name: prod down
         if: ${{ always() }}
-        run: make prod-down
+        run: make down
 
