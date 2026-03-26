@@ -1,10 +1,7 @@
 import { NextResponse } from "next/server";
 import { httpRequestDuration, httpRequestsTotal } from "@/lib/metrics";
 
-type RouteHandler = (
-  req: Request,
-  context?: any
-) => Promise<NextResponse | Response>;
+type RouteHandler = (req: Request, context?: any) => Promise<NextResponse | Response>;
 
 /**
  * Wraps an API route handler to automatically record HTTP request metrics.
