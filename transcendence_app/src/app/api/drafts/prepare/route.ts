@@ -7,10 +7,10 @@
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
-import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
-import { PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
+import { preprocessRawRecipe } from "@/lib/recipeInput/preprocess";
+import { PROMPT_VERSION } from "@/lib/recipeInput/draftGenerator";
 import { RawInputSourceType, DraftStatus } from "@prisma/client";
-import { createGeneratingDraft } from "../_createGeneratingDraft";
+import { createGeneratingDraft } from "@/lib/recipeInput/createGeneratingDraft";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 

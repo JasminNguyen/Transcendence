@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
 import { getDraftForUser } from "../../_getDraftForUser";
-import { streamDraftFromText } from "@/lib/recipe/draftGenerator";
-import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
-import type { DraftGenerationResult } from "@/lib/recipe/draftGenerator.types";
+import { streamDraftFromText } from "@/lib/recipeInput/draftGenerator";
+import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipeInput/draftGenerator.resolveUnit";
+import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.types";
 import { Prisma, DraftStatus } from "@prisma/client";
 
 /**

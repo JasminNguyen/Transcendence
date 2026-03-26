@@ -4,7 +4,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
-import type { DraftRecipe } from "@/lib/recipe/draftGenerator.types";
+import type { DraftRecipe } from "@/lib/recipeInput/draftGenerator.types";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";
