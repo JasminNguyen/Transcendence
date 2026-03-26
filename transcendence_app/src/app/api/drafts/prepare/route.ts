@@ -20,6 +20,34 @@ const PrepareBody = z.object({
 });
 
 /**
+ * Checks whether the user has exceeded their daily AI request quota.
+ * Counts non-FAILED drafts created today (since midnight local time).
+ * @param userId User to check.
+ * @param limit Maximum allowed requests per day.
+ * @returns exceeded flag and the resetAt timestamp (next midnight).
+ */
+async function checkDailyRateLimit(
+  userId: number,
+  limit: number
+): Promise<{ exceeded: boolean; resetAt: Date }> {
+  const startOfDay = new Date();
+  startOfDay.setHours(0, 0, 0, 0);
+
+  const count = await prisma.recipeDraft.count({
+    where: {
+      rawInput: { createdById: userId },
+      createdAt: { gte: startOfDay },
+      status: { not: DraftStatus.FAILED },
+    },
+  });
+
+  const resetAt = new Date(startOfDay);
+  resetAt.setDate(resetAt.getDate() + 1);
+
+  return { exceeded: count >= limit, resetAt };
+}
+
+/**
  * Creates a RawInput record and an empty RecipeDraft (status: GENERATING),
  * then returns the new draftId for the client to redirect to.
  *
@@ -75,21 +103,8 @@ export async function POST(req: Request) {
   }
 
   const DAILY_LIMIT = Number(process.env.AI_REQUESTS_PER_USER_PER_DAY ?? "10");
-
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const todayCount = await prisma.recipeDraft.count({
-    where: {
-      rawInput: { createdById: user.id },
-      createdAt: { gte: startOfDay },
-      status: { not: DraftStatus.FAILED },
-    },
-  });
-
-  if (todayCount >= DAILY_LIMIT) {
-    const resetAt = new Date(startOfDay);
-    resetAt.setDate(resetAt.getDate() + 1);
+  const { exceeded, resetAt } = await checkDailyRateLimit(user.id, DAILY_LIMIT);
+  if (exceeded) {
     return NextResponse.json(
       {
         error: "Daily AI request limit reached",

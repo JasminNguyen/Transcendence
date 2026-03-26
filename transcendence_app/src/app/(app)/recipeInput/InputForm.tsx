@@ -7,8 +7,7 @@ import { useState } from "react";
 
 type RateLimitState = { limit: number; resetAt: string } | null;
 
-export default function InputForm() {
-  const router = useRouter();
+function usePrepareSubmit(onSuccess: (draftId: string) => void) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [rateLimit, setRateLimit] = useState<RateLimitState>(null);
@@ -34,10 +33,7 @@ export default function InputForm() {
       const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
 
       if (response.status === 429) {
-        setRateLimit({
-          limit: data.limit as number,
-          resetAt: data.resetAt as string,
-        });
+        setRateLimit({ limit: data.limit as number, resetAt: data.resetAt as string });
         setIsSubmitting(false);
         return;
       }
@@ -48,12 +44,21 @@ export default function InputForm() {
         return;
       }
 
-      router.push(`/recipeInput/drafts/${data.draftId}`);
+      onSuccess(data.draftId as string);
     } catch {
       setError("Something went wrong. Please try again.");
       setIsSubmitting(false);
     }
   }
+
+  return { isSubmitting, error, rateLimit, handleSubmit };
+}
+
+export default function InputForm() {
+  const router = useRouter();
+  const { isSubmitting, error, rateLimit, handleSubmit } = usePrepareSubmit((draftId) =>
+    router.push(`/recipeInput/drafts/${draftId}`)
+  );
 
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">

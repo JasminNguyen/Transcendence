@@ -44,7 +44,15 @@ type Props = {
   initialDraft: DraftJson | null;
 };
 
-export default function DraftView({ draftId, initialStatus, initialDraft }: Props) {
+/**
+ * Manages SSE connection to /api/drafts/[id]/generate and streams draft content into state.
+ * Skips the fetch entirely if initialStatus is not GENERATING.
+ */
+function useDraftStream(
+  draftId: string,
+  initialStatus: "GENERATING" | "COMPLETE" | "FAILED",
+  initialDraft: DraftJson | null
+) {
   const [draft, setDraft] = useState<DraftJson | null>(initialDraft);
   const [isStreaming, setIsStreaming] = useState(initialStatus === "GENERATING");
   const [streamError, setStreamError] = useState<string | null>(null);
@@ -136,6 +144,82 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
       abortController.abort();
     };
   }, [draftId, initialStatus]);
+
+  return { draft, isStreaming, streamError };
+}
+
+type DraftContentGridProps = {
+  ingredients: NonNullable<DraftJson["ingredients"]>;
+  steps: NonNullable<DraftJson["steps"]>;
+  isStreaming: boolean;
+};
+
+/**
+ * Two-column card grid showing parsed ingredients and steps.
+ * Renders skeleton loaders while isStreaming and no data is available.
+ */
+function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridProps) {
+  return (
+    <section className="mt-6 grid gap-6 md:grid-cols-2">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900">Ingredients</h2>
+        {ingredients.length > 0 ? (
+          <ul className="mt-4 space-y-2 text-sm text-slate-700">
+            {ingredients.map((item, idx) => (
+              <li key={idx} className="flex items-start justify-between gap-2">
+                <span>
+                  {item.originalLine ??
+                    ([item.quantityRaw, item.unitRaw, item.nameRaw].filter(Boolean).join(" ") ||
+                      "Unnamed ingredient")}
+                </span>
+                {!isStreaming && (
+                  <span className="flex shrink-0 gap-1.5">
+                    {item.parseStatus && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
+                        {item.parseStatus}
+                      </span>
+                    )}
+                    {item.confidence != null && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-400">
+                        {(item.confidence * 100).toFixed(0)}%
+                      </span>
+                    )}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <div className="mt-4 space-y-2">
+            <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
+            <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
+            <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+          </div>
+        )}
+      </div>
+
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-900">Steps</h2>
+        {steps.length > 0 ? (
+          <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
+            {steps.map((step, idx) => (
+              <li key={idx}>{(step.text ?? "").replace(/^\d+[.)]\s*/, "")}</li>
+            ))}
+          </ol>
+        ) : (
+          <div className="mt-4 space-y-2">
+            <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
+            <div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" />
+            <div className="h-4 w-4/5 animate-pulse rounded bg-slate-200" />
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function DraftView({ draftId, initialStatus, initialDraft }: Props) {
+  const { draft, isStreaming, streamError } = useDraftStream(draftId, initialStatus, initialDraft);
 
   const title =
     typeof draft?.meta?.title === "string" && draft.meta.title
@@ -232,61 +316,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
         </div>
       )}
 
-      <section className="mt-6 grid gap-6 md:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Ingredients</h2>
-          {ingredients.length > 0 ? (
-            <ul className="mt-4 space-y-2 text-sm text-slate-700">
-              {ingredients.map((item, idx) => (
-                <li key={idx} className="flex items-start justify-between gap-2">
-                  <span>
-                    {item.originalLine ??
-                      ([item.quantityRaw, item.unitRaw, item.nameRaw].filter(Boolean).join(" ") ||
-                        "Unnamed ingredient")}
-                  </span>
-                  {!isStreaming && (
-                    <span className="flex shrink-0 gap-1.5">
-                      {item.parseStatus && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
-                          {item.parseStatus}
-                        </span>
-                      )}
-                      {item.confidence != null && (
-                        <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-400">
-                          {(item.confidence * 100).toFixed(0)}%
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div className="mt-4 space-y-2">
-              <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
-              <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
-              <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
-            </div>
-          )}
-        </div>
-
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-slate-900">Steps</h2>
-          {steps.length > 0 ? (
-            <ol className="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-700">
-              {steps.map((step, idx) => (
-                <li key={idx}>{(step.text ?? "").replace(/^\d+[.)]\s*/, "")}</li>
-              ))}
-            </ol>
-          ) : (
-            <div className="mt-4 space-y-2">
-              <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
-              <div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" />
-              <div className="h-4 w-4/5 animate-pulse rounded bg-slate-200" />
-            </div>
-          )}
-        </div>
-      </section>
+      <DraftContentGrid ingredients={ingredients} steps={steps} isStreaming={isStreaming} />
     </div>
   );
 }
