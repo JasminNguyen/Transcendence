@@ -32,9 +32,9 @@ BEGIN { pending="" }
 }
 function add(t, d, g) {
   if (t == "all" || t == "help") g = "General"
-  else if (t ~ /^(dev|check-node|check-pnpm|check-tools|install-deps)/) g = "Development"
   else if (t ~ /^prod/) g = "Production"
-  else g = "Cleanup"
+  else if (t ~ /^(down|clean|fclean)/) g = "Cleanup"
+  else g = "Development"
   n[g]++
   tg[g, n[g]] = t
   ds[g, n[g]] = d
