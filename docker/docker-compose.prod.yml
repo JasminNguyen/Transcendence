@@ -19,12 +19,7 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY}
       OPENAI_DRAFT_MODEL: ${OPENAI_DRAFT_MODEL:-gpt-5-nano}
       OPENAI_DRAFT_MAX_OUTPUT_TOKENS: ${OPENAI_DRAFT_MAX_OUTPUT_TOKENS:-7000}
-      OPENAI_DRAFT_REPAIR_MAX_OUTPUT_TOKENS: ${OPENAI_DRAFT_REPAIR_MAX_OUTPUT_TOKENS:-1200} # placeholder: repair pipeline not yet implemented
-      OPENAI_SERVICE_TIER: ${OPENAI_SERVICE_TIER:-priority}                                # placeholder: service tier not yet wired to API calls
       OPENAI_DRAFT_REASONING_EFFORT: ${OPENAI_DRAFT_REASONING_EFFORT:-low}
-      OPENAI_TEXT_VERBOSITY: ${OPENAI_TEXT_VERBOSITY:-low}                                 # placeholder: text verbosity not yet wired to API calls
-      OPENAI_REPAIR_REASONING_EFFORT: ${OPENAI_REPAIR_REASONING_EFFORT:-low}               # placeholder: repair pipeline not yet implemented
-      OPENAI_REPAIR_TEXT_VERBOSITY: ${OPENAI_REPAIR_TEXT_VERBOSITY:-low}                   # placeholder: repair pipeline not yet implemented
     depends_on:
       db:
         condition: service_healthy

@@ -21,9 +21,7 @@ export const PROMPT_VERSION = "v5";
 function extractJson(text: string): string | null {
   const first = text.indexOf("{");
   const last = text.lastIndexOf("}");
-  if (first === -1 || last === -1 || last <= first) {
-    return null;
-  }
+  if (first === -1 || last === -1 || last <= first) return null;
   return text.slice(first, last + 1);
 }
 
@@ -34,9 +32,7 @@ function extractJson(text: string): string | null {
  * @returns True if value satisfies the minimum DraftRecipe structure.
  */
 function isDraftRecipe(value: unknown): value is DraftRecipe {
-  if (!value || typeof value !== "object") {
-    return false;
-  }
+  if (!value || typeof value !== "object") return false;
   const draft = value as DraftRecipe;
   return (
     !!draft.meta &&
@@ -49,6 +45,28 @@ function isDraftRecipe(value: unknown): value is DraftRecipe {
 
 function isRejected(draft: DraftRecipe): boolean {
   return draft.issues.some((i) => i.code === "NOT_A_RECIPE");
+}
+
+/**
+ * Builds a `complete` stream event backed by the heuristic parser.
+ * Used for early exits when the API key is missing or the input is rejected.
+ */
+function heuristicCompleteEvent(
+  draft: DraftRecipe,
+  source: string,
+  rejected?: true
+): DraftStreamEvent & { _result: DraftGenerationResult } {
+  return {
+    type: "complete",
+    draftId: "",
+    _result: {
+      draft,
+      model: "heuristic",
+      promptVersion: PROMPT_VERSION,
+      providerResponseMeta: { source },
+      ...(rejected ? { rejected: true as const } : {}),
+    },
+  };
 }
 
 /**
@@ -116,6 +134,118 @@ const HEURISTIC_REJECTION_DRAFT = {
   confidence: 0,
 };
 
+type SseStreamResult = {
+  resolvedModel: string;
+  providerResponseMeta: Record<string, unknown>;
+};
+
+/**
+ * Reads SSE events from an OpenAI response reader, yielding each text delta string.
+ * Populates `out` with resolved model and provider metadata from the response.completed event.
+ * @param reader Streaming reader from the OpenAI response body.
+ * @param fallbackModel Model name to use if the response.completed event has none.
+ * @param out Mutable result bag populated with metadata once the stream completes.
+ */
+async function* consumeOpenAISseStream(
+  reader: ReadableStreamDefaultReader<Uint8Array>,
+  fallbackModel: string,
+  out: SseStreamResult
+): AsyncGenerator<string> {
+  const decoder = new TextDecoder();
+  let sseBuffer = "";
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    sseBuffer += decoder.decode(value, { stream: true });
+
+    const parts = sseBuffer.split("\n\n");
+    sseBuffer = parts.pop() ?? "";
+
+    for (const part of parts) {
+      const dataLine = part.split("\n").find((l) => l.startsWith("data: "));
+      if (!dataLine) continue;
+      const raw = dataLine.slice(6).trim();
+      if (raw === "[DONE]") continue;
+
+      let event: unknown;
+      try {
+        event = JSON.parse(raw);
+      } catch {
+        continue;
+      }
+
+      const eventObj = event as { type?: string; delta?: unknown; response?: unknown };
+      if (eventObj?.type === "response.output_text.delta" && typeof eventObj?.delta === "string") {
+        yield eventObj.delta;
+      } else if (eventObj?.type === "response.completed") {
+        const res = eventObj.response as
+          | { model?: string; id?: string; status?: string; usage?: unknown }
+          | undefined;
+        out.resolvedModel = res?.model ?? fallbackModel;
+        out.providerResponseMeta = { id: res?.id, status: res?.status, usage: res?.usage };
+      }
+    }
+  }
+}
+
+/**
+ * Resolves accumulated SSE text into a DraftGenerationResult.
+ * Tries direct JSON.parse, falls back to extractJson recovery, then heuristic parser.
+ * @param accumulatedText Full text accumulated from SSE delta events.
+ * @param cleanedText Pre-processed input text (used for heuristic fallback).
+ * @param resolvedModel Model name from the provider response.
+ * @param promptVersion Prompt version constant.
+ * @param providerResponseMeta Metadata from the provider response.completed event.
+ */
+function parseAccumulatedJson(
+  accumulatedText: string,
+  cleanedText: string,
+  resolvedModel: string,
+  promptVersion: string,
+  providerResponseMeta: Record<string, unknown>
+): DraftGenerationResult {
+  try {
+    const direct = JSON.parse(accumulatedText);
+    if (isDraftRecipe(direct)) {
+      return {
+        draft: direct,
+        model: resolvedModel,
+        promptVersion,
+        providerResponseMeta,
+        ...(isRejected(direct) ? { rejected: true as const } : {}),
+      };
+    }
+    throw new Error("not a DraftRecipe");
+  } catch {
+    const extracted = extractJson(accumulatedText);
+    if (extracted) {
+      try {
+        const parsed = JSON.parse(extracted);
+        if (isDraftRecipe(parsed)) {
+          return {
+            draft: parsed,
+            model: resolvedModel,
+            promptVersion,
+            providerResponseMeta: { ...providerResponseMeta, recovered: true },
+            ...(isRejected(parsed) ? { rejected: true as const } : {}),
+          };
+        }
+      } catch {}
+    }
+    return {
+      draft: buildHeuristicDraft(cleanedText, {
+        code: "OPENAI_PARSE_FAILED",
+        message: "OpenAI output was not valid DraftRecipe JSON.",
+        severity: "warning",
+      }),
+      model: resolvedModel,
+      promptVersion,
+      providerResponseMeta,
+    };
+  }
+}
+
 /**
  * Streams a recipe draft from cleaned input text via the OpenAI Responses API.
  * Yields delta events for each text chunk, a complete event when the response
@@ -137,17 +267,7 @@ export async function* streamDraftFromText(
   cleanedText: string
 ): AsyncGenerator<DraftStreamEvent & { _result?: DraftGenerationResult }> {
   if (shouldRejectHeuristic(cleanedText)) {
-    yield {
-      type: "complete",
-      draftId: "",
-      _result: {
-        draft: HEURISTIC_REJECTION_DRAFT,
-        model: "heuristic",
-        promptVersion: PROMPT_VERSION,
-        providerResponseMeta: { source: "heuristic-reject" },
-        rejected: true,
-      },
-    };
+    yield heuristicCompleteEvent(HEURISTIC_REJECTION_DRAFT, "heuristic-reject", true);
     return;
   }
 
@@ -159,26 +279,16 @@ export async function* streamDraftFromText(
   const apiKey = process.env.OPENAI_API_KEY;
 
   if (!apiKey) {
-    yield {
-      type: "complete",
-      draftId: "",
-      _result: {
-        draft: buildHeuristicDraft(cleanedText, {
-          code: "OPENAI_KEY_MISSING",
-          message: "OPENAI_API_KEY is not set.",
-          severity: "error",
-        }),
-        model: "heuristic",
-        promptVersion: PROMPT_VERSION,
-        providerResponseMeta: { source: "heuristic" },
-      },
-    };
+    yield heuristicCompleteEvent(
+      buildHeuristicDraft(cleanedText, {
+        code: "OPENAI_KEY_MISSING",
+        message: "OPENAI_API_KEY is not set.",
+        severity: "error",
+      }),
+      "heuristic"
+    );
     return;
   }
-
-  let accumulatedText = "";
-  let resolvedModel = model;
-  let providerResponseMeta: Record<string, unknown> = {};
 
   try {
     const response = await requestOpenAIStream(
@@ -205,113 +315,24 @@ export async function* streamDraftFromText(
       return;
     }
 
-    const decoder = new TextDecoder();
-    let sseBuffer = "";
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      sseBuffer += decoder.decode(value, { stream: true });
-
-      const parts = sseBuffer.split("\n\n");
-      sseBuffer = parts.pop() ?? "";
-
-      for (const part of parts) {
-        const dataLine = part.split("\n").find((l) => l.startsWith("data: "));
-        if (!dataLine) continue;
-        const raw = dataLine.slice(6).trim();
-        if (raw === "[DONE]") continue;
-
-        let event: unknown;
-        try {
-          event = JSON.parse(raw);
-        } catch {
-          continue;
-        }
-
-        const eventObj = event as { type?: string; delta?: unknown; response?: unknown };
-        if (
-          eventObj?.type === "response.output_text.delta" &&
-          typeof eventObj?.delta === "string"
-        ) {
-          accumulatedText += eventObj.delta;
-          yield { type: "delta", text: eventObj.delta };
-        } else if (eventObj?.type === "response.completed") {
-          const res = eventObj.response as
-            | {
-                model?: string;
-                id?: string;
-                status?: string;
-                usage?: unknown;
-              }
-            | undefined;
-          resolvedModel = res?.model ?? model;
-          providerResponseMeta = {
-            id: res?.id,
-            status: res?.status,
-            usage: res?.usage,
-          };
-        }
-      }
+    let accumulatedText = "";
+    const sseOut: SseStreamResult = { resolvedModel: model, providerResponseMeta: {} };
+    for await (const deltaText of consumeOpenAISseStream(reader, model, sseOut)) {
+      accumulatedText += deltaText;
+      yield { type: "delta", text: deltaText };
     }
 
-    let draftResult: DraftGenerationResult;
-    try {
-      const direct = JSON.parse(accumulatedText);
-      if (isDraftRecipe(direct)) {
-        draftResult = {
-          draft: direct,
-          model: resolvedModel,
-          promptVersion: PROMPT_VERSION,
-          providerResponseMeta,
-          ...(isRejected(direct) ? { rejected: true as const } : {}),
-        };
-      } else {
-        throw new Error("not a DraftRecipe");
-      }
-    } catch {
-      const extracted = extractJson(accumulatedText);
-      if (extracted) {
-        try {
-          const parsed = JSON.parse(extracted);
-          if (isDraftRecipe(parsed)) {
-            draftResult = {
-              draft: parsed,
-              model: resolvedModel,
-              promptVersion: PROMPT_VERSION,
-              providerResponseMeta: { ...providerResponseMeta, recovered: true },
-              ...(isRejected(parsed) ? { rejected: true as const } : {}),
-            };
-          } else {
-            throw new Error("extracted JSON not a DraftRecipe");
-          }
-        } catch {
-          draftResult = {
-            draft: buildHeuristicDraft(cleanedText, {
-              code: "OPENAI_PARSE_FAILED",
-              message: "OpenAI output was not valid DraftRecipe JSON.",
-              severity: "warning",
-            }),
-            model: resolvedModel,
-            promptVersion: PROMPT_VERSION,
-            providerResponseMeta,
-          };
-        }
-      } else {
-        draftResult = {
-          draft: buildHeuristicDraft(cleanedText, {
-            code: "OPENAI_PARSE_FAILED",
-            message: "OpenAI output was not valid DraftRecipe JSON.",
-            severity: "warning",
-          }),
-          model: resolvedModel,
-          promptVersion: PROMPT_VERSION,
-          providerResponseMeta,
-        };
-      }
-    }
-
-    yield { type: "complete", draftId: "", _result: draftResult };
+    yield {
+      type: "complete",
+      draftId: "",
+      _result: parseAccumulatedJson(
+        accumulatedText,
+        cleanedText,
+        sseOut.resolvedModel,
+        PROMPT_VERSION,
+        sseOut.providerResponseMeta
+      ),
+    };
   } catch (error: unknown) {
     const isTimeout =
       typeof error === "object" &&

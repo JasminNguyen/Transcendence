@@ -6,34 +6,20 @@
  */
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-import { prisma } from "@/lib/prisma";
-import { preprocessRawRecipe } from "@/lib/recipe/preprocess";
-import { PROMPT_VERSION } from "@/lib/recipe/draftGenerator";
-import { RawInputSourceType, DraftStatus } from "@prisma/client";
-import { createGeneratingDraft } from "../_createGeneratingDraft";
+import { preprocessRawRecipe } from "@/lib/recipeInput/preprocess";
+import { createGeneratingDraft } from "@/lib/recipeInput/createGeneratingDraft";
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { checkDailyRateLimit } from "./internal/checkDailyRateLimit";
+import { findExistingDraft } from "./internal/findExistingDraft";
+import { createRawInput } from "./internal/createRawInput";
+import { RawInputSourceType } from "@prisma/client";
 
 const PrepareBody = z.object({
   rawText: z.string().min(1, "rawText is required and must be a non-empty string"),
   sourceType: z.enum(["PASTE", "OCR", "URL"]).default("PASTE"),
 });
 
-/**
- * Creates a RawInput record and an empty RecipeDraft (status: GENERATING),
- * then returns the new draftId for the client to redirect to.
- *
- * Deduplication: hashes the cleaned text with SHA-256; if a draft with the same
- * hash and current promptVersion already exists for this user, returns that draftId
- * with reused: true instead of creating a new one.
- *
- * Rate limiting: enforces AI_REQUESTS_PER_USER_PER_DAY (default 10). Excludes
- * FAILED drafts from the count. Returns 429 with resetAt timestamp when exceeded.
- *
- * @param req Request body: { rawText: string, sourceType?: "PASTE" | "OCR" | "URL" }
- * @returns 201 { draftId } on new draft, 200 { draftId, reused: true } on dedup hit,
- *          400 on invalid input, 401 if unauthenticated, 429 if daily limit reached.
- */
 export async function POST(req: Request) {
   const user = await getAuthenticatedUser();
   if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -54,42 +40,17 @@ export async function POST(req: Request) {
   }
 
   const { rawText, sourceType } = parsed.data;
-
   const cleanedText = preprocessRawRecipe(rawText);
   const hash = createHash("sha256").update(cleanedText).digest("hex");
 
-  const existing = await prisma.rawInput.findFirst({
-    where: { hash, createdById: user.id },
-    orderBy: { createdAt: "desc" },
-    include: {
-      drafts: {
-        where: { promptVersion: PROMPT_VERSION },
-        orderBy: { createdAt: "desc" },
-        take: 1,
-      },
-    },
-  });
-
-  if (existing?.drafts[0]) {
-    return NextResponse.json({ draftId: existing.drafts[0].id, reused: true });
+  const existingDraftId = await findExistingDraft(hash, user.id);
+  if (existingDraftId) {
+    return NextResponse.json({ draftId: existingDraftId, reused: true });
   }
 
   const DAILY_LIMIT = Number(process.env.AI_REQUESTS_PER_USER_PER_DAY ?? "10");
-
-  const startOfDay = new Date();
-  startOfDay.setHours(0, 0, 0, 0);
-
-  const todayCount = await prisma.recipeDraft.count({
-    where: {
-      rawInput: { createdById: user.id },
-      createdAt: { gte: startOfDay },
-      status: { not: DraftStatus.FAILED },
-    },
-  });
-
-  if (todayCount >= DAILY_LIMIT) {
-    const resetAt = new Date(startOfDay);
-    resetAt.setDate(resetAt.getDate() + 1);
+  const { exceeded, resetAt } = await checkDailyRateLimit(user.id, DAILY_LIMIT);
+  if (exceeded) {
     return NextResponse.json(
       {
         error: "Daily AI request limit reached",
@@ -100,17 +61,13 @@ export async function POST(req: Request) {
     );
   }
 
-  const rawInput = await prisma.rawInput.create({
-    data: {
-      rawText,
-      sourceType: sourceType as RawInputSourceType,
-      cleanedText,
-      hash,
-      createdById: user.id,
-    },
-    select: { id: true },
-  });
-
+  const rawInput = await createRawInput(
+    rawText,
+    cleanedText,
+    hash,
+    sourceType as RawInputSourceType,
+    user.id
+  );
   const draft = await createGeneratingDraft(rawInput.id);
 
   return NextResponse.json({ draftId: draft.id }, { status: 201 });

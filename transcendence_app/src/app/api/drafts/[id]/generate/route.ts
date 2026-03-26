@@ -6,13 +6,75 @@
  */
 export const dynamic = "force-dynamic";
 
+import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
-import { getDraftForUser } from "../../_getDraftForUser";
-import { streamDraftFromText } from "@/lib/recipe/draftGenerator";
-import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe/draftGenerator.resolveUnit";
-import type { DraftGenerationResult } from "@/lib/recipe/draftGenerator.types";
+import { getDraftForUser } from "@/lib/recipeInput/getDraftForUser";
+import { streamDraftFromText } from "@/lib/recipeInput/draftGenerator";
+import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipeInput/draftGenerator.resolveUnit";
+import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.types";
 import { Prisma, DraftStatus } from "@prisma/client";
+
+/**
+ * Builds a ReadableStream that synchronously emits the given SSE events then closes.
+ * Used for early-exit responses (COMPLETE, FAILED) that don't need streaming.
+ */
+function makeStaticSseStream(...events: object[]): ReadableStream {
+  return new ReadableStream({
+    start(controller) {
+      for (const event of events) {
+        controller.enqueue(`data: ${JSON.stringify(event)}\n\n`);
+      }
+      controller.enqueue("data: [DONE]\n\n");
+      controller.close();
+    },
+  });
+}
+
+/**
+ * Marks the draft as FAILED, sends an error SSE event, and closes the stream.
+ * Swallows DB errors so the stream always closes cleanly.
+ */
+async function failStream(
+  id: string,
+  controller: ReadableStreamDefaultController,
+  send: (event: object) => void,
+  code: string,
+  message: string
+): Promise<void> {
+  await prisma.recipeDraft
+    .update({ where: { id }, data: { status: DraftStatus.FAILED } })
+    .catch(() => {});
+  send({ type: "error", code, message });
+  controller.enqueue("data: [DONE]\n\n");
+  controller.close();
+}
+
+/**
+ * Resolves unit strings against the DB lookup, then persists the enriched draft to COMPLETE status.
+ * @param id RecipeDraft.id to update.
+ * @param draftResult Generation result containing the draft and provider metadata.
+ * @param unitLookup Pre-built unit lookup map from buildUnitLookup.
+ */
+async function persistDraftResult(
+  id: string,
+  draftResult: DraftGenerationResult,
+  unitLookup: Map<string, number>
+): Promise<void> {
+  const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup);
+  await prisma.recipeDraft.update({
+    where: { id },
+    data: {
+      draft: enrichedDraft as Prisma.InputJsonValue,
+      confidence: Number.isFinite(enrichedDraft.confidence) ? enrichedDraft.confidence : null,
+      issues: enrichedDraft.issues as Prisma.InputJsonValue,
+      model: draftResult.model,
+      promptVersion: draftResult.promptVersion,
+      providerResponseMeta: draftResult.providerResponseMeta as Prisma.InputJsonValue,
+      status: DraftStatus.COMPLETE,
+    },
+  });
+}
 
 /**
  * Server-Sent Events (SSE) endpoint that drives AI generation for a draft in GENERATING status.
@@ -32,61 +94,29 @@ import { Prisma, DraftStatus } from "@prisma/client";
  */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthenticatedUser();
-  if (!user) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), {
-      status: 401,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   const { id } = await params;
 
   const { draft: draftRecord, notFound, forbidden } = await getDraftForUser(id, user.id);
-  if (notFound) {
-    return new Response(JSON.stringify({ error: "Not found" }), {
-      status: 404,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
-  if (forbidden) {
-    return new Response(JSON.stringify({ error: "Forbidden" }), {
-      status: 403,
-      headers: { "Content-Type": "application/json" },
-    });
-  }
+  if (notFound) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (forbidden) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+
+  const sseHeaders = { "Content-Type": "text/event-stream", "Cache-Control": "no-cache" };
 
   if (draftRecord.status === DraftStatus.COMPLETE) {
-    const stream = new ReadableStream({
-      start(controller) {
-        controller.enqueue(`data: ${JSON.stringify({ type: "already_complete" })}\n\n`);
-        controller.enqueue("data: [DONE]\n\n");
-        controller.close();
-      },
-    });
-    return new Response(stream, {
-      headers: {
-        "Content-Type": "text/event-stream",
-        "Cache-Control": "no-cache",
-      },
-    });
+    return new Response(makeStaticSseStream({ type: "already_complete" }), { headers: sseHeaders });
   }
 
   if (draftRecord.status === DraftStatus.FAILED) {
-    const stream = new ReadableStream({
-      start(controller) {
-        controller.enqueue(
-          `data: ${JSON.stringify({ type: "error", code: "DRAFT_FAILED", message: "Draft generation previously failed." })}\n\n`
-        );
-        controller.enqueue("data: [DONE]\n\n");
-        controller.close();
-      },
-    });
-    return new Response(stream, {
-      headers: {
-        "Content-Type": "text/event-stream",
-        "Cache-Control": "no-cache",
-      },
-    });
+    return new Response(
+      makeStaticSseStream({
+        type: "error",
+        code: "DRAFT_FAILED",
+        message: "Draft generation previously failed.",
+      }),
+      { headers: sseHeaders }
+    );
   }
 
   const units = await prisma.unit.findMany({
@@ -107,64 +137,34 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
           if (event.type === "delta") {
             send({ type: "delta", text: event.text });
           } else if (event.type === "error") {
-            await prisma.recipeDraft.update({
-              where: { id },
-              data: { status: DraftStatus.FAILED },
-            });
-            send({ type: "error", code: event.code, message: event.message });
-            controller.enqueue("data: [DONE]\n\n");
-            controller.close();
+            await failStream(id, controller, send, event.code, event.message);
             return;
           } else if (event.type === "complete") {
             const draftResult = (event as { _result?: DraftGenerationResult })._result;
 
             if (!draftResult) {
-              await prisma.recipeDraft.update({
-                where: { id },
-                data: { status: DraftStatus.FAILED },
-              });
-              send({
-                type: "error",
-                code: "MISSING_RESULT",
-                message: "Generation completed without result data.",
-              });
-              controller.enqueue("data: [DONE]\n\n");
-              controller.close();
+              await failStream(
+                id,
+                controller,
+                send,
+                "MISSING_RESULT",
+                "Generation completed without result data."
+              );
               return;
             }
 
             if (draftResult.rejected) {
-              await prisma.recipeDraft.update({
-                where: { id },
-                data: { status: DraftStatus.FAILED },
-              });
-              send({
-                type: "error",
-                code: "NOT_A_RECIPE",
-                message: "Input is not a cooking recipe.",
-              });
-              controller.enqueue("data: [DONE]\n\n");
-              controller.close();
+              await failStream(
+                id,
+                controller,
+                send,
+                "NOT_A_RECIPE",
+                "Input is not a cooking recipe."
+              );
               return;
             }
 
-            const enrichedDraft = resolveDraftUnits(draftResult.draft, unitLookup);
-
-            await prisma.recipeDraft.update({
-              where: { id },
-              data: {
-                draft: enrichedDraft as Prisma.InputJsonValue,
-                confidence: Number.isFinite(enrichedDraft.confidence)
-                  ? enrichedDraft.confidence
-                  : null,
-                issues: enrichedDraft.issues as Prisma.InputJsonValue,
-                model: draftResult.model,
-                promptVersion: draftResult.promptVersion,
-                providerResponseMeta: draftResult.providerResponseMeta as Prisma.InputJsonValue,
-                status: DraftStatus.COMPLETE,
-              },
-            });
-
+            await persistDraftResult(id, draftResult, unitLookup);
             send({ type: "complete" });
             controller.enqueue("data: [DONE]\n\n");
             controller.close();
@@ -172,23 +172,10 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
         }
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
-        await prisma.recipeDraft
-          .update({
-            where: { id },
-            data: { status: DraftStatus.FAILED },
-          })
-          .catch(() => {});
-        send({ type: "error", code: "STREAM_ERROR", message });
-        controller.enqueue("data: [DONE]\n\n");
-        controller.close();
+        await failStream(id, controller, send, "STREAM_ERROR", message);
       }
     },
   });
 
-  return new Response(stream, {
-    headers: {
-      "Content-Type": "text/event-stream",
-      "Cache-Control": "no-cache",
-    },
-  });
+  return new Response(stream, { headers: sseHeaders });
 }
