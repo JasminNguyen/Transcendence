@@ -21,29 +21,39 @@ model User {
   dateOfBirth DateTime?
   country     String?
   city        String?
+
+  // Friend edges where this user initiated the link (userId -> friendId)
+  friends   Friend[] @relation("UserFriends")
+  // Friend edges where other users point to this user (friendId -> this user)
+  friendsOf Friend[] @relation("UserFriendsOf")
+
+  // Pending friend requests
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
+
   sessions  Session[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
 
-  twoFactorEnabled Boolean  @default(false)
-  twoFactorSecret  String?  // should be encrypted ideally
-  twoFactorTemp    String?  // used during setup before confirmation
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String? // should be encrypted ideally
+  twoFactorTemp    String? // used during setup before confirmation
 
-  recoveryCodes    RecoveryCode[]
+  recoveryCodes RecoveryCode[]
 }
 
 model Session {
-  id        String   @id @default(cuid())
-  tokenHash String   @unique
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String   @id @default(cuid())
+  tokenHash         String   @unique
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tempSessionFor2FA Boolean  @default(false)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+  expiresAt         DateTime
+  createdAt         DateTime @default(now())
 }
 
 model RecoveryCode {
-  id       String   @id @default(uuid())
+  id       String    @id @default(uuid())
   userId   String
   codeHash String
   usedAt   DateTime?
@@ -54,10 +64,32 @@ model RecoveryCode {
 }
 
 model Friend {
-  id        String    @id @default(cuid())
+  id        String   @id @default(cuid())
   userId    String
   friendId  String
-  createdAt DateTime  @default(now())
+  createdAt DateTime @default(now())
+
+  user   User @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
+  friend User @relation("UserFriendsOf", fields: [friendId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, friendId])
+  @@index([userId])
+  @@index([friendId])
+}
+
+// Represents only OPEN requests. On accept/reject, delete the row.
+model FriendRequest {
+  id          String   @id @default(cuid())
+  requesterId String
+  receiverId  String
+  createdAt   DateTime @default(now())
+
+  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver  User @relation("FriendRequestsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([requesterId])
+  @@index([receiverId])
 }
 
 model Recipe {
