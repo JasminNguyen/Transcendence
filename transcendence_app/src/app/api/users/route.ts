@@ -12,6 +12,7 @@ import bcrypt from "bcrypt";
 import { buildUserSelect, buildUserWhere } from "./builders";
 import { controlQuery, errorInput } from "./control";
 import { validateCreateUserInput } from "./createUserValidation";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
 /**
  * Handles `GET /api/users`.
@@ -40,7 +41,33 @@ export async function GET(req: Request) {
   }
 
   const select = buildUserSelect(searchParams.get("selectedFields"));
-  const where = buildUserWhere(searchParams);
+  const clientWhere = buildUserWhere(searchParams);
+
+  const scope = searchParams.get("scope");
+  let where: Prisma.UserWhereInput | undefined = clientWhere;
+
+  if (scope === "browse") {
+    const loggedInUser = await getAuthenticatedUser();
+
+    if (!loggedInUser) {
+      return NextResponse.json({ error: "Unauthorized user" }, { status: 401 });
+    }
+
+    const browseWhere: Prisma.UserWhereInput = {
+      AND: [
+        { id: { not: loggedInUser.id } },
+        // Exclude accepted friendships.
+        // We exclude both directions to be robust even if your current data only stores one edge.
+        { friendsOf: { none: { userId: loggedInUser.id } } },
+        { friends: { none: { friendId: loggedInUser.id } } },
+        // Exclude pending friend requests in both directions.
+        { friendRequestsReceived: { none: { requesterId: loggedInUser.id } } },
+        { friendRequestsSent: { none: { receiverId: loggedInUser.id } } },
+      ],
+    };
+
+    where = clientWhere ? { AND: [clientWhere, browseWhere] } : browseWhere;
+  }
 
   const users = await prisma.user.findMany({
     where,
