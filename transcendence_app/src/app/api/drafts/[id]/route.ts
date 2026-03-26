@@ -5,7 +5,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-import { getDraftForUser } from "../_getDraftForUser";
+import { getDraftForUser } from "@/lib/recipeInput/getDraftForUser";
 import { z } from "zod";
 
 export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {

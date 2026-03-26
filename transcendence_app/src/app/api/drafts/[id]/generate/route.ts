@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
-import { getDraftForUser } from "../../_getDraftForUser";
+import { getDraftForUser } from "@/lib/recipeInput/getDraftForUser";
 import { streamDraftFromText } from "@/lib/recipeInput/draftGenerator";
 import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipeInput/draftGenerator.resolveUnit";
 import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.types";
