@@ -17,6 +17,12 @@ import type { UserWhereCondition } from "./types";
 type UsersQueryOptions<K extends keyof User> = {
   selectedFields?: K[];
   userWhere?: Partial<Record<keyof User, UserWhereCondition>>;
+  /**
+   * Optional server-side query mode.
+   * - "browse": hide self, friends, and pending requests (for /user-browser)
+   * - "all": no extra server-side exclusions
+   */
+  scope?: "browse" | "all";
 };
 
 /**
@@ -59,6 +65,10 @@ function appendWhereFilter(params: URLSearchParams, key: string, value: UserWher
  */
 export function buildUserQuery<K extends keyof User>(options?: UsersQueryOptions<K>) {
   const params = new URLSearchParams();
+
+  if (options?.scope) {
+    params.append("scope", options.scope);
+  }
 
   if (options?.selectedFields?.length) {
     params.append("selectedFields", options.selectedFields.join(","));

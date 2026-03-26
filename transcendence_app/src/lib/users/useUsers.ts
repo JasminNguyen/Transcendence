@@ -26,6 +26,7 @@ import type { UserWhereCondition } from "./types";
 type UseUsersOptions<K extends keyof User> = {
   selectedFields?: K[];
   userWhere?: Partial<Record<keyof User, UserWhereCondition>>;
+  scope?: "browse" | "all";
 };
 
 /**

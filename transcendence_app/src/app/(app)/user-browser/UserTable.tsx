@@ -46,7 +46,11 @@ export default function UserTable<K extends keyof User>({
   userWhere,
   userId,
 }: UserTableProps<K>) {
-  const { users, total = 0, loading, error } = useUsers<K>(userId, { selectedFields, userWhere });
+  const { users, total = 0, loading, error } = useUsers<K>(userId, {
+    selectedFields,
+    userWhere,
+    scope: "browse",
+  });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>error_in_the_page</div>;
