@@ -26,6 +26,8 @@ jobs:
           done'
 
       - name: test
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: make dev-test
 
       - name: typecheck
