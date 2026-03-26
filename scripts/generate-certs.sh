@@ -2,7 +2,10 @@
 # Generate self-signed TLS certificates for development/evaluation
 set -euo pipefail
 
-CERT_DIR="$(cd "$(dirname "$0")/../docker/nginx/certs" && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+CERT_DIR="$SCRIPT_DIR/../docker/nginx/certs"
+mkdir -p "$CERT_DIR"
+CERT_DIR="$(cd "$CERT_DIR" && pwd)"
 CERT_FILE="$CERT_DIR/selfsigned.crt"
 KEY_FILE="$CERT_DIR/selfsigned.key"
 
