@@ -1,6 +1,6 @@
 "use client";
 
-import { InputArea } from "../../../components/reusable-components/InputArea";
+import { InputArea } from "@/components/reusable-components/InputArea";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 import { useRouter } from "next/navigation";
 import { useState } from "react";

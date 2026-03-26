@@ -31,11 +31,11 @@ function removeFractions(text: string): string {
  */
 function makeFractionsDecimal(text: string): string {
   return text
-    .replace(/1\/2/g, "0.5")
-    .replace(/1\/4/g, "0.25")
-    .replace(/3\/4/g, "0.75")
-    .replace(/1\/3/g, "0.333")
-    .replace(/2\/3/g, "0.667");
+    .replace(/(?<!\d)1\/2(?!\d)/g, "0.5")
+    .replace(/(?<!\d)1\/4(?!\d)/g, "0.25")
+    .replace(/(?<!\d)3\/4(?!\d)/g, "0.75")
+    .replace(/(?<!\d)1\/3(?!\d)/g, "0.333")
+    .replace(/(?<!\d)2\/3(?!\d)/g, "0.667");
 }
 
 /**
@@ -70,7 +70,7 @@ export function preprocessRawRecipe(raw: string): string {
     .replace(/&#39;/g, "'")
     .trim()
     .replace(/\r\n?/g, "\n")
-    .replace(/\u00A0/g, "");
+    .replace(/\u00A0/g, " ");
   const text = sumupNumbers(makeFractionsDecimal(removeFractions(raw)));
 
   const lines = text.split("\n").map((line) => line.replace(/[ \t]+/g, " ").replace(/\s+$/g, ""));

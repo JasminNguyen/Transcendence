@@ -99,6 +99,16 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
             accumulated += event.text;
             const partial = tryParsePartial(accumulated);
             if (partial) setDraft(partial);
+          } else if (event.type === "already_complete") {
+            const res = await fetch(`/api/drafts/${draftId}`, {
+              signal: abortController.signal,
+            });
+            if (res.ok) {
+              const record = await res.json();
+              if (record.draft) setDraft(record.draft as DraftJson);
+            }
+            setIsStreaming(false);
+            return;
           } else if (event.type === "complete") {
             const final = tryParsePartial(accumulated);
             if (final) setDraft(final);
@@ -143,7 +153,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
 
   if (initialStatus === "FAILED" && !initialDraft && !streamError) {
     return (
-      <main className="mx-auto w-full max-w-5xl px-4 py-10">
+      <div className="mx-auto w-full max-w-5xl px-4 py-10">
         <section className="rounded-2xl border border-red-200 bg-red-50 p-6 shadow-sm">
           <h1 className="text-2xl font-semibold text-red-800">Draft generation failed</h1>
           <p className="mt-2 text-sm text-red-700">
@@ -154,12 +164,12 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
             <DiscardDraftButton draftId={draftId} />
           </div>
         </section>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10">
+    <div className="mx-auto w-full max-w-5xl px-4 py-10">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-col gap-2">
@@ -277,6 +287,6 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
           )}
         </div>
       </section>
-    </main>
+    </div>
   );
 }

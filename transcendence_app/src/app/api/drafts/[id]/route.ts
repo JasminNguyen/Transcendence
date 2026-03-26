@@ -24,6 +24,7 @@ const PatchBody = z.object({
       title: z.string().nullable(),
       servings: z.string().nullable(),
       time: z.string().nullable(),
+      descShort: z.string().nullable(),
     }),
     ingredients: z.array(
       z.object({
@@ -34,6 +35,7 @@ const PatchBody = z.object({
         noteRaw: z.string().nullable(),
         parseStatus: z.string(),
         confidence: z.number().nullable().optional(),
+        resolvedUnitId: z.number().nullable().optional(),
       })
     ),
     steps: z.array(

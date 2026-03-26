@@ -1,4 +1,4 @@
-import { prisma } from "../../../../lib/prisma";
+import { prisma } from "@/lib/prisma";
 import { getRecipesWithCondition } from "../../../../lib/recipes/server_side/gettersRecipe";
 import { getIngredients } from "../../../../lib/recipes/server_side/getterIngredients";
 import { Recipe, Ingredient, RecipeStep } from "./types";

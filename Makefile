@@ -2,7 +2,7 @@ COMPOSE_DEV_FILE := ./docker/docker-compose.dev.yml
 COMPOSE_DEV := docker compose -f $(COMPOSE_DEV_FILE)
 COMPOSE_PROD_FILE := ./docker/docker-compose.prod.yml
 COMPOSE_PROD := docker compose -f $(COMPOSE_PROD_FILE)
-NODE_VERSION := 20
+NODE_VERSION := 20.19
 PNPM_VERSION := 10.6.1
 APP_DIR := transcendence_app
 
