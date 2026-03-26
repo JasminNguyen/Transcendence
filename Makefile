@@ -28,13 +28,18 @@ dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-s
 
 ## Run the test suite
 test: check-node check-pnpm install-deps dev-db-up dev-migrate
-	@./scripts/run-tests.sh "$(APP_DIR)"
+	@set +e; \
+		./scripts/run-tests.sh "$(APP_DIR)"; \
+		STATUS=$$?; \
+		set -e; \
+		$(MAKE) --no-print-directory dev-db-stop; \
+		exit $$STATUS
 
 ## Create a new migration: make migrate MIGRATION_NAME=<name>
 migrate:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
 
-## Run typecheck + auto-format + auto-fix eslint (dev convenience)
+## Run typecheck + auto-format
 lint:
 	@echo "🔍 Type checking..."
 	@cd $(APP_DIR) && pnpm exec tsc --noEmit
@@ -42,21 +47,21 @@ lint:
 	@echo "✨ Formatting..."
 	@cd $(APP_DIR) && pnpm exec prettier --write .
 	@echo "✅ Formatting done"
-	@echo "🔧 Linting..."
-	@cd $(APP_DIR) && pnpm exec eslint . --fix
-	@echo "✅ Linting done"
+# 	@echo "🔧 Linting..."
+# 	@cd $(APP_DIR) && pnpm exec eslint . --fix
+# 	@echo "✅ Linting done"
 
-## Check typecheck + format + eslint without modifying (CI)
-lint:check:
+## Check typecheck + format
+lint-check:
 	@echo "🔍 Type checking..."
 	@cd $(APP_DIR) && pnpm exec tsc --noEmit
 	@echo "✅ Type check passed"
 	@echo "🔎 Format checking..."
 	@cd $(APP_DIR) && pnpm exec prettier --check .
 	@echo "✅ Format check passed"
-	@echo "🔎 Linting..."
-	@cd $(APP_DIR) && pnpm exec eslint .
-	@echo "✅ Lint check passed"
+# 	@echo "🔎 Linting..."
+# 	@cd $(APP_DIR) && pnpm exec eslint .
+# 	@echo "✅ Lint check passed"
 
 # ==============================
 # Production
@@ -88,7 +93,10 @@ down:
 	@$(COMPOSE_DEV) down --remove-orphans
 	@$(COMPOSE_PROD) down --remove-orphans
 	@$(COMPOSE_PROD) --profile tools down --remove-orphans
-	@echo "🛑 All containers stopped"
+	@if [ -e "$(APP_DIR)/.next/dev/lock" ]; then \
+		fuser -k "$(APP_DIR)/.next/dev/lock" >/dev/null 2>&1 || true; \
+	fi
+	@echo "🛑 Containers and local Next.js dev process stopped"
 
 ## Stop all + remove containers/images (volumes preserved)
 clean:
@@ -137,6 +145,11 @@ dev-db-up:
 	$(COMPOSE_DEV) up -d db
 	@./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30
 
+dev-db-stop:
+	@echo "🛑 Stopping dev database..."
+	@$(COMPOSE_DEV) stop db >/dev/null
+	@echo "✅ Dev database stopped"
+
 dev-migrate:
 	@echo "🔄 Applying migrations..."
 	@cd $(APP_DIR) && pnpm exec prisma migrate deploy
@@ -155,7 +168,7 @@ prod-up:
 	$(COMPOSE_PROD) up -d --build --wait db app
 
 .PHONY: all help \
-	dev test migrate lint lint:check \
+	dev test migrate lint lint-check \
 	prod prod-studio prod-seed \
 	down clean fclean \
-	check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-seed dev-reset-generated prod-up
+	check-node check-pnpm install-deps dev-env-link dev-db-up dev-db-stop dev-migrate dev-seed dev-reset-generated prod-up

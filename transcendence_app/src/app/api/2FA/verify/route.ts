@@ -49,7 +49,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid code" }, { status: 400 });
     }
 
-    var recoveryCodes = null;
+    let recoveryCodes = null;
     const recoveryCodesGenerated = Array.from(
       { length: 5 },
       () => crypto.randomBytes(4).toString("hex") //generate 5 random recovery codes, each 8 characters long (4 bytes in hex), these will be shown to the user once and stored in db as hashes

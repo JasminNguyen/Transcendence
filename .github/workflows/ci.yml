@@ -20,8 +20,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: make test
 
-      - name: lint:check
-        run: make lint:check
+      - name: lint-check
+        run: make lint-check
 
       - name: fclean
         if: ${{ always() }}

@@ -10,11 +10,20 @@ WIPE_DB=true pnpm exec prisma db seed
 
 # Only start the server if it's not already running
 SERVER_PID=""
+cleanup_server() {
+  if [[ -n "$SERVER_PID" ]]; then
+    # The server is launched with setsid, so PID == process group ID.
+    kill -TERM -- "-$SERVER_PID" 2>/dev/null || true
+    wait "$SERVER_PID" 2>/dev/null || true
+  fi
+}
+
+trap cleanup_server EXIT
+
 if ! curl -sf http://localhost:3000 > /dev/null 2>&1; then
   echo "▶ Starting Next.js server..."
-  pnpm dev &
+  setsid ./node_modules/.bin/next dev &
   SERVER_PID=$!
-  trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 
   # Wait for port 3000 to be ready (up to 60s)
   echo "⏳ Waiting for Next.js server on port 3000..."
