@@ -30,6 +30,10 @@ dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-s
 test: check-node check-pnpm install-deps dev-db-up dev-migrate
 	@./scripts/run-tests.sh "$(APP_DIR)"
 
+## Reset dev database volume, then re-run migrations and seed
+db-reset: dev-db-clean dev-db-up dev-migrate dev-seed
+	@echo "♻️ Dev database reset complete"
+
 ## Create a new migration: make migrate MIGRATION_NAME=<name>
 migrate:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
@@ -122,6 +126,10 @@ dev-db-up:
 	$(COMPOSE_DEV) up -d db
 	@./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30
 
+dev-db-clean:
+	@echo "🧹 Resetting development database volume..."
+	@$(COMPOSE_DEV) down --remove-orphans --volumes
+
 dev-migrate:
 	@echo "🔄 Applying migrations..."
 	@cd $(APP_DIR) && pnpm exec prisma migrate deploy
@@ -140,7 +148,7 @@ prod-up:
 	$(COMPOSE_PROD) up -d --build --wait db app
 
 .PHONY: all help \
-	dev test migrate lint \
+	dev test db-reset migrate lint \
 	prod prod-studio prod-seed \
 	down clean fclean \
-	check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-seed dev-reset-generated prod-up
+	check-node check-pnpm install-deps dev-env-link dev-db-up dev-db-clean dev-migrate dev-seed dev-reset-generated prod-up
