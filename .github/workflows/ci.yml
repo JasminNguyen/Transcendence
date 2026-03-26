@@ -20,13 +20,8 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: make test
 
-      - name: typecheck
-        run: pnpm typecheck 
-        working-directory: transcendence_app
-
-      - name: format
-        run: pnpm format:check
-        working-directory: transcendence_app
+      - name: lint:check
+        run: make lint:check
 
       - name: fclean
         if: ${{ always() }}
