@@ -71,7 +71,10 @@ async function requestOpenAIStream(
   reasoningEffort: "low" | "medium" | "high",
   timeoutMs: number
 ): Promise<Response> {
-  const prompt = fs.readFileSync(path.join(process.cwd(), "src/llm/recipe_draft_prompt_v5.txt"), "utf-8");
+  const prompt = fs.readFileSync(
+    path.join(process.cwd(), "src/llm/recipe_draft_prompt_v5.txt"),
+    "utf-8"
+  );
   return fetch("https://api.openai.com/v1/responses", {
     method: "POST",
     headers: {
