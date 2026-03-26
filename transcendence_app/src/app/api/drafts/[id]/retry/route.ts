@@ -4,8 +4,8 @@
  * Returns immediately with the new draftId; the client redirects to the new draft
  * page which then connects to the Server-Sent Events (SSE) generate endpoint.
  */
-import { getDraftForUser } from "../../_getDraftForUser";
-import { createGeneratingDraft } from "../../_createGeneratingDraft";
+import { getDraftForUser } from "@/lib/recipeInput/getDraftForUser";
+import { createGeneratingDraft } from "@/lib/recipeInput/createGeneratingDraft";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { NextResponse } from "next/server";
 

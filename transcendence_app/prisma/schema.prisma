@@ -62,7 +62,7 @@ model Recipe {
   authorUser     User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
-  desc           String?            // deprecated. left for downstream compatibility
+  desc           String?
   descShort      String?
   ingredientsRaw Json?
   ingredients    RecipeIngredient[] // join rows
