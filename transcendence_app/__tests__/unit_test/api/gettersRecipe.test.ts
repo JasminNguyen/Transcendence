@@ -31,7 +31,7 @@ describe("test getRecipesWithCondition", () => {
       fields: undefined,
       where: {
         id: { lt: 5 },
-        author: { equals: "wrongName" },
+        authorId: { equals: 0 },
       },
     });
     expect(recipes.length).toBe(0);

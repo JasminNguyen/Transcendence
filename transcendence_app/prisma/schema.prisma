@@ -58,10 +58,8 @@ model RecoveryCode {
 model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
-  // Will be logged in user at some point
-  author         String?
-  authorId       Int?               @default(1)   // fallback user ID
-  authorUser     User?              @relation(fields: [authorId], references: [id], onDelete: SetDefault)
+  authorId       Int
+  authorUser     User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   desc           String?            // deprecated. left for downstream compatibility

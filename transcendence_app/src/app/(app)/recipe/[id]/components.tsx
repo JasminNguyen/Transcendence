@@ -17,7 +17,7 @@ export function RecipeHeader({ recipe }: { recipe: Recipe }) {
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
       <p className="text-sm text-gray-500">
-        Contributor: {recipe.authorId != null ? `User #${recipe.authorId}` : "Unknown"}
+        Contributor: User #{recipe.authorId}
       </p>
     </div>
   );

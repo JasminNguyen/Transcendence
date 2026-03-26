@@ -40,6 +40,20 @@ export async function GET(req: Request) {
 const PublishBody = z.object({ draftId: z.string().min(1) });
 
 /**
+ * Parses a quantityRaw string to a number, handling decimals, simple fractions ("1/2"),
+ * and mixed fractions ("2 1/2"). Returns null for empty or unparseable input.
+ */
+function parseQuantityRaw(raw: string | null | undefined): number | null {
+  if (!raw) return null;
+  const mixed = raw.match(/^(\d+)\s+(\d+)\/(\d+)$/);
+  if (mixed) return parseInt(mixed[1]) + parseInt(mixed[2]) / parseInt(mixed[3]);
+  const fraction = raw.match(/^(\d+)\/(\d+)$/);
+  if (fraction) return parseInt(fraction[1]) / parseInt(fraction[2]);
+  const n = parseFloat(raw);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
  * Publishes a completed RecipeDraft as a Recipe.
  * Creates Recipe, RecipeIngredient (one per valid ingredient), and RecipeStep rows atomically.
  * Duplicate ingredients (same recipeId + ingredientId) are silently skipped due to
@@ -108,13 +122,13 @@ export async function POST(req: Request) {
     });
 
     for (const [index, ing] of validIngredients.entries()) {
-      const qty = parseFloat(ing.quantityRaw ?? "");
+      const qty = parseQuantityRaw(ing.quantityRaw);
       try {
         await tx.recipeIngredient.create({
           data: {
             recipeId: created.id,
             ingredientId: ingredients[index].id,
-            quantity: Number.isFinite(qty) ? qty : null,
+            quantity: qty,
             unitId: ing.resolvedUnitId ?? null,
             note: ing.noteRaw ?? null,
             position: index,

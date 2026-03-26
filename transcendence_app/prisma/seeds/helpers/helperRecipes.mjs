@@ -33,10 +33,10 @@ function buildDietaryRows(dietary) {
   };
 }
 
-export function buildRecipeData(r) {
+export function buildRecipeData(r, authorId) {
   return {
     name: r.name,
-    author: r.author,
+    authorId,
     descShort: r.descShort,
     desc: r.desc,
     imageCount: r.imageCount,

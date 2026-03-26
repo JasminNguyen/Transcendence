@@ -22,7 +22,7 @@ Field semantics:
 - meta.time: combined or total time string (e.g. "30 min", "1 hr 15 min")
 - meta.descShort: 1–2 sentence summary of the recipe's essence, in English. Be concise. Example: "A quick tomato pasta with garlic and olive oil." Set to null if the input lacks enough context.
 - ingredients[].originalLine: the ingredient line in English (translate if source is not English; e.g. "500 g Mehl" → "500 g flour")
-- ingredients[].quantityRaw: numeric quantity string or null (e.g. "2", "1/2", "0.5")
+- ingredients[].quantityRaw: numeric quantity as a decimal string or null (e.g. "2", "0.5", "2.5"). Always convert fractions to decimals: "1/2" → "0.5", "2 1/2" → "2.5".
 - ingredients[].unitRaw: unit of measure or null. ONLY a measurement word (e.g. "cup", "tbsp", "g", "ml", "cloves", "pinch"). NEVER the ingredient name itself. When an ingredient is given as a bare count (e.g. "2 eggs"), unitRaw must be null.
 - ingredients[].nameRaw: ingredient name in English, without quantity, unit, or note (e.g. "Mehl" → "flour", "Eier" → "eggs")
 - ingredients[].noteRaw: preparation note in English, after comma or in parentheses (e.g. "fein gehackt" → "finely chopped")
@@ -41,7 +41,7 @@ Confidence scoring guide (apply per ingredient):
 
 Example ingredient parses:
   line: "2 1/2 cups all-purpose flour, sifted"
-  → originalLine: "2 1/2 cups all-purpose flour, sifted", quantityRaw: "2 1/2", unitRaw: "cups", nameRaw: "all-purpose flour", noteRaw: "sifted", parseStatus: "PARSED", confidence: 0.95
+  → originalLine: "2 1/2 cups all-purpose flour, sifted", quantityRaw: "2.5", unitRaw: "cups", nameRaw: "all-purpose flour", noteRaw: "sifted", parseStatus: "PARSED", confidence: 0.95
 
   line: "500 g Mehl" (German input)
   → originalLine: "500 g flour", quantityRaw: "500", unitRaw: "g", nameRaw: "flour", noteRaw: null, parseStatus: "PARSED", confidence: 0.88

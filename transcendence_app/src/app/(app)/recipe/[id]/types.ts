@@ -3,7 +3,7 @@ export interface Recipe {
   name: string;
   descShort: string | null;
   imageCount: number | null;
-  authorId: number | null;
+  authorId: number;
 }
 
 export interface Ingredient {
