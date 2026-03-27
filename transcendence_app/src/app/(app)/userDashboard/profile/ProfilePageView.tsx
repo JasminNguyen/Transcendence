@@ -113,8 +113,8 @@ export default function ProfilePageView({ user }: Props) {
       });
 
       if (!response.ok) {
-          const body = (await response.json()) as { error?: string };
-          throw new Error(body.error ?? "Failed to upload avatar image");
+        const body = (await response.json()) as { error?: string };
+        throw new Error(body.error ?? "Failed to upload avatar image");
       }
 
       const data = await response.json(); //this returns the URL of the uploaded avatar image from the API response

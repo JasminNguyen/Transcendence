@@ -4,12 +4,7 @@ import { NextResponse } from "next/server";
 import uploadFile from "@/lib/uploadFile";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 
-const allowedAvatarMimeTypes = new Set([
-   "image/png",
-  "image/jpeg",
-  "image/webp",
-  "image/gif",
-]);
+const allowedAvatarMimeTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 
 /**
  * brief - handles the POST request to upload an avatar image file. It checks if the user is authenticated, retrieves the uploaded file and the "kind" field from the form data, and then calls the uploadFile function to handle the actual file upload process. The function returns a JSON response indicating whether the upload was successful or if there were any errors during the process.

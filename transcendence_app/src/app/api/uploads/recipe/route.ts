@@ -5,7 +5,6 @@ import uploadFile from "@/lib/uploadFile";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
 
-
 const allowedRecipeMimeTypes = new Set(["image/webp", "image/jpeg", "image/png"]);
 /**
  * brief - handles the POST request to upload a recipe image file. It checks if the user is authenticated, retrieves the uploaded file and the "kind" field from the form data, and then calls the uploadFile function to handle the actual file upload process. The function returns a JSON response indicating whether the upload was successful or if there were any errors during the process.
@@ -25,7 +24,10 @@ export async function POST(request: Request) {
   const recipeId = formData.get("recipeId") as string | null; // Get the "recipeId" field from the form data to associate the uploaded image with a specific recipe
 
   if (!file || !kind || !recipeId) {
-    return NextResponse.json({ error: "Missing file, kind, or recipeId in the request" }, { status: 400 });
+    return NextResponse.json(
+      { error: "Missing file, kind, or recipeId in the request" },
+      { status: 400 }
+    );
   }
 
   const parsedRecipeId = Number.parseInt(recipeId, 10); // Parse the recipeId from the form data to ensure it is a valid integer that can be used to associate the uploaded image with the correct recipe in the database
@@ -45,7 +47,8 @@ export async function POST(request: Request) {
     );
   }
 
-  try { // Retrieve the recipe from the database using the parsed recipe ID to ensure that the recipe exists and to get the current image count for that recipe, which will be used to determine the index for naming the uploaded image file
+  try {
+    // Retrieve the recipe from the database using the parsed recipe ID to ensure that the recipe exists and to get the current image count for that recipe, which will be used to determine the index for naming the uploaded image file
     const recipe = await prisma.recipe.findUnique({
       where: { id: parsedRecipeId }, //find recipe by id
       select: { id: true, imageCount: true }, // what does this do: it specifies that only the "id" and "imageCount" fields of the recipe should be retrieved from the database, which can help optimize the query by only fetching the necessary data for the file upload process
@@ -59,7 +62,8 @@ export async function POST(request: Request) {
 
     const uploadResult = await uploadFile(file, user.id, kind, recipeId, recipeImageIndex); // Call the uploadFile function to handle the file upload process, passing the necessary parameters including the uploaded file, user ID, kind of upload, and recipe ID
 
-    await prisma.recipe.update({ // After successfully uploading the file, update the recipe's image count in the database by incrementing it by 1 to reflect the new image that has been uploaded for that recipe. This ensures that the next time an image is uploaded for the same recipe, it will have the correct index for naming the file.
+    await prisma.recipe.update({
+      // After successfully uploading the file, update the recipe's image count in the database by incrementing it by 1 to reflect the new image that has been uploaded for that recipe. This ensures that the next time an image is uploaded for the same recipe, it will have the correct index for naming the file.
       where: { id: parsedRecipeId },
       data: { imageCount: recipeImageIndex + 1 },
     });

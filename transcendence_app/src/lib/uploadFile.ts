@@ -23,17 +23,17 @@ export default async function uploadFile(
   let uploadDirectory = ""; //where to upload on the local filesystem
   let publicPath = ""; // how the browser accesses the file -> need url
   let fileName = ""; //the name of the file to be stored on the server
-  
 
-  if(kind === "recipe_image" && recipeId) {//if recipe image, store in public/recipes
-    uploadDirectory = path.join(process.cwd(), "public","recipes", recipeId); // Define the directory where uploaded recipe image files will be stored (e.g., "public/recipes/{recipeId}" within the project directory)
+  if (kind === "recipe_image" && recipeId) {
+    //if recipe image, store in public/recipes
+    uploadDirectory = path.join(process.cwd(), "public", "recipes", recipeId); // Define the directory where uploaded recipe image files will be stored (e.g., "public/recipes/{recipeId}" within the project directory)
     publicPath = `/recipes/${recipeId}`;
     fileName = `${recipeImageIndex}.webp`; //create name for file based on the number of existing images for the recipe (e.g., "0.webp", "1.webp", etc.)
-  }
-  else if(kind === "avatar") { //if avatar, store in public/uploads/avatars
+  } else if (kind === "avatar") {
+    //if avatar, store in public/uploads/avatars
     uploadDirectory = path.join(process.cwd(), "public", "uploads", "avatars"); // Define the directory where uploaded avatar files will be stored (e.g., "public/uploads/avatars" within the project directory)
     publicPath = "/uploads/avatars";
-    fileName = `${userId}_${Date.now()}_${file.name}`; 
+    fileName = `${userId}_${Date.now()}_${file.name}`;
   } else {
     throw new Error("Invalid kind specified for file upload"); // Throw an error if the "kind" parameter does not match any expected values (e.g., "avatar" or "recipe_image")
   }
@@ -44,7 +44,10 @@ export default async function uploadFile(
 
   let processedBuffer; // Process the file based on its type (e.g., if it's a recipe image, convert it to WebP format with a quality of 80 using the Sharp library; otherwise, use the original buffer without modification)
   if (kind === "recipe_image") {
-    processedBuffer = await sharp(buffer).resize(1024, 1024, {position: "center", fit: "cover"}).webp({ quality: 80 }).toBuffer();
+    processedBuffer = await sharp(buffer)
+      .resize(1024, 1024, { position: "center", fit: "cover" })
+      .webp({ quality: 80 })
+      .toBuffer();
   } else {
     processedBuffer = buffer;
   }
