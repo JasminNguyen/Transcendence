@@ -19,6 +19,8 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
  *
  * Parses query parameters, validates requested filters/fields,
  * and returns matching users ordered by newest creation date.
+ * If parameter `scope=browse` is provided, it excludes the logged-in user and their friends from results.
+ * With parameter scope=all, no additional filtering is applied beyond client-provided filters.
  *
  * TO CONSIDER:
  * if project becomes bigger, query efficiency might become a concern,
