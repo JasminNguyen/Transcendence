@@ -6,7 +6,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
 
 
-const allowedAvatarMimeTypes = new Set(["image/webp"]); //only webp for now, but can add more if we want to support more formats in the future
+const allowedRecipeMimeTypes = new Set(["image/webp", "image/jpeg", "image/png"]);
 /**
  * brief - handles the POST request to upload a recipe image file. It checks if the user is authenticated, retrieves the uploaded file and the "kind" field from the form data, and then calls the uploadFile function to handle the actual file upload process. The function returns a JSON response indicating whether the upload was successful or if there were any errors during the process.
  * @param request - the incoming HTTP request object that contains the form data with the uploaded file and the "kind" field. The function extracts the necessary information from the request to perform the file upload.
@@ -38,9 +38,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid kind for recipe upload" }, { status: 400 });
   }
 
-  if (!allowedAvatarMimeTypes.has(file.type)) {
+  if (!allowedRecipeMimeTypes.has(file.type)) {
     return NextResponse.json(
-      { error: "Invalid avatar file type. Allowed types: WEBP" }, //only webp for now
+      { error: "Invalid recipe image file type. Allowed types: WEBP, JPEG, PNG" }, //only webp for now
       { status: 400 }
     );
   }

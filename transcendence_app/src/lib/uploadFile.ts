@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "fs/promises";
 import path from "node:path";
-
+import sharp from "sharp";
 /**
  * brief - a function that handles the file upload process. It takes a File object, the user ID of the uploader, and a string indicating the type of file being uploaded (e.g., "avatar"). The function is responsible for uploading the binary data of the file to a storage service or server and returning an object containing the URL where the uploaded file can be accessed. The implementation details of how the file is uploaded and where it is stored are abstracted away in this function.
  * @param file
@@ -23,6 +23,7 @@ export default async function uploadFile(
   let uploadDirectory = ""; //where to upload on the local filesystem
   let publicPath = ""; // how the browser accesses the file -> need url
   let fileName = ""; //the name of the file to be stored on the server
+  
 
   if(kind === "recipe_image" && recipeId) {//if recipe image, store in public/recipes
     uploadDirectory = path.join(process.cwd(), "public","recipes", recipeId); // Define the directory where uploaded recipe image files will be stored (e.g., "public/recipes/{recipeId}" within the project directory)
@@ -41,8 +42,14 @@ export default async function uploadFile(
   //make sure the dir exists
   await mkdir(uploadDirectory, { recursive: true });
 
+  let processedBuffer; // Process the file based on its type (e.g., if it's a recipe image, convert it to WebP format with a quality of 80 using the Sharp library; otherwise, use the original buffer without modification)
+  if (kind === "recipe_image") {
+    processedBuffer = await sharp(buffer).resize(1024, 1024, {position: "center", fit: "cover"}).webp({ quality: 80 }).toBuffer();
+  } else {
+    processedBuffer = buffer;
+  }
   //save the bytes
-  await writeFile(filePath, buffer); // Write the file to the specified path using the Buffer containing the file's binary data
+  await writeFile(filePath, processedBuffer); // Write the file to the specified path using the processed buffer
 
   return { url: `${publicPath}/${fileName}` }; // Return the URL where the uploaded file can be accessed (e.g., "/uploads/avatars/unique_file_name.jpg")
 }
