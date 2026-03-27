@@ -2,10 +2,10 @@
  * User list table section for the user-browser page.
  * It renders the tabular user content and action controls shown below the search area.
  */
-import { Button } from "@/components/reusable-components/Button";
 import useUsers from "@/lib/users/useUsers";
 import { UserWhere } from "./useUserSearch";
 import type { User } from "@prisma/client";
+import FriendActionButton from "./FriendActionButton";
 
 interface UserTableProps<K extends keyof User> {
   selectedFields: K[];
@@ -13,33 +13,6 @@ interface UserTableProps<K extends keyof User> {
   userId: string;
 }
 
-const handleAddFriend = async (idUser: string, idFriend: string) => {
-  const response = await fetch("/api/friends", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      idUser,
-      idFriend,
-    }),
-  });
-
-  if (!response.ok) {
-    let errorMessage = "Could not add friend";
-
-    try {
-      const body = (await response.json()) as { error?: string };
-      if (body.error) {
-        errorMessage = body.error;
-      }
-    } catch (parseError) {
-      console.error("Failed to parse friendadd error response as JSON", parseError);
-    }
-
-    throw new Error(errorMessage);
-  }
-};
 
 export default function UserTable<K extends keyof User>({
   selectedFields,
@@ -78,13 +51,7 @@ export default function UserTable<K extends keyof User>({
               <td className="px-4 py-2 border-t">{user.email ?? "--"}</td>
               <td className="px-4 py-2 border-t">
                 {/* <Button variant="surface">Add Friend</Button> */}
-                <Button
-                  type="button"
-                  onClick={() => handleAddFriend(userId, user.id)}
-                  variant="surface"
-                >
-                  Add Friend
-                </Button>
+                <FriendActionButton userId={userId} friendId={user.id} />
                 {/* <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
             {isSaving ? "Saving..." : "Save"} */}
                 {/* </Button> */}
