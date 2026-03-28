@@ -2,7 +2,7 @@
  * User list table section for the user-browser page.
  * It renders the tabular user content and action controls shown below the search area.
  */
-import useUsers from "@/lib/users/useUsers";
+import useFriends from "@/lib/friends/useFriends";
 // import { UserWhere } from "./useUserSearch";
 import type { User } from "@prisma/client";
 import FriendActionButton from "./FriendActionButton";
@@ -19,7 +19,7 @@ export default function FriendsTable<K extends keyof User>({
   // userWhere,
   userId,
 }: UserTableProps<K>) {
-  const { users, total = 0, loading, error } = useUsers<K>(userId, {
+  const { users, total = 0, loading, error } = useFriends<K>(userId, {
     selectedFields,
     // userWhere,
     // scope: "browse",
