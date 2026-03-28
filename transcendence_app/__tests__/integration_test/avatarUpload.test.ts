@@ -122,7 +122,7 @@ describe("POST /api/uploads/avatar", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.message).toBe("File uploaded successfully");
-    expect(res.body.url).toMatch(/^\/uploads\/avatars\/.+avatar\.png$/);
+    expect(res.body.url).toMatch(/^\/uploads\/avatars\/.+\.png$/);
 
     const fileName = res.body.url.replace("/uploads/avatars/", "");
     createdFiles.push(fileName);

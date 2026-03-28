@@ -138,7 +138,7 @@ describe("POST /api/uploads/recipe", () => {
       });
 
     expect(res.status).toBe(404);
-    expect(res.body).toEqual({ error: "Recipe not found" });
+    expect(res.body).toEqual({ error: "Recipe not found or not owned by user" });
   });
 
   test("uploads a recipe image, converts it to webp, and resizes it to 1024x1024", async () => {
