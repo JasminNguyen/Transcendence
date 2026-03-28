@@ -37,9 +37,17 @@ async function createPngBuffer(): Promise<Buffer> {
 describe("POST /api/uploads/recipe", () => {
   let cookie = "";
   let recipeId: number | null = null;
+  let userId = "";
 
   beforeAll(async () => {
     cookie = await loginAs("alice", "123");
+
+    const user = await prisma.user.findUnique({
+      where: { username: "alice" },
+      select: { id: true },
+    });
+
+    userId = user?.id ?? "";
   });
 
   afterEach(async () => {
@@ -95,6 +103,7 @@ describe("POST /api/uploads/recipe", () => {
       await prisma.recipe.create({
         data: {
           name: `Recipe upload MIME test ${Date.now()}`,
+          author: userId,
           imageCount: 0,
         },
         select: { id: true },
@@ -137,6 +146,7 @@ describe("POST /api/uploads/recipe", () => {
       await prisma.recipe.create({
         data: {
           name: `Recipe upload success test ${Date.now()}`,
+          author: userId,
           imageCount: 0,
         },
         select: { id: true },

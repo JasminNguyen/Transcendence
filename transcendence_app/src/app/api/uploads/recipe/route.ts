@@ -41,13 +41,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
   }
 
-  const sanatizedRecipeId = Number.parseInt(recipeId, 10);
+  const sanitizedRecipeId = Number.parseInt(recipeId, 10);
 
-  if (!Number.isInteger(sanatizedRecipeId) || sanatizedRecipeId <= 0) {
+  if (!Number.isInteger(sanitizedRecipeId) || sanitizedRecipeId <= 0) {
     return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
   }
 
-  const normalizedRecipeId = String(sanatizedRecipeId);
+  const normalizedRecipeId = String(sanitizedRecipeId);
 
   if (kind !== "recipe_image") {
     return NextResponse.json({ error: "Invalid kind for recipe upload" }, { status: 400 });
@@ -61,14 +61,17 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Retrieve the recipe from the database using the sanatized recipe ID to ensure that the recipe exists and to get the current image count for that recipe, which will be used to determine the index for naming the uploaded image file
-    const recipe = await prisma.recipe.findUnique({
-      where: { id: sanatizedRecipeId }, //find recipe by id
-      select: { id: true, imageCount: true }, // what does this do: it specifies that only the "id" and "imageCount" fields of the recipe should be retrieved from the database, which can help optimize the query by only fetching the necessary data for the file upload process
+    // Only the owner of a recipe may upload images for it.
+    const recipe = await prisma.recipe.findFirst({
+      where: {
+        id: sanitizedRecipeId,
+        author: user.id,
+      },
+      select: { id: true, imageCount: true },
     });
 
     if (!recipe) {
-      return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
+      return NextResponse.json({ error: "Recipe not found or not owned by user" }, { status: 404 });
     }
 
     const recipeImageIndex = recipe.imageCount ?? 0; // determine the index for naming the uploaded image file based on the current image count for the recipe. If the image count is null or undefined, it defaults to 0, meaning that this will be the first image uploaded for the recipe. This index is used to create a unique file name for each uploaded image associated with the recipe (e.g., "0.webp", "1.webp", etc.) and helps keep track of how many images have been uploaded for that recipe in the database.
@@ -93,14 +96,14 @@ export async function POST(request: Request) {
         height: 1024,
         sortOrder: recipeImageIndex,
         recipe: {
-          connect: { id: sanatizedRecipeId },
+          connect: { id: sanitizedRecipeId },
         },
       },
     });
 
     await prisma.recipe.update({
       // After successfully uploading the file and creating the asset record, update the recipe's image count in the database by incrementing it by 1 to reflect the newly uploaded image. This ensures that the recipe's image count is accurate and can be used for future uploads to determine the correct index for naming subsequent images associated with the same recipe.
-      where: { id: sanatizedRecipeId },
+      where: { id: sanitizedRecipeId },
       data: { imageCount: recipeImageIndex + 1 },
     });
 
