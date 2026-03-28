@@ -32,14 +32,22 @@ export async function POST(request: Request) {
     );
   }
   if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    return NextResponse.json({ error: "File is too large. Maximum size is 5 MB." }, { status: 400 });
+    return NextResponse.json(
+      { error: "File is too large. Maximum size is 5 MB." },
+      { status: 400 }
+    );
   }
-
-  const parsedRecipeId = Number.parseInt(recipeId, 10); // Parse the recipeId from the form data to ensure it is a valid integer that can be used to associate the uploaded image with the correct recipe in the database
-
-  if (!Number.isInteger(parsedRecipeId) || parsedRecipeId <= 0) {
+  if (!/^\d+$/.test(recipeId)) {
     return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
   }
+
+  const sanatizedRecipeId = Number.parseInt(recipeId, 10);
+
+  if (!Number.isInteger(sanatizedRecipeId) || sanatizedRecipeId <= 0) {
+    return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
+  }
+
+  const normalizedRecipeId = String(sanatizedRecipeId);
 
   if (kind !== "recipe_image") {
     return NextResponse.json({ error: "Invalid kind for recipe upload" }, { status: 400 });
@@ -53,9 +61,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    // Retrieve the recipe from the database using the parsed recipe ID to ensure that the recipe exists and to get the current image count for that recipe, which will be used to determine the index for naming the uploaded image file
+    // Retrieve the recipe from the database using the sanatized recipe ID to ensure that the recipe exists and to get the current image count for that recipe, which will be used to determine the index for naming the uploaded image file
     const recipe = await prisma.recipe.findUnique({
-      where: { id: parsedRecipeId }, //find recipe by id
+      where: { id: sanatizedRecipeId }, //find recipe by id
       select: { id: true, imageCount: true }, // what does this do: it specifies that only the "id" and "imageCount" fields of the recipe should be retrieved from the database, which can help optimize the query by only fetching the necessary data for the file upload process
     });
 
@@ -65,7 +73,13 @@ export async function POST(request: Request) {
 
     const recipeImageIndex = recipe.imageCount ?? 0; // determine the index for naming the uploaded image file based on the current image count for the recipe. If the image count is null or undefined, it defaults to 0, meaning that this will be the first image uploaded for the recipe. This index is used to create a unique file name for each uploaded image associated with the recipe (e.g., "0.webp", "1.webp", etc.) and helps keep track of how many images have been uploaded for that recipe in the database.
 
-    const uploadResult = await uploadFile(file, user.id, kind, recipeId, recipeImageIndex); // Call the uploadFile function to handle the file upload process, passing the necessary parameters including the uploaded file, user ID, kind of upload, and recipe ID
+    const uploadResult = await uploadFile(
+      file,
+      user.id,
+      kind,
+      normalizedRecipeId,
+      recipeImageIndex
+    ); // Call the uploadFile function to handle the file upload process, passing the necessary parameters including the uploaded file, user ID, kind of upload, and recipe ID
 
     await prisma.asset.create({
       // After successfully uploading the file, create a new asset record in the database to store information about the uploaded file, such as its URL, MIME type, size, and association with the recipe. This allows the application to keep track of all uploaded assets and their relationships to recipes in the database.
@@ -79,14 +93,14 @@ export async function POST(request: Request) {
         height: 1024,
         sortOrder: recipeImageIndex,
         recipe: {
-          connect: { id: parsedRecipeId },
+          connect: { id: sanatizedRecipeId },
         },
       },
     });
 
     await prisma.recipe.update({
       // After successfully uploading the file and creating the asset record, update the recipe's image count in the database by incrementing it by 1 to reflect the newly uploaded image. This ensures that the recipe's image count is accurate and can be used for future uploads to determine the correct index for naming subsequent images associated with the same recipe.
-      where: { id: parsedRecipeId },
+      where: { id: sanatizedRecipeId },
       data: { imageCount: recipeImageIndex + 1 },
     });
 
