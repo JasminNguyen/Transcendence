@@ -62,8 +62,25 @@ export async function POST(request: Request) {
 
     const uploadResult = await uploadFile(file, user.id, kind, recipeId, recipeImageIndex); // Call the uploadFile function to handle the file upload process, passing the necessary parameters including the uploaded file, user ID, kind of upload, and recipe ID
 
+    await prisma.asset.create({
+      // After successfully uploading the file, create a new asset record in the database to store information about the uploaded file, such as its URL, MIME type, size, and association with the recipe. This allows the application to keep track of all uploaded assets and their relationships to recipes in the database.
+      data: {
+        kind: "RECIPE_IMAGE",
+        storageKey: uploadResult.url,
+        url: uploadResult.url,
+        mimeType: "image/webp",
+        sizeBytes: uploadResult.sizeBytes,
+        width: 1024,
+        height: 1024,
+        sortOrder: recipeImageIndex,
+        recipe: {
+          connect: { id: parsedRecipeId },
+        },
+      },
+    });
+
     await prisma.recipe.update({
-      // After successfully uploading the file, update the recipe's image count in the database by incrementing it by 1 to reflect the new image that has been uploaded for that recipe. This ensures that the next time an image is uploaded for the same recipe, it will have the correct index for naming the file.
+      // After successfully uploading the file and creating the asset record, update the recipe's image count in the database by incrementing it by 1 to reflect the newly uploaded image. This ensures that the recipe's image count is accurate and can be used for future uploads to determine the correct index for naming subsequent images associated with the same recipe.
       where: { id: parsedRecipeId },
       data: { imageCount: recipeImageIndex + 1 },
     });

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { rm } from "fs/promises";
+import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import {
   parseJsonOrThrow,
@@ -46,6 +48,36 @@ function inferMimeTypeFromUrl(url: string): string {
   }
 
   return "application/octet-stream";
+}
+
+/**
+ * Validates avatar URLs so profile records can only point at files from the
+ * local avatar upload directory.
+ * @param value Candidate avatar URL from the request body.
+ * @returns A safe avatar URL or null.
+ */
+function parseSafeAvatarUrl(value: unknown): string | null {
+  const avatarUrl = parseNullableString(value, "Value must be a string");
+
+  if (avatarUrl === null) {
+    return null;
+  }
+
+  const avatarPathPrefix = "/uploads/avatars/";
+
+  if (!avatarUrl.startsWith(avatarPathPrefix)) {
+    throw new RequestValidationError("Avatar URL must start with /uploads/avatars/");
+  }
+
+  if (avatarUrl.includes("..") || avatarUrl.includes("\\")) {
+    throw new RequestValidationError("Avatar URL contains invalid path segments");
+  }
+
+  if (avatarUrl.length <= avatarPathPrefix.length) {
+    throw new RequestValidationError("Avatar URL must include a file name");
+  }
+
+  return avatarUrl;
 }
 
 // Explicit allow-list of profile fields that can be updated through this route.
@@ -109,19 +141,37 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Invalid field" }, { status: 400 });
   }
 
-  const field = body.field as UpdatableField;
+  const field = body.field as UpdatableField; // what does this do: it asserts that the "field" property from the request body is of the type "UpdatableField", which is a union type of specific string literals representing the allowed profile fields that can be updated (e.g., "username", "email", "name", etc.). This type assertion allows the code to safely access and update the specified field in the user's profile while ensuring that only valid fields are processed, preventing unintended updates to non-updatable fields or potential security issues.
 
   //if the field being updated is the avatarUrl, we need to handle it differently by updating the Asset table and linking it to the user's avatar relation. For other fields, we can directly update the User table.
   try {
     if (field === "avatarUrl") {
-      const avatarUrl =
-        body.value === null ? null : parseNullableString(body.value, "Value must be a string"); // Allow null to remove avatar, otherwise validate as string
+      const avatarUrl = parseSafeAvatarUrl(body.value);
 
       if (avatarUrl === null) {
-        // If avatarUrl is null, remove the user's avatar by deleting the related Asset and disconnecting the relation. This assumes a one-to-one relationship between User and Asset for avatars.
-        await prisma.asset.deleteMany({
+        const existingAvatar = await prisma.asset.findUnique({
           where: { userAvatarId: user.id },
+          select: {
+            id: true,
+            url: true,
+          },
         });
+
+        if (existingAvatar) {
+          const safeAvatarUrl = parseSafeAvatarUrl(existingAvatar.url);
+
+          if (safeAvatarUrl === null) {
+            throw new RequestValidationError("Avatar URL must not be null");
+          }
+
+          const avatarFilePath = path.join(process.cwd(), "public", safeAvatarUrl);
+
+          await rm(avatarFilePath, { force: true });
+
+          await prisma.asset.delete({
+            where: { id: existingAvatar.id },
+          });
+        }
       } else {
         await prisma.asset.upsert({
           //update the Asset record with the new avatar URL

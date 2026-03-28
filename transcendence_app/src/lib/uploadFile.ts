@@ -14,7 +14,7 @@ export default async function uploadFile(
   kind: string,
   recipeId?: string, // which recipe (what kind of recipe image is this for?)
   recipeImageIndex?: number // which image for the recipe (e.g., 0 for the first image, 1 for the second, etc.)
-): Promise<{ url: string }> {
+): Promise<{ url: string; sizeBytes: number }> {
   //read file into buffer)
   const arrayBuffer = await file.arrayBuffer(); // Read the file as an ArrayBuffer which is binary data
   const buffer = Buffer.from(arrayBuffer); // Convert the ArrayBuffer to a Node.js Buffer (which is a more suitable format for file operations in Node.js)
@@ -26,6 +26,10 @@ export default async function uploadFile(
 
   if (kind === "recipe_image" && recipeId) {
     //if recipe image, store in public/recipes
+    //make sure recipeId is provided when kind is "recipe_image" to avoid errors in path construction.
+    if (recipeImageIndex === undefined) {
+      throw new Error("recipeImageIndex is required for recipe_image uploads");
+    }
     uploadDirectory = path.join(process.cwd(), "public", "recipes", recipeId); // Define the directory where uploaded recipe image files will be stored (e.g., "public/recipes/{recipeId}" within the project directory)
     publicPath = `/recipes/${recipeId}`;
     fileName = `${recipeImageIndex}.webp`; //create name for file based on the number of existing images for the recipe (e.g., "0.webp", "1.webp", etc.)
@@ -54,5 +58,8 @@ export default async function uploadFile(
   //save the bytes
   await writeFile(filePath, processedBuffer); // Write the file to the specified path using the processed buffer
 
-  return { url: `${publicPath}/${fileName}` }; // Return the URL where the uploaded file can be accessed (e.g., "/uploads/avatars/unique_file_name.jpg")
+  return {
+    url: `${publicPath}/${fileName}`,
+    sizeBytes: processedBuffer.length,
+  }; // Return the URL where the uploaded file can be accessed (e.g., "/uploads/avatars/unique_file_name.jpg") and the size of the uploaded file in bytes, which can be useful for tracking storage usage or displaying file information to the user.
 }
