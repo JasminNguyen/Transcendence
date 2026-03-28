@@ -1,5 +1,8 @@
 import { buildCondition } from "./builderHelper";
 import { VALID_RECIPE_FIELDS } from "./control";
+
+// Fields that are String-typed in the schema and must not be coerced to numbers
+const STRING_FIELDS = ["authorId"];
 import { WhereClause, SomeCondition, PrismaFieldCondition } from "./types";
 
 /**
@@ -55,7 +58,7 @@ export function buildWhere(searchParams: URLSearchParams) {
     if (key.startsWith("where_")) {
       const [, field, operator] = key.split("_");
       const num = Number(value);
-      const val = isNaN(num) ? value : num;
+      const val = STRING_FIELDS.includes(field) || isNaN(num) ? value : num;
 
       if (["dietaries"].includes(field)) {
         handleJoinWhere(where, field, operator, val);

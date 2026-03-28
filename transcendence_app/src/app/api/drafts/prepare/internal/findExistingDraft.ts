@@ -5,7 +5,7 @@ import { PROMPT_VERSION } from "@/lib/recipeInput/draftGenerator";
  * Looks up an existing RawInput+Draft pair for deduplication.
  * Returns the draft id if a matching hash + promptVersion already exists for this user.
  */
-export async function findExistingDraft(hash: string, userId: number): Promise<string | null> {
+export async function findExistingDraft(hash: string, userId: string): Promise<string | null> {
   const existing = await prisma.rawInput.findFirst({
     where: { hash, createdById: userId },
     orderBy: { createdAt: "desc" },

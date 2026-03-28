@@ -13,7 +13,7 @@ datasource db {
 }
 
 model User {
-  id          Int       @id @default(autoincrement())
+  id          String    @id @default(cuid())
   name        String
   email       String    @unique
   username    String    @unique
@@ -37,7 +37,7 @@ model User {
 model Session {
   id        String   @id @default(cuid())
   tokenHash String   @unique
-  userId    Int
+  userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tempSessionFor2FA Boolean  @default(false)
   expiresAt DateTime
@@ -46,7 +46,7 @@ model Session {
 
 model RecoveryCode {
   id       String   @id @default(uuid())
-  userId   Int
+  userId   String
   codeHash String
   usedAt   DateTime?
 
@@ -58,7 +58,7 @@ model RecoveryCode {
 model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
-  authorId       Int
+  authorId       String
   authorUser     User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
@@ -130,7 +130,7 @@ model RawInput {
   cleanedText       String?            @db.Text
   hash              String?            @db.VarChar(64)
   createdAt         DateTime           @default(now())
-  createdById       Int?
+  createdById       String?
   createdBy         User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   drafts            RecipeDraft[]

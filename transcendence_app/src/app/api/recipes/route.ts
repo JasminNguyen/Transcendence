@@ -67,7 +67,7 @@ function parseQuantityRaw(raw: string | null | undefined): number | null {
 async function createRecipeInTransaction(
   tx: Prisma.TransactionClient,
   draft: DraftRecipe,
-  userId: number,
+  userId: string,
   ingredients: { id: number }[],
   validIngredients: DraftRecipe["ingredients"],
   validSteps: DraftRecipe["steps"]

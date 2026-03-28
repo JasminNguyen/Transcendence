@@ -12,10 +12,13 @@ export async function seedRecipes() {
     console.log(`↩︎ Recipes already seeded`);
     return false;
   }
-  const firstUser = await prisma.user.findFirst({ select: { id: true } });
-  if (!firstUser) throw new Error("No users found — seed users before recipes");
+  const johndoe = await prisma.user.findUnique({
+    where: { email: "johndoe@example.com" },
+    select: { id: true },
+  });
+  if (!johndoe) throw new Error("Seed user johndoe@example.com not found — seed users first");
   for (const r of data) {
-    await prisma.recipe.create({ data: buildRecipeData(r, firstUser.id) });
+    await prisma.recipe.create({ data: buildRecipeData(r, johndoe.id) });
   }
 
   console.log("recipes seeded");

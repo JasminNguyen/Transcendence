@@ -31,7 +31,7 @@ describe("test getRecipesWithCondition", () => {
       fields: undefined,
       where: {
         id: { lt: 5 },
-        authorId: { equals: 0 },
+        authorId: { equals: "nonexistent-id" },
       },
     });
     expect(recipes.length).toBe(0);

@@ -1,7 +1,22 @@
 import request from "supertest";
+import { prisma } from "@/lib/prisma";
 
 describe("GET api/recipes", () => {
   const baseURL = "http://localhost:3000";
+  let johndoeId: string;
+
+  beforeAll(async () => {
+    const user = await prisma.user.findUnique({
+      where: { email: "johndoe@example.com" },
+      select: { id: true },
+    });
+    if (!user) throw new Error("johndoe@example.com not found in test DB — seed first");
+    johndoeId = user.id;
+  });
+
+  afterAll(async () => {
+    await prisma.$disconnect();
+  });
 
   test("without_specifications", async () => {
     const res = await request(baseURL).get("/api/recipes");
@@ -27,7 +42,7 @@ describe("GET api/recipes", () => {
   });
 
   test("with two where", async () => {
-    const res = await request(baseURL).get("/api/recipes?where_id=1&where_authorId=1");
+    const res = await request(baseURL).get(`/api/recipes?where_id=1&where_authorId=${johndoeId}`);
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
     expect(recipes.length).toBe(1);
@@ -35,7 +50,7 @@ describe("GET api/recipes", () => {
   });
 
   test("with where and select", async () => {
-    const res = await request(baseURL).get("/api/recipes?fields=id&where_authorId=1");
+    const res = await request(baseURL).get(`/api/recipes?fields=id&where_authorId=${johndoeId}`);
     expect(res.status).toBe(200);
     const recipes = res.body.recipes;
     expect(Object.keys(recipes[0]).length).toBe(1);
