@@ -37,7 +37,19 @@ export default async function uploadFile(
     //if avatar, store in public/uploads/avatars
     uploadDirectory = path.join(process.cwd(), "public", "uploads", "avatars"); // Define the directory where uploaded avatar files will be stored (e.g., "public/uploads/avatars" within the project directory)
     publicPath = "/uploads/avatars";
-    fileName = `${userId}_${Date.now()}_${file.name}`;
+
+    const extension =
+      file.type === "image/png"
+        ? "png"
+        : file.type === "image/jpeg"
+          ? "jpg"
+          : file.type === "image/webp"
+            ? "webp"
+            : file.type === "image/gif"
+              ? "gif"
+              : "bin";
+
+    fileName = `${userId}_${Date.now()}.${extension}`; // Create a unique file name for the uploaded avatar by combining the user ID and the current timestamp (e.g., "userId_timestamp.extension") to avoid naming conflicts and ensure that each uploaded file has a distinct name.
   } else {
     throw new Error("Invalid kind specified for file upload"); // Throw an error if the "kind" parameter does not match any expected values (e.g., "avatar" or "recipe_image")
   }
