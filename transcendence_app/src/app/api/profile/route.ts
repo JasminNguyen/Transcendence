@@ -57,6 +57,9 @@ function inferMimeTypeFromUrl(url: string): string {
  * @returns A safe avatar URL or null.
  */
 function parseSafeAvatarUrl(value: unknown): string | null {
+  if (value === null) {
+    return null;
+  }
   const avatarUrl = parseNullableString(value, "Value must be a string");
 
   if (avatarUrl === null) {
