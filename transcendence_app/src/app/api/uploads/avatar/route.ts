@@ -5,6 +5,7 @@ import uploadFile from "@/lib/uploadFile";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 
 const allowedAvatarMimeTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
+const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
 
 /**
  * brief - handles the POST request to upload an avatar image file. It checks if the user is authenticated, retrieves the uploaded file and the "kind" field from the form data, and then calls the uploadFile function to handle the actual file upload process. The function returns a JSON response indicating whether the upload was successful or if there were any errors during the process.
@@ -23,6 +24,12 @@ export async function POST(request: Request) {
 
   if (!file || !kind) {
     return NextResponse.json({ error: "Missing file or kind in the request" }, { status: 400 });
+  }
+  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
+    return NextResponse.json(
+      { error: "File is too large. Maximum size is 10 MB." },
+      { status: 400 }
+    );
   }
 
   if (kind !== "avatar") {
