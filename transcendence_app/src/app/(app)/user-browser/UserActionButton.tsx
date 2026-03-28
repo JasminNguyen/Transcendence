@@ -36,7 +36,7 @@ import { Button } from "@/components/reusable-components/Button";
  * @throws {Error} Throws an error with a user-friendly message if the request fails
  */
 const handleAddFriend = async (idUser: string, idFriend: string) => {
-  const response = await fetch("/api/friends", {
+  const response = await fetch("/api/friendRequest", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -48,7 +48,7 @@ const handleAddFriend = async (idUser: string, idFriend: string) => {
   });
 
   if (!response.ok) {
-    let errorMessage = "Could not add friend";
+    let errorMessage = "Could not send friend request";
 
     try {
       const body = (await response.json()) as { error?: string };
@@ -56,7 +56,7 @@ const handleAddFriend = async (idUser: string, idFriend: string) => {
         errorMessage = body.error;
       }
     } catch (parseError) {
-      console.error("Failed to parse friendadd error response as JSON", parseError);
+      console.error("Failed to parse friend request error response as JSON", parseError);
     }
 
     throw new Error(errorMessage);
@@ -125,7 +125,7 @@ export default function FriendActionButton({ userId, friendId }: FriendActionBut
       if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError("Could not add friend");
+        setError("Could not send friend request");
       }
     } finally {
       setIsSubmitting(false);
@@ -140,7 +140,7 @@ export default function FriendActionButton({ userId, friendId }: FriendActionBut
         disabled={isAdded || isSubmitting}
         variant={isAdded ? "success" : "surface"}
       >
-        {isAdded ? "Friend Added" : isSubmitting ? "Adding..." : "Add Friend"}
+        {isAdded ? "Friend Request Sent" : isSubmitting ? "Sending..." : "Send Friend Request"}
       </Button>
       {error ? <span className="text-sm text-red-600">{error}</span> : null}
     </div>

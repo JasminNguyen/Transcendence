@@ -5,7 +5,7 @@
 import useUsers from "@/lib/users/useUsers";
 import { UserWhere } from "./useUserSearch";
 import type { User } from "@prisma/client";
-import FriendActionButton from "./FriendActionButton";
+import UserActionButton from "./UserActionButton";
 
 interface UserTableProps<K extends keyof User> {
   selectedFields: K[];
@@ -51,7 +51,7 @@ export default function UserTable<K extends keyof User>({
               <td className="px-4 py-2 border-t">{user.email ?? "--"}</td>
               <td className="px-4 py-2 border-t">
                 {/* <Button variant="surface">Add Friend</Button> */}
-                <FriendActionButton userId={userId} friendId={user.id} />
+                <UserActionButton userId={userId} friendId={user.id} />
                 {/* <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
             {isSaving ? "Saving..." : "Save"} */}
                 {/* </Button> */}

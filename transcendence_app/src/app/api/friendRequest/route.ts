@@ -11,21 +11,23 @@ export async function POST(req: Request) {
   }
 
   // TODO:Validate required fields.
-  // check if fiels are non-empty strings, if not return 400 with error message
+  // check if fields are non-empty strings, if not return 400 with error message
   // check if user ids are valid uuids, if not return 400 with error message
   // check if the users are not already friends, if they are return 409 with error message
   // check if users are not the same, if they are return 400 with error message
   // check if users exist, if not return 404 with error message
+  // check if there is already a pending friend request from the requester to the receiver, if there is return 409 with error message
+  // check if there is already a pending friend request from the receiver to the requester, if there is, accept the friend request and return 200 with the friendship, this means that if user A sends a friend request to user B, and then user B sends a friend request to user A, they should become friends immediately without having to wait for user A to accept the friend request from user B
 
   try {
-    const friendship = await prisma.friend.create({
+    const friendRequest = await prisma.friendRequest.create({
       data: {
-        userId: body.idUser,
-        friendId: body.idFriend,
+        requesterId: body.idUser,
+        receiverId: body.idFriend,
       },
     });
-    return NextResponse.json(friendship, { status: 201 });
+    return NextResponse.json(friendRequest, { status: 201 });
   } catch (error) {
-    return NextResponse.json({ error: "Failed to create friendship" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to create friend request" }, { status: 500 });
   }
 }

@@ -3,26 +3,26 @@
  * It renders the tabular user content and action controls shown below the search area.
  */
 import useUsers from "@/lib/users/useUsers";
-import { UserWhere } from "./useUserSearch";
+// import { UserWhere } from "./useUserSearch";
 import type { User } from "@prisma/client";
 import FriendActionButton from "./FriendActionButton";
 
 interface UserTableProps<K extends keyof User> {
   selectedFields: K[];
-  userWhere: UserWhere;
+  // userWhere: UserWhere;
   userId: string;
 }
 
 
 export default function FriendsTable<K extends keyof User>({
   selectedFields,
-  userWhere,
+  // userWhere,
   userId,
 }: UserTableProps<K>) {
   const { users, total = 0, loading, error } = useUsers<K>(userId, {
     selectedFields,
-    userWhere,
-    scope: "browse",
+    // userWhere,
+    // scope: "browse",
   });
 
   if (loading) return <div>Loading...</div>;

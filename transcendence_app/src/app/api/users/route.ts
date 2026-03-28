@@ -20,6 +20,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
  * Parses query parameters, validates requested filters/fields,
  * and returns matching users ordered by newest creation date.
  * If parameter `scope=browse` is provided, it excludes the logged-in user and their friends from results.
+ * Also already requested friendships are excluded from the browse scope.
  * With parameter scope=all, no additional filtering is applied beyond client-provided filters.
  *
  * TO CONSIDER:
@@ -59,12 +60,14 @@ export async function GET(req: Request) {
       AND: [
         { id: { not: loggedInUser.id } },
         // Exclude accepted friendships.
-        // We exclude both directions to be robust even if your current data only stores one edge.
-        { friendsOf: { none: { userId: loggedInUser.id } } },
-        { friends: { none: { friendId: loggedInUser.id } } },
-        // Exclude pending friend requests in both directions.
+        // We exclude both directions to be robust as friendships can be stored with the current user as either userIdA or userIdB.
+        { friendsOf: { none: { userIdA: loggedInUser.id } } },
+        { friends: { none: { userIdB: loggedInUser.id } } },
+        // Exclude pending friend requests in one directions. This means that if user A has sent a friend request to user B, 
+        // then user A should not see user B in the browse users list, but user B should still see user A in the browse users list 
+        // until user B accepts the friend request from user A. 
+        // This is a design choice to allow users to discover and accept incoming friend requests through the browse users list.
         { friendRequestsReceived: { none: { requesterId: loggedInUser.id } } },
-        { friendRequestsSent: { none: { receiverId: loggedInUser.id } } },
       ],
     };
 
