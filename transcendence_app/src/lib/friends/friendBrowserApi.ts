@@ -9,7 +9,8 @@
 
 // this file only needs type information, not runtime values
 import type { Friendship } from "@prisma/client";
-import type { FriendshipWhereCondition } from "./types";
+import type { UserWhereCondition } from "../users/types";
+import type { User } from "@prisma/client";
 
 /**
  * Input options accepted by user-fetch helpers.

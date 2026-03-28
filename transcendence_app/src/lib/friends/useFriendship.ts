@@ -11,10 +11,10 @@
  * (Prisma.UserWhereInput)
  */
 
-import { fetchFriendships } from "./friendshipsApi";
+import { fetchFriendships } from "./friendBrowserApi";
 import { useState, useEffect } from "react";
 import type { User } from "@prisma/client";
-import type { FriendshipWhereCondition } from "./types";
+import type { FriendWhereCondition } from "./types";
 
 /**
  * Options accepted by `useFriendships` for field selection and filtering.
@@ -25,7 +25,7 @@ import type { FriendshipWhereCondition } from "./types";
  */
 type UseFriendshipOptions<K extends keyof User> = {
   selectedFields?: K[];
-  userWhere?: Partial<Record<keyof User, FriendshipWhereCondition>>;
+  friendWhere?: Partial<Record<keyof User, FriendWhereCondition>>;
   // scope?: "browse" | "all";
 };
 
@@ -37,7 +37,7 @@ type UseFriendshipOptions<K extends keyof User> = {
  * by selectedFields
  */
 type UseFriendshipResult = {
-  users: Partial<User>[];
+  friendships: Partial<User>[];
   total: number;
   loading: boolean;
   error: Error | null;
@@ -49,10 +49,10 @@ type UseFriendshipResult = {
  * @param options Optional field selection and where-filter options.
  * @returns Current friendships list, total count, loading flag, and possible error.
  */
-export default function useFriendships<K extends keyof User>(userId: string,
+export default function useFriendship<K extends keyof User>(userId: string,
   options?: UseFriendshipOptions<K>
 ): UseFriendshipResult {
-  const [users, setUsers] = useState<Partial<User>[]>([]);
+  const [friendships, setFriendships] = useState<Partial<User>[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -65,10 +65,10 @@ export default function useFriendships<K extends keyof User>(userId: string,
 
     async function load() {
       try {
-        const { users: fetchedUsers, total: fetchedTotal } = await fetchFriendships(options);
+        const { users: fetchedFriendships, total: fetchedTotal } = await fetchFriendships(options);
 
         if (!cancelled) {
-          setUsers(fetchedUsers);
+          setFriendships(fetchedFriendships);
           setTotal(fetchedTotal);
           setError(null);
         }
@@ -95,5 +95,5 @@ export default function useFriendships<K extends keyof User>(userId: string,
     // rerun the effect only when optionsKey changes
   }, [optionsKey]);
 
-  return { users, total, loading, error };
+  return { friendships, total, loading, error };
 }

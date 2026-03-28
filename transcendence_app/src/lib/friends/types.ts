@@ -10,7 +10,7 @@
  * 
  * These are the only kinds of filters the client API supports
  */
-export type FriendshipWhereCondition =
+export type FriendWhereCondition =
   | string
   | {
       equals?: string;
