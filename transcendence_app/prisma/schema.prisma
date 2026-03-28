@@ -22,10 +22,10 @@ model User {
   country     String?
   city        String?
 
-  // Friend edges where this user initiated the link (userId -> friendId)
-  friends   Friend[] @relation("UserFriends")
-  // Friend edges where other users point to this user (friendId -> this user)
-  friendsOf Friend[] @relation("UserFriendsOf")
+  // Friend edges where this user initiated the link (userIdA -> userIdB)
+  friends   Friendship[] @relation("UserFriends")
+  // Friend edges where other users point to this user (userIdB -> userIdA)
+  friendsOf Friendship[] @relation("UserFriendsOf")
 
   // Pending friend requests
   friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
@@ -63,18 +63,20 @@ model RecoveryCode {
   @@index([userId])
 }
 
-model Friend {
+// Represents friendships, where both sides have agreed on a frienship. 
+// A friendship is represented by two mirrored Friend rows and must always be created/deleted in a transaction.
+model Friendship {
   id        String   @id @default(cuid())
-  userId    String
-  friendId  String
+  userIdA   String
+  userIdB   String
   createdAt DateTime @default(now())
 
-  user   User @relation("UserFriends", fields: [userId], references: [id], onDelete: Cascade)
-  friend User @relation("UserFriendsOf", fields: [friendId], references: [id], onDelete: Cascade)
+  userA   User @relation("UserFriends", fields: [userIdA], references: [id], onDelete: Cascade)
+  userB   User @relation("UserFriendsOf", fields: [userIdB], references: [id], onDelete: Cascade)
 
-  @@unique([userId, friendId])
-  @@index([userId])
-  @@index([friendId])
+  @@unique([userIdA, userIdB])
+  @@index([userIdA])
+  @@index([userIdB])
 }
 
 // Represents only OPEN requests. On accept/reject, delete the row.
