@@ -1,26 +1,50 @@
 /**
  * User list table section for the user-browser page.
- * It renders the tabular user content and action controls shown below the search area.
+ * It fetches browseable users from the API and renders them in a reusable table.
+ * Each row shows the public user data needed by this page and one action button
+ * used to send a friend request.
  */
-// import { Button } from "@/components/reusable-components/Button";
 import useUsers from "@/lib/users/useUsers";
-import { UserWhere } from "./useUserSearch";
-import type { User } from "@prisma/client";
 import FlexibleTable from "@/components/reusable-components/FlexibleTable";
+import type { User } from "@prisma/client";
+import { UserWhere } from "./useUserSearch";
 import UserActionButton from "./UserActionButton";
 
+/**
+ * Props accepted by the `UserTable` component.
+ *
+ * `K extends keyof User` means that `selectedFields` can only contain valid
+ * field names from the Prisma `User` type.
+ */
 interface UserTableProps<K extends keyof User> {
   selectedFields: K[];
   userWhere: UserWhere;
   userId: string;
 }
 
+/**
+ * Renders the browse-users table for the authenticated user.
+ *
+ * The component:
+ * - fetches users with the `browse` scope so friends and pending requests are excluded
+ * - handles loading, error, and empty states
+ * - passes the final rows and columns to the shared `FlexibleTable` component
+ *
+ * @param selectedFields User fields requested from the API.
+ * @param userWhere Search filters built from the user-browser search state.
+ * @param userId Logged-in user id, forwarded to the row action button.
+ * @returns A table showing users that can still be added as friends.
+ */
 export default function UserTable<K extends keyof User>({
   selectedFields,
   userWhere,
   userId,
 }: UserTableProps<K>) {
-  const { users, total = 0, loading, error } = useUsers<K>(userId, { selectedFields, userWhere, scope: "browse" });
+  const { users, loading, error } = useUsers<K>(userId, {
+    selectedFields,
+    userWhere,
+    scope: "browse",
+  });
 
   if (loading) return <div>Loading...</div>;
   if (error) return <div>error_in_the_page</div>;
@@ -36,7 +60,11 @@ export default function UserTable<K extends keyof User>({
       columns={[
         { id: "username", header: "Username", renderCell: (user) => user.username ?? "--" },
         { id: "email", header: "Email", renderCell: (user) => user.email ?? "--" },
-        { id: "actions", header: "Actions", renderCell: (user) => (<UserActionButton userId={userId} friendId={user.id} />) },
+        {
+          id: "actions",
+          header: "Actions",
+          renderCell: (user) => <UserActionButton userId={userId} friendId={user.id} />,
+        },
       ]}
       rows={displayableUsers}
       rowKey={(user) => user.id}
