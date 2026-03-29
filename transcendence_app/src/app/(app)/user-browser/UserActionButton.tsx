@@ -35,7 +35,7 @@ import { Button } from "@/components/reusable-components/Button";
  * @returns A promise that resolves when the friend was added successfully
  * @throws {Error} Throws an error with a user-friendly message if the request fails
  */
-const handleAddFriend = async (idUser: string, idFriend: string) => {
+const handleCreateFriendRequest = async (idUser: string, idFriend: string) => {
   const response = await fetch("/api/friend-requests", {
     method: "POST",
     headers: {
@@ -63,7 +63,7 @@ const handleAddFriend = async (idUser: string, idFriend: string) => {
   }
 };
 
-type FriendActionButtonProps = {
+type UserActionButtonProps = {
   userId: string;
   friendId: string;
 };
@@ -85,7 +85,7 @@ type FriendActionButtonProps = {
  * @param props Component props containing `userId` and `friendId`
  * @returns A button with optional error feedback
  */
-export default function FriendActionButton({ userId, friendId }: FriendActionButtonProps) {
+export default function UserActionButton({ userId, friendId }: UserActionButtonProps) {
   const [isAdded, setIsAdded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +119,7 @@ export default function FriendActionButton({ userId, friendId }: FriendActionBut
     setError(null);
 
     try {
-      await handleAddFriend(userId, friendId);
+      await handleCreateFriendRequest(userId, friendId);
       setIsAdded(true);
     } catch (err) {
       if (err instanceof Error) {
