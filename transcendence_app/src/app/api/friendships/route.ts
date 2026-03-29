@@ -2,7 +2,6 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { Prisma } from "../../../../prisma/generated";
 
 export async function POST(req: Request) {
   let body: any;
@@ -131,7 +130,7 @@ export async function GET(req: Request) {
   }
   
   try {
-    const friends = await prisma.friendship.findMany({
+    const friendships = await prisma.friendship.findMany({
     where,
     orderBy: { createdAt: "desc" },
     select,
@@ -144,9 +143,9 @@ export async function GET(req: Request) {
       // },
     });
   const total = await prisma.friendship.count({ where });
-    return NextResponse.json({ friends, total });
+    return NextResponse.json({ friendships, total });
   } catch (error) {
-    return NextResponse.json({ error: "Failed to fetch friends" }, { status: 500 });
+    return NextResponse.json({ error: "Failed to fetch friendships" }, { status: 500 });
   }
 
 }
