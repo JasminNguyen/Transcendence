@@ -1,19 +1,8 @@
 "use client";
 
-/**
- * React hook for loading users from the client-side users API helper.
- *
- * This hook owns request lifecycle state (`loading`, `error`) and stores
- * normalized user data (`users`, `total`) returned by `fetchUsers`.
- *
- * TODO:
- * Think about a custom filter type instead of exposing Prisma types to the client API surface.
- * (Prisma.UserWhereInput)
- */
-
 import { fetchFriendships } from "./friendBrowserApi";
 import { useState, useEffect } from "react";
-import type { User } from "@prisma/client";
+import type { Friendship, User } from "@prisma/client";
 import type { FriendWhereCondition } from "./types";
 
 /**
@@ -37,7 +26,7 @@ type UseFriendshipOptions<K extends keyof User> = {
  * by selectedFields
  */
 type UseFriendshipResult = {
-  friendships: Partial<User>[];
+  friendships: Partial<Friendship>[];
   total: number;
   loading: boolean;
   error: Error | null;
@@ -52,7 +41,7 @@ type UseFriendshipResult = {
 export default function useFriendship<K extends keyof User>(userId: string,
   options?: UseFriendshipOptions<K>
 ): UseFriendshipResult {
-  const [friendships, setFriendships] = useState<Partial<User>[]>([]);
+  const [friendships, setFriendships] = useState<Partial<Friendship>[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
@@ -65,7 +54,7 @@ export default function useFriendship<K extends keyof User>(userId: string,
 
     async function load() {
       try {
-        const { users: fetchedFriendships, total: fetchedTotal } = await fetchFriendships(options);
+        const { friendships: fetchedFriendships, total: fetchedTotal } = await fetchFriendships(options);
 
         if (!cancelled) {
           setFriendships(fetchedFriendships);

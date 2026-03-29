@@ -17,7 +17,10 @@ import type { User } from "@prisma/client";
 /**
  * Normalized response returned by user-fetch helpers.
  */
-type FriendsReceivedApiResponse = { users: Partial<User>[]; total: number };
+type FriendsReceivedApiResponse = {
+  users: Partial<User>[];
+  total: number;
+};
 
 /**
  * Normalizes API payloads into a stable `{ users, total }` shape.
