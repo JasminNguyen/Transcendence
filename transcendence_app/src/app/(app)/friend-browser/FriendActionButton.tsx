@@ -36,8 +36,8 @@ import { Button } from "@/components/reusable-components/Button";
  * @throws {Error} Throws an error with a user-friendly message if the request fails
  */
 const handleRemoveFriend = async (idUser: string, idFriend: string) => {
-  const response = await fetch("/api/friends", {
-    method: "POST",
+  const response = await fetch("/api/friend-requests", {
+    method: "REMOVE",
     headers: {
       "Content-Type": "application/json",
     },
@@ -140,7 +140,7 @@ export default function FriendActionButton({ userId, friendId }: FriendActionBut
         disabled={isAdded || isSubmitting}
         variant={isAdded ? "success" : "surface"}
       >
-        {isAdded ? "Friend Removed" : isSubmitting ? "Removing..." : "Remove Friend"}
+        {isAdded ? "Friend Removed" : isSubmitting ? "Removing..." : "Reject Friend Request"}
       </Button>
       {error ? <span className="text-sm text-red-600">{error}</span> : null}
     </div>

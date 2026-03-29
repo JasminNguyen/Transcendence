@@ -6,8 +6,8 @@
  */
 
 import useFriendBrowser from "@/lib/friends/useFriendBrowser";
-import FriendsTable from "./FriendsTable";
 import FlexibleTable from "@/components/reusable-components/FlexibleTable";
+import FriendActionButton from "./FriendActionButton";
 
 /**
  * Renders the three friend-browser sections:
@@ -60,7 +60,9 @@ export default function FriendsBrowserView({ userId }: { userId: string }) {
         columns={[
           { id: "username", header: "Username", renderCell: (friendRequestSent) => friendRequestSent.receiverUsername ?? "N/A" },
           { id: "email", header: "Email", renderCell: (friendRequestSent) => friendRequestSent.receiverEmail ?? "N/A" },
-          { id: "actions", header: "Actions", renderCell: (friendRequestSent) => <button className="text-red-600">Cancel</button> },
+          { id: "actions", header: "Actions", renderCell: (friendRequestSent) => (
+            <FriendActionButton userId={userId} friendId={friendRequestSent.receiverId} />
+          ) },
         ]}
         rows={friendRequestSent.friendRequestsSent}
         rowKey={(friendRequestSent) => friendRequestSent.requestId}
