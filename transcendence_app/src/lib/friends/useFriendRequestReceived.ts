@@ -57,7 +57,7 @@ function normalizeFriendsReceivedResponse(data: unknown): FriendsReceivedApiResp
  * @throws Error when the HTTP request fails or payload format is invalid.
  */
 async function fetchFriendRequestReceived(): Promise<FriendsReceivedApiResponse> {
-  const res = await fetch(`/api/friendship/received`);
+  const res = await fetch(`/api/friend-requests/received`);
 
   if (!res.ok) {
     throw new Error(`Failed to fetch friend requests received: ${res.status} ${res.statusText}`);

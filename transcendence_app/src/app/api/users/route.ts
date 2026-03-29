@@ -71,7 +71,13 @@ export async function GET(req: Request) {
       ],
     };
 
-    where = clientWhere ? { AND: [clientWhere, browseWhere] } : browseWhere;
+    // where = clientWhere ? { AND: [clientWhere, browseWhere] } : browseWhere;
+    // Combine clientWhere and browseWhere with AND if clientWhere exists, otherwise use browseWhere only
+    if (clientWhere) {
+      where = { AND: [clientWhere, browseWhere] };
+    } else {
+      where = browseWhere;
+    }
   }
 
   const users = await prisma.user.findMany({
