@@ -7,7 +7,9 @@
 
 import useFriendBrowser from "@/lib/friends/useFriendBrowser";
 import FlexibleTable from "@/components/reusable-components/FlexibleTable";
-import FriendActionButton from "./FriendActionButton";
+import FriendActions from "./actions/FriendActions";
+import IncomingRequestActions from "./actions/IncomingRequestActions";
+import OutgoingRequestActions from "./actions/OutgoingRequestActions";
 
 /**
  * Renders the three friend-browser sections:
@@ -18,7 +20,7 @@ import FriendActionButton from "./FriendActionButton";
 export default function FriendsBrowserView({ userId }: { userId: string }) {
   const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
-  const { friendships, friendRequestSent, friendRequestReceived} = useFriendBrowser(userId, {
+  const { friendships, friendRequestSent, friendRequestReceived } = useFriendBrowser(userId, {
     selectedFields,
   });
 
@@ -29,9 +31,19 @@ export default function FriendsBrowserView({ userId }: { userId: string }) {
       <FlexibleTable
         title="Friends"
         columns={[
-          { id: "username", header: "Username", renderCell: (friend) => friend.username ?? "N/A" },
-          { id: "email", header: "Email", renderCell: (friend) => friend.email ?? "N/A" },
-          { id: "actions", header: "Actions", renderCell: (friend) => <button className="text-blue-600">View Profile</button> },
+          { id: "username", header: "Username", renderCell: (friendships) => friendships.username ?? "N/A" },
+          { id: "email", header: "Email", renderCell: (friendships) => friendships.email ?? "N/A" },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (friend) => (
+              <FriendActions
+                userId={userId}
+                friendId={friend.id ?? ""}
+                recipesHref={friend.id ? `/recipes?userId=${friend.id}` : undefined}
+              />
+            ),
+          },
         ]}
         rows={friendships.friendships}
         rowKey={(friend) => friend.id ?? Math.random()}
@@ -46,7 +58,16 @@ export default function FriendsBrowserView({ userId }: { userId: string }) {
           { id: "username", header: "Username", renderCell: (friendRequestReceived) => friendRequestReceived.username ?? "N/A" },
           { id: "email", header: "Email", renderCell: (friendRequestReceived) => friendRequestReceived.email ?? "N/A" },
           { id: "created_at", header: "Requested at", renderCell: (friendRequestReceived) => friendRequestReceived.createdAt ?? "N/A" },
-          { id: "actions", header: "Actions", renderCell: (friendRequestReceived) => <button className="text-green-600">Accept</button> },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (friendRequestReceived) => (
+              <IncomingRequestActions
+                userId={userId}
+                requesterId={friendRequestReceived.id ?? ""}
+              />
+            ),
+          },
         ]}
         rows={friendRequestReceived.friendRequestsReceived}
         rowKey={(friendRequestReceived) => friendRequestReceived.id ?? Math.random()}
@@ -60,9 +81,17 @@ export default function FriendsBrowserView({ userId }: { userId: string }) {
         columns={[
           { id: "username", header: "Username", renderCell: (friendRequestSent) => friendRequestSent.receiverUsername ?? "N/A" },
           { id: "email", header: "Email", renderCell: (friendRequestSent) => friendRequestSent.receiverEmail ?? "N/A" },
-          { id: "actions", header: "Actions", renderCell: (friendRequestSent) => (
-            <FriendActionButton userId={userId} friendId={friendRequestSent.receiverId} />
-          ) },
+          { id: "date", header: "Requested at", renderCell: (friendRequestSent) => friendRequestSent.createdAt ?? "N/A" },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (friendRequestSent) => (
+              <OutgoingRequestActions
+                userId={userId}
+                receiverId={friendRequestSent.receiverId}
+              />
+            ),
+          },
         ]}
         rows={friendRequestSent.friendRequestsSent}
         rowKey={(friendRequestSent) => friendRequestSent.requestId}
