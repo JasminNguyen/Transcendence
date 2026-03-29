@@ -29,7 +29,7 @@ type UsersQueryOptions<K extends keyof User> = {
 /**
  * Normalized response returned by user-fetch helpers.
  */
-type UsersApiResponse = { users: Partial<User>[]; total: number };
+type UsersApiResponse = { friendships: Partial<Friendship>[]; total: number };
 
 /**
  * Appends one where condition entry to URL query parameters.
@@ -97,14 +97,14 @@ export function buildUserQuery<K extends keyof User>(options?: UsersQueryOptions
  */
 function normalizeUsersResponse(data: unknown): UsersApiResponse {
   if (Array.isArray(data)) {
-    return { users: data as Partial<User>[], total: data.length };
+    return { friendships: data as Partial<Friendship>[], total: data.length };
   }
 
   if (
     data &&
     typeof data === "object" &&
-    "users" in data &&
-    Array.isArray((data as { users: unknown }).users) &&
+    "friendships" in data &&
+    Array.isArray((data as { friendships: unknown }).friendships) &&
     "total" in data &&
     typeof (data as { total: unknown }).total === "number"
   ) {
