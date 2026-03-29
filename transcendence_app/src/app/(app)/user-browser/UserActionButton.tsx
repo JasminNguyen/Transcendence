@@ -36,7 +36,7 @@ import { Button } from "@/components/reusable-components/Button";
  * @throws {Error} Throws an error with a user-friendly message if the request fails
  */
 const handleAddFriend = async (idUser: string, idFriend: string) => {
-  const response = await fetch("/api/friendRequest", {
+  const response = await fetch("/api/friend-requests", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
