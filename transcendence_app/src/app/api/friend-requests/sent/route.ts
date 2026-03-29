@@ -27,6 +27,7 @@ import { NextResponse } from "next/server";
  * They do not include relation data.
  */
 const DEFAULT_FRIEND_REQUEST_SELECT = {
+  id: true,
   createdAt: true,
 } as const;
 
@@ -37,6 +38,7 @@ const DEFAULT_FRIEND_REQUEST_SELECT = {
  * friend request relation.
  */
 const DEFAULT_USER_SELECT = {
+  id: true,
   username: true,
   email: true,
 } as const;
@@ -48,7 +50,7 @@ const DEFAULT_USER_SELECT = {
  * user id in the query. We derive the acting user from the authenticated session.
  *
  * Response shape example:
- * `[{ createdAt, receiver: { username, email } }, ...]`
+ * `[{ id, createdAt, receiver: { id, username, email } }, ...]`
  *
  * @param req Incoming request object. It is currently unused because all filtering
  * is based on the authenticated user from the session.
@@ -82,7 +84,10 @@ export async function GET(req: Request) {
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json(friends);
+    const total = friends.length;
+
+    return NextResponse.json({ friendRequestsSent: friends, total });
+
   } catch (error) {
     return NextResponse.json({ error: "Failed to fetch sent friend requests" }, { status: 500 });
   }
