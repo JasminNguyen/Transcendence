@@ -1,34 +1,99 @@
+/**
+ * API route for creating and listing accepted friendships.
+ *
+ * This file contains:
+ * - a `POST` handler for accepting a friend request and creating the mirrored
+ *   friendship rows required by this project
+ * - a `GET` handler for loading friendship rows with optional field selection
+ */
 // import { getAuthenticatedUser } from "@/lib/authCookie";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
+/**
+ * Accepts a friend request by creating the mirrored friendship rows.
+ *
+ * Current behavior:
+ * - parses the JSON request body
+ * - validates that `requesterId` and `receiverId` are non-empty strings
+ * - prevents a user from creating a friendship with themselves
+ * - creates both friendship directions in one transaction
+ * - removes the open friend request in the same transaction
+ * - returns `409` when the friendship already exists
+ *
+ * TODO:
+ * - validate the ID format more strictly if the project requires it
+ * - verify that both referenced users exist and return `404` when they do not
+ * - verify that the open friend request exists before accepting it and return
+ *   a more specific error when no matching request is found
+ *
+ * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
+ * @returns A JSON response with the created friendship rows or an error.
+ */
 export async function POST(req: Request) {
   let body: any;
-  // Safely parse JSON from the request.
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   }
 
-  // TODO:Validate required fields.
-  // check if fields are non-empty strings, if not return 400 with error message
-  // check if user ids are valid uuids, if not return 400 with error message
-  // check if the users are not already friends, if they are return 409 with error message
-  // check if users are not the same, if they are return 400 with error message
-  // check if users exist, if not return 404 with error message
-  // checkif there is already a pending friend request from the receiver to the requester, if there is, accept the friend request and return 200 with the friendship, this means that if user A sends a friend request to user B, and then user B sends a friend request to user A, they should become friends immediately without having to wait for user A to accept the friend request from user B
+  if (
+    typeof body.requesterId !== "string" ||
+    body.requesterId.length === 0 ||
+    typeof body.receiverId !== "string" ||
+    body.receiverId.length === 0
+  ) {
+    return NextResponse.json(
+      { error: "requesterId and receiverId are required" },
+      { status: 400 }
+    );
+  }
+
+  if (body.requesterId === body.receiverId) {
+    return NextResponse.json(
+      { error: "A user cannot become friends with themselves" },
+      { status: 400 }
+    );
+  }
 
   try {
-    const friendship = await prisma.friendship.create({
-      data: {
-        userIdA: body.requesterId,
-        userIdB: body.receiverId,
+    const [requesterFriendship, receiverFriendship] = await prisma.$transaction([
+      prisma.friendship.create({
+        data: {
+          userIdA: body.requesterId,
+          userIdB: body.receiverId,
+        },
+      }),
+      prisma.friendship.create({
+        data: {
+          userIdA: body.receiverId,
+          userIdB: body.requesterId,
+        },
+      }),
+      prisma.friendRequest.deleteMany({
+        where: {
+          requesterId: body.requesterId,
+          receiverId: body.receiverId,
+        },
+      }),
+    ]);
+
+    return NextResponse.json(
+      {
+        friendships: [requesterFriendship, receiverFriendship],
       },
-    });
-    return NextResponse.json(friendship, { status: 201 });
+      { status: 201 }
+    );
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json({ error: "Friendship already exists" }, { status: 409 });
+    }
+
     return NextResponse.json({ error: "Failed to create friendship" }, { status: 500 });
   }
 }
