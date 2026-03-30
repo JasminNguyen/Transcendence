@@ -19,7 +19,7 @@ export function Menu() {
       />
       <Card 
         href="/friend-browser"
-        design={{ color: "bg-pink-200", title: "Find friends", text: "" }}
+        design={{ color: "bg-pink-200", title: "Community", text: "" }}
       />
     </Grid>
   );
