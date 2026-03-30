@@ -13,8 +13,8 @@ export default async function uploadFile(
   file: File,
   userId: string,
   kind: string,
-  recipeId?: string, 
-  recipeImageIndex?: number 
+  recipeId?: string,
+  recipeImageIndex?: number
 ): Promise<{ url: string; sizeBytes: number }> {
   //read file into buffer)
   const arrayBuffer = await file.arrayBuffer(); // Read the file as an ArrayBuffer which is binary data
@@ -51,7 +51,7 @@ export default async function uploadFile(
     throw new Error("Invalid kind specified for file upload"); // Throw an error if the "kind" parameter does not match any expected values (e.g., "avatar" or "recipe_image")
   }
   const filePath = path.join(uploadDirectory, fileName); // Create a unique file path by combining the upload directory and the unique file name, which will be used to save the file on the server
-  await mkdir(uploadDirectory, { recursive: true });//make sure the dir exists
+  await mkdir(uploadDirectory, { recursive: true }); //make sure the dir exists
   let processedBuffer; // Process the file based on its type (e.g., if it's a recipe image, convert it to WebP format with a quality of 80 using the Sharp library; otherwise, use the original buffer without modification)
   if (kind === "recipe_image") {
     processedBuffer = await sharp(buffer)

@@ -13,7 +13,6 @@ type ValidRequest =
   | { file: File; kind: string; normalizedRecipeId: string; sanitizedRecipeId: number }
   | NextResponse;
 
-
 /* the request_valid function is responsible for validating the incoming HTTP request for uploading a recipe image. It checks if the required fields (file, kind, and recipeId) are present in the form data, ensures that the uploaded file does not exceed the maximum allowed size, validates the recipeId format, and verifies that the kind of upload is correct (in this case, "recipe_image"). If any of these validations fail, it returns an appropriate error response. If all validations pass, it returns an object containing the uploaded file and relevant information for further processing in the POST handler.*/
 async function request_valid(request: Request): Promise<ValidRequest> {
   const formData = await request.formData();
@@ -58,15 +57,19 @@ async function request_valid(request: Request): Promise<ValidRequest> {
   return { file, kind, normalizedRecipeId, sanitizedRecipeId };
 }
 
-
 /**
  * brief - a helper function that is called after successfully uploading a recipe image file. It creates a new record in the database for the uploaded recipe image, including details such as the URL, size, and association with the corresponding recipe. Additionally, it updates the image count for the associated recipe to reflect the newly uploaded image. This function helps maintain accurate records of uploaded assets and their relationships to recipes in the database.
- * @param url 
- * @param sizeBytes 
- * @param recipeImageIndex 
- * @param sanitizedRecipeId 
+ * @param url
+ * @param sizeBytes
+ * @param recipeImageIndex
+ * @param sanitizedRecipeId
  */
-async function create_and_update_recipe_image_record(url: string, sizeBytes: number, recipeImageIndex: number, sanitizedRecipeId: number) {
+async function create_and_update_recipe_image_record(
+  url: string,
+  sizeBytes: number,
+  recipeImageIndex: number,
+  sanitizedRecipeId: number
+) {
   await prisma.asset.create({
     // After successfully uploading the file, create a new asset record in the database to store information about the uploaded file, such as its URL, MIME type, size, and association with the recipe. This allows the application to keep track of all uploaded assets and their relationships to recipes in the database.
     data: {
@@ -90,7 +93,6 @@ async function create_and_update_recipe_image_record(url: string, sizeBytes: num
     data: { imageCount: recipeImageIndex + 1 },
   });
 }
-
 
 /**
  * brief - handles the POST request to upload a recipe image file. It checks if the user is authenticated, retrieves the uploaded file and the "kind" field from the form data, and then calls the uploadFile function to handle the actual file upload process. The function returns a JSON response indicating whether the upload was successful or if there were any errors during the process.

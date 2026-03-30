@@ -103,7 +103,7 @@ describe("POST /api/uploads/recipe", () => {
       await prisma.recipe.create({
         data: {
           name: `Recipe upload MIME test ${Date.now()}`,
-          author: userId,
+          authorId: userId,
           imageCount: 0,
         },
         select: { id: true },
@@ -146,7 +146,7 @@ describe("POST /api/uploads/recipe", () => {
       await prisma.recipe.create({
         data: {
           name: `Recipe upload success test ${Date.now()}`,
-          author: userId,
+          authorId: userId,
           imageCount: 0,
         },
         select: { id: true },
