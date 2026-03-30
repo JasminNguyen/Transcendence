@@ -5,8 +5,8 @@ import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib
 
 /**
  * Fields selected from the FriendRequest model itself.
- *
  * These are scalar fields that belong directly to the request row.
+ * We only load the fields the UI really needs.
  */
 const DEFAULT_FRIEND_REQUEST_SELECT = {
     id: true,
@@ -15,7 +15,6 @@ const DEFAULT_FRIEND_REQUEST_SELECT = {
 
 /**
  * Public fields selected from the related requester user.
- *
  * We only load the fields the UI really needs.
  */
 const DEFAULT_REQUESTER_SELECT = {

@@ -46,6 +46,13 @@ export default async function FriendsBrowser() {
   };
   let sentFriendRequestsError: string | null = null;
 
+  try {
+    sentFriendRequests = await getFriendRequestSent(userId);
+  } catch (error) {
+    console.error("Error fetching sent friend requests:", error);
+    sentFriendRequestsError = "Could not load outgoing friend requests.";
+  }
+
   let Friendships: FriendshipsData = {
     friendships: [],
     total: 0,

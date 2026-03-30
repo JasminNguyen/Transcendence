@@ -41,7 +41,7 @@ export default function FriendsBrowserView({
 }: FriendsBrowserViewProps) {
   const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
-  const { friendships, friendRequestSent } = useFriendBrowser(userId, {
+  const { friendships } = useFriendBrowser(userId, {
     selectedFields,
   });
 
@@ -100,24 +100,24 @@ export default function FriendsBrowserView({
       <FlexibleTable
         title="Outgoing Friend Requests"
         columns={[
-          { id: "username", header: "Username", renderCell: (friendRequestSent) => friendRequestSent.receiverUsername ?? "N/A" },
-          { id: "email", header: "Email", renderCell: (friendRequestSent) => friendRequestSent.receiverEmail ?? "N/A" },
-          { id: "date", header: "Requested at", renderCell: (friendRequestSent) => friendRequestSent.createdAt ?? "N/A" },
+          { id: "username", header: "Username", renderCell: (sentFriendRequests) => sentFriendRequests.receiverUsername ?? "N/A" },
+          { id: "email", header: "Email", renderCell: (sentFriendRequests) => sentFriendRequests.receiverEmail ?? "N/A" },
+          { id: "date", header: "Requested at", renderCell: (sentFriendRequests) => sentFriendRequests.createdAt ?? "N/A" },
           {
             id: "actions",
             header: "Actions",
-            renderCell: (friendRequestSent) => (
+            renderCell: (sentFriendRequests) => (
               <OutgoingRequestActions
                 userId={userId}
-                receiverId={friendRequestSent.receiverId}
+                receiverId={sentFriendRequests.receiverId}
               />
             ),
           },
         ]}
-        rows={friendRequestSent.friendRequestsSent}
-        rowKey={(friendRequestSent) => friendRequestSent.requestId}
-        loading={friendRequestSent.loading}
-        error={friendRequestSent.error ? "Could not load outgoing friend requests." : undefined}
+        rows={sentFriendRequests.friendRequestsSent}
+        rowKey={(sentFriendRequests) => sentFriendRequests.friendRequestId}
+        // loading={sentFriendRequests.loading}
+        error={sentFriendRequestsError ? "Could not load outgoing friend requests." : undefined}
         emptyState="You have not sent any friend requests."
       />
     </div>

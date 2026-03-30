@@ -17,14 +17,6 @@ export type FriendWhereCondition =
     contains?: string;
   };
 
-/**
- * One row shown in the "Incoming Friend Requests" table.
- *
- * This is a UI-friendly shape:
- * - flat
- * - serializable
- * - safe to share between server and client
- */
 export type ReceivedFriendRequestRow = {
   friendRequestId: string;
   requesterId: string;
@@ -33,10 +25,35 @@ export type ReceivedFriendRequestRow = {
   createdAt: string;
 };
 
-/**
- * Data returned for the incoming friend requests section.
- */
 export type ReceivedFriendRequestsData = {
   friendRequestsReceived: ReceivedFriendRequestRow[];
+  total: number;
+};
+
+export type SentFriendRequestRow = {
+  friendRequestId: string;
+  receiverId: string;
+  receiverUsername: string;
+  receiverEmail: string;
+  createdAt: string;
+};
+
+export type SentFriendRequestsData = {
+  friendRequestsSent: SentFriendRequestRow[];
+  total: number;
+};
+
+export type FriendshipRow = {
+  friendshipIdA: string;
+  friendshipIdB: string;
+  friendIdA: string;
+  friendIdB: string;
+  friendUsername: string;
+  friendEmail: string;
+  createdAt: string;
+};
+
+export type FriendshipsData = {
+  friendships: FriendshipRow[];
   total: number;
 };
