@@ -62,6 +62,16 @@ type FriendsSentApiResponse = {
 };
 
 /**
+ * State returned by `useFriendRequestSent`.
+ */
+type UseFriendRequestSentResult = {
+  friendRequestsSent: FriendRequestSentRow[];
+  total: number;
+  loading: boolean;
+  error: Error | null;
+};
+
+/**
  * Normalizes API payloads into a stable `{ friendRequestsSent, total }` shape.
  *
  * This function validates the raw response structure coming from the API.
@@ -128,16 +138,6 @@ async function fetchFriendRequestSent(): Promise<FriendsSentApiResponse> {
 }
 
 /**
- * State returned by `useFriendRequestSent`.
- */
-type UseFriendRequestSentResult = {
-  friendRequestsSent: FriendRequestSentRow[];
-  total: number;
-  loading: boolean;
-  error: Error | null;
-};
-
-/**
  * Loads friendships whenever query options change.
  *
  * @param options Optional field selection and where-filter options.
@@ -154,18 +154,18 @@ export default function useFriendRequestSent(): UseFriendRequestSentResult {
       try {
         const { friendRequestsSent: fetchedFriendRequestsSent, total: fetchedTotal } = await fetchFriendRequestSent();
 
-          setFriendRequestsSent(fetchedFriendRequestsSent);
-          setTotal(fetchedTotal);
-          setError(null);
-        }
-      catch (err) {
-          setError(err instanceof Error ? err : new Error("Unknown error"));
-      } finally {
-          setLoading(false);
-        }
+        setFriendRequestsSent(fetchedFriendRequestsSent);
+        setTotal(fetchedTotal);
+        setError(null);
       }
-      load();
-    }, []); // No dependencies, runs once on mount
+      catch (err) {
+        setError(err instanceof Error ? err : new Error("Unknown error"));
+      } finally {
+        setLoading(false);
+      }
+    }
+    load();
+  }, []); // No dependencies, runs once on mount
 
   return { friendRequestsSent, total, loading, error };
 }
