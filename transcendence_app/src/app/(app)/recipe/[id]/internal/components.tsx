@@ -1,7 +1,6 @@
 import Image from "next/image";
-import { Card } from "@/components/reusable-components/Card";
 import { Grid } from "@/components/reusable-components/Grid";
-import { Recipe, Ingredient } from "./types";
+import { Recipe, Ingredient, RecipeStep } from "./types";
 import LikeRecipeButton from "./LikeRecipeButton";
 import RecipeHeaderImage from "./RecipeHeaderImage";
 
@@ -24,7 +23,7 @@ export function RecipeHeader({
       />
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
-      <p className="text-sm text-gray-500">Contributor: {recipe.author}</p>
+      <p className="text-sm text-gray-500">Contributor: {recipe.authorUsername}</p>
       <div className="mt-4 flex justify-center">
         <LikeRecipeButton recipeId={recipe.id} initialLiked={initialLiked} />
       </div>
@@ -57,7 +56,8 @@ export function RecipeIngredients({
                 className="object-cover rounded-full w-12 h-12 md:w-20 md:h-20"
               />
               <span className="text-gray-700 text-sm md:text-base">
-                {i.quantity?.toString() ?? ""} {i.unit} {i.ingredient.name.replace(/_/g, " ")}
+                {i.quantity?.toString() ?? ""} {i.unitRef?.symbol ?? ""}{" "}
+                {i.ingredient.name.replace(/_/g, " ")}
               </span>
             </div>
           ))}
@@ -67,12 +67,17 @@ export function RecipeIngredients({
   );
 }
 
-export function RecipeSteps({ recipe }: { recipe: Recipe }) {
+export function RecipeSteps({ steps }: { steps: RecipeStep[] }) {
   return (
-    <Card
-      design={{ color: "bg-white", title: "Steps", text: recipe.desc ?? undefined }}
-      className="mt-6 shadow"
-      disableHover={true}
-    />
+    <div className="mt-6 bg-white rounded-xl shadow p-6">
+      <h2 className="text-2xl font-semibold mb-4">Steps</h2>
+      <ol className="space-y-3 list-decimal list-inside">
+        {steps.map((step) => (
+          <li key={step.position} className="text-gray-700">
+            {step.text}
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }

@@ -2,7 +2,7 @@ COMPOSE_DEV_FILE := ./docker/docker-compose.dev.yml
 COMPOSE_DEV := docker compose -f $(COMPOSE_DEV_FILE)
 COMPOSE_PROD_FILE := ./docker/docker-compose.prod.yml
 COMPOSE_PROD := docker compose -f $(COMPOSE_PROD_FILE)
-NODE_VERSION := 20
+NODE_VERSION := 20.19
 PNPM_VERSION := 10.6.1
 APP_DIR := transcendence_app
 
@@ -20,51 +20,66 @@ all: help
 dev-run: dev dev-reset-generated
 	@bash ./scripts/dev-run.sh "$(APP_DIR)"
 
-# Prepare dev environment: DB in container + local app + migrations + seed
-dev: check-node check-pnpm install-deps dev-db-up dev-migrate dev-seed
+## Create .env symlink in app dir if missing (points to repo-root .env)
+dev-env-link:
+	@if [ ! -e "$(APP_DIR)/.env" ]; then \
+		ln -s ../.env $(APP_DIR)/.env; \
+		echo "🔗 Created $(APP_DIR)/.env -> ../.env"; \
+	fi
+
+## Prepare dev environment: DB in container + local app + migrations + seed
+dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-seed
 	@echo "✅ Dev environment ready!"
 	@echo "Database is running in container on port 5432"
 	@echo "Run 'pnpm dev' in $(APP_DIR) to start the app locally"
 
-# Check if correct Node.js version is installed
+## Check if correct Node.js version is installed
 check-node:
 	@./scripts/check-node.sh "$(NODE_VERSION)"
 
-# Ensure project is installed with pnpm
+## Ensure project is installed with pnpm
 check-pnpm:
 	@./scripts/check-pnpm.sh "$(APP_DIR)"
 
-# Run all local toolchain checks
+## Run all local toolchain checks
 check-tools: check-node check-pnpm
 	@echo "✅ Toolchain checks passed"
 
-# Install/update pnpm dependencies (handles new deps after git pull)
+## Install/update pnpm dependencies (handles new deps after git pull)
 install-deps:
 	@echo "📦 Installing dependencies..."
 	# Use pnpm lockfile for deterministic installs across team and CI
 	@cd $(APP_DIR) && pnpm install
 	@echo "✅ Dependencies installed"
 
-# Start only the database container for dev workflow
+## Start only the database container for dev workflow
 dev-db-up: 
 	@echo "🚀 Starting database..."
 	$(COMPOSE_DEV) up -d db
 	@./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30
 
-# Apply existing migrations for dev workflow (non-interactive)
+## Apply existing migrations for dev workflow (non-interactive)
 dev-migrate: 
 	@echo "🔄 Applying existing Prisma migrations (deploy mode)..."
 	# Keep `make dev` non-interactive by applying only committed migrations
 	@cd $(APP_DIR) && pnpm exec prisma migrate deploy
 	@echo "✅ Dev migrations applied"
-
-# Create a new migration explicitly (interactive authoring command)
-# Usage: make dev-migrate-create MIGRATION_NAME=add_user_profile
+## Create a new migration explicitly (interactive authoring command)
+## Usage: make dev-migrate-create MIGRATION_NAME=add_user_profile
 dev-migrate-create:
 	@./scripts/migrate-create.sh "$(MIGRATION_NAME)" "$(APP_DIR)"
 
-# Seed the database (uses Prisma's official seeding command configured in package.json)
-# Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
+## Run Prisma Studio for dev (host). Runnable alone. 
+## Keep this target for Studio-only usage.
+## If you want app + Studio in one terminal, use: make dev-run-pstudio
+dev-pstudio: 
+	@echo "🧰 Starting Prisma Studio (dev, host)..."
+	@echo "➡ Prisma Studio available at: http://localhost:5555"
+	# Use local Prisma binary via pnpm to avoid global version drift
+	@cd $(APP_DIR) && pnpm exec prisma studio --port 5555 --browser none
+
+## Seed the database (uses Prisma's official seeding command configured in package.json)
+## Called by 'make dev', also runnable standalone if you just want to update seed data without reapplying migrations
 dev-seed:
 	@echo "🌱 Seeding database..."
 	# Use local Prisma binary via pnpm to keep toolchain consistent
@@ -75,12 +90,12 @@ dev-seed:
 dev-down:
 	$(COMPOSE_DEV) down
 
-# Reset generated Next.js artifacts when previously created by root
+## Reset generated Next.js artifacts when previously created by root
 dev-reset-generated:
 	@./scripts/reset-generated.sh "$(APP_DIR)"
 
 ## run the suite of tests
-dev-test:
+dev-test: dev-db-up
 	@./scripts/run-tests.sh "$(APP_DIR)"
 
 # ------------------------------
@@ -88,10 +103,10 @@ dev-test:
 # ------------------------------
 # DESCRIPTION: Builds and runs the app and database in Docker containers, simulating a production environment.
 
-# Build and start production | evaluation services (app + db in containers)
+## Build and start production | evaluation services (app + db in containers)
 prod-up: 
 	@echo "🏗 Building and starting production containers..."
-	$(COMPOSE_PROD) up -d --build db app
+	$(COMPOSE_PROD) up -d --build --wait db app
 
 ## Start Prisma Studio in production mode (optional tooling)
 prod-studio: 
@@ -115,7 +130,7 @@ prod-down:
 	$(COMPOSE_PROD) down
 	$(COMPOSE_PROD) --profile tools down
 
-# Alias for `prod-down`
+## Alias for `prod-down`
 prod-clean: prod-down 
 
 
@@ -123,12 +138,12 @@ prod-clean: prod-down
 # Cleanup commands
 # ------------------------------
 
-# Stop dev containers and remove orphans
+## Stop dev containers and remove orphans
 clean-dev:
 	@$(COMPOSE_DEV) down --remove-orphans
 	@echo "🧹 Cleaned dev compose resources"
 
-# Stop prod containers and remove orphans
+## Stop prod containers and remove orphans
 clean-prod:
 	@$(COMPOSE_PROD) down --remove-orphans
 	@echo "🧹 Cleaned prod compose resources"
@@ -136,12 +151,12 @@ clean-prod:
 ## Stop both dev and prod compose stacks
 clean: clean-dev clean-prod
 
-# Remove node_modules to force a clean dependency install
+## Remove node_modules to force a clean dependency install
 clean-node: 
 	@rm -rf transcendence_app/node_modules
 	@echo "🧹 Removed node_modules"
 
-# Stop containers and remove volumes (resets DB data!)
+## Stop containers and remove volumes (resets DB data!)
 clean-db: 
 	@$(COMPOSE_DEV) down --remove-orphans -v
 	@$(COMPOSE_PROD) down --remove-orphans -v
@@ -154,20 +169,20 @@ fclean:
 	@echo "🛑 Stopping processes on ports 3000, 3001 and 5555 (if any)..."
 	@fuser -k 3000/tcp 3001/tcp 5555/tcp >/dev/null 2>&1 || true
 
-# "Factory reset" for this repo:
-# - removes containers/networks
-# - removes compose volumes (if any)
-# - removes project-built images
+## "Factory reset" for this repo:
+## - removes containers/networks
+## - removes compose volumes (if any)
+## - removes project-built images
 fcleanvolumes: ## Factory reset: remove containers, networks, volumes, and project-built images
 	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
 
-# WARNING: This still impacts your Docker installation (builder cache),
-# but avoids nuking unrelated images/volumes like `docker system prune -a --volumes`.
+## WARNING: This still impacts your Docker installation (builder cache),
+## but avoids nuking unrelated images/volumes like `docker system prune -a --volumes`.
 purge: fclean ## Prune Docker builder cache
 	docker builder prune -f
 
-# Full Docker cleanup (global):
+## Full Docker cleanup (global):
 # - removes all stopped containers, unused networks, dangling & unused images
 # - removes unused volumes
 # - removes build cache
@@ -183,6 +198,6 @@ help: ## Show this help
 	@./scripts/print-help.sh "$(firstword $(MAKEFILE_LIST))"
 
 .PHONY: all help \
-	dev check-node check-pnpm check-tools install-deps dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
+	dev check-node check-pnpm check-tools install-deps dev-env-link dev-db-up dev-migrate dev-migrate-create dev-pstudio dev-seed dev-down dev-clean dev-run dev-run-pstudio dev-reset-generated \
 	prod-up prod-studio prod-seed prod prod-down prod-clean \
 	seed test clean-dev clean-prod clean clean-node clean-db fclean purge purge-system re

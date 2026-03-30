@@ -19,7 +19,7 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
   const data = await loadRecipePage(recipeId);
   if (!data) return <div>Recipe not found</div>;
 
-  const { recipe, ingredients, hasImage } = data;
+  const { recipe, ingredients, steps, hasImage } = data;
   const likedByUser = await prisma.recipe.findFirst({
     where: {
       id: recipeId,
@@ -32,7 +32,7 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
     <div className="space-y-6">
       <RecipeHeader recipe={recipe} initialLiked={Boolean(likedByUser)} hasImage={hasImage} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
-      <RecipeSteps recipe={recipe} />
+      <RecipeSteps steps={steps} />
       <BackButton href="/recipeBrowser" />
     </div>
   );

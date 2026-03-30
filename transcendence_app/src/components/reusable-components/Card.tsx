@@ -13,8 +13,8 @@ interface CardProps {
   onClick?: () => void;
   className?: string;
   disableHover?: boolean;
-  /** Optional interactive elements rendered as card actions. */
   actions?: React.ReactNode;
+  children?: React.ReactNode;
 }
 
 export function Card({
@@ -28,6 +28,7 @@ export function Card({
   className = "",
   disableHover = false,
   actions,
+  children,
 }: CardProps) {
   const [src, setSrc] = useState(imageSrc);
 
@@ -57,6 +58,7 @@ export function Card({
           {design.text}
         </p>
       )}
+      {children}
     </div>
   );
 
