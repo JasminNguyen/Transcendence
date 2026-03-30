@@ -1,12 +1,19 @@
+/**
+ * Server-side loader for open friend requests received by the logged-in user.
+ *
+ * This module queries pending friend requests from Prisma and maps them into
+ * a flat structure that is easier for the UI to render.
+ */
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
 import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib/friends/types";
 
 /**
- * Fields selected from the FriendRequest model itself.
- * These are scalar fields that belong directly to the request row.
- * We only load the fields the UI really needs.
+ * Scalar fields selected directly from the FriendRequest row.
+ *
+ * These values belong to the request itself, not to the related requester
+ * user. The small select keeps the query focused and easy to understand.
  */
 const DEFAULT_FRIEND_REQUEST_SELECT = {
     id: true,
@@ -15,7 +22,9 @@ const DEFAULT_FRIEND_REQUEST_SELECT = {
 
 /**
  * Public fields selected from the related requester user.
- * We only load the fields the UI really needs.
+ *
+ * The requester is the user who sent the open friend request, so these are
+ * the user fields the UI needs to display that person.
  */
 const DEFAULT_REQUESTER_SELECT = {
     id: true,
@@ -24,10 +33,10 @@ const DEFAULT_REQUESTER_SELECT = {
 } as const;
 
 /**
- * Converts one Prisma result row into the flatter UI-friendly shape.
+ * Converts one nested Prisma request result into a flat UI row.
  *
- * This keeps the page/component code simpler because it does not need to
- * know about nested `requester` relation objects.
+ * This helper removes the nested `requester` relation shape from the Prisma
+ * result so the rendering layer can work with a simpler data object.
  */
 function mapFriendRequestReceivedToRow(request: {
     id: string;
@@ -48,18 +57,13 @@ function mapFriendRequestReceivedToRow(request: {
 }
 
 /**
- * Loads all open friend requests received by the currently logged-in user.
+ * Loads all open friend requests where the logged-in user is the receiver.
  *
- * This is a server-side data function, not a React hook:
- * - no useState
- * - no useEffect
- * - no client-side loading lifecycle
- *
- * The page can await this function during server rendering and pass the
- * result down to the client component as props.
+ * Because this runs on the server, the page can await the data during
+ * rendering and pass a ready-to-use result down to the client UI.
  *
  * @param loggedInUserId ID of the already authenticated user.
- * @returns Incoming friend requests in a UI-friendly shape plus a total count.
+ * @returns Flat incoming request rows plus the total number of requests.
  */
 export default async function getFriendRequestReceived(
     loggedInUserId: string
