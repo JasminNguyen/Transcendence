@@ -85,7 +85,7 @@ model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
   authorId       String
-  authorUser     User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
+  author         User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   desc           String?

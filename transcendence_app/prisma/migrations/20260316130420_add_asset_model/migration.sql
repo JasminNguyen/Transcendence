@@ -1,8 +1,7 @@
 -- CreateEnum
 CREATE TYPE "AssetKind" AS ENUM ('AVATAR', 'RECIPE_IMAGE');
 
--- DropForeignKey
-ALTER TABLE "RecoveryCode" DROP CONSTRAINT "RecoveryCode_userId_fkey";
+
 
 -- CreateTable
 CREATE TABLE "Asset" (
@@ -27,9 +26,6 @@ CREATE UNIQUE INDEX "Asset_storageKey_key" ON "Asset"("storageKey");
 
 -- CreateIndex
 CREATE UNIQUE INDEX "Asset_userAvatarId_key" ON "Asset"("userAvatarId");
-
--- AddForeignKey
-ALTER TABLE "RecoveryCode" ADD CONSTRAINT "RecoveryCode_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Asset" ADD CONSTRAINT "Asset_userAvatarId_fkey" FOREIGN KEY ("userAvatarId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
