@@ -19,7 +19,7 @@ jobs:
         run: corepack enable
 
       - name: dev-run
-        run: make dev-run &
+        run: make dev &
 
       - name: wait for server
         run: |
@@ -31,7 +31,7 @@ jobs:
       - name: test (AI path)
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: make dev-test
+        run: make test
 
       - name: fclean
         if: ${{ always() }}
