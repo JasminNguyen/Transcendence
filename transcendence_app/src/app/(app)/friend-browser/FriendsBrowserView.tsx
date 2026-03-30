@@ -54,6 +54,7 @@ export default function FriendsBrowserView({
         columns={[
           { id: "username", header: "Username", renderCell: (friendships) => friendships.username ?? "N/A" },
           { id: "email", header: "Email", renderCell: (friendships) => friendships.email ?? "N/A" },
+          { id: "status", header: "Online-Status", renderCell: (friendships) => <span className="text-gray-400">Coming soon</span> },
           {
             id: "actions",
             header: "Actions",
