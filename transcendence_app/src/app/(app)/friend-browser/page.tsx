@@ -5,7 +5,11 @@
 import checkUserLoggedIn from "@/lib/authCookie";
 import UserBrowserView from "./FriendsBrowserView";
 import getFriendRequestReceived from "@/lib/friends/server/getReceivedFriendRequests";
+import getFriendRequestSent from "@/lib/friends/server/getSentFriendRequests";
+import getFriendships from "@/lib/friends/server/getFriendships";
 import { ReceivedFriendRequestsData } from "@/lib/friends/types";
+import { SentFriendRequestsData } from "@/lib/friends/types";
+import { FriendshipsData } from "@/lib/friends/types";
 
 /**
  * Verifies that the current request has a valid logged-in user.
@@ -36,11 +40,27 @@ export default async function FriendsBrowser() {
     receivedFriendRequestsError = "Could not load incoming friend requests.";
   }
 
+  let sentFriendRequests: SentFriendRequestsData = {
+    friendRequestsSent: [],
+    total: 0,
+  };
+  let sentFriendRequestsError: string | null = null;
+
+  let Friendships: FriendshipsData = {
+    friendships: [],
+    total: 0,
+  };
+  let FriendshipsError: string | null = null;
+
   return (
     <UserBrowserView 
       userId={userId} 
       receivedFriendRequests={receivedFriendRequests}
       receivedFriendRequestsError={receivedFriendRequestsError}
-     />
+      sentFriendRequests={sentFriendRequests}
+      sentFriendRequestsError={sentFriendRequestsError}
+      Friendships={Friendships}
+      FriendshipsError={FriendshipsError}
+    />
   );
 }

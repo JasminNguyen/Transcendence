@@ -11,11 +11,17 @@ import FriendActions from "./actions/FriendActions";
 import IncomingRequestActions from "./actions/IncomingRequestActions";
 import OutgoingRequestActions from "./actions/OutgoingRequestActions";
 import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib/friends/types";
+import type { SentFriendRequestRow, SentFriendRequestsData } from "@/lib/friends/types";
+import type { FriendshipRow, FriendshipsData } from "@/lib/friends/types";
 
 type FriendsBrowserViewProps = {
   userId: string;
   receivedFriendRequests: ReceivedFriendRequestsData;
   receivedFriendRequestsError: string | null;
+  sentFriendRequests: SentFriendRequestsData;
+  sentFriendRequestsError: string | null;
+  Friendships: FriendshipsData;
+  FriendshipsError: string | null;
 };
 
 /**
@@ -27,7 +33,11 @@ type FriendsBrowserViewProps = {
 export default function FriendsBrowserView({ 
   userId, 
   receivedFriendRequests, 
-  receivedFriendRequestsError 
+  receivedFriendRequestsError,
+  sentFriendRequests,
+  sentFriendRequestsError,
+  Friendships,
+  FriendshipsError
 }: FriendsBrowserViewProps) {
   const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
