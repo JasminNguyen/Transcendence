@@ -1,21 +1,18 @@
 import LogInForm from "./LogInForm";
 import Link from "next/link";
+import { FormCardWrapper } from "@/components/layout-components/FormCardWrapper";
 
 export function WrappedLogInForm() {
   return (
-    <div className="mx-auto flex min-h-[calc(100vh-5rem)] w-full max-w-md items-center justify-center">
-      <section className="w-full rounded-2xl border border-blue-100 bg-blue-300 p-8 shadow-xl shadow-slate-200/70">
-        <h1 className="text-3xl font-semibold tracking-tight text-slate-900">Login</h1>
-        <p className="mt-2 text-sm text-slate-600">Fill in your details to access RecipeApp.</p>
-        <LogInForm />
-        <p className="mt-2 text-center text-base text-slate-600">
-          Don't have an account? Register{" "}
-          <Link href="/registration" className="font-medium underline">
-            {" "}
-            here{" "}
-          </Link>
-        </p>
-      </section>
-    </div>
+    <FormCardWrapper title="Login" description="Fill in your details to access RecipeApp.">
+      <LogInForm />
+      <p className="mt-2 text-center text-base text-slate-600">
+        Don't have an account? Register{" "}
+        <Link href="/registration" className="font-medium underline">
+          {" "}
+          here{" "}
+        </Link>
+      </p>
+    </FormCardWrapper>
   );
 }

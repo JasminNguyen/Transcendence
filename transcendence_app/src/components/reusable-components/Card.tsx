@@ -11,6 +11,7 @@ interface CardProps {
   onClick?: () => void;
   className?: string;
   disableHover?: boolean; // nouvelle prop
+  children?: React.ReactNode;
 }
 
 export function Card({
@@ -22,6 +23,7 @@ export function Card({
   onClick,
   className = "",
   disableHover = false,
+  children,
 }: CardProps) {
   const content = (
     <div
@@ -48,6 +50,7 @@ export function Card({
           {design.text}
         </p>
       )}
+      {children}
     </div>
   );
 

@@ -16,13 +16,9 @@ export async function seedUsers() {
 
   const usersData = await Promise.all(data.map((u) => buildUserData(u)));
 
-  await Promise.all(
-    usersData.map((u) =>
-      prisma.user.create({
-        data: u,
-      })
-    )
-  );
+  for (const u of usersData) {
+    await prisma.user.create({ data: u });
+  }
 
   console.log("↩︎ Users seeded");
   return true;
