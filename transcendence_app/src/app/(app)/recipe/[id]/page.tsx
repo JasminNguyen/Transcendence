@@ -17,13 +17,13 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
   const data = await loadRecipePage(recipeId);
   if (!data) return <div>Recipe not found</div>;
 
-  const { recipe, ingredients } = data;
+  const { recipe, ingredients, steps } = data;
 
   return (
     <div className="space-y-6">
       <RecipeHeader recipe={recipe} />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
-      <RecipeSteps recipe={recipe} />
+      <RecipeSteps steps={steps} />
     </div>
   );
 }
