@@ -6,7 +6,7 @@ export async function createRawInput(
   cleanedText: string,
   hash: string,
   sourceType: RawInputSourceType,
-  userId: number
+  userId: string
 ): Promise<{ id: string }> {
   return prisma.rawInput.create({
     data: { rawText, sourceType, cleanedText, hash, createdById: userId },

@@ -6,7 +6,7 @@ import { DraftStatus } from "@prisma/client";
  * Counts non-FAILED drafts created today (since midnight local time).
  */
 export async function checkDailyRateLimit(
-  userId: number,
+  userId: string,
   limit: number
 ): Promise<{ exceeded: boolean; resetAt: Date }> {
   const startOfDay = new Date();
