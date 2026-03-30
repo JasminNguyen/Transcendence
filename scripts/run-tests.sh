@@ -14,7 +14,7 @@ if ! curl -sf http://localhost:3000 > /dev/null 2>&1; then
   echo "▶ Starting Next.js server..."
   pnpm dev &
   SERVER_PID=$!
-  trap 'kill -INT $SERVER_PID 2>/dev/null || true; wait $SERVER_PID 2>/dev/null || true' EXIT
+  trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 
   # Wait for port 3000 to be ready (up to 60s)
   echo "⏳ Waiting for Next.js server on port 3000..."

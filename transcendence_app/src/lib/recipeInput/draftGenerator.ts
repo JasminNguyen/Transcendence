@@ -2,7 +2,7 @@
  * Core draft generation orchestrator.
  * Streams a structured recipe draft from cleaned input text via the OpenAI Responses API.
  * Falls back to the heuristic parser when the API key is absent or AI output is unparseable.
- * Exports: streamDraftFromText (async generator), PROMPT_VERSION (string constant).
+ * Exports: streamDraftFromText (async generator), PROMPT_VERSION (string constant "v6").
  */
 import { DRAFT_SCHEMA } from "./draftGenerator.schema";
 import type { DraftGenerationResult, DraftRecipe, DraftStreamEvent } from "./draftGenerator.types";
@@ -10,7 +10,7 @@ import { buildHeuristicDraft, shouldRejectHeuristic } from "./draftGenerator.heu
 import fs from "fs";
 import path from "path";
 
-export const PROMPT_VERSION = "v5";
+export const PROMPT_VERSION = "v6";
 
 /**
  * Extracts the outermost JSON object from a string by finding the first "{" and last "}".
@@ -71,7 +71,7 @@ function heuristicCompleteEvent(
 
 /**
  * Sends a streaming request to the OpenAI Responses API with JSON schema enforcement.
- * Reads the prompt template from disk at `src/llm/recipe_draft_prompt_v5.txt`.
+ * Reads the prompt template from disk at `src/llm/recipe_draft_prompt_v6.txt`.
  * Applies AbortSignal.timeout for the given timeoutMs.
  * @param apiKey OpenAI API key (Bearer token).
  * @param model Model identifier (e.g. "gpt-5-nano").
@@ -90,7 +90,7 @@ async function requestOpenAIStream(
   timeoutMs: number
 ): Promise<Response> {
   const prompt = fs.readFileSync(
-    path.join(process.cwd(), "src/llm/recipe_draft_prompt_v5.txt"),
+    path.join(process.cwd(), "src/llm/recipe_draft_prompt_v6.txt"),
     "utf-8"
   );
   return fetch("https://api.openai.com/v1/responses", {
