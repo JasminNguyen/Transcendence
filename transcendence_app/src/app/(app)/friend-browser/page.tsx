@@ -4,6 +4,7 @@
  */
 import checkUserLoggedIn from "@/lib/authCookie";
 import UserBrowserView from "./FriendsBrowserView";
+import getFriendRequestReceived from "@/lib/friends/server/getReceivedFriendRequests";
 
 /**
  * Verifies that the current request has a valid logged-in user.
@@ -21,5 +22,7 @@ export default async function FriendsBrowser() {
     throw new Error("User ID is required to render the friends browser view");
   }
 
-  return <UserBrowserView userId={userId} />;
+  const receivedFriendRequests = await getFriendRequestReceived(userId);
+
+  return <UserBrowserView userId={userId} receivedFriendRequests={receivedFriendRequests} />;
 }

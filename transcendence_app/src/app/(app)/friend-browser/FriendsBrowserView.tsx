@@ -10,6 +10,12 @@ import FlexibleTable from "@/components/reusable-components/FlexibleTable";
 import FriendActions from "./actions/FriendActions";
 import IncomingRequestActions from "./actions/IncomingRequestActions";
 import OutgoingRequestActions from "./actions/OutgoingRequestActions";
+import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib/friends/types";
+
+type FriendsBrowserViewProps = {
+  userId: string;
+  receivedFriendRequests: ReceivedFriendRequestsData;
+};
 
 /**
  * Renders the three friend-browser sections:
@@ -17,10 +23,10 @@ import OutgoingRequestActions from "./actions/OutgoingRequestActions";
  * - received friend requests
  * - sent friend requests
  */
-export default function FriendsBrowserView({ userId }: { userId: string }) {
+export default function FriendsBrowserView({ userId, receivedFriendRequests }: FriendsBrowserViewProps) {
   const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
-  const { friendships, friendRequestSent, friendRequestReceived } = useFriendBrowser(userId, {
+  const { friendships, friendRequestSent } = useFriendBrowser(userId, {
     selectedFields,
   });
 
@@ -55,24 +61,24 @@ export default function FriendsBrowserView({ userId }: { userId: string }) {
       <FlexibleTable
         title="Incoming Friend Requests"
         columns={[
-          { id: "username", header: "Username", renderCell: (friendRequestReceived) => friendRequestReceived.username ?? "N/A" },
-          { id: "email", header: "Email", renderCell: (friendRequestReceived) => friendRequestReceived.email ?? "N/A" },
-          { id: "created_at", header: "Requested at", renderCell: (friendRequestReceived) => friendRequestReceived.createdAt ?? "N/A" },
+          { id: "username", header: "Username", renderCell: (receivedFriendRequests) => receivedFriendRequests.requesterUsername ?? "N/A" },
+          { id: "email", header: "Email", renderCell: (receivedFriendRequests) => receivedFriendRequests.requesterEmail ?? "N/A" },
+          { id: "created_at", header: "Requested at", renderCell: (receivedFriendRequests) => receivedFriendRequests.createdAt ?? "N/A" },
           {
             id: "actions",
             header: "Actions",
-            renderCell: (friendRequestReceived) => (
+            renderCell: (receivedFriendRequests) => (
               <IncomingRequestActions
                 userId={userId}
-                requesterId={friendRequestReceived.id ?? ""}
+                requesterId={receivedFriendRequests.requesterId ?? ""}
               />
             ),
           },
         ]}
-        rows={friendRequestReceived.friendRequestsReceived}
-        rowKey={(friendRequestReceived) => friendRequestReceived.id ?? Math.random()}
-        loading={friendRequestReceived.loading}
-        error={friendRequestReceived.error ? "Could not load incoming friend requests." : undefined}
+        rows={receivedFriendRequests.friendRequestsReceived}
+        rowKey={(receivedFriendRequests) => receivedFriendRequests.friendRequestId}
+        // loading={receivedFriendRequests.loading}
+        // error={receivedFriendRequests.error ? "Could not load incoming friend requests." : undefined}
         emptyState="You do not have any incoming friend requests."
       />
 
