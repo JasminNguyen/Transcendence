@@ -5,7 +5,7 @@
  * It loads the three friend-browser lists and renders one table per list.
  */
 
-import useFriendBrowser from "@/lib/friends/useFriendBrowser";
+import useFriendBrowser from "@/lib/friends/client/useFriendBrowser";
 import FlexibleTable from "@/components/reusable-components/FlexibleTable";
 import FriendActions from "./actions/FriendActions";
 import IncomingRequestActions from "./actions/IncomingRequestActions";
@@ -15,6 +15,7 @@ import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib
 type FriendsBrowserViewProps = {
   userId: string;
   receivedFriendRequests: ReceivedFriendRequestsData;
+  receivedFriendRequestsError: string | null;
 };
 
 /**
@@ -23,7 +24,11 @@ type FriendsBrowserViewProps = {
  * - received friend requests
  * - sent friend requests
  */
-export default function FriendsBrowserView({ userId, receivedFriendRequests }: FriendsBrowserViewProps) {
+export default function FriendsBrowserView({ 
+  userId, 
+  receivedFriendRequests, 
+  receivedFriendRequestsError 
+}: FriendsBrowserViewProps) {
   const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
   const { friendships, friendRequestSent } = useFriendBrowser(userId, {
@@ -78,7 +83,7 @@ export default function FriendsBrowserView({ userId, receivedFriendRequests }: F
         rows={receivedFriendRequests.friendRequestsReceived}
         rowKey={(receivedFriendRequests) => receivedFriendRequests.friendRequestId}
         // loading={receivedFriendRequests.loading}
-        // error={receivedFriendRequests.error ? "Could not load incoming friend requests." : undefined}
+        error={receivedFriendRequestsError ?? undefined}
         emptyState="You do not have any incoming friend requests."
       />
 

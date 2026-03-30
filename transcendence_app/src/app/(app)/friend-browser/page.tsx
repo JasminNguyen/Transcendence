@@ -5,6 +5,7 @@
 import checkUserLoggedIn from "@/lib/authCookie";
 import UserBrowserView from "./FriendsBrowserView";
 import getFriendRequestReceived from "@/lib/friends/server/getReceivedFriendRequests";
+import { ReceivedFriendRequestsData } from "@/lib/friends/types";
 
 /**
  * Verifies that the current request has a valid logged-in user.
@@ -22,7 +23,24 @@ export default async function FriendsBrowser() {
     throw new Error("User ID is required to render the friends browser view");
   }
 
-  const receivedFriendRequests = await getFriendRequestReceived(userId);
+  let receivedFriendRequests: ReceivedFriendRequestsData = {
+    friendRequestsReceived: [],
+    total: 0,
+  };
+  let receivedFriendRequestsError: string | null = null;
 
-  return <UserBrowserView userId={userId} receivedFriendRequests={receivedFriendRequests} />;
+  try {
+    receivedFriendRequests = await getFriendRequestReceived(userId);
+  } catch (error) {
+    console.error("Error fetching received friend requests:", error);
+    receivedFriendRequestsError = "Could not load incoming friend requests.";
+  }
+
+  return (
+    <UserBrowserView 
+      userId={userId} 
+      receivedFriendRequests={receivedFriendRequests}
+      receivedFriendRequestsError={receivedFriendRequestsError}
+     />
+  );
 }
