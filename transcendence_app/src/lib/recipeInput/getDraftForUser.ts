@@ -14,7 +14,7 @@ import { prisma } from "@/lib/prisma";
  *          { draft: null, notFound: true, ... } if not found,
  *          { draft: null, ..., forbidden: true } if owned by a different user.
  */
-export async function getDraftForUser(id: string, userId: number) {
+export async function getDraftForUser(id: string, userId: string) {
   const draft = await prisma.recipeDraft.findUnique({
     where: { id },
     include: { rawInput: true },
