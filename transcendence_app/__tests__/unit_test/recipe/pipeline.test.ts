@@ -156,7 +156,7 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
         expect(result.draft.meta.title).not.toBeNull();
         expect(result.draft.confidence).toBeGreaterThanOrEqual(0.5);
       },
-      90_000 // 90 seconds for OpenAI API calls with retries
+      300_000 // 5 minutes: covers 2 attempts × 120s pipeline timeout + overhead
     );
   }
 );
