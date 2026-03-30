@@ -22,7 +22,11 @@ trap cleanup_server EXIT
 
 if ! curl -sf http://localhost:3000 > /dev/null 2>&1; then
   echo "▶ Starting Next.js server..."
-  setsid ./node_modules/.bin/next dev &
+  if command -v setsid > /dev/null 2>&1; then
+    setsid ./node_modules/.bin/next dev &
+  else
+    ./node_modules/.bin/next dev &
+  fi
   SERVER_PID=$!
   trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 
