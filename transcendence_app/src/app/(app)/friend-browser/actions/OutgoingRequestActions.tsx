@@ -32,7 +32,7 @@ type RejectFriendRequestAction = (userId: string, otherUserId: string) => Promis
  */
 const notIntegratedRejectRequest: RejectFriendRequestAction = async () => {
   throw new Error(
-    "Reject friend request is not wired yet. Import your helper from '@/lib/friends/api/rejectFriendRequest' and pass it as rejectFriendRequestAction."
+    "Reject friend request is not wired yet. Creation at '@/lib/friends/api/rejectFriendRequest' (as rejectFriendRequestAction.) is planned"
   );
 };
 

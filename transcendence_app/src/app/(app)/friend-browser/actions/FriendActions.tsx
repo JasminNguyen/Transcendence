@@ -33,7 +33,7 @@ type RemoveFriendAction = (userId: string, friendId: string) => Promise<void>;
  */
 const notIntegratedRemoveFriend: RemoveFriendAction = async () => {
   throw new Error(
-    "Remove friend is not wired yet. Import your helper from '@/lib/friends/api/removeFriend' and pass it as removeFriendAction."
+    "Remove friend is not wired yet. Creation at '@/lib/friends/api/removeFriend' (as removeFriendAction.) is planned"
   );
 };
 

@@ -86,7 +86,7 @@ export default function FriendsBrowserView({
               <FriendActions
                 userId={userId}
                 friendId={friend.friendId ?? ""}
-                recipesHref={friend.friendId ? `/recipes?userId=${friend.friendId}` : undefined}
+                // recipesHref={friend.friendId ? `/recipes?userId=${friend.friendId}` : undefined}
               />
             ),
           },

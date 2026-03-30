@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * IncomingRequestActions.tsx
- *
  * Client-side React component that renders the action buttons used in the
  * "Incoming Friend Requests" table of the friend-browser page.
  *
  * This file contains:
- * - fallback placeholders for the future request-mutation client helpers
+ * - the integrated accept-request client helper
+ * - a placeholder for the future reject-request client helper
  * - a UI component that handles loading, success, and error states
  *
  * Why `"use client"` is needed:
@@ -17,24 +16,13 @@
  */
 
 import { useState } from "react";
+import acceptFriendRequest from "@/lib/friends/api/acceptFriendRequest";
 import { Button } from "@/components/reusable-components/Button";
 
 /**
  * Function signature expected from the future accept/reject request helpers.
  */
 type FriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
-
-/**
- * Placeholder implementation used until the real accept helper is connected.
- *
- * Replace this by importing your real helper from:
- * `@/lib/friends/api/acceptFriendRequest`
- */
-const notIntegratedAcceptRequest: FriendRequestAction = async () => {
-  throw new Error(
-    "Accept friend request is not wired yet. Import your helper from '@/lib/friends/api/acceptFriendRequest' and pass it as acceptFriendRequestAction."
-  );
-};
 
 /**
  * Placeholder implementation used until the real reject helper is connected.
@@ -44,7 +32,7 @@ const notIntegratedAcceptRequest: FriendRequestAction = async () => {
  */
 const notIntegratedRejectRequest: FriendRequestAction = async () => {
   throw new Error(
-    "Reject friend request is not wired yet. Import your helper from '@/lib/friends/api/rejectFriendRequest' and pass it as rejectFriendRequestAction."
+    "Reject friend request is not wired yet. Creation at '@/lib/friends/api/rejectFriendRequest' (as rejectFriendRequestAction.) is planned"
   );
 };
 
@@ -72,7 +60,7 @@ type IncomingRequestActionsProps = {
 export default function IncomingRequestActions({
   userId,
   requesterId,
-  acceptFriendRequestAction = notIntegratedAcceptRequest,
+  acceptFriendRequestAction = acceptFriendRequest,
   rejectFriendRequestAction = notIntegratedRejectRequest,
   onActionComplete,
 }: IncomingRequestActionsProps) {
