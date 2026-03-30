@@ -1,0 +1,38 @@
+name: CI — AI Tests
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1" # weekly, Monday 04:00 UTC
+
+jobs:
+  ai-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20.19"
+
+      - name: Enable Corepack (pnpm from packageManager)
+        run: corepack enable
+
+      - name: dev-run
+        run: make dev-run &
+
+      - name: wait for server
+        run: |
+          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+            echo "Waiting for server..."
+            sleep 1
+          done'
+
+      - name: test (AI path)
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: make dev-test
+
+      - name: fclean
+        if: ${{ always() }}
+        run: make fclean

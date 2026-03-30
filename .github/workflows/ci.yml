@@ -16,9 +16,7 @@ jobs:
         run: corepack enable
 
       - name: test
-        env:
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-        run: make test
+        run: make dev-test
 
       - name: lint-check
         run: make lint-check
