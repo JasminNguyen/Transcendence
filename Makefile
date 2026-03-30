@@ -19,7 +19,7 @@ dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-s
 	@cd $(APP_DIR) || exit $$?; \
 		pnpm exec prisma studio --port 5555 --browser none & \
 		STUDIO_PID=$$!; \
-		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
+		trap 'kill $$STUDIO_PID 2>/dev/null || true; $(MAKE) --no-print-directory dev-db-stop' INT TERM EXIT; \
 		pnpm dev; \
 		STATUS=$$?; \
 		kill $$STUDIO_PID 2>/dev/null || true; \
