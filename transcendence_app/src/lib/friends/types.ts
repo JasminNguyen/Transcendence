@@ -44,10 +44,8 @@ export type SentFriendRequestsData = {
 };
 
 export type FriendshipRow = {
-  friendshipIdA: string;
-  friendshipIdB: string;
-  friendIdA: string;
-  friendIdB: string;
+  friendshipId: string;
+  friendId: string;
   friendUsername: string;
   friendEmail: string;
   createdAt: string;
