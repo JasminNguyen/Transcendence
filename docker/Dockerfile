@@ -61,6 +61,7 @@ COPY --from=app-builder /app/next.config.mjs ./
 COPY --from=app-builder /app/public ./public
 COPY --from=app-builder /app/.next ./.next
 COPY --from=app-builder /app/node_modules ./node_modules
+COPY --from=app-builder /app/src/llm ./src/llm
 
 # Document the port the app listens on
 EXPOSE 3000

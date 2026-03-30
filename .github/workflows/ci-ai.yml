@@ -23,7 +23,7 @@ jobs:
 
       - name: wait for server
         run: |
-          timeout 2m bash -c 'until curl -s http://localhost:3000 > /dev/null; do
+          timeout 2m bash -c 'until curl -sf http://localhost:3000 > /dev/null; do
             echo "Waiting for server..."
             sleep 1
           done'
