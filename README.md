@@ -97,24 +97,13 @@ guarantee identical dependency versions across the team.
 
 ## Environment Variables Convention
 
-The project now uses one template naming convention everywhere:
+Copy the root template and fill in your values:
 
-- `.env.example` (never commit real secrets)
+```bash
+cp .env.example .env
+```
 
-Recommended setup:
-
-- Copy `transcendence_app/.env.example` to `transcendence_app/.env`
-- Keep `DATABASE_URL` there for local Prisma workflows
-
-Compatibility fallback:
-
-- `transcendence_app/prisma.config.ts` first loads `transcendence_app/.env`
-- then loads root `.env` (`/.env`) as a fallback source
-- because `dotenv.config()` does not override existing variables, values from `transcendence_app/.env` take precedence
-
-Root template:
-
-- `/.env.example` exists as a project-level reference template
+`make dev` automatically creates `transcendence_app/.env` as a symlink to the root `.env`, so one file covers both Next.js and Prisma tooling. Never commit `.env`.
 
 ## Production Environment
 
@@ -132,35 +121,32 @@ Installing dependencies at container runtime (`pnpm install` in command:) is con
 
 ## Usage
 
-All workflows are managed through the Makefile.
-This will:
+All workflows are managed through the Makefile. Run `make help` to see all targets.
 
-- Verify Node.js installation
-- Install/update dependencies
-- Start PostgreSQL container
-- Run Prisma migrations
-- Seed the database
-- Launch Prisma Studio
-
-### TL;DR (Dev and Prod Setup)
+### TL;DR
 
 ```bash
-# Show all available workflows
+# Show all available targets
 make help
 
-# Development (DB in Docker, app on host)
-make dev-run                # setup + Next.js on http://localhost:3000
-make dev-pstudio            # optional: Prisma Studio on http://localhost:5555
-make dev-run-pstudio        # optional: Next.js + Prisma Studio in one terminal
+# Development (DB in Docker, Next.js + Prisma Studio on host)
+make dev                    # install deps → DB → migrations → seed → Next.js + Prisma Studio
+                            # Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555
+
+# Testing
+make test                   # seed → start server → integration + unit tests → stop server
+
+# Code quality
+make lint                   # typecheck + auto-format
+make lint-check             # typecheck + format check (no writes — used in CI)
 
 # Production-like (app + DB in Docker)
-make prod                   # app on http://localhost:3000
+make prod                   # build + start containers → http://localhost:3000
 make prod-studio            # optional: Prisma Studio on http://localhost:5555
-make prod-seed              # optional: run seeding job
+make prod-seed              # optional: seed the production database
 
-# Stop stacks
-make dev-down
-make prod-down
+# Stop all containers (dev + prod)
+make down
 ```
 
 ### Linux note: avoid root-owned generated files
@@ -191,18 +177,16 @@ Use the `Makefile` as the single entry point for local workflows: run `make help
   env PORT=4000 pnpm dev (or create a env.local file and define it there)
 
 **How to access the page in dev-mode?**
-* make dev for setting up the dev-environment
-* make dev-run for setting up the environment && starting dev-server (maybe in separate terminal)
-* make dev-seed for seeding the database (one-shot-job)
-* (in separate terminal:) make dev-pstudio to run prisma studio and access it with http://localhost:5555"
+* `make dev` — sets up the environment (DB, migrations, seed) and starts Next.js + Prisma Studio together
+* Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555
+* Ctrl+C stops Next.js, Prisma Studio, and the DB container
 
 **How to access the page in prod-mode**
-* make prod to run full production/evaluation setup (app + db + studio + seed)
+* `make prod` — builds and starts app + DB containers
 * open the app at: http://localhost:3000
-* make prod-up to build/start only app + db containers
-* make prod-studio to run prisma studio and access it with http://localhost:5555
-* make prod-seed for seeding the database in production mode (one-shot-job)
-* make prod-down to stop the production containers
+* `make prod-studio` — Prisma Studio on http://localhost:5555
+* `make prod-seed` — seed the production database
+* `make down` — stop all containers (dev + prod)
 
 **How to access the project's webpage using a VM with Oracles Virtual Box with the hosts browser:**
 * Got to VM Settings → Network → Adapter 1 → NAT → Advanced → Port Forwarding
@@ -237,55 +221,3 @@ Each route group's `layout.tsx` is minimal, it simply wraps page content with th
 - Add new pages with zero layout boilerplate  
 - Different sections (auth, app, public) can have different visual designs easily
 
--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
-## OLD VERSION ##
-note about `node_modules`:
-`docker-compose.yml` mounts `/app/node_modules` as a named Docker volume (`node_modules:/app/node_modules`).
-That means your host folder `transcendence_app/node_modules` can stay empty even though dependencies are installed
-inside the running container.
-
-check if everything is set up to reach the website:
-docker compose logs -f app
-Why? -> docker containers might be running, but next.js is still doing startup work(installing packages, generating prisma client, applying migrations), webserver isn't listening until next dev actually starts
-
-start prisma studio:
-docker compose exec app sh -lc 'BROWSER=none npx prisma studio --port 5555' (now done automatically with make)
-
-after modifying the tables, we have to migrate them in order to add them to the prisma/migrations folder:
-docker compose exec app sh -lc 'npx prisma migrate dev' (done manually)
-
-if the modification is already inside prisma/migrations we just have to run make since the Makefile calls 'npx prisma migrate deploy' which will apply the migration automatically
-
-seed tables:
-docker compose exec app sh -lc 'npx prisma db seed'
-
-add User via app API:
-curl -X POST http://localhost:3000/api/users \
-  -H "Content-Type: application/json" \
-  -d '{"email":"bob@example.com","name":"Bob","username":"Bobbie","password":"123"}'
-
-verify User is there even after startup (docker compose down
-docker compose up -d):
-curl http://localhost:3000/api/users
-
-go inside db:
-docker exec -it postgres-db /bin/bash
-root@cbcc0df800fd:/# psql -U postgres -d postgres_db
-
-check Tables:
-postgres_db=# \dt
-
-check Users:
-postgres_db=# SELECT * FROM "User";
-
-exit db: \q
-
-exit container:
-exit
-
-
-get a shell in one of the containers:
-docker compose exec app sh
-
-execute typescript in the container (use in container shell):
-npx tsx scripts/preprocess_pad_thai.ts
