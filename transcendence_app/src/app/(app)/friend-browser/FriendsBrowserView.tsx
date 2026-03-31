@@ -11,12 +11,12 @@
  * - accepted friendships
  * - incoming friend requests
  * - outgoing friend requests
- * 
+ *
  * CONSIDERATIONS:
- * the uncommented code within this file was kept as a reference for the intended data flow and structure of the client view, 
+ * the uncommented code within this file was kept as a reference for the intended data flow and structure of the client view,
  * but as there is no user-side search or filtering functionality yet, the data is currently passed in from the server route and rendered directly.
  * The commented-out code shows how the client view would load and manage its own data using a custom hook.
- * 
+ *
  */
 
 // import useFriendBrowser from "@/lib/friends/client/useFriendBrowser";
@@ -54,19 +54,19 @@ type FriendsBrowserViewProps = {
  * @param props Server-prepared friend-browser datasets and related error states.
  * @returns The client-side friend-browser view with one table per section.
  */
-export default function FriendsBrowserView({ 
-  userId, 
-  receivedFriendRequests, 
+export default function FriendsBrowserView({
+  userId,
+  receivedFriendRequests,
   receivedFriendRequestsError,
   sentFriendRequests,
   sentFriendRequestsError,
   friends,
-  friendsError
+  friendsError,
 }: FriendsBrowserViewProps) {
   // const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
   // const { friendships } = useFriendBrowser(userId, {
-    // selectedFields,
+  // selectedFields,
   // });
 
   return (
@@ -76,9 +76,17 @@ export default function FriendsBrowserView({
       <FlexibleTable
         title="Friends"
         columns={[
-          { id: "username", header: "Username", renderCell: (friend) => friend.friendUsername?? "N/A" },
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (friend) => friend.friendUsername ?? "N/A",
+          },
           { id: "email", header: "Email", renderCell: (friend) => friend.friendEmail ?? "N/A" },
-          { id: "status", header: "Online-Status", renderCell: (friend) => <span className="text-gray-400">Coming soon</span> },
+          {
+            id: "status",
+            header: "Online-Status",
+            renderCell: (friend) => <span className="text-gray-400">Coming soon</span>,
+          },
           {
             id: "actions",
             header: "Actions",
@@ -101,9 +109,21 @@ export default function FriendsBrowserView({
       <FlexibleTable
         title="Incoming Friend Requests"
         columns={[
-          { id: "username", header: "Username", renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterUsername ?? "N/A" },
-          { id: "email", header: "Email", renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterEmail ?? "N/A" },
-          { id: "created_at", header: "Requested at", renderCell: (receivedFriendRequest) => receivedFriendRequest.createdAt ?? "N/A" },
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterUsername ?? "N/A",
+          },
+          {
+            id: "email",
+            header: "Email",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterEmail ?? "N/A",
+          },
+          {
+            id: "created_at",
+            header: "Requested at",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.createdAt ?? "N/A",
+          },
           {
             id: "actions",
             header: "Actions",
@@ -125,17 +145,26 @@ export default function FriendsBrowserView({
       <FlexibleTable
         title="Outgoing Friend Requests"
         columns={[
-          { id: "username", header: "Username", renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A" },
-          { id: "email", header: "Email", renderCell: (sentFriendRequest) => sentFriendRequest.receiverEmail ?? "N/A" },
-          { id: "date", header: "Requested at", renderCell: (sentFriendRequest) => sentFriendRequest.createdAt ?? "N/A" },
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A",
+          },
+          {
+            id: "email",
+            header: "Email",
+            renderCell: (sentFriendRequest) => sentFriendRequest.receiverEmail ?? "N/A",
+          },
+          {
+            id: "date",
+            header: "Requested at",
+            renderCell: (sentFriendRequest) => sentFriendRequest.createdAt ?? "N/A",
+          },
           {
             id: "actions",
             header: "Actions",
             renderCell: (sentFriendRequest) => (
-              <OutgoingRequestActions
-                userId={userId}
-                receiverId={sentFriendRequest.receiverId}
-              />
+              <OutgoingRequestActions userId={userId} receiverId={sentFriendRequest.receiverId} />
             ),
           },
         ]}

@@ -62,7 +62,7 @@ export default async function FriendsBrowser() {
     total: 0,
   };
   let friendshipsError: string | null = null;
-  
+
   try {
     friendships = await getFriendships(userId);
   } catch (error) {
@@ -70,10 +70,9 @@ export default async function FriendsBrowser() {
     friendshipsError = "Could not load friends.";
   }
 
-
   return (
-    <UserBrowserView 
-      userId={userId} 
+    <UserBrowserView
+      userId={userId}
       receivedFriendRequests={receivedFriendRequests}
       receivedFriendRequestsError={receivedFriendRequestsError}
       sentFriendRequests={sentFriendRequests}

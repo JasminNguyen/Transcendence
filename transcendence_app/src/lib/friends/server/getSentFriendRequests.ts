@@ -16,8 +16,8 @@ import type { SentFriendRequestRow, SentFriendRequestsData } from "@/lib/friends
  * user. The small select keeps the query focused and easier to follow.
  */
 const DEFAULT_FRIEND_REQUEST_SELECT = {
-    id: true,
-    createdAt: true,
+  id: true,
+  createdAt: true,
 } as const;
 
 /**
@@ -27,9 +27,9 @@ const DEFAULT_FRIEND_REQUEST_SELECT = {
  * user fields needed by the UI for display.
  */
 const DEFAULT_RECEIVER_SELECT = {
-    id: true,
-    username: true,
-    email: true,
+  id: true,
+  username: true,
+  email: true,
 } as const;
 
 /**
@@ -39,21 +39,21 @@ const DEFAULT_RECEIVER_SELECT = {
  * result so the rendering layer can work with a simpler data object.
  */
 function mapFriendRequestSentToRow(request: {
+  id: string;
+  createdAt: Date;
+  receiver: {
     id: string;
-    createdAt: Date;
-    receiver: {
-        id: string;
-        username: string;
-        email: string;
-    };
+    username: string;
+    email: string;
+  };
 }): SentFriendRequestRow {
-    return {
-        friendRequestId: request.id,
-        receiverId: request.receiver.id,
-        receiverUsername: request.receiver.username,
-        receiverEmail: request.receiver.email,
-        createdAt: request.createdAt.toISOString(),
-    };
+  return {
+    friendRequestId: request.id,
+    receiverId: request.receiver.id,
+    receiverUsername: request.receiver.username,
+    receiverEmail: request.receiver.email,
+    createdAt: request.createdAt.toISOString(),
+  };
 }
 
 /**
@@ -66,29 +66,29 @@ function mapFriendRequestSentToRow(request: {
  * @returns Flat outgoing request rows plus the total number of requests.
  */
 export default async function getFriendRequestSent(
-    loggedInUserId: string
+  loggedInUserId: string
 ): Promise<SentFriendRequestsData> {
-    try {
-        const requests = await prisma.friendRequest.findMany({
-            where: {
-                requesterId: loggedInUserId,
-            },
-            select: {
-                ...DEFAULT_FRIEND_REQUEST_SELECT,
-                receiver: {
-                    select: {
-                        ...DEFAULT_RECEIVER_SELECT,
-                    },
-                },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+  try {
+    const requests = await prisma.friendRequest.findMany({
+      where: {
+        requesterId: loggedInUserId,
+      },
+      select: {
+        ...DEFAULT_FRIEND_REQUEST_SELECT,
+        receiver: {
+          select: {
+            ...DEFAULT_RECEIVER_SELECT,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
 
-        return {
-            friendRequestsSent: requests.map(mapFriendRequestSentToRow),
-            total: requests.length,
-        };
-    } catch (error) {
-        throw new Error("Failed to load outgoing friend requests");
-    }
+    return {
+      friendRequestsSent: requests.map(mapFriendRequestSentToRow),
+      total: requests.length,
+    };
+  } catch (error) {
+    throw new Error("Failed to load outgoing friend requests");
+  }
 }

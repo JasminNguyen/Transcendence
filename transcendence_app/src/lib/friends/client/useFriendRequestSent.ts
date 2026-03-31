@@ -101,9 +101,7 @@ function normalizeFriendsSentResponse(data: unknown): FriendsSentApiRawResponse 
   throw new Error("Invalid response format from server");
 }
 
-function mapFriendRequestSentItemToRow(
-  request: FriendRequestSentApiItem
-): FriendRequestSentRow {
+function mapFriendRequestSentItemToRow(request: FriendRequestSentApiItem): FriendRequestSentRow {
   return {
     requestId: request.id,
     receiverId: request.receiver.id,
@@ -130,9 +128,7 @@ async function fetchFriendRequestSent(): Promise<FriendsSentApiResponse> {
   const data: unknown = await res.json();
   const normalized = normalizeFriendsSentResponse(data);
   return {
-    friendRequestsSent: normalized.friendRequestsSent.map(
-      mapFriendRequestSentItemToRow
-    ),
+    friendRequestsSent: normalized.friendRequestsSent.map(mapFriendRequestSentItemToRow),
     total: normalized.total,
   };
 }
@@ -152,13 +148,13 @@ export default function useFriendRequestSent(): UseFriendRequestSentResult {
   useEffect(() => {
     async function load() {
       try {
-        const { friendRequestsSent: fetchedFriendRequestsSent, total: fetchedTotal } = await fetchFriendRequestSent();
+        const { friendRequestsSent: fetchedFriendRequestsSent, total: fetchedTotal } =
+          await fetchFriendRequestSent();
 
         setFriendRequestsSent(fetchedFriendRequestsSent);
         setTotal(fetchedTotal);
         setError(null);
-      }
-      catch (err) {
+      } catch (err) {
         setError(err instanceof Error ? err : new Error("Unknown error"));
       } finally {
         setLoading(false);

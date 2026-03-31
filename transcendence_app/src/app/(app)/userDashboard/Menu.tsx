@@ -17,7 +17,7 @@ export function Menu() {
         href="/user-browser"
         design={{ color: "bg-blue-200", title: "Find friends", text: "" }}
       />
-      <Card 
+      <Card
         href="/friend-browser"
         design={{ color: "bg-pink-200", title: "Community", text: "" }}
       />

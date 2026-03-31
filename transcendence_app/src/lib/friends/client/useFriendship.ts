@@ -38,7 +38,8 @@ type UseFriendshipResult = {
  * @param options Optional field selection and where-filter options.
  * @returns Current friendships list, total count, loading flag, and possible error.
  */
-export default function useFriendship<K extends keyof User>(userId: string,
+export default function useFriendship<K extends keyof User>(
+  userId: string,
   options?: UseFriendshipOptions<K>
 ): UseFriendshipResult {
   const [friendships, setFriendships] = useState<Partial<Friendship>[]>([]);
@@ -54,7 +55,8 @@ export default function useFriendship<K extends keyof User>(userId: string,
 
     async function load() {
       try {
-        const { friendships: fetchedFriendships, total: fetchedTotal } = await fetchFriendships(options);
+        const { friendships: fetchedFriendships, total: fetchedTotal } =
+          await fetchFriendships(options);
 
         if (!cancelled) {
           setFriendships(fetchedFriendships);

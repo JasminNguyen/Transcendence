@@ -16,8 +16,8 @@ import type { ReceivedFriendRequestRow, ReceivedFriendRequestsData } from "@/lib
  * user. The small select keeps the query focused and easy to understand.
  */
 const DEFAULT_FRIEND_REQUEST_SELECT = {
-    id: true,
-    createdAt: true,
+  id: true,
+  createdAt: true,
 } as const;
 
 /**
@@ -27,9 +27,9 @@ const DEFAULT_FRIEND_REQUEST_SELECT = {
  * the user fields the UI needs to display that person.
  */
 const DEFAULT_REQUESTER_SELECT = {
-    id: true,
-    username: true,
-    email: true,
+  id: true,
+  username: true,
+  email: true,
 } as const;
 
 /**
@@ -39,21 +39,21 @@ const DEFAULT_REQUESTER_SELECT = {
  * result so the rendering layer can work with a simpler data object.
  */
 function mapFriendRequestReceivedToRow(request: {
+  id: string;
+  createdAt: Date;
+  requester: {
     id: string;
-    createdAt: Date;
-    requester: {
-        id: string;
-        username: string;
-        email: string;
-    };
+    username: string;
+    email: string;
+  };
 }): ReceivedFriendRequestRow {
-    return {
-        friendRequestId: request.id,
-        requesterId: request.requester.id,
-        requesterUsername: request.requester.username,
-        requesterEmail: request.requester.email,
-        createdAt: request.createdAt.toISOString(),
-    };
+  return {
+    friendRequestId: request.id,
+    requesterId: request.requester.id,
+    requesterUsername: request.requester.username,
+    requesterEmail: request.requester.email,
+    createdAt: request.createdAt.toISOString(),
+  };
 }
 
 /**
@@ -66,29 +66,29 @@ function mapFriendRequestReceivedToRow(request: {
  * @returns Flat incoming request rows plus the total number of requests.
  */
 export default async function getFriendRequestReceived(
-    loggedInUserId: string
+  loggedInUserId: string
 ): Promise<ReceivedFriendRequestsData> {
-    try {
-        const requests = await prisma.friendRequest.findMany({
-            where: {
-                receiverId: loggedInUserId,
-            },
-            select: {
-                ...DEFAULT_FRIEND_REQUEST_SELECT,
-                requester: {
-                    select: {
-                        ...DEFAULT_REQUESTER_SELECT,
-                    },
-                },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+  try {
+    const requests = await prisma.friendRequest.findMany({
+      where: {
+        receiverId: loggedInUserId,
+      },
+      select: {
+        ...DEFAULT_FRIEND_REQUEST_SELECT,
+        requester: {
+          select: {
+            ...DEFAULT_REQUESTER_SELECT,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
 
-        return {
-            friendRequestsReceived: requests.map(mapFriendRequestReceivedToRow),
-            total: requests.length,
-        };
-    } catch (error) {
-        throw new Error("Failed to load incoming friend requests");
-    }
+    return {
+      friendRequestsReceived: requests.map(mapFriendRequestReceivedToRow),
+      total: requests.length,
+    };
+  } catch (error) {
+    throw new Error("Failed to load incoming friend requests");
+  }
 }

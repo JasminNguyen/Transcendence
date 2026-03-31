@@ -63,9 +63,9 @@ export async function GET(req: Request) {
         // We exclude both directions to be robust as friendships can be stored with the current user as either userIdA or userIdB.
         { friendsOf: { none: { userIdA: loggedInUser.id } } },
         { friends: { none: { userIdB: loggedInUser.id } } },
-        // Exclude pending friend requests in one directions. This means that if user A has sent a friend request to user B, 
-        // then user A should not see user B in the browse users list, but user B should still see user A in the browse users list 
-        // until user B accepts the friend request from user A. 
+        // Exclude pending friend requests in one directions. This means that if user A has sent a friend request to user B,
+        // then user A should not see user B in the browse users list, but user B should still see user A in the browse users list
+        // until user B accepts the friend request from user A.
         // This is a design choice to allow users to discover and accept incoming friend requests through the browse users list.
         { friendRequestsReceived: { none: { requesterId: loggedInUser.id } } },
       ],

@@ -4,18 +4,18 @@
 
 /**
  * Customized where-filter type for field selection and filtering.
- * Instead of using the Prisma.UserWhereInput directly, it serves to 
+ * Instead of using the Prisma.UserWhereInput directly, it serves to
  * (1) reduce complexity of client API options (Prisma.UserWhereInput allows a huge query language) and
  * (2) avoid exposing Prisma types to the client API surface.
- * 
+ *
  * These are the only kinds of filters the client API supports
  */
 export type FriendWhereCondition =
   | string
   | {
-    equals?: string;
-    contains?: string;
-  };
+      equals?: string;
+      contains?: string;
+    };
 
 export type ReceivedFriendRequestRow = {
   friendRequestId: string;

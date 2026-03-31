@@ -49,7 +49,8 @@ type UseUsersResult = {
  * @param options Optional field selection and where-filter options.
  * @returns Current users list, total count, loading flag, and possible error.
  */
-export default function useUsers<K extends keyof User>(userId: string,
+export default function useUsers<K extends keyof User>(
+  userId: string,
   options?: UseUsersOptions<K>
 ): UseUsersResult {
   const [users, setUsers] = useState<Partial<User>[]>([]);

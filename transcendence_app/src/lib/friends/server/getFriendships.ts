@@ -17,9 +17,9 @@ import type { FriendshipRow, FriendshipsData } from "@/lib/friends/types";
  * avoids loading unnecessary data.
  */
 const DEFAULT_FRIEND_SELECT = {
-    id: true,
-    userIdB: true,
-    createdAt: true,
+  id: true,
+  userIdB: true,
+  createdAt: true,
 } as const;
 
 /**
@@ -29,9 +29,9 @@ const DEFAULT_FRIEND_SELECT = {
  * only select the user fields that are needed by the UI.
  */
 const DEFAULT_USER_SELECT = {
-    id: true,
-    username: true,
-    email: true,
+  id: true,
+  username: true,
+  email: true,
 } as const;
 
 /**
@@ -41,21 +41,21 @@ const DEFAULT_USER_SELECT = {
  * database-specific structure so the UI can work with a simpler row object.
  */
 function mapFriendshipToRow(request: {
+  id: string;
+  createdAt: Date;
+  userB: {
     id: string;
-    createdAt: Date;
-    userB: {
-        id: string;
-        username: string;
-        email: string;
-    };
+    username: string;
+    email: string;
+  };
 }): FriendshipRow {
-    return {
-        friendshipId: request.id,
-        friendId: request.userB.id,
-        friendUsername: request.userB.username,
-        friendEmail: request.userB.email,
-        createdAt: request.createdAt.toISOString(),
-    };
+  return {
+    friendshipId: request.id,
+    friendId: request.userB.id,
+    friendUsername: request.userB.username,
+    friendEmail: request.userB.email,
+    createdAt: request.createdAt.toISOString(),
+  };
 }
 
 /**
@@ -71,30 +71,28 @@ function mapFriendshipToRow(request: {
  * @param loggedInUserId ID of the already authenticated user.
  * @returns Flat friendship rows plus the total number of loaded friendships.
  */
-export default async function getFriendships(
-    loggedInUserId: string
-): Promise<FriendshipsData> {
-    try {
-        const requests = await prisma.friendship.findMany({
-            where: {
-                userIdA: loggedInUserId,
-            },
-            select: {
-                ...DEFAULT_FRIEND_SELECT,
-                userB: {
-                    select: {
-                        ...DEFAULT_USER_SELECT,
-                    },
-                },
-            },
-            orderBy: { createdAt: "desc" },
-        });
+export default async function getFriendships(loggedInUserId: string): Promise<FriendshipsData> {
+  try {
+    const requests = await prisma.friendship.findMany({
+      where: {
+        userIdA: loggedInUserId,
+      },
+      select: {
+        ...DEFAULT_FRIEND_SELECT,
+        userB: {
+          select: {
+            ...DEFAULT_USER_SELECT,
+          },
+        },
+      },
+      orderBy: { createdAt: "desc" },
+    });
 
-        return {
-            friendships: requests.map(mapFriendshipToRow),
-            total: requests.length,
-        };
-    } catch (error) {
-        throw new Error("Failed to load accepted friendships");
-    }
+    return {
+      friendships: requests.map(mapFriendshipToRow),
+      total: requests.length,
+    };
+  } catch (error) {
+    throw new Error("Failed to load accepted friendships");
+  }
 }

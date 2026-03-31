@@ -87,7 +87,6 @@ export async function GET(req: Request) {
     const total = friends.length;
 
     return NextResponse.json({ friendRequestsSent: friends, total });
-
   } catch (error) {
     return NextResponse.json({ error: "Failed to fetch sent friend requests" }, { status: 500 });
   }

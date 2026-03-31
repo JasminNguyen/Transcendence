@@ -45,10 +45,7 @@ export async function POST(req: Request) {
     typeof body.receiverId !== "string" ||
     body.receiverId.length === 0
   ) {
-    return NextResponse.json(
-      { error: "requesterId and receiverId are required" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
   }
 
   if (body.requesterId === body.receiverId) {
@@ -87,18 +84,13 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error) {
-    if (
-      error instanceof Prisma.PrismaClientKnownRequestError &&
-      error.code === "P2002"
-    ) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return NextResponse.json({ error: "Friendship already exists" }, { status: 409 });
     }
 
     return NextResponse.json({ error: "Failed to create friendship" }, { status: 500 });
   }
 }
-
-
 
 /**
  * Default fields returned when the client does not request specific fields.
@@ -126,11 +118,7 @@ const ALLOWED_FRIENDSHIP_SELECT_FIELDS = new Set([
  * Allowlist for fields accepted in the `selectedFields` query parameter.
  * a set is more efficient for lookups than an array, especially as the list grows.
  */
-const ALLOWED_FRIENDSHIP_WHERE_FIELDS = new Set([
-  "id",
-  "userIdA",
-  "userIdB",
-]);
+const ALLOWED_FRIENDSHIP_WHERE_FIELDS = new Set(["id", "userIdA", "userIdB"]);
 
 /**
  * Allowlist for fields accepted in the `selectedFields` query parameter.
@@ -193,24 +181,23 @@ export async function GET(req: Request) {
       OR: [{ userIdA: userId }, { userIdB: userId }],
     };
   }
-  
+
   try {
     const friendships = await prisma.friendship.findMany({
-    where,
-    orderBy: { createdAt: "desc" },
-    select,
+      where,
+      orderBy: { createdAt: "desc" },
+      select,
       // where: {
-        // OR: [{ userIdA: userId }, { userIdB: userId }],
+      // OR: [{ userIdA: userId }, { userIdB: userId }],
       // },
       // include: {
-        // userA: true,
-        // userB: true,
+      // userA: true,
+      // userB: true,
       // },
     });
-  const total = await prisma.friendship.count({ where });
+    const total = await prisma.friendship.count({ where });
     return NextResponse.json({ friendships, total });
   } catch (error) {
     return NextResponse.json({ error: "Failed to fetch friendships" }, { status: 500 });
   }
-
 }

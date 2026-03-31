@@ -99,19 +99,20 @@ export default function useFriendRequestReceived(): UseFriendRequestReceivedResu
   useEffect(() => {
     async function load() {
       try {
-        const { users: fetchedFriendRequestsReceived, total: fetchedTotal } = await fetchFriendRequestReceived();
+        const { users: fetchedFriendRequestsReceived, total: fetchedTotal } =
+          await fetchFriendRequestReceived();
 
-          setFriendRequestsReceived(fetchedFriendRequestsReceived);
-          setTotal(fetchedTotal);
-          setError(null);
+        setFriendRequestsReceived(fetchedFriendRequestsReceived);
+        setTotal(fetchedTotal);
+        setError(null);
       } catch (err) {
-          setError(err instanceof Error ? err : new Error("Unknown error"));
+        setError(err instanceof Error ? err : new Error("Unknown error"));
       } finally {
-          setLoading(false);
-        }
-        load();
+        setLoading(false);
+      }
+      load();
     }
-    }, []); // No dependencies, runs once on mount
+  }, []); // No dependencies, runs once on mount
 
   return { friendRequestsReceived, total, loading, error };
 }

@@ -25,7 +25,8 @@ type UseFriendBrowserOptions<K extends keyof User> = {
   // scope?: "browse" | "all";
 };
 
-export default function useFriendBrowser<K extends keyof User>(userId: string,
+export default function useFriendBrowser<K extends keyof User>(
+  userId: string,
   options?: UseFriendBrowserOptions<K>
 ): UseFriendBrowserResult {
   const friendships = useFriendship(userId, options);
