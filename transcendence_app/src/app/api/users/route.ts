@@ -143,11 +143,13 @@ export async function POST(req: Request) {
     return NextResponse.json(user, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating user:", error);
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json(
-        { error: "Duplicate field(s) found", fields: error.meta?.target ?? [] },
-        { status: 409 }
-      );
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        // Unique constraint failed
+        const fields = prismaError.meta?.target || [];
+        return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
+      }
     }
     return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
