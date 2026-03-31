@@ -20,7 +20,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Recipe not found" }, { status: 404 });
   }
 
-  const prompt = buildImagePrompt(recipe.name, recipe.desc);
+  const prompt = buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps);
 
   let buffer: Buffer;
   try {

@@ -13,6 +13,7 @@ export default function RecipeImageUpload({
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [generating, setGenerating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
   const hasImages = (imageCount ?? 0) > 0;
@@ -41,6 +42,23 @@ export default function RecipeImageUpload({
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";
+    }
+  }
+
+  async function handleGenerate() {
+    setGenerating(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/recipes/${recipeId}/generate-image`, { method: "POST" });
+      if (!res.ok) {
+        const body = (await res.json()) as { error?: string };
+        throw new Error(body.error ?? "Generation failed");
+      }
+      router.refresh();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Generation failed");
+    } finally {
+      setGenerating(false);
     }
   }
 
@@ -75,6 +93,15 @@ export default function RecipeImageUpload({
             disabled={uploading}
           />
         </label>
+        {!hasImages && (
+          <button
+            onClick={handleGenerate}
+            disabled={generating}
+            className="rounded-lg border border-purple-200 bg-white px-4 py-2 text-sm font-medium text-purple-600 transition hover:bg-purple-50 disabled:opacity-50"
+          >
+            {generating ? "Generating…" : "Generate image"}
+          </button>
+        )}
         {hasImages && (
           <button
             onClick={handleDelete}
