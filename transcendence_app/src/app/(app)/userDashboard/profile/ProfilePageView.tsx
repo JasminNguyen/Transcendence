@@ -21,6 +21,7 @@ export type ProfileUser = {
   city?: string | null;
   dietaries?: string[];
   preferredServings?: string | number;
+  avatarUrl?: string | null;
 };
 
 const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free", "Nut_Free"];
@@ -52,7 +53,7 @@ export default function ProfilePageView({ user }: Props) {
    * @param value - New value to store for the given field.
    * @throws Error when the API request fails or returns a non-OK status.
    */
-  const handleFieldSave = async (fieldName: string, value: string) => {
+  const handleFieldSave = async (fieldName: string, value: string | null) => {
     const response = await fetch("/api/profile", {
       method: "PATCH",
       headers: {
@@ -108,6 +109,52 @@ export default function ProfilePageView({ user }: Props) {
     }
   };
 
+  /**
+   * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.
+   */
+  async function handleAvatarRemove() {
+    try {
+      await handleFieldSave("avatarUrl", null);
+    } catch (error) {
+      console.error("Failed to remove avatar image", error);
+    }
+  }
+
+  /**
+   * brief - handles the change event when the user selects a new avatar image file. It retrieves the selected file from the input, creates a FormData object to send the file in a POST request to the backend API route for uploading avatar images. If the upload is successful, it logs the URL of the uploaded avatar image. If there is an error during the upload process, it logs an error message to the console.
+   * @param - a React change event triggered when the user selects a new avatar image file from the file input. The event contains information about the selected file, which is used to create the FormData object for the API request.
+   *
+   */
+  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]; // Get the selected file from the input
+    if (!file) {
+      console.log("No file selected for avatar change.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append("file", file); // Append the file to the form data with the key "file"
+    formData.append("kind", "avatar"); // Specify the kind of upload (e.g., "avatar")
+
+    try {
+      const response = await fetch("/api/uploads/avatar", {
+        method: "POST",
+        body: formData, // Send the form data as the request body
+      });
+
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        throw new Error(body.error ?? "Failed to upload avatar image");
+      }
+
+      const data = await response.json(); //this returns the URL of the uploaded avatar image from the API response
+      //save the returned avatar URL in the database and update the user's profile to display the new avatar image
+      await handleFieldSave("avatarUrl", data.url);
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Upload failed");
+    }
+  }
+
   return (
     <>
       <div className="space-y-10">
@@ -130,14 +177,39 @@ export default function ProfilePageView({ user }: Props) {
 
             <div className="w-full max-w-xl space-y-6">
               <div className="flex justify-center">
-                <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-5xl font-semibold text-slate-500">
-                  {profileUser?.name?.[0]?.toUpperCase() ?? "U"}
+                <div className="relative">
+                  {profileUser.avatarUrl ? (
+                    <>
+                      <img
+                        src={profileUser.avatarUrl}
+                        alt="User avatar"
+                        className="h-44 w-44 rounded-full border border-slate-300 object-cover"
+                      />
+                      <button
+                        type="button"
+                        aria-label="Remove avatar"
+                        onClick={handleAvatarRemove}
+                        className="absolute -right-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
+                      >
+                        x
+                      </button>
+                    </>
+                  ) : (
+                    <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-5xl font-semibold text-slate-500">
+                      {profileUser?.name?.[0]?.toUpperCase() ?? "U"}
+                    </div>
+                  )}
                 </div>
               </div>
 
               <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
-                Change avatar (Coming soon)
-                <input type="file" className="hidden" accept="image/*" />
+                Change avatar
+                <input
+                  type="file"
+                  className="hidden"
+                  accept="image/*"
+                  onChange={handleAvatarChange}
+                />
               </label>
             </div>
           </div>

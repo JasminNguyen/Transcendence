@@ -25,6 +25,8 @@ ALTER TABLE "_UserDietary" DROP CONSTRAINT "_UserDietary_B_fkey";
 
 -- DropForeignKey
 ALTER TABLE "_UserLikedRecipes" DROP CONSTRAINT "_UserLikedRecipes_B_fkey";
+ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_userAvatarId_fkey";
+
 
 -- AlterTable
 ALTER TABLE "Ingredient" DROP COLUMN "category";
@@ -63,13 +65,18 @@ ALTER TABLE "_UserLikedRecipes" ADD CONSTRAINT "_UserLikedRecipes_AB_pkey" PRIMA
 CREATE INDEX "_UserLikedRecipes_B_index" ON "_UserLikedRecipes"("B");
 
 -- AlterTable
-ALTER TABLE "User" DROP CONSTRAINT "User_pkey",
+ALTER TABLE "User" DROP CONSTRAINT "User_pkey" CASCADE;
+
+-- AlterTable
+ALTER TABLE "User"
 ADD COLUMN     "twoFactorEnabled" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "twoFactorSecret" TEXT,
 ADD COLUMN     "twoFactorTemp" TEXT,
 DROP COLUMN "id",
-ADD COLUMN     "id" SERIAL NOT NULL,
-ADD CONSTRAINT "User_pkey" PRIMARY KEY ("id");
+ADD COLUMN     "id" SERIAL NOT NULL;
+
+-- AddPrimaryKey
+ALTER TABLE "User" ADD CONSTRAINT "User_pkey" PRIMARY KEY ("id");
 
 -- CreateTable
 CREATE TABLE "RecoveryCode" (

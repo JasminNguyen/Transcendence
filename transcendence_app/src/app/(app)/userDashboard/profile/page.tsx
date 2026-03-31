@@ -8,9 +8,23 @@ import { prisma } from "@/lib/prisma";
 export default async function UserProfile() {
   const user = await checkUserLoggedIn();
 
-  const userWithDietaries = await prisma.user.findUnique({
+  // Fetch the user's avatar URL and dietaries to pass to the ProfilePageView component.
+  const userWithData = await prisma.user.findUnique({
     where: { id: user.id },
-    include: { dietaries: true },
+    select: {
+      username: true,
+      email: true,
+      name: true,
+      dateOfBirth: true,
+      country: true,
+      city: true,
+      dietaries: true,
+      avatar: {
+        select: {
+          url: true,
+        },
+      },
+    },
   });
 
   const profileUser = {
@@ -20,7 +34,8 @@ export default async function UserProfile() {
     dateOfBirth: user.dateOfBirth?.toISOString() ?? null,
     country: user.country ?? undefined,
     city: user.city ?? undefined,
-    dietaries: userWithDietaries?.dietaries.map((d) => d.name) ?? [],
+    dietaries: userWithData?.dietaries.map((d) => d.name) ?? [],
+    avatarUrl: userWithData?.avatar?.url ?? null,
   };
 
   return <ProfilePageView user={profileUser} />;

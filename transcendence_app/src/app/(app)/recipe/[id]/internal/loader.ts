@@ -18,14 +18,14 @@ export async function loadRecipePage(recipeId: number): Promise<RecipePageData |
       descShort: true,
       imageCount: true,
       authorId: true,
-      authorUser: { select: { username: true } },
+      author: { select: { username: true } },
     },
     where: { id: recipeId },
   });
 
   const raw = results[0];
   if (!raw) return null;
-  const recipe: Recipe = { ...raw, authorUsername: raw.authorUser.username };
+  const recipe: Recipe = { ...raw, authorUsername: raw.author.username };
 
   const [rawIngredients, rawSteps] = await Promise.all([
     getIngredients(recipeId),
