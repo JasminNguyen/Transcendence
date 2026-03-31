@@ -15,14 +15,6 @@ jobs:
       - name: Enable Corepack (pnpm from packageManager)
         run: corepack enable
 
-      - name: typecheck
-        run: pnpm typecheck 
-        working-directory: transcendence_app
-
-      - name: format
-        run: pnpm format:check
-        working-directory: transcendence_app
-
       - name: dev-run
         run: make dev-run &
       
@@ -35,6 +27,14 @@ jobs:
 
       - name: test
         run: make dev-test
+
+      - name: typecheck
+        run: pnpm typecheck 
+        working-directory: transcendence_app
+
+      - name: format
+        run: pnpm format:check
+        working-directory: transcendence_app
 
       - name: fclean
         if: ${{ always() }}
