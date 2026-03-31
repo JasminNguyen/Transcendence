@@ -10,6 +10,12 @@ type RecipeRow = {
 
 type Status = "idle" | "loading" | "done" | "error";
 
+function buttonLabel(status: Status, hasImage: boolean): string {
+  if (status === "loading") return "Generating…";
+  if (status === "error") return "Retry";
+  return hasImage ? "Regenerate" : "Generate";
+}
+
 export default function GenerateImagesView({ recipes }: { recipes: RecipeRow[] }) {
   const [statuses, setStatuses] = useState<Record<number, Status>>({});
 
@@ -49,13 +55,7 @@ export default function GenerateImagesView({ recipes }: { recipes: RecipeRow[] }
               onClick={() => generate(recipe.id)}
               className="px-4 py-2 rounded-lg text-sm font-semibold bg-blue-500 text-white hover:bg-blue-600 disabled:opacity-50 disabled:cursor-wait transition-colors"
             >
-              {status === "loading"
-                ? "Generating…"
-                : status === "error"
-                  ? "Retry"
-                  : hasImage
-                    ? "Regenerate"
-                    : "Generate"}
+              {buttonLabel(status, hasImage)}
             </button>
           </div>
         );
