@@ -17,6 +17,9 @@ CREATE TYPE "DraftStatus" AS ENUM ('GENERATING', 'COMPLETE', 'FAILED');
 -- DropForeignKey
 ALTER TABLE "Session" DROP CONSTRAINT "Session_userId_fkey";
 
+ALTER TABLE "Asset" DROP CONSTRAINT IF EXISTS "Asset_userAvatarId_fkey";
+
+
 -- AlterTable
 ALTER TABLE "Ingredient" DROP COLUMN "category";
 
@@ -32,13 +35,18 @@ DROP COLUMN "userId",
 ADD COLUMN     "userId" INTEGER NOT NULL;
 
 -- AlterTable
-ALTER TABLE "User" DROP CONSTRAINT "User_pkey",
+ALTER TABLE "User" DROP CONSTRAINT "User_pkey" CASCADE;
+
+-- AlterTable
+ALTER TABLE "User"
 ADD COLUMN     "twoFactorEnabled" BOOLEAN NOT NULL DEFAULT false,
 ADD COLUMN     "twoFactorSecret" TEXT,
 ADD COLUMN     "twoFactorTemp" TEXT,
 DROP COLUMN "id",
-ADD COLUMN     "id" SERIAL NOT NULL,
-ADD CONSTRAINT "User_pkey" PRIMARY KEY ("id");
+ADD COLUMN     "id" SERIAL NOT NULL;
+
+-- AddPrimaryKey
+ALTER TABLE "User" ADD CONSTRAINT "User_pkey" PRIMARY KEY ("id");
 
 -- CreateTable
 CREATE TABLE "RecoveryCode" (
