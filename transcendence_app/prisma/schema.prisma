@@ -31,9 +31,12 @@ model User {
   friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
   friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
 
-  sessions  Session[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  sessions    Session[]
+  rawInputs   RawInput[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  recipes     Recipe[]
 
   twoFactorEnabled Boolean @default(false)
   twoFactorSecret  String? // should be encrypted ideally
@@ -97,25 +100,27 @@ model FriendRequest {
 model Recipe {
   id             Int                @id @default(autoincrement())
   name           String
-  // Will be logged in user at some point
-  author         String?
+  authorId       String
+  authorUser     User               @relation(fields: [authorId], references: [id], onDelete: Restrict)
   createdAt      DateTime           @default(now())
   updatedAt      DateTime           @updatedAt
   desc           String?
   descShort      String?
   ingredientsRaw Json?
   ingredients    RecipeIngredient[] // join rows
+  steps          RecipeStep[]
   imageCount     Int?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
 }
 
 model Ingredient {
-  id       Int     @id @default(autoincrement())
-  name     String  @unique
-  category String?
+  id         Int                  @id @default(autoincrement())
+  name       String               @unique
+  categoryId Int?
+  categoryRef IngredientCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
-  recipes RecipeIngredient[] // join rows
+  recipes RecipeIngredient[]
 }
 
 model RecipeIngredient {
@@ -127,18 +132,122 @@ model RecipeIngredient {
   recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
 
-  quantity Decimal? @db.Decimal(10, 3) // or Float? (Decimal is nicer for 0.5, 1.25 etc.)
-  unit     String? // or a Unit enum
-  note     String? // e.g. "finely chopped"
-  position Int? // ordering in the recipe
+  quantity Decimal? @db.Decimal(10, 3)
+  unitId   Int?
+  unitRef  Unit?    @relation(fields: [unitId], references: [id], onDelete: SetNull)
+  note     String?  // e.g. "finely chopped"
+  position Int?     // ordering in the recipe
 
-  @@unique([recipeId, ingredientId]) // TODO prevents duplicate ingredient rows per recipe (decide if should be possible)
+  @@unique([recipeId, ingredientId])
   @@index([ingredientId])
   @@index([recipeId])
+}
+
+model RecipeStep {
+  id       Int    @id @default(autoincrement())
+  recipeId Int
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position Int    // 0-indexed insertion order
+  text     String @db.Text
+
+  @@index([recipeId, position])
+}
+
+enum RawInputSourceType {
+  PASTE
+  OCR
+  URL
+}
+
+enum DraftStatus {
+  GENERATING
+  COMPLETE
+  FAILED
+}
+
+model RawInput {
+  id                String             @id @default(cuid())
+  sourceType        RawInputSourceType
+  rawText           String             @db.Text
+  cleanedText       String?            @db.Text
+  hash              String?            @db.VarChar(64)
+  createdAt         DateTime           @default(now())
+  createdById       String?
+  createdBy         User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  drafts            RecipeDraft[]
+}
+
+model RecipeDraft {
+  id                   String   @id @default(cuid())
+
+  rawInputId           String
+  rawInput             RawInput @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
+
+  draft                Json?
+  confidence           Float?
+  issues               Json?
+  status               DraftStatus @default(COMPLETE)
+
+  model                String
+  promptVersion        String
+  providerResponseMeta Json?
+
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
 }
 
 model Dietary {
   id      Int      @id @default(autoincrement())
   name    String   @unique
   recipes Recipe[] @relation("RecipeDietary")
+}
+
+// Ingredient category with preferred measurement dimension.
+// preferredDimension drives unit suggestion and serving scaling display logic.
+model IngredientCategory {
+  id                 Int           @id @default(autoincrement())
+  name               String        @unique // "Spice", "Meat", etc.
+  preferredDimension UnitDimension
+
+  ingredients Ingredient[]
+}
+
+enum UnitDimension {
+  WEIGHT
+  VOLUME
+  COUNT
+  UNSTRUCTURED
+}
+
+// Every unit we accept as input or store.
+// toBase: multiplier to the dimension's base unit (g for WEIGHT, ml for VOLUME).
+// COUNT and UNSTRUCTURED have no numeric base — toBase is null.
+// aliases: alternative spellings/abbreviations accepted on input (e.g. ["gram","grams","gr"]).
+model Unit {
+  id        Int           @id @default(autoincrement())
+  symbol    String        @unique // canonical short form: "g", "ml", "tsp"
+  name      String        @unique // full name: "gram", "milliliter", "teaspoon"
+  dimension UnitDimension
+  toBase    Float?                // null for COUNT / UNSTRUCTURED
+  aliases   String[]              // accepted input variants
+
+  recipeIngredients RecipeIngredient[]
+  preferredFor      PreferredUnit[]
+}
+
+// Defines which unit to use when displaying or writing a quantity,
+// per dimension, optionally scoped to a quantity range (in base units).
+// Rows are evaluated in order (position ASC); first match wins.
+// Example: VOLUME thresholdMax=15 → tsp, thresholdMax=60 → tbsp, thresholdMax=1000 → ml, else → l
+model PreferredUnit {
+  id           Int           @id @default(autoincrement())
+  dimension    UnitDimension
+  unitId       Int
+  unit         Unit          @relation(fields: [unitId], references: [id], onDelete: Restrict)
+  thresholdMin Float?        // use this unit when quantity (in base) >= thresholdMin
+  thresholdMax Float?        // use this unit when quantity (in base) <  thresholdMax
+  position     Int           // evaluation order within dimension
+
+  @@index([dimension, position])
 }

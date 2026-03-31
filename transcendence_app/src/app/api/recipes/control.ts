@@ -4,7 +4,7 @@ import { SelectClause, WhereClause } from "./types";
 export const VALID_RECIPE_FIELDS = [
   "id",
   "name",
-  "author",
+  "authorId",
   "createdAt",
   "updatedAt",
   "desc",
