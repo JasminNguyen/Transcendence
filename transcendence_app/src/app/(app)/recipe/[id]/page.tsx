@@ -28,9 +28,16 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
     select: { id: true },
   });
 
+  const isAuthor = user.id === recipe.authorId;
+
   return (
     <div className="space-y-6">
-      <RecipeHeader recipe={recipe} initialLiked={Boolean(likedByUser)} hasImage={hasImage} />
+      <RecipeHeader
+        recipe={recipe}
+        initialLiked={Boolean(likedByUser)}
+        hasImage={hasImage}
+        isAuthor={isAuthor}
+      />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps steps={steps} />
       <BackButton href="/recipeBrowser" />

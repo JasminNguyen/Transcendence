@@ -1,9 +1,12 @@
 //POST -api/uploads/recipe -> uploads a recipe image file and returns the URL of the uploaded image
+//DELETE -api/uploads/recipe?recipeId=X -> deletes the last image of a recipe
 
 import { NextResponse } from "next/server";
 import uploadFile from "@/lib/uploadFile";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
+import { unlink } from "fs/promises";
+import path from "node:path";
 
 const allowedRecipeMimeTypes = new Set(["image/webp", "image/jpeg", "image/png"]);
 const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -145,5 +148,63 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "File uploaded successfully", url: uploadResult.url });
   } catch (error) {
     return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
+  }
+}
+
+export async function DELETE(request: Request) {
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const recipeIdParam = searchParams.get("recipeId");
+  if (!recipeIdParam || !/^\d+$/.test(recipeIdParam)) {
+    return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
+  }
+  const recipeId = parseInt(recipeIdParam, 10);
+
+  try {
+    const recipe = await prisma.recipe.findFirst({
+      where: { id: recipeId, authorId: user.id },
+      select: { id: true, imageCount: true },
+    });
+
+    if (!recipe) {
+      return NextResponse.json({ error: "Recipe not found or not owned by user" }, { status: 404 });
+    }
+
+    const imageCount = recipe.imageCount ?? 0;
+    if (imageCount === 0) {
+      return NextResponse.json({ error: "No images to delete" }, { status: 400 });
+    }
+
+    const lastIndex = imageCount - 1;
+
+    await prisma.asset.deleteMany({
+      where: { recipeId, sortOrder: lastIndex },
+    });
+
+    await prisma.recipe.update({
+      where: { id: recipeId },
+      data: { imageCount: lastIndex },
+    });
+
+    const filePath = path.join(
+      process.cwd(),
+      "public",
+      "recipes",
+      String(recipeId),
+      `${lastIndex}.webp`
+    );
+    try {
+      await unlink(filePath);
+    } catch {
+      // file may already be gone, continue
+    }
+
+    return NextResponse.json({ message: "Image deleted successfully" });
+  } catch (error) {
+    return NextResponse.json({ error: "Failed to delete image" }, { status: 500 });
   }
 }

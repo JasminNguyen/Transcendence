@@ -6,19 +6,23 @@ import type { PagedState } from "./usePagedSection";
 import RecipesSectionBlock from "./RecipesSectionBlock";
 
 type MyRecipesSectionProps = {
+  authorId: string;
   authorUsername: string;
   pageState: PagedState;
 };
 
-export default function MyRecipesSection({ authorUsername, pageState }: MyRecipesSectionProps) {
+export default function MyRecipesSection({
+  authorId,
+  authorUsername,
+  pageState,
+}: MyRecipesSectionProps) {
   const authoredWhere = useMemo<Record<string, WhereCondition>>(
     () => ({
-      author: {
-        equals: authorUsername,
-        mode: "insensitive",
+      authorId: {
+        equals: authorId,
       },
     }),
-    [authorUsername]
+    [authorId]
   );
 
   return (

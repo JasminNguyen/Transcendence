@@ -3,15 +3,18 @@ import { Grid } from "@/components/reusable-components/Grid";
 import { Recipe, Ingredient, RecipeStep } from "./types";
 import LikeRecipeButton from "./LikeRecipeButton";
 import RecipeHeaderImage from "./RecipeHeaderImage";
+import RecipeImageUpload from "./RecipeImageUpload";
 
 export function RecipeHeader({
   recipe,
   initialLiked,
   hasImage,
+  isAuthor,
 }: {
   recipe: Recipe;
   initialLiked: boolean;
   hasImage: boolean;
+  isAuthor: boolean;
 }) {
   return (
     <div className="bg-blue-100 rounded-xl shadow-md overflow-hidden p-6 text-center">
@@ -22,6 +25,11 @@ export function RecipeHeader({
         hasImage={hasImage}
       />
       <h1 className="text-3xl font-bold mb-2">{recipe.name}</h1>
+      {isAuthor && (
+        <div className="mb-2 flex justify-center">
+          <RecipeImageUpload recipeId={recipe.id} imageCount={recipe.imageCount} />
+        </div>
+      )}
       <p className="text-gray-600 mb-2">{recipe.descShort}</p>
       <p className="text-sm text-gray-500">Contributor: {recipe.authorUsername}</p>
       <div className="mt-4 flex justify-center">
