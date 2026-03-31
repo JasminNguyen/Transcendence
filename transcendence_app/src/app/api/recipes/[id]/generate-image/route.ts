@@ -31,8 +31,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
     },
   });
 
-  if (!recipe) return NextResponse.json({ error: "Recipe not found or not owned by user" }, { status: 404 });
-  if ((recipe.imageCount ?? 0) > 0) return NextResponse.json({ error: "Image already exists" }, { status: 409 });
+  if (!recipe)
+    return NextResponse.json({ error: "Recipe not found or not owned by user" }, { status: 404 });
+  if ((recipe.imageCount ?? 0) > 0)
+    return NextResponse.json({ error: "Image already exists" }, { status: 409 });
 
   const DAILY_LIMIT = 3;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
@@ -46,7 +48,10 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
   let buffer: Buffer;
   try {
-    buffer = await generateImage(openai, buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps));
+    buffer = await generateImage(
+      openai,
+      buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps)
+    );
   } catch {
     return NextResponse.json({ error: "Image generation failed" }, { status: 500 });
   }

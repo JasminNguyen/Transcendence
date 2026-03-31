@@ -1,6 +1,18 @@
 const COOKING_KEYWORDS = [
-  "roast", "grill", "fry", "simmer", "bake", "steam", "boil",
-  "sauté", "saute", "braise", "poach", "stew", "broil", "smoke",
+  "roast",
+  "grill",
+  "fry",
+  "simmer",
+  "bake",
+  "steam",
+  "boil",
+  "sauté",
+  "saute",
+  "braise",
+  "poach",
+  "stew",
+  "broil",
+  "smoke",
 ];
 
 function extractCookingMethod(steps: { text: string }[]): string | null {
