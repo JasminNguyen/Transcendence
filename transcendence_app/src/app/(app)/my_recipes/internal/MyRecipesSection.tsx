@@ -30,7 +30,7 @@ export default function MyRecipesSection({
       title="My Recipes"
       subtitle={`Recipes authored by ${authorUsername}`}
       emptyStateMessage="You have not authored any recipes yet."
-      buttonHref="/recipe/add"
+      buttonHref="/recipeInput"
       buttonLabel="Add a Recipe"
       buttonClassName="bg-pink-200 text-pink-900 hover:bg-pink-300 focus-visible:ring-pink-300"
       pageState={pageState}

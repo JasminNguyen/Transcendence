@@ -11,7 +11,7 @@ type MyRecipesViewProps = {
 };
 
 export default function MyRecipesView({ authorId, authorUsername }: MyRecipesViewProps) {
-  const myRecipesState = usePagedSection();
+  const myRecipesState = usePagedSection(3);
   const favoriteRecipesState = usePagedSection();
 
   return (

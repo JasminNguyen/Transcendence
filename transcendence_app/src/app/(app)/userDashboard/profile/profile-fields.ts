@@ -70,10 +70,4 @@ export const personalInfoFields: FieldConfig[] = [
  * (2) think about privacy settings
  *
  */
-export const preferencesFields: FieldConfig[] = [
-  {
-    label: "Preferred servings",
-    name: "preferredServings",
-    placeholder: "e.g. 2",
-  },
-];
+export const preferencesFields: FieldConfig[] = [];

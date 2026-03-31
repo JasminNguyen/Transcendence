@@ -20,7 +20,6 @@ export type ProfileUser = {
   country?: string | null;
   city?: string | null;
   dietaries?: string[];
-  preferredServings?: string | number;
   avatarUrl?: string | null;
 };
 
