@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { rm } from "fs/promises";
+import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import {
   parseJsonOrThrow,
@@ -10,12 +12,76 @@ import {
   RequestValidationError,
 } from "@/lib/requestValidation";
 
-type UpdatableField = "username" | "email" | "name" | "dateOfBirth" | "country" | "city";
+type UpdatableField =
+  | "username"
+  | "email"
+  | "name"
+  | "dateOfBirth"
+  | "country"
+  | "city"
+  | "avatarUrl";
 
 type UpdateProfileBody = {
   field?: unknown;
   value?: unknown;
 };
+
+/**
+ * brief - figures out the MIME type of a file based on its URL extension. This is used to set the correct MIME type when updating the user's avatar URL in the database, which can help with proper handling and display of the avatar image across different clients and browsers.
+ * @param url
+ * @returns - the inferred MIME type as a string (e.g., "image/png" for .png files, "image/jpeg" for .jpg/.jpeg files, etc.). If the URL does not match any known image extensions, it defaults to "application/octet-stream".
+ */
+function inferMimeTypeFromUrl(url: string): string {
+  const normalizedUrl = url.toLowerCase();
+
+  if (normalizedUrl.endsWith(".png")) {
+    return "image/png";
+  }
+  if (normalizedUrl.endsWith(".jpg") || normalizedUrl.endsWith(".jpeg")) {
+    return "image/jpeg";
+  }
+  if (normalizedUrl.endsWith(".gif")) {
+    return "image/gif";
+  }
+  if (normalizedUrl.endsWith(".webp")) {
+    return "image/webp";
+  }
+
+  return "application/octet-stream";
+}
+
+/**
+ * Validates avatar URLs so profile records can only point at files from the
+ * local avatar upload directory.
+ * @param value Candidate avatar URL from the request body.
+ * @returns A safe avatar URL or null.
+ */
+function parseSafeAvatarUrl(value: unknown): string | null {
+  if (value === null) {
+    return null;
+  }
+  const avatarUrl = parseNullableString(value, "Value must be a string");
+
+  if (avatarUrl === null) {
+    return null;
+  }
+
+  const avatarPathPrefix = "/uploads/avatars/";
+
+  if (!avatarUrl.startsWith(avatarPathPrefix)) {
+    throw new RequestValidationError("Avatar URL must start with /uploads/avatars/");
+  }
+
+  if (avatarUrl.includes("..") || avatarUrl.includes("\\")) {
+    throw new RequestValidationError("Avatar URL contains invalid path segments");
+  }
+
+  if (avatarUrl.length <= avatarPathPrefix.length) {
+    throw new RequestValidationError("Avatar URL must include a file name");
+  }
+
+  return avatarUrl;
+}
 
 // Explicit allow-list of profile fields that can be updated through this route.
 // Keeping this centralized prevents accidental updates to sensitive columns.
@@ -26,6 +92,7 @@ const updatableFields = new Set<UpdatableField>([
   "dateOfBirth",
   "country",
   "city",
+  "avatarUrl",
 ]);
 
 /**
@@ -77,9 +144,81 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Invalid field" }, { status: 400 });
   }
 
-  const field = body.field as UpdatableField;
+  const field = body.field as UpdatableField; // what does this do: it asserts that the "field" property from the request body is of the type "UpdatableField", which is a union type of specific string literals representing the allowed profile fields that can be updated (e.g., "username", "email", "name", etc.). This type assertion allows the code to safely access and update the specified field in the user's profile while ensuring that only valid fields are processed, preventing unintended updates to non-updatable fields or potential security issues.
 
+  //if the field being updated is the avatarUrl, we need to handle it differently by updating the Asset table and linking it to the user's avatar relation. For other fields, we can directly update the User table.
   try {
+    if (field === "avatarUrl") {
+      const avatarUrl = parseSafeAvatarUrl(body.value);
+
+      if (avatarUrl === null) {
+        const existingAvatar = await prisma.asset.findUnique({
+          where: { userAvatarId: user.id },
+          select: {
+            id: true,
+            url: true,
+          },
+        });
+
+        if (existingAvatar) {
+          const safeAvatarUrl = parseSafeAvatarUrl(existingAvatar.url);
+
+          if (safeAvatarUrl === null) {
+            throw new RequestValidationError("Avatar URL must not be null");
+          }
+
+          const avatarFilePath = path.join(process.cwd(), "public", safeAvatarUrl);
+
+          await rm(avatarFilePath, { force: true });
+
+          await prisma.asset.delete({
+            where: { id: existingAvatar.id },
+          });
+        }
+      } else {
+        await prisma.asset.upsert({
+          //update the Asset record with the new avatar URL
+          where: { userAvatarId: user.id },
+          update: {
+            kind: "AVATAR",
+            storageKey: avatarUrl,
+            url: avatarUrl,
+            mimeType: inferMimeTypeFromUrl(avatarUrl),
+          },
+          create: {
+            // If no existing avatar Asset, create a new one and connect it to the user's avatar relation
+            kind: "AVATAR",
+            storageKey: avatarUrl,
+            url: avatarUrl,
+            mimeType: inferMimeTypeFromUrl(avatarUrl),
+            sizeBytes: 0,
+            userAvatar: {
+              connect: { id: user.id },
+            },
+          },
+        });
+      }
+
+      const updatedUser = await prisma.user.findUniqueOrThrow({
+        where: { id: user.id },
+        select: {
+          username: true,
+          email: true,
+          name: true,
+          dateOfBirth: true,
+          country: true,
+          city: true,
+          avatar: {
+            select: {
+              url: true,
+            },
+          },
+        },
+      });
+
+      return NextResponse.json(updatedUser, { status: 200 });
+    }
+
     // Build a partial Prisma update payload containing only the selected field.
     // This guarantees one-field updates and avoids unintended side effects.
     const data: {
@@ -132,6 +271,11 @@ export async function PATCH(req: Request) {
         dateOfBirth: true,
         country: true,
         city: true,
+        avatar: {
+          select: {
+            url: true,
+          },
+        },
       },
     });
 
