@@ -60,12 +60,12 @@ export function validateCreateUserInput(body: any): ValidationResult {
   const country = body.country;
   const city = body.city;
 
-  const normalizedEmail = email.trim().toLowerCase();
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
   if (typeof email !== "string") {
     return { ok: false, error: { message: "Email is required and must be a string", status: 400 } };
   }
+  
+  const normalizedEmail = email.trim().toLowerCase();
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
   if (!emailRegex.test(normalizedEmail)) {
     return { ok: false, error: { message: "Email must be a valid email address", status: 400 } };
@@ -120,7 +120,7 @@ export function validateCreateUserInput(body: any): ValidationResult {
   return {
     ok: true,
     data: {
-      email,
+      email: normalizedEmail,
       name,
       username,
       password,
