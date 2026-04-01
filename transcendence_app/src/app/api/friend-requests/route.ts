@@ -23,7 +23,10 @@ export async function POST(req: Request) {
   const friendId = parsed.data.idFriend;
 
   if (friendId === userId) {
-    return NextResponse.json({ error: "You cannot send a friend request to yourself" }, { status: 400 });
+    return NextResponse.json(
+      { error: "You cannot send a friend request to yourself" },
+      { status: 400 }
+    );
   }
 
   // TODO:Validate required fields.
