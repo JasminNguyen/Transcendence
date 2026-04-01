@@ -35,6 +35,7 @@ model User {
   rawInputs   RawInput[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
+  
   recipes     Recipe[]
 
   twoFactorEnabled Boolean @default(false)
