@@ -27,7 +27,7 @@ interface UserTableProps<K extends keyof User> {
  *
  * The component:
  * - fetches users with the `browse` scope so friends and pending requests are excluded
- * - handles loading, error, and empty states
+ * - delegates loading, error, and empty states to the shared table component
  * - passes the final rows and columns to the shared `FlexibleTable` component
  *
  * @param selectedFields User fields requested from the API.
@@ -45,10 +45,6 @@ export default function UserTable<K extends keyof User>({
     userWhere,
     scope: "browse",
   });
-
-  if (loading) return <div>Loading...</div>;
-  if (error) return <div>error_in_the_page</div>;
-  if (!selectedFields.length) return <div>No fields specified</div>;
 
   const displayableUsers = users.filter(
     (user): user is Partial<User> & Pick<User, "id"> => user.id !== undefined
