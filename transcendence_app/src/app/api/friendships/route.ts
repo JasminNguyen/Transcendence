@@ -10,6 +10,7 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
 /**
  * Accepts a friend request by creating the mirrored friendship rows.
@@ -56,7 +57,7 @@ export async function POST(req: Request) {
   }
 
   try {
-    const [requesterFriendship, receiverFriendship] = await prisma.$transaction([
+    const [requesterFriendship, receiverFriendship, deleteRequests] = await prisma.$transaction([
       prisma.friendship.create({
         data: {
           userIdA: body.requesterId,
@@ -76,6 +77,8 @@ export async function POST(req: Request) {
         },
       }),
     ]);
+    // Intentionally ignore the deleteMany result; friendship creation is the primary outcome.
+    void deleteRequests;
 
     return NextResponse.json(
       {
@@ -118,28 +121,28 @@ const ALLOWED_FRIENDSHIP_SELECT_FIELDS = new Set([
  * Allowlist for fields accepted in the `selectedFields` query parameter.
  * a set is more efficient for lookups than an array, especially as the list grows.
  */
-const ALLOWED_FRIENDSHIP_WHERE_FIELDS = new Set(["id", "userIdA", "userIdB"]);
+// const ALLOWED_FRIENDSHIP_WHERE_FIELDS = new Set(["id", "userIdA", "userIdB"]);
 
 /**
  * Allowlist for fields accepted in the `selectedFields` query parameter.
  * a set is more efficient for lookups than an array, especially as the list grows.
  */
-const ALLOWED_USER_SELECT_FIELDS = new Set([
-  "id",
-  "name",
-  "email",
-  "username",
-  "createdAt",
-  "updatedAt",
-  "dateOfBirth",
-  "country",
-  "city",
-]);
+// const ALLOWED_USER_SELECT_FIELDS = new Set([
+  // "id",
+  // "name",
+  // "email",
+  // "username",
+  // "createdAt",
+  // "updatedAt",
+  // "dateOfBirth",
+  // "country",
+  // "city",
+// ]);
 
 /**
  * Allowlist for fields accepted in `where_*` query parameters.
  */
-const ALLOWED_WHERE_FIELDS = new Set(["id", "name", "email", "username", "country", "city"]);
+// const ALLOWED_WHERE_FIELDS = new Set(["id", "name", "email", "username", "country", "city"]);
 
 /**
  * Builds a safe Prisma select object from the selectedFields query parameter.
@@ -173,7 +176,10 @@ export async function GET(req: Request) {
   if (!userId) {
     return NextResponse.json({ error: "Missing userId query parameter" }, { status: 400 });
   }
-  // const loggedInUser = await getAuthenticatedUser();
+  const loggedInUser = await getAuthenticatedUser();
+    if (!loggedInUser || loggedInUser.id !== userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
   let where = undefined;
   if (userId) {
