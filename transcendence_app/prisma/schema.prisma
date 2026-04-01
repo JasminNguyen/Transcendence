@@ -66,7 +66,7 @@ model RecoveryCode {
   @@index([userId])
 }
 
-// Represents friendships, where both sides have agreed on a frienship. 
+// Represents friendships, where both sides have agreed on a friendship. 
 // A friendship is represented by two mirrored Friend rows and must always be created/deleted in a transaction.
 model Friendship {
   id        String   @id @default(cuid())
