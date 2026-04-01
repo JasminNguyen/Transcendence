@@ -33,6 +33,8 @@ model User {
   avatar    Asset?  @relation("UserAvatar")
 
 
+  lastImageGeneratedAt DateTime?
+
   dietaries    Dietary[] @relation("UserDietary")
   likedRecipes Recipe[]  @relation("UserLikedRecipes")
   sessions    Session[]

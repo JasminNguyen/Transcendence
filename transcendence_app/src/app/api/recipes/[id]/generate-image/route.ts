@@ -36,13 +36,13 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   if ((recipe.imageCount ?? 0) > 0)
     return NextResponse.json({ error: "Image already exists" }, { status: 409 });
 
-  const DAILY_LIMIT = 3;
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const dailyCount = await prisma.asset.count({
-    where: { kind: "RECIPE_IMAGE", recipe: { authorId: user.id }, createdAt: { gte: since } },
+  const userData = await prisma.user.findUnique({
+    where: { id: user.id },
+    select: { lastImageGeneratedAt: true },
   });
-  if (dailyCount >= DAILY_LIMIT) {
-    return NextResponse.json({ error: "Daily generation limit reached (3/day)" }, { status: 429 });
+  if (userData?.lastImageGeneratedAt && userData.lastImageGeneratedAt >= since) {
+    return NextResponse.json({ error: "Daily generation limit reached (1/day)" }, { status: 429 });
   }
 
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
@@ -57,5 +57,6 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   }
 
   await saveImage(recipeId, buffer);
+  await prisma.user.update({ where: { id: user.id }, data: { lastImageGeneratedAt: new Date() } });
   return NextResponse.json({ ok: true });
 }
