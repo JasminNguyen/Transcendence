@@ -60,7 +60,10 @@ export default function FridgeView() {
       {recipe && (
         <>
           <RecipeResult recipe={recipe} />
-          <AppButton href={`/recipeInput?text=${encodeURIComponent(recipe)}`} className="w-full justify-center">
+          <AppButton
+            href={`/recipeInput?text=${encodeURIComponent(recipe)}`}
+            className="w-full justify-center"
+          >
             Add it
           </AppButton>
         </>
