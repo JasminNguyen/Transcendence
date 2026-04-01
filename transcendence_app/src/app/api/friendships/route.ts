@@ -29,7 +29,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
  * - verify that the open friend request exists before accepting it and return
  *   a more specific error when no matching request is found
  *
- * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
+ * @param req Incoming HTTP request containing `requesterId` and `receiverId`(userId that is accepting the request).
  * @returns A JSON response with the created friendship rows or an error.
  */
 export async function POST(req: Request) {
@@ -38,6 +38,11 @@ export async function POST(req: Request) {
     body = await req.json();
   } catch {
     return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
+
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser || (body.receiverId !== loggedInUser.id)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   if (
