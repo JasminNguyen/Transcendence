@@ -63,7 +63,7 @@ export function validateCreateUserInput(body: any): ValidationResult {
   if (typeof email !== "string") {
     return { ok: false, error: { message: "Email is required and must be a string", status: 400 } };
   }
-  
+
   const normalizedEmail = email.trim().toLowerCase();
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

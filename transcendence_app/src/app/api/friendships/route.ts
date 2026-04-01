@@ -128,15 +128,15 @@ const ALLOWED_FRIENDSHIP_SELECT_FIELDS = new Set([
  * a set is more efficient for lookups than an array, especially as the list grows.
  */
 // const ALLOWED_USER_SELECT_FIELDS = new Set([
-  // "id",
-  // "name",
-  // "email",
-  // "username",
-  // "createdAt",
-  // "updatedAt",
-  // "dateOfBirth",
-  // "country",
-  // "city",
+// "id",
+// "name",
+// "email",
+// "username",
+// "createdAt",
+// "updatedAt",
+// "dateOfBirth",
+// "country",
+// "city",
 // ]);
 
 /**
@@ -177,9 +177,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "Missing userId query parameter" }, { status: 400 });
   }
   const loggedInUser = await getAuthenticatedUser();
-    if (!loggedInUser || loggedInUser.id !== userId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  if (!loggedInUser || loggedInUser.id !== userId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   let where = undefined;
   if (userId) {
