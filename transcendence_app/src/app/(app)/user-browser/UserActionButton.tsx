@@ -22,27 +22,24 @@ import { Button } from "@/components/reusable-components/Button";
 /**
  * Sends a POST request to the `/api/friends` endpoint to add a friend.
  *
- * The function expects two user IDs:
- * - `idUser`: the user who is sending the friend request
- * - `idFriend`: the user who should be added as a friend
+ * The function expects one user ID:
+ * - `idFriend`: the user who should receive the friend request
  *
  * If the server responds with an error, the function tries to read a more
  * specific error message from the JSON response body. If that fails, it falls
  * back to a default message.
  *
- * @param idUser ID of the current user who wants to add a friend
  * @param idFriend ID of the user to be added as a friend
  * @returns A promise that resolves when the friend was added successfully
  * @throws {Error} Throws an error with a user-friendly message if the request fails
  */
-const handleCreateFriendRequest = async (idUser: string, idFriend: string) => {
+const handleCreateFriendRequest = async (idFriend: string) => {
   const response = await fetch("/api/friend-requests", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      idUser,
       idFriend,
     }),
   });
@@ -82,10 +79,10 @@ type UserActionButtonProps = {
  * - Shows a loading label during submission
  * - Shows an error message below the button if something goes wrong
  *
- * @param props Component props containing `userId` and `friendId`
+ * @param props Component props containing `friendId`
  * @returns A button with optional error feedback
  */
-export default function UserActionButton({ userId, friendId }: UserActionButtonProps) {
+export default function UserActionButton({ friendId }: UserActionButtonProps) {
   const [isAdded, setIsAdded] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -119,7 +116,7 @@ export default function UserActionButton({ userId, friendId }: UserActionButtonP
     setError(null);
 
     try {
-      await handleCreateFriendRequest(userId, friendId);
+      await handleCreateFriendRequest(friendId);
       setIsAdded(true);
     } catch (err) {
       if (err instanceof Error) {

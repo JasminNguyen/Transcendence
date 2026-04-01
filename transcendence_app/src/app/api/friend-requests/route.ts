@@ -1,18 +1,34 @@
+import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
+import { z } from "zod";
+
+const CreateFriendRequestBody = z.object({
+  idFriend: z.string().trim().min(1),
+});
 
 export async function POST(req: Request) {
-  let body: any;
-  // Safely parse JSON from the request.
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const parsed = CreateFriendRequestBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const userId = loggedInUser.id;
+  const friendId = parsed.data.idFriend;
+
+  if (friendId === userId) {
+    return NextResponse.json({ error: "You cannot send a friend request to yourself" }, { status: 400 });
   }
 
   // TODO:Validate required fields.
   // check if fields are non-empty strings, if not return 400 with error message
-  // check if user ids are valid uuids, if not return 400 with error message
+  // check if user ids are valid IDs, if not return 400 with error message
   // check if users are not the same, if they are return 400 with error message
   // check if the users are not already friends, if they are return 409 with error message
   // check if users exist, if not return 404 with error message
@@ -22,36 +38,16 @@ export async function POST(req: Request) {
   try {
     const friendRequest = await prisma.friendRequest.create({
       data: {
-        requesterId: body.idUser,
-        receiverId: body.idFriend,
+        requesterId: userId,
+        receiverId: friendId,
       },
     });
     return NextResponse.json(friendRequest, { status: 201 });
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return NextResponse.json({ error: "Friend request already exists" }, { status: 409 });
+    }
+
     return NextResponse.json({ error: "Failed to create friend request" }, { status: 500 });
-  }
-}
-
-export async function REMOVE(req: Request) {
-  let body: any;
-  // Safely parse JSON from the request.
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
-  }
-
-  try {
-    await prisma.friendRequest.delete({
-      where: {
-        requesterId_receiverId: {
-          requesterId: body.idUser,
-          receiverId: body.idFriend,
-        },
-      },
-    });
-    return NextResponse.json({ message: "Friend request cancelled successfully" }, { status: 200 });
-  } catch (error) {
-    return NextResponse.json({ error: "Failed to cancel friend request" }, { status: 500 });
   }
 }
