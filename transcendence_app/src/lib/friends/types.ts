@@ -1,14 +1,12 @@
 /**
- * Shared client-side filter types for users API helpers and hooks.
+ * Shared data shapes for friend-related loaders and UI consumers.
  */
 
 /**
- * Customized where-filter type for field selection and filtering.
- * Instead of using the Prisma.UserWhereInput directly, it serves to
- * (1) reduce complexity of client API options (Prisma.UserWhereInput allows a huge query language) and
- * (2) avoid exposing Prisma types to the client API surface.
+ * Minimal text-filter condition used by friend-related client helpers.
  *
- * These are the only kinds of filters the client API supports
+ * Kept intentionally small so the client surface stays stable and does not
+ * depend on Prisma-specific input types.
  */
 export type FriendWhereCondition =
   | string
