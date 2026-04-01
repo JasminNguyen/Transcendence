@@ -68,23 +68,6 @@ export function buildUserSelect(selectedFieldsParam: string | null): Prisma.User
 }
 
 /**
- * Converts query string values to field-compatible primitives.
- * Currently only `id` is converted to a number when possible.
- *
- * @param field Target user field that receives the value.
- * @param value Raw query value as string.
- * @returns A value cast to the expected primitive type for the field.
- */
-function castWhereValue(field: string, value: string): string | number {
-  if (field === "id") {
-    const parsed = Number(value);
-    return Number.isNaN(parsed) ? value : parsed;
-  }
-
-  return value;
-}
-
-/**
  * Builds Prisma where filters from query keys using where_field_operator=value format.
  *
  * @param searchParams Parsed query parameters from the request URL.
@@ -104,12 +87,6 @@ export function buildUserWhere(searchParams: URLSearchParams): Prisma.UserWhereI
     }
 
     const operator = operatorParts.join("_");
-    const castValue = castWhereValue(field, value);
-
-    if (!operator) {
-      (where as Record<string, unknown>)[field] = castValue;
-      return;
-    }
 
     const existing = (where as Record<string, unknown>)[field];
     const current =
@@ -117,7 +94,7 @@ export function buildUserWhere(searchParams: URLSearchParams): Prisma.UserWhereI
         ? (existing as Record<string, unknown>)
         : {};
 
-    current[operator] = castValue;
+    current[operator] = value;
     (where as Record<string, unknown>)[field] = current;
   });
 
