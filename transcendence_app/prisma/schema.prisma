@@ -21,32 +21,42 @@ model User {
   dateOfBirth DateTime?
   country     String?
   city        String?
+
+  // Friend edges where this user initiated the link (userIdA -> userIdB)
+  friends   Friendship[] @relation("UserFriends")
+  // Friend edges where other users point to this user (userIdB -> userIdA)
+  friendsOf Friendship[] @relation("UserFriendsOf")
+
+  // Pending friend requests
+  friendRequestsSent     FriendRequest[] @relation("FriendRequestsSent")
+  friendRequestsReceived FriendRequest[] @relation("FriendRequestsReceived")
+
   sessions    Session[]
   rawInputs   RawInput[]
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   recipes     Recipe[]
 
-  twoFactorEnabled Boolean  @default(false)
-  twoFactorSecret  String?  // should be encrypted ideally
-  twoFactorTemp    String?  // used during setup before confirmation
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String? // should be encrypted ideally
+  twoFactorTemp    String? // used during setup before confirmation
 
   recoveryCodes    RecoveryCode[]
   avatar    Asset?  @relation("UserAvatar")
 }
 
 model Session {
-  id        String   @id @default(cuid())
-  tokenHash String   @unique
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String   @id @default(cuid())
+  tokenHash         String   @unique
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   tempSessionFor2FA Boolean  @default(false)
-  expiresAt DateTime
-  createdAt DateTime @default(now())
+  expiresAt         DateTime
+  createdAt         DateTime @default(now())
 }
 
 model RecoveryCode {
-  id       String   @id @default(uuid())
+  id       String    @id @default(uuid())
   userId   String
   codeHash String
   usedAt   DateTime?
@@ -54,6 +64,37 @@ model RecoveryCode {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+}
+
+// Represents friendships, where both sides have agreed on a friendship. 
+// A friendship is represented by two mirrored Friend rows and must always be created/deleted in a transaction.
+model Friendship {
+  id        String   @id @default(cuid())
+  userIdA   String
+  userIdB   String
+  createdAt DateTime @default(now())
+
+  userA   User @relation("UserFriends", fields: [userIdA], references: [id], onDelete: Cascade)
+  userB   User @relation("UserFriendsOf", fields: [userIdB], references: [id], onDelete: Cascade)
+
+  @@unique([userIdA, userIdB])
+  @@index([userIdA])
+  @@index([userIdB])
+}
+
+// Represents only OPEN requests. On accept/reject, delete the row.
+model FriendRequest {
+  id          String   @id @default(cuid())
+  requesterId String
+  receiverId  String
+  createdAt   DateTime @default(now())
+
+  requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
+  receiver  User @relation("FriendRequestsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, receiverId])
+  @@index([requesterId])
+  @@index([receiverId])
 }
 
 model Asset {

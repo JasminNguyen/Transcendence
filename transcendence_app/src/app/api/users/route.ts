@@ -1,112 +1,136 @@
-import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
-import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
-import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
-import bcrypt from "bcrypt"; //for hashing passwords before storing them in the database, and for comparing hashed passwords during login
+/**
+ * Users API route handlers.
+ *
+ * Responsibilities:
+ * - `GET`: returns a filtered/selectable user list with total count metadata.
+ * - `POST`: validates and creates a new user with hashed password storage.
+ */
+import { prisma } from "@/lib/prisma";
+import { Prisma } from "@prisma/client";
+import { NextResponse } from "next/server";
+import bcrypt from "bcrypt";
+import { buildUserSelect, buildUserWhere } from "./builders";
+import { controlQuery, errorInput } from "./control";
+import { validateCreateUserInput } from "./createUserValidation";
+import { getAuthenticatedUser } from "@/lib/authCookie";
 
-// GET /api/users - Get all users, ordered by creation date (newest first), don't return passwords
-export async function GET() {
+/**
+ * Handles `GET /api/users`.
+ *
+ * Parses query parameters, validates requested filters/fields,
+ * and returns matching users ordered by newest creation date.
+ * If parameter `scope=browse` is provided, it excludes the logged-in user and their friends from results.
+ * Also already requested friendships are excluded from the browse scope.
+ * With parameter scope=all, no additional filtering is applied beyond client-provided filters.
+ *
+ * TO CONSIDER:
+ * if project becomes bigger, query efficiency might become a concern,
+ * as currently we run two separate queries (findMany + count)
+ * which can lead to inconsistencies if data changes between the two queries.
+ * In that case, we could consider using `prisma.$transaction` to run both queries in a single transaction,
+ * ensuring data consistency and potentially improving performance.
+ *
+ * @param req Incoming request carrying query parameters.
+ * @returns JSON payload with `users` and `total`, or `400` for invalid query input.
+ */
+export async function GET(req: Request) {
+  const { searchParams } = new URL(req.url);
+  // Alternative parsing approach if needed:
+  // const requestUrl = new URL(req.url);
+  // const queryParams = requestUrl.searchParams;
+
+  if (!controlQuery(searchParams)) {
+    return errorInput();
+  }
+
+  const select = buildUserSelect(searchParams.get("selectedFields"));
+  const clientWhere = buildUserWhere(searchParams);
+
+  const scope = searchParams.get("scope");
+  let where: Prisma.UserWhereInput | undefined = clientWhere;
+
+  if (scope === "browse") {
+    const loggedInUser = await getAuthenticatedUser();
+
+    if (!loggedInUser) {
+      return NextResponse.json({ error: "Unauthorized user" }, { status: 401 });
+    }
+
+    const browseWhere: Prisma.UserWhereInput = {
+      AND: [
+        { id: { not: loggedInUser.id } },
+        // Exclude accepted friendships.
+        // We exclude both directions to be robust as friendships can be stored with the current user as either userIdA or userIdB.
+        { friendsOf: { none: { userIdA: loggedInUser.id } } },
+        { friends: { none: { userIdB: loggedInUser.id } } },
+        // Exclude pending friend requests in one directions. This means that if user A has sent a friend request to user B,
+        // then user A should not see user B in the browse users list, but user B should still see user A in the browse users list
+        // until user B accepts the friend request from user A.
+        // This is a design choice to allow users to discover and accept incoming friend requests through the browse users list.
+        { friendRequestsReceived: { none: { requesterId: loggedInUser.id } } },
+      ],
+    };
+
+    // where = clientWhere ? { AND: [clientWhere, browseWhere] } : browseWhere;
+    // Combine clientWhere and browseWhere with AND if clientWhere exists, otherwise use browseWhere only
+    if (clientWhere) {
+      where = { AND: [clientWhere, browseWhere] };
+    } else {
+      where = browseWhere;
+    }
+  }
+
   const users = await prisma.user.findMany({
+    where,
     orderBy: { createdAt: "desc" },
-    select: {
-      id: true,
-      name: true,
-      email: true,
-      username: true,
-      createdAt: true,
-      // password: false (implicitly excluded)
-    },
+    select,
   });
 
-  return NextResponse.json(users);
+  const total = await prisma.user.count({ where });
+
+  return NextResponse.json({ users, total });
 }
 
-// POST /api/users - Create a new user
+/**
+ * Handles `POST /api/users`.
+ *
+ * Validates and normalizes request payload, hashes the password,
+ * creates the user, and returns a public user projection.
+ *
+ * @param req Incoming request containing user registration data.
+ * @returns Created user (`201`) or validation/conflict/server error response.
+ */
 export async function POST(req: Request) {
   let body: any;
-  // 1. Safely parse JSON from the request
+  // Safely parse JSON from the request.
   try {
     body = await req.json();
-  } catch (error) {
+  } catch {
     return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   }
-  // 2. Extract each expected field
-  const email = body.email;
-  const name = body.name;
-  const username = body.username;
-  const password = body.password;
-  const passwordLength = typeof password === "string" ? password.length : 0;
-  const dateOfBirth = body.dateOfBirth;
-  const country = body.country;
-  const city = body.city;
 
-  // 3. Validate that all required fields are provided
-  const normalizedEmail = email.trim().toLowerCase();
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (typeof email !== "string") {
-    return NextResponse.json({ error: "Email is required and must be a string" }, { status: 400 });
-  }
-
-  if (!emailRegex.test(normalizedEmail)) {
-    return NextResponse.json({ error: "Email must be a valid email address" }, { status: 400 });
-  }
-
-  if (typeof name !== "string") {
-    return NextResponse.json({ error: "Name is required and must be a string" }, { status: 400 });
-  }
-
-  if (typeof username !== "string") {
+  const validatedInput = validateCreateUserInput(body);
+  if (!validatedInput.ok) {
     return NextResponse.json(
-      { error: "Username is required and must be a string" },
-      { status: 400 }
+      { error: validatedInput.error.message },
+      { status: validatedInput.error.status }
     );
   }
+  const { email, name, username, password, dateOfBirth, country, city } = validatedInput.data;
 
-  if (typeof password !== "string") {
-    return NextResponse.json(
-      { error: "Password is required and must be a string" },
-      { status: 400 }
-    );
-  }
-
-  if (passwordLength < 6) {
-    return NextResponse.json(
-      { error: "Password must be at least 6 characters long" },
-      { status: 400 }
-    );
-  }
-
-  if (typeof country !== "undefined" && typeof country !== "string") {
-    return NextResponse.json({ error: "Country must be a string" }, { status: 400 });
-  }
-
-  if (typeof city !== "undefined" && typeof city !== "string") {
-    return NextResponse.json({ error: "City must be a string" }, { status: 400 });
-  }
-
-  let parsedDateOfBirth: Date | undefined;
-
-  if (typeof dateOfBirth === "string" && dateOfBirth.trim() !== "") {
-    parsedDateOfBirth = new Date(dateOfBirth);
-    if (Number.isNaN(parsedDateOfBirth.getTime())) {
-      return NextResponse.json({ error: "Date of birth must be a valid date" }, { status: 400 });
-    }
-  } else if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
-    return NextResponse.json({ error: "Date of birth must be a string" }, { status: 400 });
-  }
-
-  // 4. Hash the password
+  // Hash the password before storing credentials.
   const hashedPassword = await bcrypt.hash(password, 10); // 10 is the rounds (how many times the pw will get hashed, more rounds = more secure but also more time consuming)
 
-  // 5. Try to create the user in the database
+  // Create the user and return only public fields.
   try {
     const user = await prisma.user.create({
       data: {
         email: email,
         name: name,
         username: username,
-        dateOfBirth: parsedDateOfBirth,
-        country: country || undefined,
-        city: city || undefined,
+        dateOfBirth,
+        country,
+        city,
         password: hashedPassword,
       },
       select: {
@@ -120,21 +144,20 @@ export async function POST(req: Request) {
       },
     });
 
-    // 6. Return the created user with status 201 (Created)
+    // Return the created user with status 201 (Created).
     return NextResponse.json(user, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating user:", error);
 
-    // 7. Safe type narrowing
+    // Detect duplicate-field conflicts from Prisma.
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       if (error.code === "P2002") {
-        // Unique constraint failed
         const fields = error.meta?.target || [];
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }
 
-    // 8. Generic error for anything else
+    // Generic fallback for unexpected failures.
     return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
 }

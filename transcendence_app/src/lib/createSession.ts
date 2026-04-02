@@ -15,8 +15,8 @@ export default async function createSession(user: any, tempSessionFor2FA: boolea
   const tokenHash = sha256(sessionToken); //this random pw will be stored in the db as a hash
 
   // Set expiry (7 days here)
-  //const expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-  let expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+  let expiresAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
+  // let expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
   if (tempSessionFor2FA == true) {
     expiresAt = new Date(Date.now() + 2 * 60 * 1000); // if 2FA verification is required, we make the session expire in 2 minutes since the user has a short amount of time to enter their 2FA code before they have to log in again
   }

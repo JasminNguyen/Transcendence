@@ -2,9 +2,11 @@
 
 import { useEffect, useState } from "react";
 import FormInput from "@/components/reusable-components/InputField";
+import { Button } from "@/components/reusable-components/Button";
 
 type UserDataFieldProps = {
   label: string;
+  labelInfo?: string;
   name: string;
   type?: string;
   placeholder?: string;
@@ -24,6 +26,7 @@ type UserDataFieldProps = {
  */
 export default function UserDataField({
   label,
+  labelInfo,
   name,
   type = "text",
   placeholder,
@@ -43,7 +46,7 @@ export default function UserDataField({
   }, [value]);
 
   const isDirty = currentValue !== initialValue;
-  const showSaveButton = !readOnly && isDirty && Boolean(onSave);
+  const canShowSaveButton = !readOnly && isDirty && Boolean(onSave);
 
   const handleSave = async () => {
     if (isSaving) {
@@ -69,6 +72,7 @@ export default function UserDataField({
         <div className="flex-1">
           <FormInput
             label={label}
+            labelInfo={labelInfo}
             name={name}
             type={type}
             placeholder={placeholder}
@@ -85,15 +89,10 @@ export default function UserDataField({
             readOnly={readOnly}
           />
         </div>
-        {showSaveButton && (
-          <button
-            type="button"
-            onClick={handleSave}
-            disabled={isSaving}
-            className="rounded-xl bg-slate-900 px-4 py-3 text-sm font-medium text-white transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300 disabled:cursor-not-allowed disabled:opacity-60"
-          >
+        {canShowSaveButton && (
+          <Button type="button" onClick={handleSave} disabled={isSaving} variant="surface">
             {isSaving ? "Saving..." : "Save"}
-          </button>
+          </Button>
         )}
       </div>
       {errorMessage && <p className="text-sm text-red-600">{errorMessage}</p>}
