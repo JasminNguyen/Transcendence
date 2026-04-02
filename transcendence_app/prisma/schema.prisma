@@ -18,12 +18,9 @@ model User {
   email       String    @unique
   username    String    @unique
   password    String
-
   dateOfBirth DateTime?
   country     String?
   city        String?
-
-  // Auth / security
   emailVerified    Boolean @default(false)
   twoFactorEnabled Boolean @default(false)
   twoFactorSecret  String?
@@ -31,9 +28,7 @@ model User {
   emailVerificationTokens EmailVerificationToken[]
   recoveryCodes           RecoveryCode[]
   avatar    Asset?  @relation("UserAvatar")
-
   lastImageGeneratedAt DateTime?
-
   dietaries    Dietary[] @relation("UserDietary")
   likedRecipes Recipe[]  @relation("UserLikedRecipes")
   // Friend edges where this user initiated the link (userIdA -> userIdB)
@@ -74,9 +69,7 @@ model RecoveryCode {
   userId   String
   codeHash String
   usedAt   DateTime?
-
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
   @@index([userId])
 }
 
@@ -87,10 +80,8 @@ model Friendship {
   userIdA   String
   userIdB   String
   createdAt DateTime @default(now())
-
   userA   User @relation("UserFriends", fields: [userIdA], references: [id], onDelete: Cascade)
   userB   User @relation("UserFriendsOf", fields: [userIdB], references: [id], onDelete: Cascade)
-
   @@unique([userIdA, userIdB])
   @@index([userIdA])
   @@index([userIdB])
@@ -102,10 +93,8 @@ model FriendRequest {
   requesterId String
   receiverId  String
   createdAt   DateTime @default(now())
-
   requester User @relation("FriendRequestsSent", fields: [requesterId], references: [id], onDelete: Cascade)
   receiver  User @relation("FriendRequestsReceived", fields: [receiverId], references: [id], onDelete: Cascade)
-
   @@unique([requesterId, receiverId])
   @@index([requesterId])
   @@index([receiverId])
@@ -121,13 +110,10 @@ model Asset {
   width       Int?
   height      Int?
   createdAt   DateTime @default(now())
-
   userAvatarId String? @unique
   userAvatar   User?   @relation("UserAvatar", fields: [userAvatarId], references: [id], onDelete: Cascade)
-
   recipeId     Int?
   recipe       Recipe? @relation(fields: [recipeId], references: [id], onDelete: Cascade)
-
   sortOrder    Int?
 }
 
@@ -160,25 +146,20 @@ model Ingredient {
   name       String               @unique
   categoryId Int?
   categoryRef IngredientCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-
   recipes RecipeIngredient[]
 }
 
 model RecipeIngredient {
   id Int @id @default(autoincrement())
-
   recipeId     Int
   ingredientId Int
-
   recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
-
   quantity Decimal? @db.Decimal(10, 3)
   unitId   Int?
   unitRef  Unit?    @relation(fields: [unitId], references: [id], onDelete: SetNull)
   note     String?  // e.g. "finely chopped"
   position Int?     // ordering in the recipe
-
   @@unique([recipeId, ingredientId])
   @@index([ingredientId])
   @@index([recipeId])
@@ -190,7 +171,6 @@ model RecipeStep {
   recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   position Int    // 0-indexed insertion order
   text     String @db.Text
-
   @@index([recipeId, position])
 }
 
@@ -215,21 +195,17 @@ model RawInput {
   createdAt         DateTime           @default(now())
   createdById       String?
   createdBy         User?              @relation(fields: [createdById], references: [id], onDelete: SetNull)
-
   drafts            RecipeDraft[]
 }
 
 model RecipeDraft {
   id                   String   @id @default(cuid())
-
   rawInputId           String
   rawInput             RawInput @relation(fields: [rawInputId], references: [id], onDelete: Cascade)
-
   draft                Json?
   confidence           Float?
   issues               Json?
   status               DraftStatus @default(COMPLETE)
-
   model                String
   promptVersion        String
   providerResponseMeta Json?
@@ -251,7 +227,6 @@ model IngredientCategory {
   id                 Int           @id @default(autoincrement())
   name               String        @unique // "Spice", "Meat", etc.
   preferredDimension UnitDimension
-
   ingredients Ingredient[]
 }
 
@@ -273,7 +248,6 @@ model Unit {
   dimension UnitDimension
   toBase    Float?                // null for COUNT / UNSTRUCTURED
   aliases   String[]              // accepted input variants
-
   recipeIngredients RecipeIngredient[]
   preferredFor      PreferredUnit[]
 }
@@ -290,6 +264,5 @@ model PreferredUnit {
   thresholdMin Float?        // use this unit when quantity (in base) >= thresholdMin
   thresholdMax Float?        // use this unit when quantity (in base) <  thresholdMax
   position     Int           // evaluation order within dimension
-
   @@index([dimension, position])
 }
