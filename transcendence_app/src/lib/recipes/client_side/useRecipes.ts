@@ -29,7 +29,7 @@ export type OrderBy<T extends string = string> = {
 
 /*
  * goal : return data and status
- *exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })
+ * exp : useRecipes ({ fields: [ "id","name" ], where: { id: 1} })
  * return : Partial<Recipes[]> -> filtered data
  * loading : return -> true if in progress
  * error : return -> null if nothing wrong <Error> object otherwise

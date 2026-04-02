@@ -1,0 +1,179 @@
+"use client";
+
+/**
+ * Client view for the friend-browser page.
+ *
+ * This component does not fetch data on its own at the moment. Instead, the
+ * server route loads the friendship and friend-request data first and passes
+ * the prepared results into this component as props.
+ *
+ * The UI then renders three separate tables:
+ * - accepted friendships
+ * - incoming friend requests
+ * - outgoing friend requests
+ *
+ * CONSIDERATIONS:
+ * the uncommented code within this file was kept as a reference for the intended data flow and structure of the client view,
+ * but as there is no user-side search or filtering functionality yet, the data is currently passed in from the server route and rendered directly.
+ * The commented-out code shows how the client view would load and manage its own data using a custom hook.
+ *
+ */
+
+// import useFriendBrowser from "@/lib/friends/client/useFriendBrowser";
+import FlexibleTable from "@/components/reusable-components/FlexibleTable";
+import FriendActions from "./actions/FriendActions";
+import IncomingRequestActions from "./actions/IncomingRequestActions";
+import OutgoingRequestActions from "./actions/OutgoingRequestActions";
+import type { ReceivedFriendRequestsData } from "@/lib/friends/types";
+import type { SentFriendRequestsData } from "@/lib/friends/types";
+import type { FriendshipsData } from "@/lib/friends/types";
+
+/**
+ * Props passed from the server page into the friend-browser client view.
+ *
+ * Each dataset already has the shape needed by the tables, plus a matching
+ * error value that can be shown when loading on the server failed.
+ */
+type FriendsBrowserViewProps = {
+  userId: string;
+  receivedFriendRequests: ReceivedFriendRequestsData;
+  receivedFriendRequestsError: string | null;
+  sentFriendRequests: SentFriendRequestsData;
+  sentFriendRequestsError: string | null;
+  friends: FriendshipsData;
+  friendsError: string | null;
+};
+
+/**
+ * Renders the friend-browser tables and their row actions.
+ *
+ * The `friends`, `receivedFriendRequests`, and `sentFriendRequests` props are
+ * wrapper objects that contain arrays of row data. Each `renderCell` callback
+ * receives one row from the corresponding array, not the whole wrapper object.
+ *
+ * @param props Server-prepared friend-browser datasets and related error states.
+ * @returns The client-side friend-browser view with one table per section.
+ */
+export default function FriendsBrowserView({
+  userId,
+  receivedFriendRequests,
+  receivedFriendRequestsError,
+  sentFriendRequests,
+  sentFriendRequestsError,
+  friends,
+  friendsError,
+}: FriendsBrowserViewProps) {
+  // const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
+
+  // const { friendships } = useFriendBrowser(userId, {
+  // selectedFields,
+  // });
+
+  return (
+    <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
+      <h1 className="text-3xl font-bold text-gray-800">Manage your recipe-sharing network</h1>
+
+      <FlexibleTable
+        title="Friends"
+        columns={[
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (friend) => friend.friendUsername ?? "N/A",
+          },
+          { id: "email", header: "Email", renderCell: (friend) => friend.friendEmail ?? "N/A" },
+          {
+            id: "status",
+            header: "Online-Status",
+            renderCell: (friend) => <span className="text-gray-400">Coming soon</span>,
+          },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (friend) => (
+              <FriendActions
+                userId={userId}
+                friendId={friend.friendId ?? ""}
+                // recipesHref={friend.friendId ? `/recipes?userId=${friend.friendId}` : undefined}
+              />
+            ),
+          },
+        ]}
+        rows={friends.friendships}
+        rowKey={(friend) => friend.friendId}
+        // loading={friends.loading}
+        error={friendsError ? "Could not load friends." : undefined}
+        emptyState="You do not have any friends yet."
+      />
+
+      <FlexibleTable
+        title="Incoming Friend Requests"
+        columns={[
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterUsername ?? "N/A",
+          },
+          {
+            id: "email",
+            header: "Email",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterEmail ?? "N/A",
+          },
+          {
+            id: "created_at",
+            header: "Requested at",
+            renderCell: (receivedFriendRequest) => receivedFriendRequest.createdAt ?? "N/A",
+          },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (receivedFriendRequest) => (
+              <IncomingRequestActions
+                userId={userId}
+                requesterId={receivedFriendRequest.requesterId ?? ""}
+              />
+            ),
+          },
+        ]}
+        rows={receivedFriendRequests.friendRequestsReceived}
+        rowKey={(receivedFriendRequest) => receivedFriendRequest.friendRequestId}
+        // loading={receivedFriendRequests.loading}
+        error={receivedFriendRequestsError ?? undefined}
+        emptyState="You do not have any incoming friend requests."
+      />
+
+      <FlexibleTable
+        title="Outgoing Friend Requests"
+        columns={[
+          {
+            id: "username",
+            header: "Username",
+            renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A",
+          },
+          {
+            id: "email",
+            header: "Email",
+            renderCell: (sentFriendRequest) => sentFriendRequest.receiverEmail ?? "N/A",
+          },
+          {
+            id: "date",
+            header: "Requested at",
+            renderCell: (sentFriendRequest) => sentFriendRequest.createdAt ?? "N/A",
+          },
+          {
+            id: "actions",
+            header: "Actions",
+            renderCell: (sentFriendRequest) => (
+              <OutgoingRequestActions userId={userId} receiverId={sentFriendRequest.receiverId} />
+            ),
+          },
+        ]}
+        rows={sentFriendRequests.friendRequestsSent}
+        rowKey={(sentFriendRequest) => sentFriendRequest.friendRequestId}
+        // loading={sentFriendRequests.loading}
+        error={sentFriendRequestsError ? "Could not load outgoing friend requests." : undefined}
+        emptyState="You have not sent any friend requests."
+      />
+    </div>
+  );
+}

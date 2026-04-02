@@ -1,0 +1,35 @@
+"use client";
+
+/**
+ * Client view container for the user-browser page.
+ * It composes search state, search input, and the user table into the rendered page UI.
+ */
+
+import UserSearchInput from "./UserSearchInput";
+import UserTable from "./UserTable";
+import { useUserSearchState } from "./useUserSearch";
+
+/**
+ * Renders the user browser UI and connects it to user-search state.
+ * The `useUserSearchState` hook is a React custom hook (built on useState).
+ * Next.js provides the page structure, while this state logic is React behavior.
+ * `const { searchTerm, setSearchTerm } = ...` uses object destructuring to
+ * extract named values from the hook return object into local variables.
+ * Because hooks run on the client in the App Router, this file uses "use client".
+ */
+export default function UserBrowserView({ userId }: { userId: string }) {
+  const { searchTerm, setSearchTerm, userWhere } = useUserSearchState();
+
+  return (
+    <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
+      <h1 className="text-3xl font-bold text-gray-800">Find friends and add them to your list</h1>
+      <p className="text-gray-600">This page is under construction. Please check back later.</p>
+      <UserSearchInput searchTerm={searchTerm} onSearchChange={setSearchTerm} />
+      <UserTable
+        selectedFields={["id", "username", "email"]}
+        userWhere={userWhere}
+        userId={userId}
+      />
+    </div>
+  );
+}

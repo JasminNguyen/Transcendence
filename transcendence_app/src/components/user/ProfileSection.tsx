@@ -5,6 +5,7 @@ import PasswordChangeForm from "@/components/user/PasswordChangeForm";
 // Type for field configuration - controls how each field is rendered
 export type FieldConfig = {
   label: string;
+  labelInfo?: string;
   name: string;
   type?: string;
   required?: boolean;
@@ -65,6 +66,7 @@ export function ProfileSection({
             <UserDataField
               key={field.name}
               label={field.label}
+              labelInfo={field.labelInfo}
               name={field.name}
               type={field.type}
               required={field.required}

@@ -1,6 +1,7 @@
 "use client";
 import { Field } from "../../../components/reusable-components/Field";
 import { useRouter } from "next/navigation";
+import { Button } from "../../../components/reusable-components/Button";
 
 export default function SignUpForm() {
   const router = useRouter();
@@ -48,12 +49,9 @@ export default function SignUpForm() {
         required
       />
 
-      <button
-        type="submit"
-        className="w-full rounded-xl bg-blue-200 px-4 py-3 text-sm font-medium text-white transition hover:bg-blue-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-300"
-      >
+      <Button type="submit" fullWidth>
         Sign up
-      </button>
+      </Button>
     </form>
   );
 }
