@@ -47,6 +47,8 @@ export type FriendshipRow = {
   friendUsername: string;
   friendEmail: string;
   createdAt: string;
+  lastSeenAt: string | null;
+  isOnline: boolean;
 };
 
 export type FriendshipsData = {
