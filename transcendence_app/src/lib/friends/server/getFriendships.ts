@@ -59,7 +59,7 @@ function mapFriendshipToRow(request: {
     friendEmail: request.userB.email,
     createdAt: request.createdAt.toISOString(),
     lastSeenAt: request.userB.lastSeenAt?.toISOString() ?? null,
-    isOnline: isUserOnline(request.userB.lastSeenAt), 
+    isOnline: isUserOnline(request.userB.lastSeenAt),
   };
 }
 

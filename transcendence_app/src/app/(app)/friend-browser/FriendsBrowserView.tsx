@@ -50,7 +50,13 @@ function formatLastSeenLocal(lastSeenAt: string): string {
   return date.toLocaleString();
 }
 
-function OnlineStatusBadge({ isOnline, lastSeenAt }: { isOnline: boolean; lastSeenAt: string | null }) {
+function OnlineStatusBadge({
+  isOnline,
+  lastSeenAt,
+}: {
+  isOnline: boolean;
+  lastSeenAt: string | null;
+}) {
   const [formattedLastSeen, setFormattedLastSeen] = useState<string | null>(null);
 
   useEffect(() => {
