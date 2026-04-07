@@ -28,6 +28,26 @@ import type { ReceivedFriendRequestsData } from "@/lib/friends/types";
 import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
 
+function OnlineStatusBadge({ isOnline, lastSeenAt }: { isOnline: boolean; lastSeenAt: string | null }) {
+  if (isOnline) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
+        Online
+      </span>
+    );
+  }
+
+  if (!lastSeenAt) {
+    return <span className="text-sm text-gray-500">No recent activity</span>;
+  }
+
+  return (
+    <span className="text-sm text-gray-500">
+      Last seen {new Date(lastSeenAt).toLocaleString()}
+    </span>
+  );
+}
+
 /**
  * Props passed from the server page into the friend-browser client view.
  *
@@ -85,7 +105,9 @@ export default function FriendsBrowserView({
           {
             id: "status",
             header: "Online-Status",
-            renderCell: (friend) => <span className="text-gray-400">Coming soon</span>,
+            renderCell: (friend) => (
+              <OnlineStatusBadge isOnline={friend.isOnline} lastSeenAt={friend.lastSeenAt} />
+            ),
           },
           {
             id: "actions",
