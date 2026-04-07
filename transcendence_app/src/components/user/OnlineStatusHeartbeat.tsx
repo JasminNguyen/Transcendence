@@ -8,10 +8,10 @@ import { HEARTBEAT_INTERVAL_MS } from "@/lib/onlineStatus";
  */
 export default function OnlineStatusHeartbeat() {
   useEffect(() => {
-    let isUnmounted = false; // means that the component is still mounted and we can continue sending heartbeats. This is necessary to prevent attempts to update state or send requests after the component has been unmounted, which could lead to memory leaks or errors.
+    let isStillActive = false; // means that the component is still active and we can continue sending heartbeats. This is necessary to prevent attempts to update state or send requests after the component has been unmounted, which could lead to memory leaks or errors.
 
     async function ping() {
-      if (isUnmounted || document.visibilityState !== "visible") {
+      if (isStillActive || document.visibilityState !== "visible") {
         return;
       }
 
@@ -26,18 +26,21 @@ export default function OnlineStatusHeartbeat() {
       }
     }
 
-    function handleVisibilityChange() { // When the page becomes visible again, send an immediate ping to update the last seen time.
+    function handleVisibilityChange() {
+      // When the page becomes visible again, send an immediate ping to update the last seen time.
       if (document.visibilityState === "visible") {
         void ping();
       }
     }
 
-    function handleWindowFocus() { // When the window regains focus, send an immediate ping to update the last seen time.
+    function handleWindowFocus() {
+      // When the window regains focus, send an immediate ping to update the last seen time.
       void ping();
     }
 
     void ping();
-    const intervalId = window.setInterval(() => { // Send periodic pings to keep the user's online status updated. The server will consider the user offline if it hasn't received a ping within a certain timeout period.
+    const intervalId = window.setInterval(() => {
+      // Send periodic pings to keep the user's online status updated. The server will consider the user offline if it hasn't received a ping within a certain timeout period.
       void ping();
     }, HEARTBEAT_INTERVAL_MS);
 
@@ -45,7 +48,7 @@ export default function OnlineStatusHeartbeat() {
     window.addEventListener("focus", handleWindowFocus);
 
     return () => {
-      isUnmounted = true; 
+      isStillActive = true;
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleWindowFocus);
