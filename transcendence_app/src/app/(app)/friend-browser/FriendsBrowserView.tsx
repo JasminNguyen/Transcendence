@@ -1,7 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 /**
  * Client view for the friend-browser page.
  *
@@ -30,16 +28,6 @@ import type { ReceivedFriendRequestsData } from "@/lib/friends/types";
 import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
 
-function formatLastSeenUtc(lastSeenAt: string): string {
-  const date = new Date(lastSeenAt);
-
-  if (Number.isNaN(date.getTime())) {
-    return "Unknown";
-  }
-
-  return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
-}
-
 function formatLastSeenLocal(lastSeenAt: string): string {
   const date = new Date(lastSeenAt);
 
@@ -57,17 +45,6 @@ function OnlineStatusBadge({
   isOnline: boolean;
   lastSeenAt: string | null;
 }) {
-  const [formattedLastSeen, setFormattedLastSeen] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!lastSeenAt) {
-      setFormattedLastSeen(null);
-      return;
-    }
-
-    setFormattedLastSeen(formatLastSeenLocal(lastSeenAt));
-  }, [lastSeenAt]);
-
   if (isOnline) {
     return (
       <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
@@ -81,8 +58,8 @@ function OnlineStatusBadge({
   }
 
   return (
-    <span className="text-sm text-gray-500">
-      Last seen {formattedLastSeen ?? formatLastSeenUtc(lastSeenAt)}
+    <span className="text-sm text-gray-500" suppressHydrationWarning>
+      Last seen {formatLastSeenLocal(lastSeenAt)}
     </span>
   );
 }
