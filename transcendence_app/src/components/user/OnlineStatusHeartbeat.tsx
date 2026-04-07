@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { HEARTBEAT_INTERVAL_MS } from "@/lib/onlineStatus";
 
 /**
- * Sends periodic signals to the server to indicate that the user is online. The heartbeat is only active when the page is visible and focused, and it stops when the user navigates away from the page.
+ * Sends periodic signals to the server to indicate that the user is online. The heartbeat is only active when the page is visible and it stops when the user navigates away from the page.
  */
 export default function OnlineStatusHeartbeat() {
   useEffect(() => {
