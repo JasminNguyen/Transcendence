@@ -28,6 +28,16 @@ import type { ReceivedFriendRequestsData } from "@/lib/friends/types";
 import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
 
+function formatLastSeen(lastSeenAt: string): string {
+  const date = new Date(lastSeenAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown";
+  }
+
+  return `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`;
+}
+
 function OnlineStatusBadge({ isOnline, lastSeenAt }: { isOnline: boolean; lastSeenAt: string | null }) {
   if (isOnline) {
     return (
@@ -43,7 +53,7 @@ function OnlineStatusBadge({ isOnline, lastSeenAt }: { isOnline: boolean; lastSe
 
   return (
     <span className="text-sm text-gray-500">
-      Last seen {new Date(lastSeenAt).toLocaleString()}
+      Last seen {formatLastSeen(lastSeenAt)}
     </span>
   );
 }
