@@ -8,10 +8,10 @@ import { HEARTBEAT_INTERVAL_MS } from "@/lib/onlineStatus";
  */
 export default function OnlineStatusHeartbeat() {
   useEffect(() => {
-    let isStillActive = false; // means that the component is still active and we can continue sending heartbeats. This is necessary to prevent attempts to update state or send requests after the component has been unmounted, which could lead to memory leaks or errors.
+    let isStillActive = true; // means that the component is still active and we can continue sending heartbeats. This is necessary to prevent attempts to update state or send requests after the component has been unmounted, which could lead to memory leaks or errors.
 
     async function ping() {
-      if (isStillActive || document.visibilityState !== "visible") {
+      if (!isStillActive || document.visibilityState !== "visible") {
         return;
       }
 
@@ -48,7 +48,7 @@ export default function OnlineStatusHeartbeat() {
     window.addEventListener("focus", handleWindowFocus);
 
     return () => {
-      isStillActive = true;
+      isStillActive = false;
       window.clearInterval(intervalId);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
       window.removeEventListener("focus", handleWindowFocus);
