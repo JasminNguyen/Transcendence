@@ -29,12 +29,20 @@ import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
 
 /**
- * brief - Formats the last seen timestamp of a friend into a human-readable string. If the timestamp is invalid or missing, it returns "Unknown". The formatted string is localized to the user's locale settings.
- * @param lastSeenAt
- * @returns - A human-readable string representing the last seen time of a friend, or "Unknown" if the timestamp is invalid or missing
+ * brief - Formats a timestamp into a human-readable local string.
+ *
+ * Returns `null` when the value is missing so callers can provide their own
+ * fallback label (for example "N/A" in request tables).
+ * Returns "Unknown" only when a value exists but is not a valid date.
+ * @param timestamp
+ * @returns - A localized human-readable date/time string, "Unknown" for invalid values, or null when missing.
  */
-function formatLastSeenLocal(lastSeenAt: string): string {
-  const date = new Date(lastSeenAt);
+function dateFormatter(timestamp: string | null | undefined): string | null {
+  if (!timestamp) {
+    return null;
+  }
+
+  const date = new Date(timestamp);
 
   if (Number.isNaN(date.getTime())) {
     return "Unknown";
@@ -69,7 +77,7 @@ function OnlineStatusBadge({
 
   return (
     <span className="text-sm text-gray-500" suppressHydrationWarning>
-      Last seen {formatLastSeenLocal(lastSeenAt)}
+      Last seen {dateFormatter(lastSeenAt) ?? "N/A"}
     </span>
   );
 }
@@ -170,7 +178,8 @@ export default function FriendsBrowserView({
           {
             id: "created_at",
             header: "Requested at",
-            renderCell: (receivedFriendRequest) => receivedFriendRequest.createdAt ?? "N/A",
+            renderCell: (receivedFriendRequest) =>
+              dateFormatter(receivedFriendRequest.createdAt) ?? "N/A",
           },
           {
             id: "actions",
@@ -206,7 +215,8 @@ export default function FriendsBrowserView({
           {
             id: "date",
             header: "Requested at",
-            renderCell: (sentFriendRequest) => sentFriendRequest.createdAt ?? "N/A",
+            renderCell: (sentFriendRequest) =>
+              dateFormatter(sentFriendRequest.createdAt) ?? "N/A",
           },
           {
             id: "actions",
