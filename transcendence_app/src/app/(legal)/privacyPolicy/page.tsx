@@ -10,7 +10,7 @@ const sections: LegalSection[] = [
     points: [
       "Account details such as username, email address, and a securely hashed password.",
       "Optional profile details such as an avatar or profile description.",
-      "Technical and usage data like login timestamps and in-app interactions.",
+      "Technical and usage data like login timestamps, recent activity timestamps, and in-app interactions.",
     ],
   },
   {
@@ -22,6 +22,7 @@ const sections: LegalSection[] = [
       "Create and manage user accounts.",
       "Authenticate users and protect account access.",
       "Enable social and gameplay-related interactions.",
+      "Show recent online status to other users where that feature is available.",
       "Display profiles, statistics, and account-related activity.",
       "Improve performance, reliability, and security.",
     ],
