@@ -1,4 +1,5 @@
 import React from "react";
+import { InfoTooltip } from "./InfoTooltip";
 
 // Define the props (properties) for the component
 export interface FormInputProps {
@@ -10,6 +11,8 @@ export interface FormInputProps {
   value?: string; // Current value (useful for controlled inputs)
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void; // Change handler
   readOnly?: boolean; // Prevent editing while keeping styling
+  labelInfo?: string;
+  labelInfoAriaLabel?: string;
   className?: string;
   classNameInput?: string;
 }
@@ -28,6 +31,8 @@ export const FormInput: React.FC<FormInputProps> = ({
   value,
   onChange,
   readOnly = false,
+  labelInfo,
+  labelInfoAriaLabel,
   className = "text-base font-medium text-slate-700",
   classNameInput = "w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200",
 }) => {
@@ -35,8 +40,18 @@ export const FormInput: React.FC<FormInputProps> = ({
     <div className="space-y-2">
       {/* Label improves accessibility and UX */}
       <label htmlFor={name} className={className}>
-        {label}
-        {required && <span className="text-red-500"> *</span>}
+        <span className="inline-flex items-center gap-1.5">
+          <span>
+            {label}
+            {required && <span className="text-red-500"> *</span>}
+          </span>
+          {labelInfo && (
+            <InfoTooltip
+              text={labelInfo}
+              ariaLabel={labelInfoAriaLabel || `More information about ${label || name}`}
+            />
+          )}
+        </span>
       </label>
 
       {/* Input field */}

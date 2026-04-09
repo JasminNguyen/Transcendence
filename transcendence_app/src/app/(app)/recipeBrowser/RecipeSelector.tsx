@@ -1,3 +1,7 @@
+/**
+ * Filter and sorting control panel used by the recipe browser page.
+ * Keeps form-like controls grouped in one place while state remains in the parent hook.
+ */
 import FormInput from "../../../components/reusable-components/InputField";
 import { FilterGroup } from "../../../components/reusable-components/FilterGroup";
 import { PaginationSelector } from "../../../components/reusable-components/PaginationSelector";
@@ -22,6 +26,13 @@ interface RecipeSelectorProps {
   onOrderChange: (v: OrderBy<keyof Recipe>) => void;
 }
 
+/**
+ * Renders search, dietary filter, pagination, and order selectors.
+ * Every user action is forwarded to callback props so the parent can update query state.
+ * The order selector output is normalized to `keyof Recipe` before propagating it.
+ * @param props Controlled values and handlers from the recipe browser state hook.
+ * @return A stacked selector panel used above the recipe grid.
+ */
 export function RecipeSelector({
   searchTerm,
   onSearchChange,

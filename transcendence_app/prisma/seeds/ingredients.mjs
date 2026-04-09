@@ -15,7 +15,6 @@ export async function seedIngredients() {
     await prisma.ingredient.create({
       data: {
         name: ing.name,
-        category: ing.category || null,
       },
     });
   }

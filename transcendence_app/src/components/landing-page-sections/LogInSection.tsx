@@ -1,11 +1,12 @@
-import Link from "next/link";
+import { ButtonLink, type ButtonSize, type ButtonVariant } from "../reusable-components/Button";
 
 type SectionStyle = {
   colorBackground?: string;
   colorTitle?: string;
   textTitle?: string;
   textDescription?: string;
-  colorButton?: string;
+  buttonVariant?: ButtonVariant;
+  buttonSize?: ButtonSize;
   textButton?: string;
 };
 
@@ -14,7 +15,8 @@ export function LogInSection({
   colorTitle = "text-pink-300",
   textTitle = "Already member ?",
   textDescription = "",
-  colorButton = "bg-green-200 hover:bg-green-300",
+  buttonVariant = "success",
+  buttonSize = "lg",
   textButton = "Log in",
 }: SectionStyle) {
   return (
@@ -26,16 +28,14 @@ export function LogInSection({
       </h2>
 
       <p className="mb-6 text-gray-700">{textDescription}</p>
-      <Link
+      <ButtonLink
         href="/login"
-        className={`px-6 py-3 inline-block rounded-lg font-medium
-      	  transition-all duration-300
-      	  hover:scale-105 hover:-translate-y-0.5
-      	  active:scale-95
-          ${colorButton}`}
+        variant={buttonVariant}
+        size={buttonSize}
+        className="hover:-translate-y-0.5"
       >
         {textButton}
-      </Link>
+      </ButtonLink>
     </section>
   );
 }

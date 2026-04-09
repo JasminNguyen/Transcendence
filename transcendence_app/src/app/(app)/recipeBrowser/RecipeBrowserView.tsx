@@ -1,10 +1,21 @@
 "use client";
 
+/**
+ * Client entrypoint for the recipe browser screen.
+ * It composes selector controls, recipe results, and the page number input.
+ */
+
 import { RecipeDisplay } from "./RecipeDisplay";
 import { RecipeSelector } from "./RecipeSelector";
 import { useRecipeBrowser } from "./useRecipeBrowser";
 import { NumberSelector } from "@/components/reusable-components/NumberSelector";
 
+/**
+ * Reads browser state from `useRecipeBrowser` and passes that state to child components.
+ * Search text, dietary selection, sorting, and pagination controls all write into the same
+ * state source, while `RecipeDisplay` reports the total result count back through
+ * `setTotalRecipes` so `maxPage` stays accurate.
+ */
 export default function RecipeBrowserView() {
   const {
     searchTerm,

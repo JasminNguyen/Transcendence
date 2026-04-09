@@ -45,6 +45,7 @@ export const privateDataFields: FieldConfig[] = [
 export const personalInfoFields: FieldConfig[] = [
   {
     label: "Date of birth",
+    labelInfo: "Used for age-related features. Leave empty if you prefer not to share it.",
     name: "dateOfBirth",
     type: "date",
     formatter: formatDateInput,

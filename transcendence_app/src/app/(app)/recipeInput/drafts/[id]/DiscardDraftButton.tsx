@@ -1,0 +1,39 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { ActionButton } from "@/components/reusable-components/ActionButton";
+import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
+
+export default function DiscardDraftButton({ draftId }: { draftId: string }) {
+  const router = useRouter();
+  const [isDiscarding, setIsDiscarding] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleDiscard() {
+    if (!window.confirm("Discard this draft?")) return;
+    setIsDiscarding(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/drafts/${draftId}`, { method: "DELETE" });
+      if (res.ok) {
+        router.push("/recipeInput");
+      } else {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error ?? "Discard failed. Please try again.");
+      }
+    } catch {
+      setError("Network error. Is the server running?");
+    } finally {
+      setIsDiscarding(false);
+    }
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      <ActionButton color="red" onClick={handleDiscard} disabled={isDiscarding}>
+        {isDiscarding ? "Discarding..." : "Discard draft"}
+      </ActionButton>
+      <ErrorMessage error={error} />
+    </div>
+  );
+}

@@ -7,7 +7,7 @@ export async function getIngredients(recipeId: number) {
     select: {
       id: true,
       quantity: true,
-      unit: true,
+      unitRef: { select: { symbol: true } },
       note: true,
       position: true,
       ingredient: {

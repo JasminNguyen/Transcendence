@@ -1,4 +1,9 @@
 "use client";
+
+/**
+ * Client component that loads recipe data and renders it as a card grid.
+ * Handles loading and error UI states before rendering results.
+ */
 import { useRecipes } from "../../../lib/recipes/client_side/useRecipes";
 import { Grid } from "../../../components/reusable-components/Grid";
 import { Card } from "../../../components/reusable-components/Card";
@@ -24,6 +29,13 @@ interface RecipeDisplayProps<K extends keyof Recipe> {
   onTotalChange?: (total: number) => void;
 }
 
+/**
+ * Fetches recipes using selected fields, filters, pagination, and ordering.
+ * Whenever the fetched total changes, it notifies the parent so page limits can be recomputed.
+ * To avoid rendering broken links/cards, it only displays rows that include both `id` and `name`.
+ * @param props Query and render options coming from the recipe browser state.
+ * @return Loading/error text, a guard message when fields are empty, or a grid of recipe cards.
+ */
 export function RecipeDisplay<K extends keyof Recipe>({
   fields = [],
   where,
