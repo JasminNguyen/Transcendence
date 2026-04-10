@@ -91,11 +91,13 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ error: "Friendship already exists" }, { status: 409 });
+  } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        return NextResponse.json({ error: "Friendship already exists" }, { status: 409 });
+      }
     }
-
     return NextResponse.json({ error: "Failed to create friendship" }, { status: 500 });
   }
 }

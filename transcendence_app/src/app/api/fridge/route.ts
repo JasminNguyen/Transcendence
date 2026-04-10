@@ -1,0 +1,34 @@
+import { NextResponse } from "next/server";
+import OpenAI from "openai";
+import { getAuthenticatedUser } from "@/lib/authCookie";
+import { getUserDietaries } from "./_internal/userInfo";
+import { processImages } from "./_internal/imageProcessor";
+import { buildUserPromptText } from "./_internal/promptBuilder";
+import { parseFridgeFormData } from "./_internal/parseFormData";
+import { generateRecipe } from "./_internal/generateRecipe";
+
+/**
+ * Handles fridge-to-recipe generation requests for authenticated users.
+ * Validates input images, builds a user-specific prompt, and returns a generated recipe.
+ */
+export async function POST(req: Request) {
+  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+
+  const user = await getAuthenticatedUser();
+  if (!user) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const dietaries = await getUserDietaries(user.id);
+  const { timeOption, tags, imageFiles } = await parseFridgeFormData(req);
+
+  if (imageFiles.length === 0) {
+    return NextResponse.json({ error: "No images provided" }, { status: 400 });
+  }
+
+  const imageContents = await processImages(imageFiles);
+  const userPromptText = buildUserPromptText({ timeOption, dietaries, tags });
+  const recipe = await generateRecipe({ openai, imageContents, userPromptText });
+
+  return NextResponse.json({ recipe });
+}

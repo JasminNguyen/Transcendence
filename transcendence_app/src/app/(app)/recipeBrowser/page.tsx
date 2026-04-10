@@ -3,7 +3,7 @@
  * Enforces authentication before any client recipe-browser UI is returned.
  */
 import checkUserLoggedIn from "@/lib/authCookie";
-import RecipeBrowserView from "./RecipeBrowserView";
+import RecipeBrowserView from "./internal/RecipeBrowserView";
 
 /**
  * Verifies that the current request has a valid logged-in user.

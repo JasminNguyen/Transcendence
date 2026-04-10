@@ -23,8 +23,10 @@ export default function SignUpForm() {
     });
 
     if (res.ok) {
+      const data = await res.json();
+      const email = encodeURIComponent(data.email ?? "");
       form.reset();
-      router.push("/");
+      router.push(`/verifyEmail/pending?email=${email}`);
     } else {
       alert("Error submitting form: " + (await res.json()).error);
     }

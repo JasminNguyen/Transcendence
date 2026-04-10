@@ -2,7 +2,11 @@ import LogInForm from "./LogInForm";
 import Link from "next/link";
 import { FormCardWrapper } from "@/components/layout-components/FormCardWrapper";
 
-export function WrappedLogInForm() {
+interface Props {
+  verified?: boolean;
+}
+
+export function WrappedLogInForm({ verified }: Props) {
   return (
     <FormCardWrapper title="Login" description="Fill in your details to access RecipeApp.">
       <LogInForm />

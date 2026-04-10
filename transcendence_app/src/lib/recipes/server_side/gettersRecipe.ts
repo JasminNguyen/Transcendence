@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import type { Recipe, Prisma } from "@prisma/client";
+import type { Prisma, Recipe } from "@prisma/client";
 
 /*goal : get recipes on server side components
  *recipes = await getAllRecipes();
@@ -13,22 +13,27 @@ export async function getAllRecipes() {
 
 /* goal : get recipes with condition on server side component
  * await getRecipesWithCondition({
-  fields: ["name", "servings"],
+  fields: ["name", "servings"],                              // flat scalar fields
+  select: { authorUser: { select: { username: true } } },   // relations / nested selects
   where: { id: 1 }
 });
 */
-export async function getRecipesWithCondition<K extends keyof Recipe>(options: {
-  fields?: K[];
+export async function getRecipesWithCondition<TSelect extends Prisma.RecipeSelect>(options: {
+  fields?: (keyof Recipe)[];
+  select?: TSelect;
   where?: Prisma.RecipeWhereInput;
   orderBy?: Prisma.RecipeOrderByWithRelationInput;
 }) {
-  const select = options.fields
+  const fieldsSelect = options.fields
     ? Object.fromEntries(options.fields.map((f) => [f, true]))
     : undefined;
 
+  const finalSelect =
+    fieldsSelect || options.select ? { ...fieldsSelect, ...options.select } : undefined;
+
   return prisma.recipe.findMany({
-    select,
+    select: finalSelect as TSelect | undefined,
     where: options.where,
     orderBy: options.orderBy ?? { id: "asc" },
-  });
+  }) as Promise<Prisma.RecipeGetPayload<{ select: TSelect }>[]>;
 }
