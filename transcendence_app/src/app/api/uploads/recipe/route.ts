@@ -139,6 +139,10 @@ export async function POST(request: Request) {
       recipeImageIndex
     ); // Call the uploadFile function to handle the file upload process, passing the necessary parameters including the uploaded file, user ID, kind of upload, and recipe ID
 
+    if (uploadResult.kind !== "recipe_image") {
+      throw new Error("Unexpected upload result kind for recipe image");
+    }
+
     await create_and_update_recipe_image_record(
       uploadResult.url,
       uploadResult.sizeBytes,
