@@ -66,18 +66,12 @@ function parseSafeAvatarUrl(value: unknown): string | null {
     return null;
   }
 
-  const avatarPathPrefix = "/uploads/avatars/";
-
-  if (!avatarUrl.startsWith(avatarPathPrefix)) {
-    throw new RequestValidationError("Avatar URL must start with /uploads/avatars/");
+  if (avatarUrl.includes("/") || avatarUrl.includes("\\") || avatarUrl.includes("..")) {
+    throw new RequestValidationError("Avatar file name contains invalid path segments");
   }
 
-  if (avatarUrl.includes("..") || avatarUrl.includes("\\")) {
-    throw new RequestValidationError("Avatar URL contains invalid path segments");
-  }
-
-  if (avatarUrl.length <= avatarPathPrefix.length) {
-    throw new RequestValidationError("Avatar URL must include a file name");
+  if (avatarUrl.trim().length === 0) {
+    throw new RequestValidationError("Avatar file name must not be empty");
   }
 
   return avatarUrl;
@@ -150,24 +144,30 @@ export async function PATCH(req: Request) {
   try {
     if (field === "avatarUrl") {
       const avatarUrl = parseSafeAvatarUrl(body.value);
+      const existingAvatar = await prisma.asset.findUnique({
+        where: { userAvatarId: user.id },
+        select: {
+          id: true,
+          url: true,
+          storageKey: true,
+        },
+      });
 
       if (avatarUrl === null) {
-        const existingAvatar = await prisma.asset.findUnique({
-          where: { userAvatarId: user.id },
-          select: {
-            id: true,
-            url: true,
-          },
-        });
-
         if (existingAvatar) {
-          const safeAvatarUrl = parseSafeAvatarUrl(existingAvatar.url);
+          const safeAvatarStorageKey = parseSafeAvatarUrl(existingAvatar.storageKey);
 
-          if (safeAvatarUrl === null) {
+          if (safeAvatarStorageKey === null) {
             throw new RequestValidationError("Avatar URL must not be null");
           }
 
-          const avatarFilePath = path.join(process.cwd(), "public", safeAvatarUrl);
+          const avatarFilePath = path.join(
+            process.cwd(),
+            "private",
+            "uploads",
+            "avatars",
+            safeAvatarStorageKey
+          );
 
           await rm(avatarFilePath, { force: true });
 
@@ -197,6 +197,25 @@ export async function PATCH(req: Request) {
             },
           },
         });
+
+        if (existingAvatar && existingAvatar.storageKey !== avatarUrl) {
+          // if there was a previous avatar and its storage key is different from the new one, we should delete the old avatar file from the filesystem to prevent orphaned files and free up storage space.
+          const previousAvatarStorageKey = parseSafeAvatarUrl(existingAvatar.storageKey);
+
+          if (previousAvatarStorageKey === null) {
+            throw new RequestValidationError("Avatar URL must not be null");
+          }
+
+          const previousAvatarFilePath = path.join(
+            process.cwd(),
+            "private",
+            "uploads",
+            "avatars",
+            previousAvatarStorageKey
+          );
+
+          await rm(previousAvatarFilePath, { force: true });
+        }
       }
 
       const updatedUser = await prisma.user.findUniqueOrThrow({
