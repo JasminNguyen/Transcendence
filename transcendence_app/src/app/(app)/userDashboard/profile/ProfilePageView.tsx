@@ -149,7 +149,7 @@ export default function ProfilePageView({ user }: Props) {
                   {profileUser.avatarUrl ? (
                     <>
                       <img
-                        src={profileUser.avatarUrl}
+                        src={`/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl ?? "")}`}
                         alt="User avatar"
                         className="h-44 w-44 rounded-full border border-slate-300 object-cover"
                       />
