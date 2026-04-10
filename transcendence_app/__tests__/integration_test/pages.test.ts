@@ -63,14 +63,14 @@ describe("User Dashboard Page", () => {
 // without connection return a redirection
 describe("Profile Page", () => {
   test("returns 307 when unauthenticated", async () => {
-    const res = await request("http://localhost:3000").get("/userDashboard/profile");
+    const res = await request("http://localhost:3000").get("/profile");
     expect(res.status).toBe(307);
   });
 
   test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
     const res = await request("http://localhost:3000")
-      .get("/userDashboard/profile")
+      .get("/profile")
       .set("Cookie", cookie);
     expect(res.status).toBe(200);
     expect(res.text).toContain("User Profile");
