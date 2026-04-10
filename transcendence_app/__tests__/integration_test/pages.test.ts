@@ -69,9 +69,7 @@ describe("Profile Page", () => {
 
   test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
-    const res = await request("http://localhost:3000")
-      .get("/profile")
-      .set("Cookie", cookie);
+    const res = await request("http://localhost:3000").get("/profile").set("Cookie", cookie);
     expect(res.status).toBe(200);
     expect(res.text).toContain("User Profile");
     expect(res.text).toContain("alice@example.com");
