@@ -51,31 +51,32 @@ function inferMimeTypeFromUrl(url: string): string {
 }
 
 /**
- * Validates avatar URLs so profile records can only point at files from the
- * local avatar upload directory.
- * @param value Candidate avatar URL from the request body.
- * @returns A safe avatar URL or null.
+ * brief - validates and sanitizes the avatar storage key to ensure it is safe for use in file operations and database storage. It checks that the value is a string, does not contain any path traversal characters (e.g., "/", "\", ".."), and is not empty or just whitespace. This helps prevent security vulnerabilities such as directory traversal attacks when handling avatar file paths.
+ * @param value 
+ * @returns - the validated and sanitized avatar storage key as a string, or null if the input value is null. If the validation fails, it throws a RequestValidationError with an appropriate error message indicating the reason for the failure (e.g., invalid type, presence of path segments, empty value).
  */
-function parseSafeAvatarUrl(value: unknown): string | null {
+function parseSafeAvatarStorageKey(value: unknown): string | null {
   if (value === null) {
     return null;
   }
-  const avatarUrl = parseNullableString(value, "Value must be a string");
 
-  if (avatarUrl === null) {
+  const storageKey = parseNullableString(value, "Value must be a string");
+
+  if (storageKey === null) {
     return null;
   }
 
-  if (avatarUrl.includes("/") || avatarUrl.includes("\\") || avatarUrl.includes("..")) {
+  if (storageKey.includes("/") || storageKey.includes("\\") || storageKey.includes("..")) {
     throw new RequestValidationError("Avatar file name contains invalid path segments");
   }
 
-  if (avatarUrl.trim().length === 0) {
+  if (storageKey.trim().length === 0) {
     throw new RequestValidationError("Avatar file name must not be empty");
   }
 
-  return avatarUrl;
+  return storageKey;
 }
+
 
 // Explicit allow-list of profile fields that can be updated through this route.
 // Keeping this centralized prevents accidental updates to sensitive columns.
@@ -143,7 +144,7 @@ export async function PATCH(req: Request) {
   //if the field being updated is the avatarUrl, we need to handle it differently by updating the Asset table and linking it to the user's avatar relation. For other fields, we can directly update the User table.
   try {
     if (field === "avatarUrl") {
-      const avatarUrl = parseSafeAvatarUrl(body.value);
+      const avatarUrl = parseSafeAvatarStorageKey(body.value);
       const existingAvatar = await prisma.asset.findUnique({
         where: { userAvatarId: user.id },
         select: {
@@ -155,10 +156,10 @@ export async function PATCH(req: Request) {
 
       if (avatarUrl === null) {
         if (existingAvatar) {
-          const safeAvatarStorageKey = parseSafeAvatarUrl(existingAvatar.storageKey);
+          const safeAvatarStorageKey = parseSafeAvatarStorageKey(existingAvatar.storageKey);
 
           if (safeAvatarStorageKey === null) {
-            throw new RequestValidationError("Avatar URL must not be null");
+            throw new RequestValidationError("Avatar storage key must not be null");
           }
 
           const avatarFilePath = path.join(
@@ -200,10 +201,10 @@ export async function PATCH(req: Request) {
 
         if (existingAvatar && existingAvatar.storageKey !== avatarUrl) {
           // if there was a previous avatar and its storage key is different from the new one, we should delete the old avatar file from the filesystem to prevent orphaned files and free up storage space.
-          const previousAvatarStorageKey = parseSafeAvatarUrl(existingAvatar.storageKey);
+          const previousAvatarStorageKey = parseSafeAvatarStorageKey(existingAvatar.storageKey);
 
           if (previousAvatarStorageKey === null) {
-            throw new RequestValidationError("Avatar URL must not be null");
+            throw new RequestValidationError("Avatar storage key must not be null");
           }
 
           const previousAvatarFilePath = path.join(
