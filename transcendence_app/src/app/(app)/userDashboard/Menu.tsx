@@ -12,10 +12,7 @@ export function Menu() {
         href="/testRecipeImageUpload"
         design={{ color: "bg-purple-200", title: "Your Recipes", text: "" }}
       />
-      <Card
-        href="/profile"
-        design={{ color: "bg-blue-200", title: "Your Profile", text: "" }}
-      />
+      <Card href="/profile" design={{ color: "bg-blue-200", title: "Your Profile", text: "" }} />
       <Card
         href="/user-browser"
         design={{ color: "bg-blue-200", title: "Find New Friends", text: "" }}

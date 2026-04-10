@@ -295,10 +295,7 @@ export default function FriendsBrowserView({
               headerClassName: actionHeaderClassName,
               cellClassName: actionCellClassName,
               renderCell: (sentFriendRequest) => (
-                <OutgoingRequestActions
-                  userId={userId}
-                  receiverId={sentFriendRequest.receiverId}
-                />
+                <OutgoingRequestActions userId={userId} receiverId={sentFriendRequest.receiverId} />
               ),
             },
           ]}

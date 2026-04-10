@@ -135,10 +135,7 @@ export default function FlexibleTable<T>({
                 {columns.map((column) => (
                   <td
                     key={column.id}
-                    className={[
-                      "border-t px-4 py-3 align-top text-sm",
-                      column.cellClassName ?? "",
-                    ]
+                    className={["border-t px-4 py-3 align-top text-sm", column.cellClassName ?? ""]
                       .filter(Boolean)
                       .join(" ")}
                   >
