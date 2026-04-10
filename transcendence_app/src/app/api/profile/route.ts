@@ -25,6 +25,7 @@ type UpdatableField =
 type UpdateProfileBody = {
   field?: unknown;
   value?: unknown;
+  sizeBytes?: unknown;
 };
 
 /**
@@ -76,6 +77,23 @@ function parseSafeAvatarStorageKey(value: unknown): string | null {
   }
 
   return storageKey;
+}
+
+/**
+ * brief - validates the optional sizeBytes field for avatar uploads. It checks that if the value is provided, it must be a non-negative integer. This ensures that the sizeBytes field, which represents the size of the uploaded avatar file in bytes, is valid and can be safely stored in the database without causing issues with data integrity or type mismatches.
+ * @param value 
+ * @returns 
+ */
+function parseOptionalSizeBytes(value: unknown): number | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new RequestValidationError("Avatar sizeBytes must be a non-negative integer");
+  }
+
+  return value;
 }
 
 // Explicit allow-list of profile fields that can be updated through this route.
@@ -146,6 +164,7 @@ export async function PATCH(req: Request) {
   try {
     if (field === "avatarUrl") {
       const avatarUrl = parseSafeAvatarStorageKey(body.value);
+      const avatarSizeBytes = parseOptionalSizeBytes(body.sizeBytes);
       const existingAvatar = await prisma.asset.findUnique({
         where: { userAvatarId: user.id },
         select: {
@@ -186,6 +205,7 @@ export async function PATCH(req: Request) {
             storageKey: avatarUrl,
             url: avatarUrl,
             mimeType: inferMimeTypeFromUrl(avatarUrl),
+            ...(avatarSizeBytes !== undefined ? { sizeBytes: avatarSizeBytes } : {}),
           },
           create: {
             // If no existing avatar Asset, create a new one and connect it to the user's avatar relation
@@ -193,7 +213,7 @@ export async function PATCH(req: Request) {
             storageKey: avatarUrl,
             url: avatarUrl,
             mimeType: inferMimeTypeFromUrl(avatarUrl),
-            sizeBytes: 0,
+            sizeBytes: avatarSizeBytes ?? 0,
             userAvatar: {
               connect: { id: user.id },
             },
