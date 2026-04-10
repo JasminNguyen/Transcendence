@@ -172,7 +172,9 @@ export default function FlexibleTable<T>({
                     {column.mobileLabel ?? column.header}
                   </dt>
                   <dd className="text-sm text-slate-900">
-                    {column.renderMobileCell ? column.renderMobileCell(row) : column.renderCell(row)}
+                    {column.renderMobileCell
+                      ? column.renderMobileCell(row)
+                      : column.renderCell(row)}
                   </dd>
                 </div>
               ))}
