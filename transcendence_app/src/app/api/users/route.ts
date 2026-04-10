@@ -151,8 +151,9 @@ export async function POST(req: Request) {
 
     // Detect duplicate-field conflicts from Prisma.
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === "P2002") {
-        const fields = error.meta?.target || [];
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        const fields = prismaError.meta?.target || [];
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }

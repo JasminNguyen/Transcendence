@@ -141,6 +141,30 @@ describe("POST /api/uploads/recipe", () => {
     expect(res.body).toEqual({ error: "Recipe not found or not owned by user" });
   });
 
+  test("returns 404 when recipe is owned by another user", async () => {
+    const other = await prisma.user.findUnique({
+      where: { username: "bob" },
+      select: { id: true },
+    });
+    const bobRecipe = await prisma.recipe.create({
+      data: { name: `Bob recipe ${Date.now()}`, authorId: other!.id, imageCount: 0 },
+      select: { id: true },
+    });
+
+    const imageBuffer = await createPngBuffer();
+    const res = await request(baseURL)
+      .post("/api/uploads/recipe")
+      .set("Cookie", cookie)
+      .field("kind", "recipe_image")
+      .field("recipeId", String(bobRecipe.id))
+      .attach("file", imageBuffer, { filename: "recipe.png", contentType: "image/png" });
+
+    await prisma.recipe.delete({ where: { id: bobRecipe.id } });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Recipe not found or not owned by user" });
+  });
+
   test("uploads a recipe image, converts it to webp, and resizes it to 1024x1024", async () => {
     recipeId = (
       await prisma.recipe.create({
@@ -180,5 +204,134 @@ describe("POST /api/uploads/recipe", () => {
     expect(metadata.width).toBe(1024);
     expect(metadata.height).toBe(1024);
     expect(updatedRecipe?.imageCount).toBe(1);
+  });
+});
+
+describe("DELETE /api/uploads/recipe", () => {
+  let cookie = "";
+  let recipeId: number | null = null;
+  let userId = "";
+
+  beforeAll(async () => {
+    cookie = await loginAs("alice", "123");
+    const user = await prisma.user.findUnique({
+      where: { username: "alice" },
+      select: { id: true },
+    });
+    userId = user?.id ?? "";
+  });
+
+  afterEach(async () => {
+    if (recipeId !== null) {
+      await rm(path.join(process.cwd(), "public", "recipes", String(recipeId)), {
+        recursive: true,
+        force: true,
+      });
+      await prisma.recipe.deleteMany({ where: { id: recipeId } });
+      recipeId = null;
+    }
+  });
+
+  test("returns 401 when unauthenticated", async () => {
+    const res = await request(baseURL).delete("/api/uploads/recipe?recipeId=1");
+    expect(res.status).toBe(401);
+    expect(res.body.error).toContain("Unauthorized");
+  });
+
+  test("returns 400 for missing recipeId", async () => {
+    const res = await request(baseURL).delete("/api/uploads/recipe").set("Cookie", cookie);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid recipeId" });
+  });
+
+  test("returns 400 for non-numeric recipeId", async () => {
+    const res = await request(baseURL)
+      .delete("/api/uploads/recipe?recipeId=abc")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid recipeId" });
+  });
+
+  test("returns 404 when recipe does not exist", async () => {
+    const res = await request(baseURL)
+      .delete("/api/uploads/recipe?recipeId=999999999")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Recipe not found or not owned by user" });
+  });
+
+  test("returns 404 when recipe is owned by another user", async () => {
+    const other = await prisma.user.findUnique({
+      where: { username: "bob" },
+      select: { id: true },
+    });
+    const bobRecipe = await prisma.recipe.create({
+      data: { name: `Bob recipe delete test ${Date.now()}`, authorId: other!.id, imageCount: 0 },
+      select: { id: true },
+    });
+
+    const res = await request(baseURL)
+      .delete(`/api/uploads/recipe?recipeId=${bobRecipe.id}`)
+      .set("Cookie", cookie);
+
+    await prisma.recipe.delete({ where: { id: bobRecipe.id } });
+
+    expect(res.status).toBe(404);
+    expect(res.body).toEqual({ error: "Recipe not found or not owned by user" });
+  });
+
+  test("returns 400 when recipe has no images", async () => {
+    recipeId = (
+      await prisma.recipe.create({
+        data: { name: `Recipe no images ${Date.now()}`, authorId: userId, imageCount: 0 },
+        select: { id: true },
+      })
+    ).id;
+
+    const res = await request(baseURL)
+      .delete(`/api/uploads/recipe?recipeId=${recipeId}`)
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "No images to delete" });
+  });
+
+  test("deletes the last image, removes the file, and decrements imageCount", async () => {
+    recipeId = (
+      await prisma.recipe.create({
+        data: { name: `Recipe delete success ${Date.now()}`, authorId: userId, imageCount: 0 },
+        select: { id: true },
+      })
+    ).id;
+
+    // Upload an image first
+    const imageBuffer = await createPngBuffer();
+    await request(baseURL)
+      .post("/api/uploads/recipe")
+      .set("Cookie", cookie)
+      .field("kind", "recipe_image")
+      .field("recipeId", String(recipeId))
+      .attach("file", imageBuffer, { filename: "recipe.png", contentType: "image/png" });
+
+    const filePath = path.join(process.cwd(), "public", "recipes", String(recipeId), "0.webp");
+
+    const res = await request(baseURL)
+      .delete(`/api/uploads/recipe?recipeId=${recipeId}`)
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe("Image deleted successfully");
+
+    const updatedRecipe = await prisma.recipe.findUnique({
+      where: { id: recipeId },
+      select: { imageCount: true },
+    });
+    expect(updatedRecipe?.imageCount).toBe(0);
+
+    const assetCount = await prisma.asset.count({ where: { recipeId, sortOrder: 0 } });
+    expect(assetCount).toBe(0);
+
+    const { access } = await import("fs/promises");
+    await expect(access(filePath)).rejects.toThrow();
   });
 });

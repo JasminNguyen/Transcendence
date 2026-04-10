@@ -2,7 +2,7 @@
 
 import { InputArea } from "@/components/reusable-components/InputArea";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 type RateLimitState = { limit: number; resetAt: string } | null;
@@ -56,6 +56,8 @@ function usePrepareSubmit(onSuccess: (draftId: string) => void) {
 
 export default function InputForm() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const prefill = searchParams.get("text") ?? undefined;
   const { isSubmitting, error, rateLimit, handleSubmit } = usePrepareSubmit((draftId) =>
     router.push(`/recipeInput/drafts/${draftId}`)
   );
@@ -68,6 +70,7 @@ export default function InputForm() {
         placeholder="Paste your recipe text here..."
         required
         rows={6}
+        defaultValue={prefill}
         className="w-full min-h-48 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none"
       />
 

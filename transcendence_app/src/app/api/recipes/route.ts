@@ -2,6 +2,8 @@
  * Recipes API route.
  * Parses query parameters and returns filtered recipe data with pagination metadata.
  */
+import { existsSync } from "fs";
+import { join } from "path";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import type { DraftRecipe } from "@/lib/recipeInput/draftGenerator.types";
@@ -19,22 +21,73 @@ import { z } from "zod";
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const select = buildSelect(searchParams.get("fields"));
-  const where = buildWhere(searchParams);
+  const where = buildWhere(searchParams) ?? {};
   const { skip, take } = buildPagination(searchParams);
   const orderBy = buildOrderBy(searchParams);
 
-  if (!controlFields(select, where)) return errorInput();
+  // Validate select/where before adding internal filters (likedBy is not a user-facing field)
+  if (!controlFields(select, Object.keys(where).length > 0 ? where : undefined))
+    return errorInput();
+
+  const likedOnly = searchParams.get("likedOnly") === "true";
+  const myPreferenceOnly = searchParams.get("myPreferenceOnly") === "true";
+
+  // Fetch authenticated user once when needed by any filter
+  const user = likedOnly || myPreferenceOnly ? await getAuthenticatedUser() : null;
+
+  // likedOnly=true — filters to only the authenticated user's liked recipes
+  if (likedOnly) {
+    if (user) {
+      where.likedBy = { some: { id: user.id } };
+    }
+  }
+
+  // myPreferenceOnly=true — filters recipes matching at least one of user's dietary preferences
+  if (myPreferenceOnly) {
+    if (user) {
+      const userWithDietaries = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { dietaries: { select: { id: true } } },
+      });
+
+      const hasPreferences = (userWithDietaries?.dietaries.length ?? 0) > 0;
+
+      if (hasPreferences) {
+        (where as Record<string, unknown>).dietaries = {
+          some: {
+            users: {
+              some: { id: user.id },
+            },
+          },
+        };
+      } else {
+        delete (where as Record<string, unknown>).dietaries;
+      }
+    }
+  }
+
+  const whereClause = Object.keys(where).length > 0 ? where : undefined;
+
   const recipes = await prisma.recipe.findMany({
     select,
-    where,
+    where: whereClause,
     orderBy,
     skip,
     take,
   });
 
-  const total = await prisma.recipe.count({ where });
+  const total = await prisma.recipe.count({ where: whereClause });
 
-  return NextResponse.json({ recipes, total });
+  const recipesWithImageFlag = recipes.map((recipe) => {
+    if (!("id" in recipe)) return recipe;
+    const id = (recipe as { id: number }).id;
+    return {
+      ...recipe,
+      imageExists: existsSync(join(process.cwd(), "public", "recipes", String(id), "0.webp")),
+    };
+  });
+
+  return NextResponse.json({ recipes: recipesWithImageFlag, total });
 }
 
 const PublishBody = z.object({ draftId: z.string().min(1) });
@@ -95,7 +148,9 @@ async function createRecipeInTransaction(
         },
       });
     } catch (e) {
-      if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") continue;
+      if (e instanceof Prisma.PrismaClientKnownRequestError) {
+        if ((e as Prisma.PrismaClientKnownRequestError).code === "P2002") continue;
+      }
       throw e;
     }
   }

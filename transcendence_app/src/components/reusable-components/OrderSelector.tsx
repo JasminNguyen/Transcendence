@@ -2,8 +2,10 @@
 import { useState } from "react";
 import { CustomDropdown } from "./CustomDropdown";
 
+type FieldOption = string | { value: string; label: string };
+
 interface OrderSelectorProps {
-  fields: string[];
+  fields: FieldOption[];
   value?: { field: string; direction: "asc" | "desc" };
   onChange: (order: { field: string; direction: "asc" | "desc" }) => void;
 }
@@ -25,7 +27,7 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({ fields, value, onC
   };
 
   return (
-    <div className="flex gap-2 items-center">
+    <div className="flex items-center justify-center gap-2">
       <CustomDropdown
         label="Sort by"
         options={fields}
@@ -38,7 +40,10 @@ export const OrderSelector: React.FC<OrderSelectorProps> = ({ fields, value, onC
 
       <CustomDropdown
         label="Direction"
-        options={["asc", "desc"]}
+        options={[
+          { value: "asc", label: "Ascending" },
+          { value: "desc", label: "Descending" },
+        ]}
         value={direction}
         onChange={(val) => {
           setDirection(val as "asc" | "desc");

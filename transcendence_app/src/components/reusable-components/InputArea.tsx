@@ -7,6 +7,7 @@ export type InputAreaProps = {
   required?: boolean;
   rows?: number;
   className?: string;
+  defaultValue?: string;
 };
 
 export function InputArea({
@@ -16,6 +17,7 @@ export function InputArea({
   required = false,
   rows,
   className,
+  defaultValue,
 }: InputAreaProps) {
   return (
     <div className="space-y-2">
@@ -28,6 +30,7 @@ export function InputArea({
         placeholder={placeholder}
         required={required}
         rows={rows}
+        defaultValue={defaultValue}
         className={
           className ??
           "w-full rounded-xl border border-blue-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-blue-400 focus:ring-2 focus:ring-slate-200"

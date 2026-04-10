@@ -19,6 +19,7 @@ type UpdatableField =
   | "dateOfBirth"
   | "country"
   | "city"
+  | "dietaries"
   | "avatarUrl";
 
 type UpdateProfileBody = {
@@ -87,6 +88,7 @@ const updatableFields = new Set<UpdatableField>([
   "dateOfBirth",
   "country",
   "city",
+  "dietaries",
   "avatarUrl",
 ]);
 
@@ -250,6 +252,44 @@ export async function PATCH(req: Request) {
       city?: string | null;
     } = {};
 
+    // Dietary preferences are a many-to-many relation; handle them separately.
+    if (field === "dietaries") {
+      if (!Array.isArray(body.value) || body.value.some((v) => typeof v !== "string")) {
+        return NextResponse.json(
+          { error: "Value must be an array of dietary names" },
+          { status: 400 }
+        );
+      }
+
+      const names = body.value as string[];
+      const uniqueNames = [...new Set(names)];
+
+      // Validate that all requested dietary names exist in the database.
+      const existingDietaries = await prisma.dietary.findMany({
+        where: { name: { in: uniqueNames } },
+        select: { name: true },
+      });
+      const existingNames = new Set(existingDietaries.map((d) => d.name));
+      const invalid = uniqueNames.filter((n) => !existingNames.has(n));
+      if (invalid.length > 0) {
+        return NextResponse.json(
+          { error: `Unknown dietary preferences: ${invalid.join(", ")}` },
+          { status: 400 }
+        );
+      }
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          dietaries: {
+            set: uniqueNames.map((name) => ({ name })),
+          },
+        },
+      });
+
+      return NextResponse.json({ dietaries: uniqueNames }, { status: 200 });
+    }
+
     if (field === "username") {
       data.username = parseRequiredTrimmedString(
         body.value,
@@ -302,8 +342,11 @@ export async function PATCH(req: Request) {
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error: unknown) {
     // Prisma P2002: unique constraint violation (likely username/email).
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+      }
     }
 
     // Known request validation failures from helper parsers.
