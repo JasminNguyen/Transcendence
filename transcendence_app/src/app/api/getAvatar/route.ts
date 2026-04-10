@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
 import path from "node:path";
 import { readFile } from "node:fs/promises";
+import { RequestValidationError } from "@/lib/requestValidation";
 
 /**
  * brief - API route to retrieve the authenticated user's avatar image. It checks for user authentication, fetches the avatar metadata from the database, and serves the avatar file if it exists. If the user is not authenticated or if the avatar is not found, it returns appropriate error responses.
@@ -27,9 +29,14 @@ export async function GET() {
     return NextResponse.json({ error: "Avatar not found" }, { status: 404 });
   }
 
-  const filePath = path.join(process.cwd(), "private", "uploads", "avatars", avatar.storageKey);
-
   try {
+    const storageKey = parseSafeAvatarStorageKey(avatar.storageKey);
+
+    if (storageKey === null) {
+      return NextResponse.json({ error: "Avatar not found" }, { status: 404 });
+    }
+
+    const filePath = path.join(process.cwd(), "private", "uploads", "avatars", storageKey);
     const fileBuffer = await readFile(filePath);
 
     return new NextResponse(fileBuffer, {
@@ -39,7 +46,10 @@ export async function GET() {
         "Cache-Control": "private, no-store",
       },
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof RequestValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
     return NextResponse.json({ error: "Avatar file not found on disk" }, { status: 404 });
   }
 }

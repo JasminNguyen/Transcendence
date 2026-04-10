@@ -4,10 +4,10 @@ import { prisma } from "@/lib/prisma";
 import { rm } from "fs/promises";
 import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
 import {
   parseJsonOrThrow,
   parseNullableDateString,
-  parseNullableString,
   parseRequiredTrimmedString,
   RequestValidationError,
 } from "@/lib/requestValidation";
@@ -53,36 +53,9 @@ function inferMimeTypeFromUrl(url: string): string {
 }
 
 /**
- * brief - validates and sanitizes the avatar storage key to ensure it is safe for use in file operations and database storage. It checks that the value is a string, does not contain any path traversal characters (e.g., "/", "\", ".."), and is not empty or just whitespace. This helps prevent security vulnerabilities such as directory traversal attacks when handling avatar file paths.
- * @param value
- * @returns - the validated and sanitized avatar storage key as a string, or null if the input value is null. If the validation fails, it throws a RequestValidationError with an appropriate error message indicating the reason for the failure (e.g., invalid type, presence of path segments, empty value).
- */
-function parseSafeAvatarStorageKey(value: unknown): string | null {
-  if (value === null) {
-    return null;
-  }
-
-  const storageKey = parseNullableString(value, "Value must be a string");
-
-  if (storageKey === null) {
-    return null;
-  }
-
-  if (storageKey.includes("/") || storageKey.includes("\\") || storageKey.includes("..")) {
-    throw new RequestValidationError("Avatar file name contains invalid path segments");
-  }
-
-  if (storageKey.trim().length === 0) {
-    throw new RequestValidationError("Avatar file name must not be empty");
-  }
-
-  return storageKey;
-}
-
-/**
  * brief - validates the optional sizeBytes field for avatar uploads. It checks that if the value is provided, it must be a non-negative integer. This ensures that the sizeBytes field, which represents the size of the uploaded avatar file in bytes, is valid and can be safely stored in the database without causing issues with data integrity or type mismatches.
- * @param value 
- * @returns 
+ * @param value
+ * @returns
  */
 function parseOptionalSizeBytes(value: unknown): number | undefined {
   if (value === undefined) {
