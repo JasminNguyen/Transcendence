@@ -33,6 +33,16 @@ interface TagSelectorProps {
   onAddCustomTag: () => void;
 }
 
+/**
+ * Displays predefined and custom style tags and handles selection callbacks.
+ *
+ * @param selectedTags - Currently selected tag values.
+ * @param customTags - User-defined tags that can also be selected.
+ * @param tagInput - Current custom tag input value.
+ * @param onToggle - Toggles a tag's selected state.
+ * @param onTagInputChange - Updates the custom tag input value.
+ * @param onAddCustomTag - Creates a custom tag from current input.
+ */
 export function TagSelector({
   selectedTags,
   customTags,

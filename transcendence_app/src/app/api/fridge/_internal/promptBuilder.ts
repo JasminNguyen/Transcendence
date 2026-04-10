@@ -1,6 +1,14 @@
 export const SYSTEM_PROMPT =
   "You are a creative chef. Analyze the fridge photos provided, identify the visible ingredients, and generate one recipe using them. Format your response with: a recipe name, a bullet list of ingredients with quantities, and numbered steps.";
 
+/**
+ * Builds a user prompt from time preference, dietary restrictions, and style tags.
+ *
+ * @param timeOption - Requested recipe speed preference.
+ * @param dietaries - Dietary constraints that must be respected.
+ * @param tags - Optional style tags chosen by the user.
+ * @returns Prompt text appended to the vision task instructions.
+ */
 export function buildUserPromptText({
   timeOption,
   dietaries,

@@ -4,6 +4,11 @@ import { useRef, useState } from "react";
 
 export type TimeOption = "fast" | "full";
 
+/**
+ * Manages fridge form state, tag selection, file uploads, and recipe generation.
+ *
+ * @returns State values and handlers used by the fridge page UI.
+ */
 export function useFridgeForm() {
   const [images, setImages] = useState<File[]>([]);
   const [previews, setPreviews] = useState<string[]>([]);

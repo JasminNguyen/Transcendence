@@ -11,6 +11,13 @@ type MyRecipesSectionProps = {
   pageState: PagedState;
 };
 
+/**
+ * Configures and renders recipes authored by the logged-in user.
+ *
+ * @param authorId - Author identifier used for recipe filtering.
+ * @param authorUsername - Username shown in the section subtitle.
+ * @param pageState - Shared pagination state for this section.
+ */
 export default function MyRecipesSection({
   authorId,
   authorUsername,

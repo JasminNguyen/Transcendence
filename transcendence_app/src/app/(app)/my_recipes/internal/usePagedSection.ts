@@ -12,6 +12,12 @@ export type PagedState = {
   maxPage: number;
 };
 
+/**
+ * Provides reusable pagination state for recipe sections.
+ *
+ * @param initialPageSize - Starting number of items shown per page.
+ * @returns Pagination state values and mutators.
+ */
 export function usePagedSection(initialPageSize = 6): PagedState {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(initialPageSize);

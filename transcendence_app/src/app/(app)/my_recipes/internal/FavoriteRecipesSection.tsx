@@ -7,6 +7,11 @@ type FavoriteRecipesSectionProps = {
   pageState: PagedState;
 };
 
+/**
+ * Configures and renders the favorite-recipes section block.
+ *
+ * @param pageState - Shared pagination state for this section.
+ */
 export default function FavoriteRecipesSection({ pageState }: FavoriteRecipesSectionProps) {
   return (
     <RecipesSectionBlock

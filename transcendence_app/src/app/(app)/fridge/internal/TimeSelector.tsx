@@ -7,6 +7,12 @@ interface TimeSelectorProps {
   onChange: (option: TimeOption) => void;
 }
 
+/**
+ * Renders time-preference buttons and forwards selection changes.
+ *
+ * @param value - Active time option.
+ * @param onChange - Callback invoked when the option changes.
+ */
 export function TimeSelector({ value, onChange }: TimeSelectorProps) {
   return (
     <div className="flex gap-3">

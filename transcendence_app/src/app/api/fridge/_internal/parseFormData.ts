@@ -4,6 +4,12 @@ export interface FridgeFormData {
   imageFiles: File[];
 }
 
+/**
+ * Parses and normalizes multipart form data submitted by the fridge UI.
+ *
+ * @param req - Incoming request containing image files and recipe preferences.
+ * @returns Parsed fridge form payload with time option, tags, and image files.
+ */
 export async function parseFridgeFormData(req: Request): Promise<FridgeFormData> {
   const formData = await req.formData();
   const timeOption = formData.get("timeOption") as string;

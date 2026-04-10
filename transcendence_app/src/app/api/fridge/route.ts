@@ -7,6 +7,10 @@ import { buildUserPromptText } from "./_internal/promptBuilder";
 import { parseFridgeFormData } from "./_internal/parseFormData";
 import { generateRecipe } from "./_internal/generateRecipe";
 
+/**
+ * Handles fridge-to-recipe generation requests for authenticated users.
+ * Validates input images, builds a user-specific prompt, and returns a generated recipe.
+ */
 export async function POST(req: Request) {
   const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 

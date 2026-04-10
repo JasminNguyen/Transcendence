@@ -6,6 +6,11 @@ interface RecipeResultProps {
   recipe: string;
 }
 
+/**
+ * Renders generated recipe markdown with route-specific typography styles.
+ *
+ * @param recipe - Generated recipe text in markdown format.
+ */
 export function RecipeResult({ recipe }: RecipeResultProps) {
   return (
     <div className="bg-blue-50 rounded-xl p-6 text-gray-800 text-sm leading-relaxed">

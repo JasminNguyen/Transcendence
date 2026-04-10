@@ -10,6 +10,10 @@ interface Props {
   searchParams: Promise<{ reason?: string }>;
 }
 
+/**
+ * Server page for email verification failures.
+ * Resolves the reason query param and renders the corresponding user-facing error message.
+ */
 export default async function VerifyEmailErrorPage({ searchParams }: Props) {
   const { reason } = await searchParams;
   const message = (reason && REASON_MESSAGES[reason]) ?? "An unknown error occurred.";

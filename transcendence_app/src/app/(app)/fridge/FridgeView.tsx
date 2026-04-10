@@ -7,6 +7,7 @@ import { TagSelector, TAGS } from "./internal/TagSelector";
 import { TimeSelector } from "./internal/TimeSelector";
 import { RecipeResult } from "./internal/RecipeResult";
 
+/* this Component is the main view of the fridge page*/
 export default function FridgeView() {
   const {
     images,

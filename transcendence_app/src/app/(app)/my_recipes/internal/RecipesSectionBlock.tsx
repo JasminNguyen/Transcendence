@@ -21,6 +21,19 @@ type RecipesSectionBlockProps = {
 
 const DISPLAY_FIELDS: (keyof Recipe)[] = ["id", "name", "descShort"];
 
+/**
+ * Generic section renderer for paginated recipe lists with optional filters.
+ *
+ * @param title - Section heading.
+ * @param subtitle - Helper text shown under the title.
+ * @param emptyStateMessage - Message shown when no recipes are available.
+ * @param buttonHref - Navigation target for the call-to-action button.
+ * @param buttonLabel - Label for the call-to-action button.
+ * @param buttonClassName - Optional extra styles for the action button.
+ * @param pageState - Pagination state and handlers for the section.
+ * @param where - Optional recipe filtering conditions.
+ * @param likedOnly - Restricts results to liked recipes when true.
+ */
 export default function RecipesSectionBlock({
   title,
   subtitle,
