@@ -91,6 +91,10 @@ export default function ProfilePageView({ user }: Props) {
     }));
   };
 
+  const handleTextFieldSave = async (fieldName: string, value: string) => {
+    await handleFieldSave(fieldName, { value });
+  };
+
   const handleDietarySave = async () => {
     setDietarySaving(true);
     setDietaryError(null);
@@ -233,7 +237,7 @@ export default function ProfilePageView({ user }: Props) {
               title="Account information"
               fields={privateDataFields}
               user={profileUser}
-              onFieldSave={handleFieldSave}
+              onFieldSave={handleTextFieldSave}
               showPasswordChange={true} // Show password change form in this section
             />
           </div>
@@ -245,7 +249,7 @@ export default function ProfilePageView({ user }: Props) {
             title="Personal details"
             fields={personalInfoFields}
             user={profileUser}
-            onFieldSave={handleFieldSave}
+            onFieldSave={handleTextFieldSave}
           />
         </div>
         <div className="mt-2 space-y-6">
