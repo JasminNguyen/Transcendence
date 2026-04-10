@@ -42,8 +42,8 @@ export interface FlexibleTableProps<T> {
  * - `loading`, `error`, and empty states are handled in a shared, consistent table body layout.
  * - On narrow screens, the table sits inside a horizontal scroll wrapper so dense multi-column
  *   layouts remain usable without collapsing the page layout.
- * - When `responsiveMode` is set to `"stack"`, the component renders row cards on small screens
- *   and keeps the regular table layout from the desktop breakpoint upward.
+ * - When `responsiveMode` is set to `"stack"`, the component renders row cards instead of a table.
+ *   A parent component can choose the active mode based on viewport size or page-specific needs.
  *
  * This component is useful when different pages or user roles need different table structures
  * (for example user-browser vs friends-page) without duplicating markup.
@@ -57,7 +57,7 @@ export interface FlexibleTableProps<T> {
  * @param props.loading - When true, shows a loading row and hides data rows.
  * @param props.error - Optional error content shown when not loading.
  * @param props.emptyState - Content shown when no rows are available and there is no error.
- * @param props.responsiveMode - Controls whether small screens use horizontal scroll or stacked cards.
+ * @param props.responsiveMode - Controls whether this instance renders a table or stacked cards.
  * @param props.tableClassName - Optional CSS class override for the `<table>` element.
  * @param props.tableWrapperClassName - Optional CSS class override for the scroll wrapper around the table.
  * @param props.mobileCardClassName - Optional CSS class override for stacked mobile row cards.
@@ -149,50 +149,44 @@ export default function FlexibleTable<T>({
     </div>
   );
 
+  const cardMarkup = (
+    <div className="space-y-4">
+      {loading ? <div className={mobileCardClassName}>Loading...</div> : null}
+
+      {!loading && error ? (
+        <div className={[mobileCardClassName, "text-red-600"].join(" ")}>{error}</div>
+      ) : null}
+
+      {!loading && !error && rows.length === 0 ? (
+        <div className={[mobileCardClassName, "text-gray-500"].join(" ")}>{emptyState}</div>
+      ) : null}
+
+      {!loading &&
+        !error &&
+        rows.map((row, index) => (
+          <article key={rowKey(row, index)} className={mobileCardClassName}>
+            <dl className="space-y-3">
+              {mobileColumns.map((column) => (
+                <div key={column.id} className="space-y-1">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    {column.mobileLabel ?? column.header}
+                  </dt>
+                  <dd className="text-sm text-slate-900">
+                    {column.renderMobileCell ? column.renderMobileCell(row) : column.renderCell(row)}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </article>
+        ))}
+    </div>
+  );
+
   return (
     <div className={containerClassName}>
       {title ? <h2 className="mb-4 text-xl font-bold sm:text-2xl">{title}</h2> : null}
 
-      {responsiveMode === "stack" ? (
-        <>
-          <div className="hidden md:block">{tableMarkup}</div>
-
-          <div className="space-y-4 md:hidden">
-            {loading ? <div className={mobileCardClassName}>Loading...</div> : null}
-
-            {!loading && error ? (
-              <div className={[mobileCardClassName, "text-red-600"].join(" ")}>{error}</div>
-            ) : null}
-
-            {!loading && !error && rows.length === 0 ? (
-              <div className={[mobileCardClassName, "text-gray-500"].join(" ")}>{emptyState}</div>
-            ) : null}
-
-            {!loading &&
-              !error &&
-              rows.map((row, index) => (
-                <article key={rowKey(row, index)} className={mobileCardClassName}>
-                  <dl className="space-y-3">
-                    {mobileColumns.map((column) => (
-                      <div key={column.id} className="space-y-1">
-                        <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                          {column.mobileLabel ?? column.header}
-                        </dt>
-                        <dd className="text-sm text-slate-900">
-                          {column.renderMobileCell
-                            ? column.renderMobileCell(row)
-                            : column.renderCell(row)}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </article>
-              ))}
-          </div>
-        </>
-      ) : (
-        tableMarkup
-      )}
+      {responsiveMode === "stack" ? cardMarkup : tableMarkup}
     </div>
   );
 }

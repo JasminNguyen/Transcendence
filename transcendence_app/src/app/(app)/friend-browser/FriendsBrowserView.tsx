@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect, useState } from "react";
+
 /**
  * Client view for the friend-browser page.
  *
@@ -13,8 +15,8 @@
  * - outgoing friend requests
  *
  * The shared table component handles horizontal overflow for smaller
- * screens, and this view opts into stacked mobile cards for friend-browser
- * rows that contain long emails, localized dates, and action groups.
+ * screens, and this view chooses between desktop-table and stacked-card
+ * rendering based on the active viewport so only one layout tree is mounted.
  *
  * CONSIDERATIONS:
  * the uncommented code within this file was kept as a reference for the intended data flow and structure of the client view,
@@ -31,6 +33,46 @@ import OutgoingRequestActions from "./actions/OutgoingRequestActions";
 import type { ReceivedFriendRequestsData } from "@/lib/friends/types";
 import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
+
+const DESKTOP_TABLE_QUERY = "(min-width: 768px)";
+
+/**
+ * Chooses the active friend-browser table mode from the current viewport width.
+ *
+ * This prevents the shared table from mounting both desktop and mobile row
+ * content at the same time. Only one render tree is active for a given viewport.
+ *
+ * @returns `"scroll"` for desktop-sized viewports and `"stack"` for smaller screens.
+ */
+function useFriendsTableMode(): "scroll" | "stack" {
+  const [isDesktop, setIsDesktop] = useState(true);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia(DESKTOP_TABLE_QUERY);
+
+    const updateMode = () => {
+      setIsDesktop(mediaQuery.matches);
+    };
+
+    updateMode();
+
+    if (typeof mediaQuery.addEventListener === "function") {
+      mediaQuery.addEventListener("change", updateMode);
+
+      return () => {
+        mediaQuery.removeEventListener("change", updateMode);
+      };
+    }
+
+    mediaQuery.addListener(updateMode);
+
+    return () => {
+      mediaQuery.removeListener(updateMode);
+    };
+  }, []);
+
+  return isDesktop ? "scroll" : "stack";
+}
 
 /**
  * brief - Formats a timestamp into a human-readable local string.
@@ -110,8 +152,9 @@ type FriendsBrowserViewProps = {
  * The `friends`, `receivedFriendRequests`, and `sentFriendRequests` props are
  * wrapper objects that contain arrays of row data. Each `renderCell` callback
  * receives one row from the corresponding array, not the whole wrapper object.
- * The view assigns per-column width and wrapping classes for desktop tables and
- * mobile labels for stacked cards so the same data remains readable across breakpoints.
+ * The view assigns per-column width and wrapping classes for desktop tables,
+ * mobile labels for stacked cards, and a viewport-aware render mode so the
+ * same data remains readable across breakpoints without duplicating row actions.
  *
  * @param props Server-prepared friend-browser datasets and related error states.
  * @returns The client-side friend-browser view with one responsive table per section.
@@ -131,6 +174,7 @@ export default function FriendsBrowserView({
   const statusOrDateHeaderClassName = "w-[22%]";
   const actionHeaderClassName = "w-px whitespace-nowrap";
   const actionCellClassName = "whitespace-nowrap";
+  const tableResponsiveMode = useFriendsTableMode();
 
   // const selectedFields: Array<"id" | "username" | "email"> = ["id", "username", "email"];
 
@@ -147,7 +191,7 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Friends"
-          responsiveMode="stack"
+          responsiveMode={tableResponsiveMode}
           tableClassName={tableClassName}
           columns={[
             {
@@ -199,7 +243,7 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Incoming Friend Requests"
-          responsiveMode="stack"
+          responsiveMode={tableResponsiveMode}
           tableClassName={tableClassName}
           columns={[
             {
@@ -257,7 +301,7 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Outgoing Friend Requests"
-          responsiveMode="stack"
+          responsiveMode={tableResponsiveMode}
           tableClassName={tableClassName}
           columns={[
             {
