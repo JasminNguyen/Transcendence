@@ -8,6 +8,12 @@ const SILENT_SUCCESS = {
   message: "If that address is registered, a new link has been sent.",
 };
 
+/**
+ * Replaces any existing verification token for a user and returns a new raw token.
+ *
+ * @param userId - User identifier owning the verification token.
+ * @returns Newly generated raw verification token for email delivery.
+ */
 async function rotateVerificationToken(userId: string): Promise<string> {
   await prisma.emailVerificationToken.deleteMany({ where: { userId } });
   const rawToken = crypto.randomBytes(32).toString("hex");
@@ -18,8 +24,13 @@ async function rotateVerificationToken(userId: string): Promise<string> {
   return rawToken;
 }
 
-// POST /api/verify-email/resend
-// Always returns 200 to avoid user enumeration.
+/**
+ * Handles verification-email resend requests using a user-enumeration-safe response.
+ *
+ * @param req - Request containing the email in JSON body.
+ * @returns 200 with a generic message for valid/non-existing/already-verified users,
+ * or 400 for malformed request payloads.
+ */
 export async function POST(req: Request) {
   let body: { email?: unknown };
   try {
