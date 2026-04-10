@@ -32,8 +32,8 @@ export default async function uploadFile(
     publicPath = `/recipes/${recipeId}`;
     fileName = `${recipeImageIndex}.webp`; //create name for file based on the number of existing images for the recipe (e.g., "0.webp", "1.webp", etc.)
   } else if (kind === "avatar") {
-    uploadDirectory = path.join(process.cwd(), "public", "uploads", "avatars"); // Define the directory where uploaded avatar files will be stored (e.g., "public/uploads/avatars" within the project directory)
-    publicPath = "/uploads/avatars";
+    uploadDirectory = path.join(process.cwd(), "private", "uploads", "avatars"); // Define the directory where uploaded avatar files will be stored (e.g., "public/uploads/avatars" within the project directory)
+    publicPath = "";
 
     const extension =
       file.type === "image/png"
@@ -62,8 +62,14 @@ export default async function uploadFile(
     processedBuffer = buffer;
   }
   await writeFile(filePath, processedBuffer); // save bytes - Write the file to the specified path using the processed buffer
+  let returnedPath = "";
+  if (kind === "avatar") {
+    returnedPath = fileName;
+  } else {
+    returnedPath = `${publicPath}/${fileName}`;
+  }
   return {
-    url: `${publicPath}/${fileName}`,
+    url: returnedPath, // Return the URL where the uploaded file can be accessed (e.g., "private/uploads/avatars/unique_file_name.jpg" for avatars or "/recipes/{recipeId}/imageName.webp" for recipe images)
     sizeBytes: processedBuffer.length,
-  }; // Return the URL where the uploaded file can be accessed (e.g., "/uploads/avatars/unique_file_name.jpg") and the size of the uploaded file in bytes, which can be useful for tracking storage usage or displaying file information to the user.
+  }; // Return the URL where the uploaded file can be accessed (e.g., "private/uploads/avatars/unique_file_name.jpg") and the size of the uploaded file in bytes, which can be useful for tracking storage usage or displaying file information to the user.
 }
