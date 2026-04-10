@@ -48,7 +48,7 @@ describe("POST /api/uploads/avatar", () => {
         continue;
       }
 
-      await rm(path.join(process.cwd(), "public", "uploads", "avatars", fileName), {
+      await rm(path.join(process.cwd(), "private", "uploads", "avatars", fileName), {
         force: true,
       });
     }
@@ -108,7 +108,7 @@ describe("POST /api/uploads/avatar", () => {
     expect(res.body.error).toContain("Allowed types: PNG, JPEG, WEBP, GIF");
   });
 
-  test("uploads an avatar and returns its URL", async () => {
+  test("uploads an avatar and returns its storage key with metadata", async () => {
     const imageBuffer = await createPngBuffer();
 
     const res = await request(baseURL)
@@ -122,13 +122,15 @@ describe("POST /api/uploads/avatar", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.message).toBe("File uploaded successfully");
-    expect(res.body.url).toMatch(/^\/uploads\/avatars\/.+\.png$/);
+    expect(res.body.url).toMatch(/^.+\.png$/);
+    expect(res.body.sizeBytes).toEqual(expect.any(Number));
+    expect(res.body.sizeBytes).toBeGreaterThan(0);
 
-    const fileName = res.body.url.replace("/uploads/avatars/", "");
+    const fileName = res.body.url;
     createdFiles.push(fileName);
 
     const metadata = await sharp(
-      path.join(process.cwd(), "public", "uploads", "avatars", fileName)
+      path.join(process.cwd(), "private", "uploads", "avatars", fileName)
     ).metadata();
 
     expect(metadata.format).toBe("png");
