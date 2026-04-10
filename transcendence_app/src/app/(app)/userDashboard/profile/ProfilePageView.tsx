@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
+import { BackButton } from "@/components/reusable-components/BackButton";
+import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -17,10 +19,11 @@ export type ProfileUser = {
   dateOfBirth?: Date | string | null;
   country?: string | null;
   city?: string | null;
-  dietaryPreference?: string;
-  preferredServings?: string | number;
+  dietaries?: string[];
   avatarUrl?: string | null;
 };
+
+const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free", "Nut_Free"];
 
 type Props = {
   user: ProfileUser;
@@ -34,6 +37,9 @@ type Props = {
  */
 export default function ProfilePageView({ user }: Props) {
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
+  const [dietarySelections, setDietarySelections] = useState<string[]>(user.dietaries ?? []);
+  const [dietarySaving, setDietarySaving] = useState(false);
+  const [dietaryError, setDietaryError] = useState<string | null>(null);
 
   /**
    * Persists a single profile field to the API and updates local state on success.
@@ -77,6 +83,29 @@ export default function ProfilePageView({ user }: Props) {
       ...previousUser,
       [fieldName]: value,
     }));
+  };
+
+  const handleDietarySave = async () => {
+    setDietarySaving(true);
+    setDietaryError(null);
+    try {
+      const response = await fetch("/api/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ field: "dietaries", value: dietarySelections }),
+      });
+
+      if (!response.ok) {
+        const body = (await response.json()) as { error?: string };
+        setDietaryError(body.error ?? "Could not save dietary preferences");
+      } else {
+        setProfileUser((prev) => ({ ...prev, dietaries: dietarySelections }));
+      }
+    } catch {
+      setDietaryError("Network error");
+    } finally {
+      setDietarySaving(false);
+    }
   };
 
   /**
@@ -129,11 +158,13 @@ export default function ProfilePageView({ user }: Props) {
     <>
       <div className="space-y-10">
         {/* HEADER */}
-        <div className="text-center space-y-6">
-          <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
-          <p className="mt-2 text-base text-slate-600">
-            Manage your personal info, optional details, and preferences.
-          </p>
+        <div className="space-y-4">
+          <div className="text-center space-y-6">
+            <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
+            <p className="mt-2 text-base text-slate-600">
+              Manage your personal info, optional details, and preferences.
+            </p>
+          </div>
         </div>
 
         {/* AVATAR + ACCOUNT */}
@@ -203,8 +234,28 @@ export default function ProfilePageView({ user }: Props) {
           />
         </div>
         <div className="mt-2 space-y-6">
-          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser} />
+          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser}>
+            {/* DIETARY RESTRICTIONS */}
+            <div className="space-y-3 pt-2">
+              <p className="text-sm font-semibold text-slate-700">Dietary restrictions</p>
+              <p className="text-xs text-slate-500">Select all that apply to you.</p>
+              <MultiFilterGroup
+                options={DIETARY_OPTIONS}
+                selected={dietarySelections}
+                onSelect={setDietarySelections}
+              />
+              {dietaryError && <p className="text-sm text-red-500">{dietaryError}</p>}
+              <button
+                onClick={() => void handleDietarySave()}
+                disabled={dietarySaving}
+                className="rounded-xl bg-blue-100 py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-300 disabled:opacity-50"
+              >
+                {dietarySaving ? "Saving…" : "Save dietary preferences"}
+              </button>
+            </div>
+          </ProfileSection>
         </div>
+        <BackButton href="/userDashboard" />
       </div>
     </>
   );

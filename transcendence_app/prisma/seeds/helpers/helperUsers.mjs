@@ -11,5 +11,6 @@ export async function buildUserData(u) {
     dateOfBirth: u.dateOfBirth ? new Date(u.dateOfBirth) : null,
     country: u.country || null,
     city: u.city || null,
+    emailVerified: u.emailVerified ?? true,
   };
 }

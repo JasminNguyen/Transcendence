@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { Card } from "@/components/reusable-components/Card";
 import { Grid } from "@/components/reusable-components/Grid";
-import { Recipe, Ingredient } from "./types";
+import { Recipe, Ingredient } from "./internal/types";
 
 export function RecipeHeader({ recipe }: { recipe: Recipe }) {
   return (

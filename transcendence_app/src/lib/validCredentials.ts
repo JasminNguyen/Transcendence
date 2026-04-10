@@ -1,5 +1,6 @@
 import bcrypt from "bcrypt"; //for hash function for pw
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
+import { NextResponse } from "next/server";
 
 /**
  * brief - helper function to validate the user's credentials and return the user object if valid, or an error response if not
@@ -24,6 +25,15 @@ export default async function validateCredentials(username_email: string, passwo
     //if no user was found with the provided username/email, return an error response
     return null; //credentials are invalid, but we will handle the error response in the calling function, so just return null here
   }
+
+  // Check if the user's e-mail has been verified
+  if (!user.emailVerified) {
+    return NextResponse.json(
+      { error: "Please verify your e-mail address before logging in." },
+      { status: 403 }
+    );
+  }
+
   // 5. Check if the password is correct
   const isPasswordValid = await bcrypt.compare(password, user.password);
   if (!isPasswordValid) {
