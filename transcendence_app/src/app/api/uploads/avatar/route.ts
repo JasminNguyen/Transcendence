@@ -45,9 +45,12 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await uploadFile(file, user.id, kind);
+    if (uploadResult.kind !== "avatar") {
+      throw new Error("Unexpected upload result kind for avatar");
+    }
     return NextResponse.json({
       message: "File uploaded successfully",
-      url: uploadResult.url,
+      storageKey: uploadResult.storageKey,
       sizeBytes: uploadResult.sizeBytes,
     });
   } catch (error) {
