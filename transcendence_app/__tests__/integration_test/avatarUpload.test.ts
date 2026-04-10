@@ -122,11 +122,11 @@ describe("POST /api/uploads/avatar", () => {
 
     expect(res.status).toBe(200);
     expect(res.body.message).toBe("File uploaded successfully");
-    expect(res.body.url).toMatch(/^.+\.png$/);
+    expect(res.body.storageKey).toMatch(/^.+\.png$/);
     expect(res.body.sizeBytes).toEqual(expect.any(Number));
     expect(res.body.sizeBytes).toBeGreaterThan(0);
 
-    const fileName = res.body.url;
+    const fileName = res.body.storageKey;
     createdFiles.push(fileName);
 
     const metadata = await sharp(
