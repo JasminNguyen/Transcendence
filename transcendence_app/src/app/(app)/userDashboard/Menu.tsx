@@ -13,16 +13,16 @@ export function Menu() {
         design={{ color: "bg-purple-200", title: "Your Recipes", text: "" }}
       />
       <Card
-        href="/userDashboard/profile"
-        design={{ color: "bg-blue-200", title: "Your profile", text: "" }}
+        href="/profile"
+        design={{ color: "bg-blue-200", title: "Your Profile", text: "" }}
       />
       <Card
         href="/user-browser"
-        design={{ color: "bg-blue-200", title: "Find friends", text: "" }}
+        design={{ color: "bg-blue-200", title: "Find New Friends", text: "" }}
       />
       <Card
         href="/friend-browser"
-        design={{ color: "bg-pink-200", title: "Community", text: "" }}
+        design={{ color: "bg-pink-200", title: "Your Friends", text: "" }}
       />
     </Grid>
   );
