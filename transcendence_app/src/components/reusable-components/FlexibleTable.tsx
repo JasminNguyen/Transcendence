@@ -17,6 +17,13 @@ export interface FlexibleTableProps<T> {
   error?: ReactNode;
   emptyState?: ReactNode;
   tableClassName?: string;
+  /**
+   * Optional class override for the scroll wrapper around the table.
+   *
+   * This is useful when a page wants to tune horizontal scrolling behavior
+   * without replacing the shared table markup.
+   */
+  tableWrapperClassName?: string;
   containerClassName?: string;
 }
 
@@ -28,6 +35,8 @@ export interface FlexibleTableProps<T> {
  * - Row entries (`rows`) are iterated once per table row.
  * - For each row, `renderCell` is called for every column, enabling text, badges, buttons, or links.
  * - `loading`, `error`, and empty states are handled in a shared, consistent table body layout.
+ * - On narrow screens, the table sits inside a horizontal scroll wrapper so dense multi-column
+ *   layouts remain usable without collapsing the page layout.
  *
  * This component is useful when different pages or user roles need different table structures
  * (for example user-browser vs friends-page) without duplicating markup.
@@ -42,8 +51,9 @@ export interface FlexibleTableProps<T> {
  * @param props.error - Optional error content shown when not loading.
  * @param props.emptyState - Content shown when no rows are available and there is no error.
  * @param props.tableClassName - Optional CSS class override for the `<table>` element.
+ * @param props.tableWrapperClassName - Optional CSS class override for the scroll wrapper around the table.
  * @param props.containerClassName - Optional CSS class override for the wrapper `<div>`.
- * @returns A styled table container with header, body rows, and fallback states.
+ * @returns A styled table container with responsive overflow handling, header, body rows, and fallback states.
  */
 export default function FlexibleTable<T>({
   columns,
@@ -53,74 +63,83 @@ export default function FlexibleTable<T>({
   loading = false,
   error,
   emptyState = "No rows to display.",
-  tableClassName = "w-full table-auto",
-  containerClassName = "w-full max-w-4xl bg-white rounded-xl shadow-md p-6",
+  tableClassName = "min-w-[720px] w-full table-fixed",
+  tableWrapperClassName = "w-full overflow-x-auto",
+  containerClassName = "w-full rounded-xl bg-white p-4 shadow-md sm:p-6",
 }: FlexibleTableProps<T>) {
   const colSpan = Math.max(columns.length, 1);
 
   return (
     <div className={containerClassName}>
-      {title ? <h2 className="text-2xl font-bold mb-4">{title}</h2> : null}
+      {title ? <h2 className="mb-4 text-xl font-bold sm:text-2xl">{title}</h2> : null}
 
-      <table className={tableClassName}>
-        <thead>
-          <tr>
-            {columns.map((column) => (
-              <th
-                key={column.id}
-                className={["px-4 py-2 text-left text-gray-600", column.headerClassName ?? ""]
-                  .filter(Boolean)
-                  .join(" ")}
-              >
-                {column.header}
-              </th>
-            ))}
-          </tr>
-        </thead>
-
-        <tbody>
-          {loading && (
+      <div className={tableWrapperClassName}>
+        <table className={tableClassName}>
+          <thead className="border-b border-slate-200">
             <tr>
-              <td className="px-4 py-2 border-t text-gray-500" colSpan={colSpan}>
-                Loading...
-              </td>
+              {columns.map((column) => (
+                <th
+                  key={column.id}
+                  className={[
+                    "px-4 py-3 text-left text-sm font-semibold text-gray-600",
+                    column.headerClassName ?? "",
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                >
+                  {column.header}
+                </th>
+              ))}
             </tr>
-          )}
+          </thead>
 
-          {!loading && error && (
-            <tr>
-              <td className="px-4 py-2 border-t text-red-600" colSpan={colSpan}>
-                {error}
-              </td>
-            </tr>
-          )}
-
-          {!loading && !error && rows.length === 0 && (
-            <tr>
-              <td className="px-4 py-2 border-t text-gray-500" colSpan={colSpan}>
-                {emptyState}
-              </td>
-            </tr>
-          )}
-
-          {!loading &&
-            !error &&
-            rows.map((row, index) => (
-              <tr key={rowKey(row, index)}>
-                {columns.map((column) => (
-                  <td
-                    key={column.id}
-                    className={["px-4 py-2 border-t", column.cellClassName ?? ""]
-                      .filter(Boolean)
-                      .join(" ")}
-                  >
-                    {column.renderCell(row)}
-                  </td>
-                ))}
+          <tbody>
+            {loading && (
+              <tr>
+                <td className="border-t px-4 py-3 text-sm text-gray-500" colSpan={colSpan}>
+                  Loading...
+                </td>
               </tr>
-            ))}
-        </tbody>
-      </table>
+            )}
+
+            {!loading && error && (
+              <tr>
+                <td className="border-t px-4 py-3 text-sm text-red-600" colSpan={colSpan}>
+                  {error}
+                </td>
+              </tr>
+            )}
+
+            {!loading && !error && rows.length === 0 && (
+              <tr>
+                <td className="border-t px-4 py-3 text-sm text-gray-500" colSpan={colSpan}>
+                  {emptyState}
+                </td>
+              </tr>
+            )}
+
+            {!loading &&
+              !error &&
+              rows.map((row, index) => (
+                <tr key={rowKey(row, index)}>
+                  {columns.map((column) => (
+                    <td
+                      key={column.id}
+                      className={[
+                        "border-t px-4 py-3 align-top text-sm",
+                        column.cellClassName ?? "",
+                      ]
+                        .filter(Boolean)
+                        .join(" ")}
+                    >
+                      {column.renderCell(row)}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
