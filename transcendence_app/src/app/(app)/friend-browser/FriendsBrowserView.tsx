@@ -13,8 +13,8 @@
  * - outgoing friend requests
  *
  * The shared table component handles horizontal overflow for smaller
- * screens, while this view provides column-level width and wrapping hints for
- * the friend-browser specific content such as emails, dates, and action groups.
+ * screens, and this view opts into stacked mobile cards for friend-browser
+ * rows that contain long emails, localized dates, and action groups.
  *
  * CONSIDERATIONS:
  * the uncommented code within this file was kept as a reference for the intended data flow and structure of the client view,
@@ -110,9 +110,8 @@ type FriendsBrowserViewProps = {
  * The `friends`, `receivedFriendRequests`, and `sentFriendRequests` props are
  * wrapper objects that contain arrays of row data. Each `renderCell` callback
  * receives one row from the corresponding array, not the whole wrapper object.
- * The view also assigns per-column width and wrapping classes so the shared
- * scrollable table stays readable when long emails, localized dates, and
- * multi-button action cells appear together.
+ * The view assigns per-column width and wrapping classes for desktop tables and
+ * mobile labels for stacked cards so the same data remains readable across breakpoints.
  *
  * @param props Server-prepared friend-browser datasets and related error states.
  * @returns The client-side friend-browser view with one responsive table per section.
@@ -148,11 +147,13 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Friends"
+          responsiveMode="stack"
           tableClassName={tableClassName}
           columns={[
             {
               id: "username",
               header: "Username",
+              mobileLabel: "Friend",
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (friend) => friend.friendUsername ?? "N/A",
@@ -160,6 +161,7 @@ export default function FriendsBrowserView({
             {
               id: "email",
               header: "Email",
+              mobileLabel: "Email",
               headerClassName: "w-[28%]",
               cellClassName: emailCellClassName,
               renderCell: (friend) => friend.friendEmail ?? "N/A",
@@ -167,6 +169,7 @@ export default function FriendsBrowserView({
             {
               id: "status",
               header: "Online Status",
+              mobileLabel: "Status",
               headerClassName: statusOrDateHeaderClassName,
               renderCell: (friend) => (
                 <OnlineStatusBadge isOnline={friend.isOnline} lastSeenAt={friend.lastSeenAt} />
@@ -175,6 +178,7 @@ export default function FriendsBrowserView({
             {
               id: "actions",
               header: "Actions",
+              mobileLabel: "Manage",
               headerClassName: actionHeaderClassName,
               cellClassName: actionCellClassName,
               renderCell: (friend) => (
@@ -195,11 +199,13 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Incoming Friend Requests"
+          responsiveMode="stack"
           tableClassName={tableClassName}
           columns={[
             {
               id: "username",
               header: "Username",
+              mobileLabel: "From",
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (receivedFriendRequest) =>
@@ -208,6 +214,7 @@ export default function FriendsBrowserView({
             {
               id: "email",
               header: "Email",
+              mobileLabel: "Email",
               headerClassName: "w-[28%]",
               cellClassName: emailCellClassName,
               renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterEmail ?? "N/A",
@@ -215,6 +222,7 @@ export default function FriendsBrowserView({
             {
               id: "created_at",
               header: "Requested at",
+              mobileLabel: "Requested",
               headerClassName: statusOrDateHeaderClassName,
               cellClassName: "whitespace-nowrap",
               renderCell: (receivedFriendRequest) => (
@@ -229,6 +237,7 @@ export default function FriendsBrowserView({
             {
               id: "actions",
               header: "Actions",
+              mobileLabel: "Respond",
               headerClassName: actionHeaderClassName,
               cellClassName: actionCellClassName,
               renderCell: (receivedFriendRequest) => (
@@ -248,11 +257,13 @@ export default function FriendsBrowserView({
 
         <FlexibleTable
           title="Outgoing Friend Requests"
+          responsiveMode="stack"
           tableClassName={tableClassName}
           columns={[
             {
               id: "username",
               header: "Username",
+              mobileLabel: "To",
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A",
@@ -260,6 +271,7 @@ export default function FriendsBrowserView({
             {
               id: "email",
               header: "Email",
+              mobileLabel: "Email",
               headerClassName: "w-[28%]",
               cellClassName: emailCellClassName,
               renderCell: (sentFriendRequest) => sentFriendRequest.receiverEmail ?? "N/A",
@@ -267,6 +279,7 @@ export default function FriendsBrowserView({
             {
               id: "date",
               header: "Requested at",
+              mobileLabel: "Requested",
               headerClassName: statusOrDateHeaderClassName,
               cellClassName: "whitespace-nowrap",
               renderCell: (sentFriendRequest) => (
@@ -278,6 +291,7 @@ export default function FriendsBrowserView({
             {
               id: "actions",
               header: "Actions",
+              mobileLabel: "Manage",
               headerClassName: actionHeaderClassName,
               cellClassName: actionCellClassName,
               renderCell: (sentFriendRequest) => (
