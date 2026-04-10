@@ -53,7 +53,7 @@ function inferMimeTypeFromUrl(url: string): string {
 
 /**
  * brief - validates and sanitizes the avatar storage key to ensure it is safe for use in file operations and database storage. It checks that the value is a string, does not contain any path traversal characters (e.g., "/", "\", ".."), and is not empty or just whitespace. This helps prevent security vulnerabilities such as directory traversal attacks when handling avatar file paths.
- * @param value 
+ * @param value
  * @returns - the validated and sanitized avatar storage key as a string, or null if the input value is null. If the validation fails, it throws a RequestValidationError with an appropriate error message indicating the reason for the failure (e.g., invalid type, presence of path segments, empty value).
  */
 function parseSafeAvatarStorageKey(value: unknown): string | null {
@@ -77,7 +77,6 @@ function parseSafeAvatarStorageKey(value: unknown): string | null {
 
   return storageKey;
 }
-
 
 // Explicit allow-list of profile fields that can be updated through this route.
 // Keeping this centralized prevents accidental updates to sensitive columns.

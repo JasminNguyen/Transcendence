@@ -45,7 +45,11 @@ export async function POST(request: Request) {
 
   try {
     const uploadResult = await uploadFile(file, user.id, kind);
-    return NextResponse.json({ message: "File uploaded successfully", url: uploadResult.url });
+    return NextResponse.json({
+      message: "File uploaded successfully",
+      url: uploadResult.url,
+      sizeBytes: uploadResult.sizeBytes,
+    });
   } catch (error) {
     console.error("Error uploading file:", error);
     return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
