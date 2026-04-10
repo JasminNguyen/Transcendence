@@ -23,7 +23,7 @@ export type ProfileUser = {
   avatarUrl?: string | null;
 };
 
-const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten_Free", "Dairy_Free", "Nut_Free"];
+const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten Free", "Dairy Free", "Nut Free"];
 
 type Props = {
   user: ProfileUser;
@@ -40,6 +40,7 @@ export default function ProfilePageView({ user }: Props) {
   const [dietarySelections, setDietarySelections] = useState<string[]>(user.dietaries ?? []);
   const [dietarySaving, setDietarySaving] = useState(false);
   const [dietaryError, setDietaryError] = useState<string | null>(null);
+  const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
 
   /**
    * Persists a single profile field to the API and updates local state on success.
@@ -88,6 +89,7 @@ export default function ProfilePageView({ user }: Props) {
   const handleDietarySave = async () => {
     setDietarySaving(true);
     setDietaryError(null);
+    setDietarySuccess(null);
     try {
       const response = await fetch("/api/profile", {
         method: "PATCH",
@@ -100,6 +102,8 @@ export default function ProfilePageView({ user }: Props) {
         setDietaryError(body.error ?? "Could not save dietary preferences");
       } else {
         setProfileUser((prev) => ({ ...prev, dietaries: dietarySelections }));
+        setDietarySuccess("Dietary preferences updated successfully!");
+        setTimeout(() => setDietarySuccess(null), 1000);
       }
     } catch {
       setDietaryError("Network error");
@@ -156,10 +160,13 @@ export default function ProfilePageView({ user }: Props) {
 
   return (
     <>
-      <div className="space-y-10">
+      <div className="space-y-10 ">
         {/* HEADER */}
-        <div className="space-y-4">
-          <div className="text-center space-y-6">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute left-0">
+            <BackButton href="/userDashboard" />
+          </div>
+          <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
             <p className="mt-2 text-base text-slate-600">
               Manage your personal info, optional details, and preferences.
@@ -237,8 +244,8 @@ export default function ProfilePageView({ user }: Props) {
           <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser}>
             {/* DIETARY RESTRICTIONS */}
             <div className="space-y-3 pt-2">
-              <p className="text-sm font-semibold text-slate-700">Dietary restrictions</p>
-              <p className="text-xs text-slate-500">Select all that apply to you.</p>
+              <p className=" font-semibold text-slate-700">Dietary restrictions</p>
+              <p className="text-sm text-slate-500">Select all that apply to you.</p>
               <MultiFilterGroup
                 options={DIETARY_OPTIONS}
                 selected={dietarySelections}
@@ -248,9 +255,9 @@ export default function ProfilePageView({ user }: Props) {
               <button
                 onClick={() => void handleDietarySave()}
                 disabled={dietarySaving}
-                className="rounded-xl bg-blue-100 py-2.5 text-sm font-semibold text-blue-600 transition hover:bg-blue-300 disabled:opacity-50"
+                className="mx-auto mt-10 flex w-[max-content] min-w-[280px] justify-center rounded-xl bg-pink-100 px-4 py-2.5 text-xl font-semibold text-pink-600 transition hover:bg-pink-300 disabled:opacity-50"
               >
-                {dietarySaving ? "Saving…" : "Save dietary preferences"}
+                {dietarySuccess ? "Saved!" : "Save dietary preferences"}
               </button>
             </div>
           </ProfileSection>
