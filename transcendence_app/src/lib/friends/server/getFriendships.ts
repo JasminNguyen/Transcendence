@@ -7,6 +7,7 @@
 import "server-only";
 
 import { prisma } from "@/lib/prisma";
+import isUserOnline from "@/lib/onlineStatus";
 import type { FriendshipRow, FriendshipsData } from "@/lib/friends/types";
 
 /**
@@ -32,6 +33,7 @@ const DEFAULT_USER_SELECT = {
   id: true,
   username: true,
   email: true,
+  lastSeenAt: true,
 } as const;
 
 /**
@@ -47,6 +49,7 @@ function mapFriendshipToRow(request: {
     id: string;
     username: string;
     email: string;
+    lastSeenAt: Date | null;
   };
 }): FriendshipRow {
   return {
@@ -55,6 +58,8 @@ function mapFriendshipToRow(request: {
     friendUsername: request.userB.username,
     friendEmail: request.userB.email,
     createdAt: request.createdAt.toISOString(),
+    lastSeenAt: request.userB.lastSeenAt?.toISOString() ?? null,
+    isOnline: isUserOnline(request.userB.lastSeenAt),
   };
 }
 

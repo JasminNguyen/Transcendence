@@ -29,6 +29,52 @@ import type { SentFriendRequestsData } from "@/lib/friends/types";
 import type { FriendshipsData } from "@/lib/friends/types";
 
 /**
+ * brief - Formats the last seen timestamp of a friend into a human-readable string. If the timestamp is invalid or missing, it returns "Unknown". The formatted string is localized to the user's locale settings.
+ * @param lastSeenAt
+ * @returns - A human-readable string representing the last seen time of a friend, or "Unknown" if the timestamp is invalid or missing
+ */
+function formatLastSeenLocal(lastSeenAt: string): string {
+  const date = new Date(lastSeenAt);
+
+  if (Number.isNaN(date.getTime())) {
+    return "Unknown";
+  }
+
+  return date.toLocaleString();
+}
+
+/**
+ * brief - A React component that displays the online status of a friend. If the friend is currently online, it shows a green "Online" badge. If the friend is offline, it shows the last seen time formatted as a human-readable string. If the last seen time is missing or invalid, it indicates that there is no recent activity.
+ * @param param0
+ * @returns
+ */
+function OnlineStatusBadge({
+  isOnline,
+  lastSeenAt,
+}: {
+  isOnline: boolean;
+  lastSeenAt: string | null;
+}) {
+  if (isOnline) {
+    return (
+      <span className="inline-flex items-center rounded-full bg-emerald-100 px-3 py-1 text-sm font-medium text-emerald-700">
+        Online
+      </span>
+    );
+  }
+
+  if (!lastSeenAt) {
+    return <span className="text-sm text-gray-500">No recent activity</span>;
+  }
+
+  return (
+    <span className="text-sm text-gray-500" suppressHydrationWarning>
+      Last seen {formatLastSeenLocal(lastSeenAt)}
+    </span>
+  );
+}
+
+/**
  * Props passed from the server page into the friend-browser client view.
  *
  * Each dataset already has the shape needed by the tables, plus a matching
@@ -85,7 +131,9 @@ export default function FriendsBrowserView({
           {
             id: "status",
             header: "Online-Status",
-            renderCell: (friend) => <span className="text-gray-400">Coming soon</span>,
+            renderCell: (friend) => (
+              <OnlineStatusBadge isOnline={friend.isOnline} lastSeenAt={friend.lastSeenAt} />
+            ),
           },
           {
             id: "actions",

@@ -1,4 +1,5 @@
 import { StandardLayout } from "@/components/layout-components/StandardLayout";
+import OnlineStatusHeartbeat from "@/components/user/OnlineStatusHeartbeat";
 import React from "react";
 
 // Authenticated pages depend on request cookies/session state and DB access.
@@ -14,5 +15,10 @@ export default function AppLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <StandardLayout>{children}</StandardLayout>;
+  return (
+    <StandardLayout>
+      <OnlineStatusHeartbeat />
+      {children}
+    </StandardLayout>
+  );
 }
