@@ -164,7 +164,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }
-    
+
     // Generic fallback for unexpected failures.
     return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
