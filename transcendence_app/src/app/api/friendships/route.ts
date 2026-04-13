@@ -7,7 +7,7 @@
  *   friendship rows required by this project
  * - a `GET` handler for loading friendship rows with optional field selection
  */
-// import { getAuthenticatedUser } from "@/lib/authCookie";
+
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
@@ -42,7 +42,8 @@ const CreateFriendshipBody = z.object({
  * Deletes a friendship between two users.
  * 
  * Current behavior:
- * - parses the JSON request body
+ * - parses and validates the JSON request body with Zod
+ * - returns `400` when the body is missing/invalid
  * - validates that `userId` and `friendId` are non-empty strings
  * - prevents a user from deleting a friendship with themselves
  * - deletes both friendship directions in one transaction
@@ -54,16 +55,10 @@ const CreateFriendshipBody = z.object({
  * - verify that both referenced users exist and return `404` when they do not
  * - verify that the friendship exists before deleting it and return a more specific error when no matching friendship is found
  * 
- * @param req Incoming HTTP request containing userId (`userId`) and friendId (`friendId`) in the JSON body.
+ * @param req Incoming HTTP request containing `userId` and `friendId` in the JSON body.
  * @returns A JSON response indicating success or failure of the friendship deletion.
  */
 export async function DELETE(req: Request) {
-  // let body: any;
-  // try {
-    // body = await req.json();
-  // } catch {
-    // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
-  // }
   const parsed = DeleteFriendshipBody.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
@@ -74,15 +69,6 @@ export async function DELETE(req: Request) {
   if (!loggedInUser || body.userId !== loggedInUser.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
-
-  // if (
-    // typeof body.userId !== "string" ||
-    // body.userId.length === 0 ||
-    // typeof body.friendId !== "string" ||
-    // body.friendId.length === 0
-  // ) {
-    // return NextResponse.json({ error: "userIdA and userIdB are required" }, { status: 400 });
-  // }
 
   if (body.userId === body.friendId) {
     return NextResponse.json(
@@ -114,7 +100,8 @@ export async function DELETE(req: Request) {
  * Accepts a friend request by creating the mirrored friendship rows.
  *
  * Current behavior:
- * - parses the JSON request body
+ * - parses and validates the JSON request body with Zod
+ * - returns `400` when the body is missing/invalid
  * - validates that `requesterId` and `receiverId` are non-empty strings
  * - prevents a user from creating a friendship with themselves
  * - creates both friendship directions in one transaction
@@ -127,7 +114,7 @@ export async function DELETE(req: Request) {
  * - verify that the open friend request exists before accepting it and return
  *   a more specific error when no matching request is found
  *
- * @param req Incoming HTTP request containing `requesterId` and `receiverId`(userId that is accepting the request).
+ * @param req Incoming HTTP request containing `requesterId` and `receiverId` (the logged-in user who accepts the request).
  * @returns A JSON response with the created friendship rows or an error.
  */
 export async function POST(req: Request) {
@@ -145,11 +132,6 @@ export async function POST(req: Request) {
     // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   // }
 
-  const loggedInUser = await getAuthenticatedUser();
-  if (!loggedInUser || body.receiverId !== loggedInUser.id) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   // if (
     // typeof body.requesterId !== "string" ||
     // body.requesterId.length === 0 ||
@@ -158,6 +140,12 @@ export async function POST(req: Request) {
   // ) {
     // return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
   // }
+
+
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser || body.receiverId !== loggedInUser.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   if (body.requesterId === body.receiverId) {
     return NextResponse.json(
@@ -258,10 +246,10 @@ const ALLOWED_FRIENDSHIP_SELECT_FIELDS = new Set([
 
 /**
  * Builds a safe Prisma select object from the selectedFields query parameter.
- * Falls back to the default public user fields when no valid fields are requested.
+ * Falls back to the default friendship fields when no valid fields are requested.
  *
  * @param selectedFieldsParam Raw query value from `selectedFields`.
- * @returns A Prisma `select` object used by `prisma.user.findMany`.
+ * @returns A Prisma `select` object used by `prisma.friendship.findMany`.
  */
 export function buildFriendshipSelect(selectedFieldsParam: string | null): Prisma.FriendshipSelect {
   if (!selectedFieldsParam) {
