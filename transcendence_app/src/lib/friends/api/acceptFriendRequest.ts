@@ -5,6 +5,11 @@
  * can create the friendship records and remove the now-resolved request.
  */
 
+/**
+ * Shape of the error payload we may receive from the friendship API.
+ * We use this to safely read `body.error` when the request fails.
+ */
+
 type FriendshipMutationErrorResponse = {
   error?: string;
 };
