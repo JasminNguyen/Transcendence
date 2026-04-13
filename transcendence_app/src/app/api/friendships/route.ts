@@ -16,9 +16,9 @@ import { z } from "zod";
 
 /**
  * Zod schema for validating the request body when deleting a friendship.
- * It is like a runtime description if what an object is supposed to look like, 
+ * It is like a runtime description if what an object is supposed to look like,
  * and can be used to check if the incoming data matches that shape.
- * Expected is an object with two string properties: `userId` and `friendId`, 
+ * Expected is an object with two string properties: `userId` and `friendId`,
  * whitespace is trimmed and they must be non-empty.
  */
 const DeleteFriendshipBody = z.object({
@@ -28,9 +28,9 @@ const DeleteFriendshipBody = z.object({
 
 /**
  * Zod schema for validating the request body when creating a friendship.
- * It is like a runtime description if what an object is supposed to look like, 
+ * It is like a runtime description if what an object is supposed to look like,
  * and can be used to check if the incoming data matches that shape.
- * Expected is an object with two string properties: `requesterId` and `receiverId`, 
+ * Expected is an object with two string properties: `requesterId` and `receiverId`,
  * whitespace is trimmed and they must be non-empty.
  */
 const CreateFriendshipBody = z.object({
@@ -40,7 +40,7 @@ const CreateFriendshipBody = z.object({
 
 /**
  * Deletes a friendship between two users.
- * 
+ *
  * Current behavior:
  * - parses and validates the JSON request body with Zod
  * - returns `400` when the body is missing/invalid
@@ -49,12 +49,12 @@ const CreateFriendshipBody = z.object({
  * - deletes both friendship directions in one transaction
  * - returns `200` when the friendship was deleted successfully, even if no matching friendship was found
  * - returns `401` when the logged-in user does not match `userId`
- * 
+ *
  * TODO:
  * - validate the ID format more strictly if the project requires it
  * - verify that both referenced users exist and return `404` when they do not
  * - verify that the friendship exists before deleting it and return a more specific error when no matching friendship is found
- * 
+ *
  * @param req Incoming HTTP request containing `userId` and `friendId` in the JSON body.
  * @returns A JSON response indicating success or failure of the friendship deletion.
  */
@@ -71,10 +71,7 @@ export async function DELETE(req: Request) {
   }
 
   if (body.userId === body.friendId) {
-    return NextResponse.json(
-      { error: "User cannot be friends with themselves" },
-      { status: 400 }
-    );
+    return NextResponse.json({ error: "User cannot be friends with themselves" }, { status: 400 });
   }
 
   try {
@@ -93,7 +90,6 @@ export async function DELETE(req: Request) {
   } catch (error) {
     return NextResponse.json({ error: "Failed to delete friendship" }, { status: 500 });
   }
-
 }
 
 /**
@@ -127,20 +123,19 @@ export async function POST(req: Request) {
 
   // let body: any;
   // try {
-    // body = await req.json();
+  // body = await req.json();
   // } catch {
-    // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   // }
 
   // if (
-    // typeof body.requesterId !== "string" ||
-    // body.requesterId.length === 0 ||
-    // typeof body.receiverId !== "string" ||
-    // body.receiverId.length === 0
+  // typeof body.requesterId !== "string" ||
+  // body.requesterId.length === 0 ||
+  // typeof body.receiverId !== "string" ||
+  // body.receiverId.length === 0
   // ) {
-    // return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
+  // return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
   // }
-
 
   const loggedInUser = await getAuthenticatedUser();
   if (!loggedInUser || body.receiverId !== loggedInUser.id) {
