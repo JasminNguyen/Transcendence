@@ -7,7 +7,7 @@
  * "Friends" table of the friend-browser page.
  *
  * This file contains:
- * - a fallback placeholder for the future `removeFriend` client helper
+ * - the integrated removeFriend client helper as the default action for removing a friend
  * - a UI component that handles loading, success, and error states
  * - an optional navigation button for opening the friend's recipes page
  *
@@ -19,23 +19,12 @@
 
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/reusable-components/Button";
+import removeFriend from "@/lib/friends/api/removeFriend";
 
 /**
- * Function signature expected from the future remove-friend API helper.
+ * Function signature expected from the remove-friend API helper.
  */
 type RemoveFriendAction = (userId: string, friendId: string) => Promise<void>;
-
-/**
- * Placeholder implementation used until the real client helper is connected.
- *
- * Replace this by importing your real helper from:
- * `@/lib/friends/api/removeFriend`
- */
-const notIntegratedRemoveFriend: RemoveFriendAction = async () => {
-  throw new Error(
-    "Remove friend is not wired yet. Creation at '@/lib/friends/api/removeFriend' (as removeFriendAction.) is planned"
-  );
-};
 
 /**
  * Props accepted by the `FriendActions` component.
@@ -62,7 +51,7 @@ export default function FriendActions({
   userId,
   friendId,
   recipesHref,
-  removeFriendAction = notIntegratedRemoveFriend,
+  removeFriendAction = removeFriend,
   onActionComplete,
 }: FriendActionsProps) {
   const [isRemoved, setIsRemoved] = useState(false);
