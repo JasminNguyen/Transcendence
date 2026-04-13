@@ -44,6 +44,8 @@ export interface FlexibleTableProps<T> {
  *   layouts remain usable without collapsing the page layout.
  * - When `responsiveMode` is set to `"stack"`, the component renders row cards instead of a table.
  *   A parent component can choose the active mode based on viewport size or page-specific needs.
+ * - Cell containers apply defensive wrapping (`overflow-wrap:anywhere` plus word breaks) so very
+ *   long usernames/emails do not overlap neighboring content in either render mode.
  *
  * This component is useful when different pages or user roles need different table structures
  * (for example user-browser vs friends-page) without duplicating markup.
@@ -135,7 +137,10 @@ export default function FlexibleTable<T>({
                 {columns.map((column) => (
                   <td
                     key={column.id}
-                    className={["border-t px-4 py-3 align-top text-sm", column.cellClassName ?? ""]
+                    className={[
+                      "min-w-0 border-t px-4 py-3 align-top text-sm break-words [overflow-wrap:anywhere]",
+                      column.cellClassName ?? "",
+                    ]
                       .filter(Boolean)
                       .join(" ")}
                   >
@@ -171,7 +176,14 @@ export default function FlexibleTable<T>({
                   <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">
                     {column.mobileLabel ?? column.header}
                   </dt>
-                  <dd className="text-sm text-slate-900">
+                  <dd
+                    className={[
+                      "min-w-0 text-sm text-slate-900 break-words [overflow-wrap:anywhere]",
+                      column.cellClassName ?? "",
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                  >
                     {column.renderMobileCell
                       ? column.renderMobileCell(row)
                       : column.renderCell(row)}
