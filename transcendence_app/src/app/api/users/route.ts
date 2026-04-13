@@ -13,6 +13,8 @@ import { buildUserSelect, buildUserWhere } from "./builders";
 import { controlQuery, errorInput } from "./control";
 import { validateCreateUserInput } from "./createUserValidation";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { rotateVerificationToken } from "@/lib/email/verificationToken";
+import { sendVerificationEmail } from "@/lib/email/sendEmail";
 
 /**
  * Handles `GET /api/users`.
@@ -144,6 +146,11 @@ export async function POST(req: Request) {
       },
     });
 
+    const rawToken = await rotateVerificationToken(user.id);
+    sendVerificationEmail(user.email, rawToken).catch((err) =>
+      console.error("Failed to send verification email on registration:", err)
+    );
+
     // Return the created user with status 201 (Created).
     return NextResponse.json(user, { status: 201 });
   } catch (error: unknown) {
@@ -157,7 +164,7 @@ export async function POST(req: Request) {
         return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
       }
     }
-
+    
     // Generic fallback for unexpected failures.
     return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }

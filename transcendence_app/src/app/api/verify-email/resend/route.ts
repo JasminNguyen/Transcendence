@@ -1,28 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import crypto from "crypto";
-import sha256 from "@/lib/crypto";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
+import { rotateVerificationToken } from "@/lib/email/verificationToken";
 
 const SILENT_SUCCESS = {
   message: "If that address is registered, a new link has been sent.",
 };
-
-/**
- * Replaces any existing verification token for a user and returns a new raw token.
- *
- * @param userId - User identifier owning the verification token.
- * @returns Newly generated raw verification token for email delivery.
- */
-async function rotateVerificationToken(userId: string): Promise<string> {
-  await prisma.emailVerificationToken.deleteMany({ where: { userId } });
-  const rawToken = crypto.randomBytes(32).toString("hex");
-  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  await prisma.emailVerificationToken.create({
-    data: { tokenHash: sha256(rawToken), userId, expiresAt },
-  });
-  return rawToken;
-}
 
 /**
  * Handles verification-email resend requests using a user-enumeration-safe response.
