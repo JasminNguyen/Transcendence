@@ -40,6 +40,10 @@ export default function UserTable<K extends keyof User>({
   userWhere,
   userId,
 }: UserTableProps<K>) {
+  // Keep long unbroken usernames/emails from overlapping adjacent content on narrow screens.
+  const nameCellClassName = "break-words [overflow-wrap:anywhere]";
+  const emailCellClassName = "break-all";
+
   const { users, loading, error } = useUsers<K>(userId, {
     selectedFields,
     userWhere,
@@ -54,8 +58,18 @@ export default function UserTable<K extends keyof User>({
     <FlexibleTable
       title="User List"
       columns={[
-        { id: "username", header: "Username", renderCell: (user) => user.username ?? "--" },
-        { id: "email", header: "Email", renderCell: (user) => user.email ?? "--" },
+        {
+          id: "username",
+          header: "Username",
+          cellClassName: nameCellClassName,
+          renderCell: (user) => user.username ?? "--",
+        },
+        {
+          id: "email",
+          header: "Email",
+          cellClassName: emailCellClassName,
+          renderCell: (user) => user.email ?? "--",
+        },
         {
           id: "actions",
           header: "Actions",
