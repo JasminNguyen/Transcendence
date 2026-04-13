@@ -182,7 +182,7 @@ export default function ProfilePageView({ user }: Props) {
                 </div>
               </div>
 
-              <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
+              <label className="mx-auto flex w-full max-w-xs cursor-pointer justify-center rounded-xl bg-pink-100 px-4 py-2.5 text-xl font-semibold text-pink-600 transition hover:bg-pink-300">
                 Change avatar
                 <input
                   type="file"
