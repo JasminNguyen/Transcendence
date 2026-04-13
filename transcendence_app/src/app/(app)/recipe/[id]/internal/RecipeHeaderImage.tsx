@@ -28,6 +28,7 @@ export default function RecipeHeaderImage({
         src={`/recipes/${recipeId}/${imageIndex}.webp`}
         alt={recipeName}
         fill
+        unoptimized
         className={`object-contain rounded-lg ${maxImages > 1 ? "cursor-pointer" : ""}`}
         onClick={() => {
           if (maxImages > 1) {
