@@ -14,7 +14,7 @@ export function WrappedInputForm() {
         <InputForm />
       </Suspense>
       <div className="mt-4">
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
     </FormCardWrapper>
   );

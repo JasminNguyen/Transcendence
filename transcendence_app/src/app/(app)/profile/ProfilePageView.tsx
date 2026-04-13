@@ -166,7 +166,7 @@ export default function ProfilePageView({ user }: Props) {
         {/* HEADER */}
         <div className="relative flex items-center justify-center">
           <div className="absolute left-0">
-            <BackButton href="/userDashboard" />
+            <BackButton href="/user-dashboard" />
           </div>
           <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
@@ -273,7 +273,7 @@ export default function ProfilePageView({ user }: Props) {
             </div>
           </ProfileSection>
         </div>
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
     </>
   );

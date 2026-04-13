@@ -73,7 +73,7 @@ export default function RecipeBrowserView() {
       />
       <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage} />
       <div className="w-full">
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
     </div>
   );

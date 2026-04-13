@@ -36,7 +36,7 @@ export default function CodeInputForm() {
         setRecoveryCodes(data.recoveryCodes);
       } else //if no recovery codes were returned, then this was a login and we redirect to the dashboard
       {
-        router.push("/userDashboard");
+        router.push("/user-dashboard");
       }
     } else {
       alert("Invalid code. Please try again.");

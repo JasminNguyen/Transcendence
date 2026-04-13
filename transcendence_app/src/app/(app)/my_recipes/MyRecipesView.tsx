@@ -25,7 +25,7 @@ export default function MyRecipesView({ authorId, authorUsername }: MyRecipesVie
       <FavoriteRecipesSection pageState={favoriteRecipesState} />
 
       <div className="flex justify-start">
-        <AppButton href="/userDashboard">Back</AppButton>
+        <AppButton href="/user-dashboard">Back</AppButton>
       </div>
     </div>
   );

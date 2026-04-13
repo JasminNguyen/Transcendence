@@ -5,7 +5,7 @@ export default function GoBackToDashboardButton() {
   const router = useRouter();
 
   function goBackToDashboard() {
-    router.push("/userDashboard");
+    router.push("/user-dashboard");
   }
 
   return (
