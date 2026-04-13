@@ -19,6 +19,7 @@
 
 import { useState } from "react";
 import { Button, ButtonLink } from "@/components/reusable-components/Button";
+import removeFriend from "@/lib/friends/api/removeFriend";
 
 /**
  * Function signature expected from the future remove-friend API helper.
@@ -62,7 +63,7 @@ export default function FriendActions({
   userId,
   friendId,
   recipesHref,
-  removeFriendAction = notIntegratedRemoveFriend,
+  removeFriendAction = removeFriend,
   onActionComplete,
 }: FriendActionsProps) {
   const [isRemoved, setIsRemoved] = useState(false);
