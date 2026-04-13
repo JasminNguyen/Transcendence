@@ -29,7 +29,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
  * - verify that both referenced users exist and return `404` when they do not
  * - verify that the friendship exists before deleting it and return a more specific error when no matching friendship is found
  * 
- * @param req Incoming HTTP request containing `userIdA` and `userIdB` in the JSON body.
+ * @param req Incoming HTTP request containing userId (`userIdA`) and friendId (`userIdB`) in the JSON body.
  * @returns A JSON response indicating success or failure of the friendship deletion.
  */
 export async function DELETE(req: Request) {
@@ -41,20 +41,20 @@ export async function DELETE(req: Request) {
   }
 
   const loggedInUser = await getAuthenticatedUser();
-  if (!loggedInUser || body.userIdA !== loggedInUser.id) {
+  if (!loggedInUser || body.userId !== loggedInUser.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   if (
-    typeof body.userIdA !== "string" ||
-    body.userIdA.length === 0 ||
-    typeof body.userIdB !== "string" ||
-    body.userIdB.length === 0
+    typeof body.userId !== "string" ||
+    body.userId.length === 0 ||
+    typeof body.friendId !== "string" ||
+    body.friendId.length === 0
   ) {
     return NextResponse.json({ error: "userIdA and userIdB are required" }, { status: 400 });
   }
 
-  if (body.userIdA === body.userIdB) {
+  if (body.userId === body.friendId) {
     return NextResponse.json(
       { error: "User cannot be friends with themselves" },
       { status: 400 }
@@ -66,8 +66,8 @@ export async function DELETE(req: Request) {
       prisma.friendship.deleteMany({
         where: {
           OR: [
-            { userIdA: body.userIdA, userIdB: body.userIdB },
-            { userIdA: body.userIdB, userIdB: body.userIdA },
+            { userIdA: body.userId, userIdB: body.friendId },
+            { userIdA: body.friendId, userIdB: body.userId },
           ],
         },
       }),

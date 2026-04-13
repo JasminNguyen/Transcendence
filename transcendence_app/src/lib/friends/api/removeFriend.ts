@@ -33,8 +33,8 @@ const response = await fetch("/api/friendships", {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      userIdA: userId,
-      userIdB: friendId
+      userId: userId,
+      friendId: friendId
     }),
   });
 
