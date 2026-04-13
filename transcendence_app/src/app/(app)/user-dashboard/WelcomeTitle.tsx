@@ -12,14 +12,28 @@ export function WelcomeTitle({ username }: { username: string }) {
 
   useLayoutEffect(() => {
     const el = ref.current;
-    if (el) {
-      setOverflows(el.scrollWidth > el.clientWidth);
+    if (!el) {
+      return;
     }
+    const checkOverflow = () => {
+      setOverflows(el.scrollWidth > el.clientWidth);
+    };
+    checkOverflow();
+    const resizeObserver = new ResizeObserver(() => {
+      checkOverflow();
+    });
+    resizeObserver.observe(el);
+    return () => {
+      resizeObserver.disconnect();
+    };
   }, [username]);
 
   return (
-    <h1 ref={ref} className="overflow-hidden whitespace-nowrap text-4xl font-bold text-gray-900">
-      {overflows ? "Welcome !" : `Welcome, ${username} !`}
+    <h1
+      ref={ref}
+      className="w-full overflow-hidden whitespace-nowrap text-4xl font-bold text-gray-900"
+    >
+      {overflows ? "Welcome!" : `Welcome, ${username}!`}
     </h1>
   );
 }

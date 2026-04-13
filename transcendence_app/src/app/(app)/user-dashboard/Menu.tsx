@@ -8,7 +8,7 @@ import { Grid } from "../../../components/reusable-components/Grid";
 export function Menu() {
   return (
     <div>
-      <h2 className="text-3xl font-bold text-center mt-10">Recipe Section </h2>
+      <h2 className="text-3xl font-bold text-center mt-10">Recipe Section</h2>
 
       <Grid className="mt-10" sm={1} md={2} lg={2} itemClassName="min-w-0">
         <Card
@@ -23,10 +23,10 @@ export function Menu() {
           href="/recipeInput"
           design={{ color: "bg-yellow-100", title: "Add Recipes", text: "" }}
         />
-        <Card href="/fridge" design={{ color: "bg-red-200", title: "Recipes Ideas", text: "" }} />
+        <Card href="/fridge" design={{ color: "bg-red-200", title: "Recipe Ideas", text: "" }} />
       </Grid>
 
-      <h2 className="text-3xl font-bold text-center mt-10">User Section </h2>
+      <h2 className="text-3xl font-bold text-center mt-10">User Section</h2>
 
       <Grid className="mt-10" sm={1} md={3} lg={3}>
         <Card href="/profile" design={{ color: "bg-blue-200", title: "Your Profile", text: "" }} />

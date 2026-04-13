@@ -143,9 +143,7 @@ export default function ProfilePageView({ user }: Props) {
             </p>
           </div>
           {/* spacer to visually balance the back button */}
-          <div className="shrink-0 pt-1 invisible">
-            <BackButton href="/user-dashboard" />
-          </div>
+          <div className="shrink-0 w-16" aria-hidden="true" />
         </div>
 
         {/* AVATAR + ACCOUNT */}
