@@ -12,47 +12,77 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { z } from "zod";
+
+/**
+ * Zod schema for validating the request body when deleting a friendship.
+ * It is like a runtime description if what an object is supposed to look like, 
+ * and can be used to check if the incoming data matches that shape.
+ * Expected is an object with two string properties: `userId` and `friendId`, 
+ * whitespace is trimmed and they must be non-empty.
+ */
+const DeleteFriendshipBody = z.object({
+  userId: z.string().trim().min(1),
+  friendId: z.string().trim().min(1),
+});
+
+/**
+ * Zod schema for validating the request body when creating a friendship.
+ * It is like a runtime description if what an object is supposed to look like, 
+ * and can be used to check if the incoming data matches that shape.
+ * Expected is an object with two string properties: `requesterId` and `receiverId`, 
+ * whitespace is trimmed and they must be non-empty.
+ */
+const CreateFriendshipBody = z.object({
+  requesterId: z.string().trim().min(1),
+  receiverId: z.string().trim().min(1),
+});
 
 /**
  * Deletes a friendship between two users.
  * 
  * Current behavior:
  * - parses the JSON request body
- * - validates that `userIdA` and `userIdB` are non-empty strings
+ * - validates that `userId` and `friendId` are non-empty strings
  * - prevents a user from deleting a friendship with themselves
  * - deletes both friendship directions in one transaction
  * - returns `200` when the friendship was deleted successfully, even if no matching friendship was found
- * - returns `401` when the logged-in user does not match `userIdA`
+ * - returns `401` when the logged-in user does not match `userId`
  * 
  * TODO:
  * - validate the ID format more strictly if the project requires it
  * - verify that both referenced users exist and return `404` when they do not
  * - verify that the friendship exists before deleting it and return a more specific error when no matching friendship is found
  * 
- * @param req Incoming HTTP request containing userId (`userIdA`) and friendId (`userIdB`) in the JSON body.
+ * @param req Incoming HTTP request containing userId (`userId`) and friendId (`friendId`) in the JSON body.
  * @returns A JSON response indicating success or failure of the friendship deletion.
  */
 export async function DELETE(req: Request) {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  // let body: any;
+  // try {
+    // body = await req.json();
+  // } catch {
+    // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  // }
+  const parsed = DeleteFriendshipBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
+  const body = parsed.data;
 
   const loggedInUser = await getAuthenticatedUser();
   if (!loggedInUser || body.userId !== loggedInUser.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (
-    typeof body.userId !== "string" ||
-    body.userId.length === 0 ||
-    typeof body.friendId !== "string" ||
-    body.friendId.length === 0
-  ) {
-    return NextResponse.json({ error: "userIdA and userIdB are required" }, { status: 400 });
-  }
+  // if (
+    // typeof body.userId !== "string" ||
+    // body.userId.length === 0 ||
+    // typeof body.friendId !== "string" ||
+    // body.friendId.length === 0
+  // ) {
+    // return NextResponse.json({ error: "userIdA and userIdB are required" }, { status: 400 });
+  // }
 
   if (body.userId === body.friendId) {
     return NextResponse.json(
@@ -101,26 +131,33 @@ export async function DELETE(req: Request) {
  * @returns A JSON response with the created friendship rows or an error.
  */
 export async function POST(req: Request) {
-  let body: any;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  const parsed = CreateFriendshipBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
+
+  const body = parsed.data;
+
+  // let body: any;
+  // try {
+    // body = await req.json();
+  // } catch {
+    // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  // }
 
   const loggedInUser = await getAuthenticatedUser();
   if (!loggedInUser || body.receiverId !== loggedInUser.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (
-    typeof body.requesterId !== "string" ||
-    body.requesterId.length === 0 ||
-    typeof body.receiverId !== "string" ||
-    body.receiverId.length === 0
-  ) {
-    return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
-  }
+  // if (
+    // typeof body.requesterId !== "string" ||
+    // body.requesterId.length === 0 ||
+    // typeof body.receiverId !== "string" ||
+    // body.receiverId.length === 0
+  // ) {
+    // return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
+  // }
 
   if (body.requesterId === body.receiverId) {
     return NextResponse.json(
