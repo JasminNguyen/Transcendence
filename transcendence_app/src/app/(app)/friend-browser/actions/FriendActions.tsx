@@ -27,25 +27,13 @@ import removeFriend from "@/lib/friends/api/removeFriend";
 type RemoveFriendAction = (userId: string, friendId: string) => Promise<void>;
 
 /**
- * Placeholder implementation used until the real client helper is connected.
- *
- * Replace this by importing your real helper from:
- * `@/lib/friends/api/removeFriend`
- */
-const notIntegratedRemoveFriend: RemoveFriendAction = async () => {
-  throw new Error(
-    "Remove friend is not wired yet. Creation at '@/lib/friends/api/removeFriend' (as removeFriendAction.) is planned"
-  );
-};
-
-/**
  * Props accepted by the `FriendActions` component.
  */
 type FriendActionsProps = {
   userId: string;
   friendId: string;
   recipesHref?: string;
-  removeFriendAction?: RemoveFriendAction;
+  removeFriendAction?: removeFriend;
   onActionComplete?: () => void | Promise<void>;
 };
 
