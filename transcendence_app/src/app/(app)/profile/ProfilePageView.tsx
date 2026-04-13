@@ -38,7 +38,6 @@ type Props = {
 export default function ProfilePageView({ user }: Props) {
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
 
-
   /**
    * Persists a single profile field to the API and updates local state on success.
    *
@@ -82,8 +81,6 @@ export default function ProfilePageView({ user }: Props) {
       [fieldName]: value,
     }));
   };
-
-
 
   /**
    * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.

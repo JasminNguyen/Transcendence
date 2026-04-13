@@ -39,7 +39,6 @@ export default function AccountManagementSection({ twoFactorEnabled }: Props) {
         >
           Delete Account
         </button>
-
       </div>
     </ProfileSection>
   );

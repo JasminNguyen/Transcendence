@@ -41,12 +41,7 @@ export default function TwoFactorAuthToggle({ twoFactorEnabled }: { twoFactorEna
 
   return (
     <label className="inline-flex w-full max-w-sm cursor-pointer items-center gap-4 rounded-2xl border border-blue-200 bg-green-200 px-5 py-4 shadow-md transition hover:shadow-lg">
-      <input
-        type="checkbox"
-        checked={enabled}
-        onChange={handleChange}
-        className="peer sr-only"
-      />
+      <input type="checkbox" checked={enabled} onChange={handleChange} className="peer sr-only" />
       {/* pill toggle */}
       <div
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-400 peer-focus-visible:ring-offset-2 ${
