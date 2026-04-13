@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
-import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
+import { privateDataFields, personalInfoFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
-import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
-import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
+import AccountManagementSection from "./AccountManagementSection";
+import PreferencesSection from "./PreferencesSection";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -25,8 +25,6 @@ export type ProfileUser = {
   avatarUrl?: string | null;
 };
 
-const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten Free", "Dairy Free", "Nut Free"];
-
 type Props = {
   user: ProfileUser;
 };
@@ -39,10 +37,7 @@ type Props = {
  */
 export default function ProfilePageView({ user }: Props) {
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
-  const [dietarySelections, setDietarySelections] = useState<string[]>(user.dietaries ?? []);
-  const [dietarySaving, setDietarySaving] = useState(false);
-  const [dietaryError, setDietaryError] = useState<string | null>(null);
-  const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
+
 
   /**
    * Persists a single profile field to the API and updates local state on success.
@@ -88,31 +83,7 @@ export default function ProfilePageView({ user }: Props) {
     }));
   };
 
-  const handleDietarySave = async () => {
-    setDietarySaving(true);
-    setDietaryError(null);
-    setDietarySuccess(null);
-    try {
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ field: "dietaries", value: dietarySelections }),
-      });
 
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        setDietaryError(body.error ?? "Could not save dietary preferences");
-      } else {
-        setProfileUser((prev) => ({ ...prev, dietaries: dietarySelections }));
-        setDietarySuccess("Dietary preferences updated successfully!");
-        setTimeout(() => setDietarySuccess(null), 1000);
-      }
-    } catch {
-      setDietaryError("Network error");
-    } finally {
-      setDietarySaving(false);
-    }
-  };
 
   /**
    * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.
@@ -164,15 +135,19 @@ export default function ProfilePageView({ user }: Props) {
     <>
       <div className="space-y-10 ">
         {/* HEADER */}
-        <div className="relative flex items-center justify-center">
-          <div className="absolute left-0">
+        <div className="flex items-start gap-4">
+          <div className="shrink-0 pt-1">
             <BackButton href="/user-dashboard" />
           </div>
-          <div className="text-center space-y-2">
+          <div className="flex-1 text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
             <p className="mt-2 text-base text-slate-600">
               Manage your personal info, optional details, and preferences.
             </p>
+          </div>
+          {/* spacer to visually balance the back button */}
+          <div className="shrink-0 pt-1 invisible">
+            <BackButton href="/user-dashboard" />
           </div>
         </div>
 
@@ -219,15 +194,6 @@ export default function ProfilePageView({ user }: Props) {
                   onChange={handleAvatarChange}
                 />
               </label>
-
-              <div className="space-y-12">
-                <h2 className="text-center font-extrabold text-4xl text-pink-300 sm:text-5xl">
-                  Security
-                </h2>
-                <div className="flex justify-center">
-                  <TwoFactorAuthToggle twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
-                </div>
-              </div>
             </div>
           </div>
 
@@ -237,7 +203,6 @@ export default function ProfilePageView({ user }: Props) {
               fields={privateDataFields}
               user={profileUser}
               onFieldSave={handleFieldSave}
-              showPasswordChange={true} // Show password change form in this section
             />
           </div>
         </div>
@@ -252,27 +217,14 @@ export default function ProfilePageView({ user }: Props) {
           />
         </div>
         <div className="mt-2 space-y-6">
-          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser}>
-            {/* DIETARY RESTRICTIONS */}
-            <div className="space-y-3 pt-2">
-              <p className=" font-semibold text-slate-700">Dietary restrictions</p>
-              <p className="text-sm text-slate-500">Select all that apply to you.</p>
-              <MultiFilterGroup
-                options={DIETARY_OPTIONS}
-                selected={dietarySelections}
-                onSelect={setDietarySelections}
-              />
-              {dietaryError && <p className="text-sm text-red-500">{dietaryError}</p>}
-              <button
-                onClick={() => void handleDietarySave()}
-                disabled={dietarySaving}
-                className="mx-auto mt-10 flex w-[max-content] min-w-[280px] justify-center rounded-xl bg-pink-100 px-4 py-2.5 text-xl font-semibold text-pink-600 transition hover:bg-pink-300 disabled:opacity-50"
-              >
-                {dietarySuccess ? "Saved!" : "Save dietary preferences"}
-              </button>
-            </div>
-          </ProfileSection>
+          <PreferencesSection initialDietaries={profileUser.dietaries ?? []} />
         </div>
+
+        {/* ACCOUNT MANAGEMENT */}
+        <div className="mt-2 space-y-6">
+          <AccountManagementSection twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
+        </div>
+
         <BackButton href="/user-dashboard" />
       </div>
     </>

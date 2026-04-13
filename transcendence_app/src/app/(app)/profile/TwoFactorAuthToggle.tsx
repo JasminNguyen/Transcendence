@@ -40,29 +40,29 @@ export default function TwoFactorAuthToggle({ twoFactorEnabled }: { twoFactorEna
   };
 
   return (
-    <label className="inline-flex w-80 cursor-pointer rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <label className="inline-flex w-full max-w-sm cursor-pointer items-center gap-4 rounded-2xl border border-blue-200 bg-green-200 px-5 py-4 shadow-md transition hover:shadow-lg">
       <input
         type="checkbox"
         checked={enabled}
-        onChange={handleChange} //change the state when the checkbox is toggled -> start the process of enabling/disabling 2FA
+        onChange={handleChange}
         className="peer sr-only"
       />
+      {/* pill toggle */}
       <div
-        className={`relative h-5 w-9 shrink-0 rounded-full transition-colors peer-focus:ring-2 peer-focus:ring-slate-300 peer-focus:ring-offset-2 ${
-          enabled ? "bg-slate-800" : "bg-slate-300"
+        className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-400 peer-focus-visible:ring-offset-2 ${
+          enabled ? "bg-pink-200" : "bg-green-100"
         }`}
       >
         <span
-          className={`absolute top-[2px] left-[2px] block h-4 w-4 rounded-full bg-white transition-transform ${
-            enabled ? "translate-x-4" : "translate-x-0"
+          className={`absolute top-[3px] left-[3px] block h-[22px] w-[22px] rounded-full bg-green-500 shadow transition-transform duration-300 ${
+            enabled ? "translate-x-5" : "translate-x-0"
           }`}
-        ></span>
+        />
       </div>
-      <div className="ms-2.5 select-none">
-        <p className="mb-1 text-sm font-medium text-slate-800">Enable Two Factor Authentication</p>
-        <p className="text-sm font-normal text-slate-600">
-          Use any 2FA app that supports TOTP protocol.
-        </p>
+
+      {/* text */}
+      <div className="select-none">
+        <p className="text-sm font-semibold text-slate-800">Two-Factor Authentication</p>
       </div>
     </label>
   );
