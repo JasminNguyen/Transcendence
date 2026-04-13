@@ -18,6 +18,7 @@ export default async function UserProfile() {
       dateOfBirth: true,
       country: true,
       city: true,
+      twoFactorEnabled: true,
       dietaries: true,
       avatar: {
         select: {
@@ -34,6 +35,7 @@ export default async function UserProfile() {
     dateOfBirth: user.dateOfBirth?.toISOString() ?? null,
     country: user.country ?? undefined,
     city: user.city ?? undefined,
+    twoFactorEnabled: userWithData?.twoFactorEnabled ?? false,
     dietaries: userWithData?.dietaries.map((d) => d.name) ?? [],
     avatarUrl: userWithData?.avatar?.url ?? null,
   };

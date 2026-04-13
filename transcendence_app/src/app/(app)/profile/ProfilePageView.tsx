@@ -5,6 +5,7 @@ import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
 import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
+import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -19,6 +20,7 @@ export type ProfileUser = {
   dateOfBirth?: Date | string | null;
   country?: string | null;
   city?: string | null;
+  twoFactorEnabled?: boolean;
   dietaries?: string[];
   avatarUrl?: string | null;
 };
@@ -217,6 +219,15 @@ export default function ProfilePageView({ user }: Props) {
                   onChange={handleAvatarChange}
                 />
               </label>
+
+              <div className="space-y-12">
+                <h2 className="text-center font-extrabold text-4xl text-pink-300 sm:text-5xl">
+                  Security
+                </h2>
+                <div className="flex justify-center">
+                  <TwoFactorAuthToggle twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
+                </div>
+              </div>
             </div>
           </div>
 

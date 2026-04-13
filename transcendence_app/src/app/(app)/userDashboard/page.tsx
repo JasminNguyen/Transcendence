@@ -1,6 +1,6 @@
 import checkUserLoggedIn from "../../../lib/authCookie";
 import LogoutButton from "./LogoutButton";
-import TwoFactorAuthToggle from "./TwoFactorAuthToggle";
+import TwoFactorAuthToggle from "../profile/TwoFactorAuthToggle";
 import { Menu } from "./Menu";
 
 /**
@@ -14,11 +14,10 @@ export default async function UserDashboard() {
   return (
     <div className="flex min-h-screen flex-col bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
       <h1 className="text-4xl font-bold text-gray-900">Welcome, {user.username} ! </h1>
-      <Menu />
-      <div className="mt-6 flex items-center justify-center gap-4">
-        <TwoFactorAuthToggle twoFactorEnabled={user.twoFactorEnabled} />
+        <Menu />
+      <div className="mt-10 flex items-center justify-center gap-y-4">
         <LogoutButton />
-      </div>
+      </div>  
     </div>
   );
 }
