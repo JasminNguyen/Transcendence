@@ -32,7 +32,6 @@ export function Card({
 }: CardProps) {
   const [src, setSrc] = useState(imageSrc);
 
-
   const inner = (
     <div
       className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
