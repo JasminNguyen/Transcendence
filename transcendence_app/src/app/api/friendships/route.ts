@@ -2,6 +2,7 @@
  * API route for creating and listing accepted friendships.
  *
  * This file contains:
+ * - a `DELETE` handler for removing an existing friendship between two users
  * - a `POST` handler for accepting a friend request and creating the mirrored
  *   friendship rows required by this project
  * - a `GET` handler for loading friendship rows with optional field selection
@@ -11,6 +12,73 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+
+/**
+ * Deletes a friendship between two users.
+ * 
+ * Current behavior:
+ * - parses the JSON request body
+ * - validates that `userIdA` and `userIdB` are non-empty strings
+ * - prevents a user from deleting a friendship with themselves
+ * - deletes both friendship directions in one transaction
+ * - returns `200` when the friendship was deleted successfully, even if no matching friendship was found
+ * - returns `401` when the logged-in user does not match `userIdA`
+ * 
+ * TODO:
+ * - validate the ID format more strictly if the project requires it
+ * - verify that both referenced users exist and return `404` when they do not
+ * - verify that the friendship exists before deleting it and return a more specific error when no matching friendship is found
+ * 
+ * @param req Incoming HTTP request containing `userIdA` and `userIdB` in the JSON body.
+ * @returns A JSON response indicating success or failure of the friendship deletion.
+ */
+export async function DELETE(req: Request) {
+  let body: any;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
+
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser || body.userIdA !== loggedInUser.id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (
+    typeof body.userIdA !== "string" ||
+    body.userIdA.length === 0 ||
+    typeof body.userIdB !== "string" ||
+    body.userIdB.length === 0
+  ) {
+    return NextResponse.json({ error: "userIdA and userIdB are required" }, { status: 400 });
+  }
+
+  if (body.userIdA === body.userIdB) {
+    return NextResponse.json(
+      { error: "User cannot be friends with themselves" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    await prisma.$transaction([
+      prisma.friendship.deleteMany({
+        where: {
+          OR: [
+            { userIdA: body.userIdA, userIdB: body.userIdB },
+            { userIdA: body.userIdB, userIdB: body.userIdA },
+          ],
+        },
+      }),
+    ]);
+
+    return NextResponse.json({ message: "Friendship deleted successfully" }, { status: 200 });
+  } catch (error) {
+    return NextResponse.json({ error: "Failed to delete friendship" }, { status: 500 });
+  }
+
+}
 
 /**
  * Accepts a friend request by creating the mirrored friendship rows.
