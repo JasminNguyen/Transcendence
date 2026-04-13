@@ -1,0 +1,25 @@
+"use client";
+import { useRef, useState, useLayoutEffect } from "react";
+
+/* 
+  WelcomeTitle component
+  Displays a welcome message with the user's name
+  If the username overflows the container, it shows a generic welcome message
+*/
+export function WelcomeTitle({ username }: { username: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [overflows, setOverflows] = useState(false);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (el) {
+      setOverflows(el.scrollWidth > el.clientWidth);
+    }
+  }, [username]);
+
+  return (
+    <h1 ref={ref} className="overflow-hidden whitespace-nowrap text-4xl font-bold text-gray-900">
+      {overflows ? "Welcome !" : `Welcome, ${username} !`}
+    </h1>
+  );
+}
