@@ -5,11 +5,11 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 /**
- * Zod schema for validating the request body when creating a friendship.
- * It is like a runtime description if what an object is supposed to look like,
+ * Zod schema for validating the request body when creating a friend request.
+ * It is like a runtime description of what an object is supposed to look like,
  * and can be used to check if the incoming data matches that shape.
- * Expected is an object with a string 'idFriend' property, which is the ID of the user to send a friend request to.`,
- * whitespace is trimmed and they must be non-empty.
+ * Expected is an object with a string 'idFriend' property, which is the ID of the user to send a friend request to.
+ * Whitespace is trimmed and the value must be non-empty.
  */
 const CreateFriendRequestBody = z.object({
   idFriend: z.string().trim().min(1),

@@ -16,7 +16,7 @@ import { z } from "zod";
 
 /**
  * Zod schema for validating the request body when deleting a friendship.
- * It is like a runtime description if what an object is supposed to look like,
+ * It is like a runtime description of what an object is supposed to look like,
  * and can be used to check if the incoming data matches that shape.
  * Expected is an object with two string properties: `userId` and `friendId`,
  * whitespace is trimmed and they must be non-empty.
@@ -28,7 +28,7 @@ const DeleteFriendshipBody = z.object({
 
 /**
  * Zod schema for validating the request body when creating a friendship.
- * It is like a runtime description if what an object is supposed to look like,
+ * It is like a runtime description of what an object is supposed to look like,
  * and can be used to check if the incoming data matches that shape.
  * Expected is an object with two string properties: `requesterId` and `receiverId`,
  * whitespace is trimmed and they must be non-empty.
