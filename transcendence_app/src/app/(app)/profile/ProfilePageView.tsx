@@ -171,7 +171,8 @@ export default function ProfilePageView({ user }: Props) {
    *
    */
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (avatarUploading) { // if already uploading
+    if (avatarUploading) {
+      // if already uploading
       e.target.value = ""; // Clear the file input value to allow re-selection of the same file later
       return;
     }
