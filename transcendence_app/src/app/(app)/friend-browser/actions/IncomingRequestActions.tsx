@@ -73,7 +73,7 @@ export default function IncomingRequestActions({
       if (action === "accept") {
         await acceptFriendRequestAction(userId, requesterId);
       } else {
-        await declineFriendRequestAction(userId, requesterId);
+        await declineFriendRequestAction(requesterId, userId);
       }
 
       setResolvedAction(action);
