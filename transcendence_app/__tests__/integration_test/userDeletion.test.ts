@@ -1,0 +1,155 @@
+// Integration tests for DELETE /api/users/me (account deletion).
+
+import request from "supertest";
+import { prisma } from "@/lib/prisma";
+
+const baseURL = "http://localhost:3000";
+
+afterAll(() => prisma.$disconnect());
+
+describe("DELETE /api/users/me", () => {
+  const id = Date.now();
+  const user = {
+    email: `deletion${id}@example.com`,
+    username: `deletion${id}`,
+    name: "Delete Me",
+    password: "testpass123",
+  };
+
+  let cookie = "";
+
+  /**
+   * Creates the test user, verifies their email directly in the DB, and logs
+   * in to obtain a session cookie used by subsequent requests.
+   */
+  test("setup: create user + login", async () => {
+    await request(baseURL).post("/api/users").send(user);
+
+    await prisma.user.update({
+      where: { username: user.username },
+      data: { emailVerified: true },
+    });
+
+    const loginRes = await request(baseURL).post("/api/login").send({
+      username_email: user.username,
+      password: user.password,
+    });
+
+    expect(loginRes.status).toBe(200);
+    cookie = loginRes.headers["set-cookie"]?.[0] ?? "";
+    expect(cookie).toContain("session=");
+  });
+
+  test("returns 401 when not authenticated", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .send({ password: user.password });
+
+    expect(res.status).toBe(401);
+  });
+
+  test("returns 400 when password field is missing", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .set("Cookie", cookie)
+      .send({});
+
+    expect(res.status).toBe(400);
+  });
+
+  test("returns 401 when password is incorrect", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .set("Cookie", cookie)
+      .send({ password: "wrongpassword" });
+
+    expect(res.status).toBe(401);
+  });
+
+  test("deletes account successfully with correct password", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .set("Cookie", cookie)
+      .send({ password: user.password });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ message: "Account deleted" });
+  });
+
+  test("user no longer exists in the database", async () => {
+    const deletedUser = await prisma.user.findUnique({
+      where: { username: user.username },
+    });
+
+    expect(deletedUser).toBeNull();
+  });
+
+  test("session cookie is cleared after deletion", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .set("Cookie", cookie)
+      .send({ password: user.password });
+
+    expect(res.status).toBe(401);
+  });
+});
+
+describe("DELETE /api/users/me — seeded user with recipes (John Doe)", () => {
+  let cookie = "";
+
+  /**
+   * Logs in as the seeded John Doe user, who has recipes created during the
+   * seed phase. These recipes exercise the onDelete: Restrict path that
+   * requires explicit recipe deletion before the user row can be removed.
+   */
+  test("setup: login as johndoe", async () => {
+    const loginRes = await request(baseURL).post("/api/login").send({
+      username_email: "johndoe",
+      password: "123",
+    });
+
+    expect(loginRes.status).toBe(200);
+    cookie = loginRes.headers["set-cookie"]?.[0] ?? "";
+    expect(cookie).toContain("session=");
+  });
+
+  test("johndoe has recipes before deletion", async () => {
+    const johndoe = await prisma.user.findUnique({
+      where: { username: "johndoe" },
+      select: { id: true },
+    });
+
+    expect(johndoe).not.toBeNull();
+
+    const recipes = await prisma.recipe.findMany({
+      where: { authorId: johndoe!.id },
+      select: { id: true },
+    });
+
+    expect(recipes.length).toBeGreaterThan(0);
+  });
+
+  test("deletes johndoe's account successfully", async () => {
+    const res = await request(baseURL)
+      .delete("/api/users/me")
+      .set("Cookie", cookie)
+      .send({ password: "123" });
+
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ message: "Account deleted" });
+  });
+
+  test("johndoe no longer exists in the database", async () => {
+    const deleted = await prisma.user.findUnique({ where: { username: "johndoe" } });
+    expect(deleted).toBeNull();
+  });
+
+  test("johndoe's recipes are removed from the database", async () => {
+    const recipes = await prisma.recipe.findMany({
+      where: { author: { username: "johndoe" } },
+      select: { id: true },
+    });
+
+    expect(recipes).toHaveLength(0);
+  });
+});
