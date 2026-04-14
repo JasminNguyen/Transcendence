@@ -143,10 +143,11 @@ export default function ProfilePageView({ user }: Props) {
   async function handleAvatarRemove() {
     try {
       setAvatarError(null);
-      clearPendingAvatar();
       await handleFieldSave("avatarUrl", { value: null });
+      clearPendingAvatar();
     } catch (error) {
       console.error("Failed to remove avatar image", error);
+      setAvatarError(error instanceof Error ? error.message : "Failed to remove avatar");
     }
   }
 
