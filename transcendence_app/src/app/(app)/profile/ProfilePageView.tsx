@@ -232,8 +232,8 @@ export default function ProfilePageView({ user }: Props) {
   }
 
   const displayedAvatarSrc = avatarPreviewUrl // deciding which avatar URL to display: the preview URL for a newly selected avatar file, or the existing avatar URL from the user's profile (if it exists). If neither is available, it will be null and a placeholder will be shown instead.
-    ? avatarPreviewUrl
-    : profileUser.avatarUrl
+    ? avatarPreviewUrl // If there is a pending avatar file with a preview URL, use that for display
+    : profileUser.avatarUrl // If there is no pending avatar but the user has an existing avatar URL, construct the URL to fetch the avatar image from the server
       ? `/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl)}`
       : null;
 
