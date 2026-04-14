@@ -1,13 +1,11 @@
 "use client";
 
 /**
- * Client-side React component that renders the action buttons used in the
- * "Incoming Friend Requests" table of the friend-browser page.
+ * Client-side React component for handling actions on incoming friend requests.
  *
  * This file contains:
- * - the integrated accept-request client helper
- * - a placeholder for the future reject-request client helper
- * - a UI component that handles loading, success, and error states
+ * - the integrated accept and decline friend request helpers
+ * - a UI component that handles loading, success, and error states for both actions
  *
  * Why `"use client"` is needed:
  * In Next.js, this directive marks the file as a Client Component.
@@ -17,33 +15,28 @@
 
 import { useState } from "react";
 import acceptFriendRequest from "@/lib/friends/api/acceptFriendRequest";
+import declineFriendRequest from "@/lib/friends/api/declineFriendRequest";
 import { Button } from "@/components/reusable-components/Button";
 
 /**
- * Function signature expected from the future accept/reject request helpers.
+ * Function signature for accept/decline friend request helpers.
  */
 type FriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
 
 /**
- * Placeholder implementation used until the real reject helper is connected.
- *
- * Replace this by importing your real helper from:
- * `@/lib/friends/api/rejectFriendRequest`
- */
-const notIntegratedRejectRequest: FriendRequestAction = async () => {
-  throw new Error(
-    "Reject friend request is not wired yet. Creation at '@/lib/friends/api/rejectFriendRequest' (as rejectFriendRequestAction.) is planned"
-  );
-};
-
-/**
  * Props accepted by the `IncomingRequestActions` component.
+ *
+ * @property userId - The ID of the logged-in user (the receiver of the request)
+ * @property requesterId - The ID of the user who sent the friend request
+ * @property acceptFriendRequestAction - Optional override for the accept action
+ * @property declineFriendRequestAction - Optional override for the decline action
+ * @property onActionComplete - Optional callback after action completes
  */
 type IncomingRequestActionsProps = {
   userId: string;
   requesterId: string;
   acceptFriendRequestAction?: FriendRequestAction;
-  rejectFriendRequestAction?: FriendRequestAction;
+  declineFriendRequestAction?: FriendRequestAction;
   onActionComplete?: () => void | Promise<void>;
 };
 
@@ -51,17 +44,19 @@ type IncomingRequestActionsProps = {
  * Renders the action area for one row in the "Incoming Friend Requests" table.
  *
  * Available actions:
- * - accept the received request
- * - reject the received request
+ * - Accept the received friend request
+ * - Decline the received friend request
  *
- * @param props Component props containing ids and optional callbacks.
+ * Handles loading, success, and error states for both actions.
+ *
+ * @param props Component props containing user IDs and optional callbacks.
  * @returns A button group with optional error feedback.
  */
 export default function IncomingRequestActions({
   userId,
   requesterId,
   acceptFriendRequestAction = acceptFriendRequest,
-  rejectFriendRequestAction = notIntegratedRejectRequest,
+  declineFriendRequestAction = declineFriendRequest,
   onActionComplete,
 }: IncomingRequestActionsProps) {
   const [resolvedAction, setResolvedAction] = useState<"accept" | "reject" | null>(null);
@@ -78,7 +73,7 @@ export default function IncomingRequestActions({
       if (action === "accept") {
         await acceptFriendRequestAction(userId, requesterId);
       } else {
-        await rejectFriendRequestAction(userId, requesterId);
+        await declineFriendRequestAction(userId, requesterId);
       }
 
       setResolvedAction(action);
@@ -92,7 +87,7 @@ export default function IncomingRequestActions({
       } else if (action === "accept") {
         setError("Could not accept friend request");
       } else {
-        setError("Could not reject friend request");
+        setError("Could not decline friend request");
       }
     } finally {
       setActiveAction(null);
