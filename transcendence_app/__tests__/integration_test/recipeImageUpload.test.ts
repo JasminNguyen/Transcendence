@@ -221,6 +221,16 @@ describe("DELETE /api/uploads/recipe", () => {
     userId = user?.id ?? "";
   });
 
+  async function uploadImage(cookie: string, recipeId: number): Promise<void> {
+    const imageBuffer = await createPngBuffer();
+    await request(baseURL)
+      .post("/api/uploads/recipe")
+      .set("Cookie", cookie)
+      .field("kind", "recipe_image")
+      .field("recipeId", String(recipeId))
+      .attach("file", imageBuffer, { filename: "recipe.png", contentType: "image/png" });
+  }
+
   afterEach(async () => {
     if (recipeId !== null) {
       await rm(path.join(process.cwd(), "public", "recipes", String(recipeId)), {
@@ -236,6 +246,84 @@ describe("DELETE /api/uploads/recipe", () => {
     const res = await request(baseURL).delete("/api/uploads/recipe?recipeId=1");
     expect(res.status).toBe(401);
     expect(res.body.error).toContain("Unauthorized");
+  });
+
+  test("returns 400 for non-numeric imageIndex", async () => {
+    const res = await request(baseURL)
+      .delete("/api/uploads/recipe?recipeId=1&imageIndex=abc")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid imageIndex: must be an integer > 0" });
+  });
+
+  test("returns 400 for imageIndex equal to 0", async () => {
+    const res = await request(baseURL)
+      .delete("/api/uploads/recipe?recipeId=1&imageIndex=0")
+      .set("Cookie", cookie);
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Invalid imageIndex: must be an integer > 0" });
+  });
+
+  test("returns 400 when imageIndex is out of range", async () => {
+    recipeId = (
+      await prisma.recipe.create({
+        data: { name: `Recipe out of range test ${Date.now()}`, authorId: userId, imageCount: 0 },
+        select: { id: true },
+      })
+    ).id;
+
+    await uploadImage(cookie, recipeId); // imageCount becomes 1, only imageIndex=1 is valid
+
+    const res = await request(baseURL)
+      .delete(`/api/uploads/recipe?recipeId=${recipeId}&imageIndex=2`)
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "imageIndex out of range" });
+  });
+
+  test("deletes the specified image and shifts subsequent images", async () => {
+    recipeId = (
+      await prisma.recipe.create({
+        data: { name: `Recipe shift test ${Date.now()}`, authorId: userId, imageCount: 0 },
+        select: { id: true },
+      })
+    ).id;
+
+    await uploadImage(cookie, recipeId); // 0.webp
+    await uploadImage(cookie, recipeId); // 1.webp
+    await uploadImage(cookie, recipeId); // 2.webp
+
+    // Delete imageIndex=2 (1-based) → deletes internal index 1 (1.webp), shifts 2.webp → 1.webp
+    const res = await request(baseURL)
+      .delete(`/api/uploads/recipe?recipeId=${recipeId}&imageIndex=2`)
+      .set("Cookie", cookie);
+
+    expect(res.status).toBe(200);
+    expect(res.body.message).toBe("Image deleted successfully");
+
+    const { access } = await import("fs/promises");
+    const dir = path.join(process.cwd(), "public", "recipes", String(recipeId));
+
+    await expect(access(path.join(dir, "0.webp"))).resolves.toBeUndefined(); // untouched
+    await expect(access(path.join(dir, "1.webp"))).resolves.toBeUndefined(); // was 2.webp, shifted down
+    await expect(access(path.join(dir, "2.webp"))).rejects.toThrow(); // gone
+
+    const updatedRecipe = await prisma.recipe.findUnique({
+      where: { id: recipeId },
+      select: { imageCount: true },
+    });
+    expect(updatedRecipe?.imageCount).toBe(2);
+
+    const shiftedAsset = await prisma.asset.findFirst({
+      where: { recipeId: recipeId!, sortOrder: 1 },
+    });
+    expect(shiftedAsset?.url).toBe(`/recipes/${recipeId}/1.webp`);
+
+    const deletedAsset = await prisma.asset.findFirst({
+      where: { recipeId: recipeId!, sortOrder: 2 },
+    });
+    expect(deletedAsset).toBeNull();
   });
 
   test("returns 400 for missing recipeId", async () => {

@@ -1,5 +1,5 @@
 //POST -api/uploads/recipe -> uploads a recipe image file and returns the URL of the uploaded image
-//DELETE -api/uploads/recipe?recipeId=X -> deletes the last image of a recipe
+//DELETE -api/uploads/recipe?recipeId=X&imageIndex=Y -> deletes the specified image (or last if imageIndex omitted)
 
 import { NextResponse } from "next/server";
 import uploadFile from "@/lib/uploadFile";
@@ -30,12 +30,23 @@ export async function POST(request: Request) {
 
     const recipeImageIndex = recipe.imageCount ?? 0;
 
-    const uploadResult = await uploadFile(file, user.id, kind, normalizedRecipeId, recipeImageIndex);
+    const uploadResult = await uploadFile(
+      file,
+      user.id,
+      kind,
+      normalizedRecipeId,
+      recipeImageIndex
+    );
     if (uploadResult.kind !== "recipe_image") {
       throw new Error("Unexpected upload result kind for recipe image");
     }
 
-    await createRecipeImageRecord(uploadResult.url, uploadResult.sizeBytes, recipeImageIndex, sanitizedRecipeId);
+    await createRecipeImageRecord(
+      uploadResult.url,
+      uploadResult.sizeBytes,
+      recipeImageIndex,
+      sanitizedRecipeId
+    );
 
     return NextResponse.json({ message: "File uploaded successfully", url: uploadResult.url });
   } catch {
@@ -56,11 +67,20 @@ export async function DELETE(request: Request) {
     const recipe = await getOwnedRecipe(params.recipeId, user.id);
     if (recipe instanceof NextResponse) return recipe;
 
-    const lastIndex = resolveLastImageIndex(recipe.imageCount);
-    if (lastIndex instanceof NextResponse) return lastIndex;
+    let imageIndex: number;
+    if (params.imageIndex !== undefined) {
+      if (params.imageIndex > (recipe.imageCount ?? 0)) {
+        return NextResponse.json({ error: "imageIndex out of range" }, { status: 400 });
+      }
+      imageIndex = params.imageIndex - 1; // convert 1-based user input to 0-based file/DB index
+    } else {
+      const lastIndex = resolveLastImageIndex(recipe.imageCount);
+      if (lastIndex instanceof NextResponse) return lastIndex;
+      imageIndex = lastIndex;
+    }
 
-    await deleteAssetRecord(params.recipeId, lastIndex);
-    await deleteImageFile(params.recipeId, lastIndex);
+    await deleteAssetRecord(params.recipeId, imageIndex);
+    await deleteImageFile(params.recipeId, imageIndex, recipe.imageCount ?? 0);
 
     return NextResponse.json({ message: "Image deleted successfully" });
   } catch {

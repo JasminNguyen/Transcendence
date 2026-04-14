@@ -8,6 +8,8 @@ type RecipeHeaderImageProps = {
   recipeName: string;
   imageCount: number | null;
   hasImage: boolean;
+  imageIndex: number;
+  setImageIndex: (value: number) => void;
 };
 
 export default function RecipeHeaderImage({
@@ -15,9 +17,10 @@ export default function RecipeHeaderImage({
   recipeName,
   imageCount,
   hasImage,
+  imageIndex,
+  setImageIndex,
 }: RecipeHeaderImageProps) {
   const maxImages = useMemo(() => Math.max(1, imageCount ?? 1), [imageCount]);
-  const [imageIndex, setImageIndex] = useState(0);
   const [failed, setFailed] = useState(false);
 
   if (!hasImage || failed) return null;
@@ -32,7 +35,7 @@ export default function RecipeHeaderImage({
         className={`object-contain rounded-lg ${maxImages > 1 ? "cursor-pointer" : ""}`}
         onClick={() => {
           if (maxImages > 1) {
-            setImageIndex((prev) => (prev + 1) % maxImages);
+            setImageIndex((imageIndex + 1) % maxImages);
           }
         }}
         onError={() => {
@@ -46,14 +49,14 @@ export default function RecipeHeaderImage({
           <button
             type="button"
             className="rounded-lg bg-white/80 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-white"
-            onClick={() => setImageIndex((prev) => (prev - 1 + maxImages) % maxImages)}
+            onClick={() => setImageIndex((imageIndex - 1 + maxImages) % maxImages)}
           >
             Prev
           </button>
           <button
             type="button"
             className="rounded-lg bg-white/80 px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-white"
-            onClick={() => setImageIndex((prev) => (prev + 1) % maxImages)}
+            onClick={() => setImageIndex((imageIndex + 1) % maxImages)}
           >
             Next
           </button>

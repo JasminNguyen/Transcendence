@@ -10,7 +10,9 @@ export type ValidRequest = {
   sanitizedRecipeId: number;
 };
 
-export async function validateUploadRequest(request: Request): Promise<ValidRequest | NextResponse> {
+export async function validateUploadRequest(
+  request: Request
+): Promise<ValidRequest | NextResponse> {
   const formData = await request.formData();
   const file = formData.get("file") as File | null;
   const kind = formData.get("kind") as string | null;
