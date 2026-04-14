@@ -177,7 +177,8 @@ export default function ProfilePageView({ user }: Props) {
     }
     setAvatarError(null); // Clear any previous error messages
     setPendingAvatarFile(file); // Update state with the selected avatar file
-    setAvatarPreviewUrl((previousPreviewUrl) => { // Create a preview URL for the selected avatar file
+    setAvatarPreviewUrl((previousPreviewUrl) => {
+      // Create a preview URL for the selected avatar file
       if (previousPreviewUrl) {
         URL.revokeObjectURL(previousPreviewUrl);
       }
@@ -203,7 +204,8 @@ export default function ProfilePageView({ user }: Props) {
       setAvatarError(null);
       setAvatarUploading(true);
 
-      const response = await fetch("/api/uploads/avatar", { // send pending (and confirmed) avatar file to backend API route for processing and storage
+      const response = await fetch("/api/uploads/avatar", {
+        // send pending (and confirmed) avatar file to backend API route for processing and storage
         method: "POST",
         body: formData,
       });
@@ -323,7 +325,9 @@ export default function ProfilePageView({ user }: Props) {
                   </div>
                 </div>
               ) : null}
-              {avatarError ? <p className="text-center text-sm text-red-500">{avatarError}</p> : null}
+              {avatarError ? (
+                <p className="text-center text-sm text-red-500">{avatarError}</p>
+              ) : null}
             </div>
           </div>
 
