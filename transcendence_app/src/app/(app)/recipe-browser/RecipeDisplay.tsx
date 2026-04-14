@@ -84,11 +84,11 @@ export function RecipeDisplay<K extends keyof Recipe>({
               text: recipe.descShort || "",
             }}
             imageSrc={
-              (recipe as { imageExists?: boolean }).imageExists
+              (recipe.imageCount ?? 0) > 0
                 ? `/recipes/${recipe.id}/0.webp`
                 : "/recipes/default.webp"
             }
-            imageSize={190}
+            imageFallbackSrc="/recipes/default.webp"
             href={`/recipe/${recipe.id}`}
             className="w-55"
             actions={

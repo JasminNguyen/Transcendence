@@ -49,7 +49,7 @@ export function RecipesSection({ recipes }: Props) {
       <div className="flex flex-col items-center space-y-4">
         <RecipeFront recipe={recipe} key={recipe.id} />
         <Link
-          href="/recipeBrowser"
+          href="/recipe-browser"
           className="px-6 py-3 rounded-lg font-medium
                transition-all duration-300
                hover:scale-105 hover:-translate-y-0.5
