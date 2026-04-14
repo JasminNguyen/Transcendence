@@ -32,6 +32,11 @@ type Props = {
   user: ProfileUser;
 };
 
+type ProfileUpdatePayload = {
+  value: string | null;
+  sizeBytes?: number;
+};
+
 /**
  * Renders the user profile page and keeps a local editable copy of user data.
  *
@@ -61,7 +66,7 @@ export default function ProfilePageView({ user }: Props) {
    * @param value - New value to store for the given field.
    * @throws Error when the API request fails or returns a non-OK status.
    */
-  const handleFieldSave = async (fieldName: string, value: string | null) => {
+  const handleFieldSave = async (fieldName: string, payload: ProfileUpdatePayload) => {
     const response = await fetch("/api/profile", {
       method: "PATCH",
       headers: {
@@ -69,7 +74,7 @@ export default function ProfilePageView({ user }: Props) {
       },
       body: JSON.stringify({
         field: fieldName,
-        value,
+        ...payload,
       }),
     });
 
@@ -90,8 +95,12 @@ export default function ProfilePageView({ user }: Props) {
 
     setProfileUser((previousUser) => ({
       ...previousUser,
-      [fieldName]: value,
+      [fieldName]: payload.value,
     }));
+  };
+
+  const handleTextFieldSave = async (fieldName: string, value: string) => {
+    await handleFieldSave(fieldName, { value });
   };
 
   const handleDietarySave = async () => {
@@ -125,7 +134,7 @@ export default function ProfilePageView({ user }: Props) {
    */
   async function handleAvatarRemove() {
     try {
-      await handleFieldSave("avatarUrl", null);
+      await handleFieldSave("avatarUrl", { value: null });
     } catch (error) {
       console.error("Failed to remove avatar image", error);
     }
@@ -158,9 +167,12 @@ export default function ProfilePageView({ user }: Props) {
         throw new Error(body.error ?? "Failed to upload avatar image");
       }
 
-      const data = await response.json(); //this returns the URL of the uploaded avatar image from the API response
-      //save the returned avatar URL in the database and update the user's profile to display the new avatar image
-      await handleFieldSave("avatarUrl", data.url);
+      const data = await response.json(); // this returns the private avatar storage key from the API response
+      // save the returned avatar storage key in the database and update the profile state
+      await handleFieldSave("avatarUrl", {
+        value: data.storageKey,
+        sizeBytes: data.sizeBytes,
+      });
     } catch (error) {
       alert(error instanceof Error ? error.message : "Upload failed");
     }
@@ -225,7 +237,7 @@ export default function ProfilePageView({ user }: Props) {
                   {profileUser.avatarUrl ? (
                     <>
                       <img
-                        src={profileUser.avatarUrl}
+                        src={`/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl ?? "")}`}
                         alt="User avatar"
                         className="h-44 w-44 rounded-full border border-slate-300 object-cover"
                       />
@@ -263,7 +275,7 @@ export default function ProfilePageView({ user }: Props) {
               title="Account information"
               fields={privateDataFields}
               user={profileUser}
-              onFieldSave={handleFieldSave}
+              onFieldSave={handleTextFieldSave}
               showPasswordChange={true} // Show password change form in this section
             />
           </div>
@@ -275,7 +287,7 @@ export default function ProfilePageView({ user }: Props) {
             title="Personal details"
             fields={personalInfoFields}
             user={profileUser}
-            onFieldSave={handleFieldSave}
+            onFieldSave={handleTextFieldSave}
           />
         </div>
         <div className="mt-2 space-y-6">

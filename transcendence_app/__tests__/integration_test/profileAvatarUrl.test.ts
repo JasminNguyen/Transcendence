@@ -14,7 +14,7 @@ async function loginAs(username_email: string, password: string): Promise<string
   return res.headers["set-cookie"]?.[0] ?? "";
 }
 
-describe("PATCH /api/profile avatarUrl validation", () => {
+describe("PATCH /api/profile avatar storage key validation", () => {
   let cookie = "";
   let userId = "";
 
@@ -37,28 +37,28 @@ describe("PATCH /api/profile avatarUrl validation", () => {
     }
   });
 
-  test("rejects external avatar URLs", async () => {
+  test("rejects avatar storage keys with path segments", async () => {
     const res = await request(baseURL).patch("/api/profile").set("Cookie", cookie).send({
       field: "avatarUrl",
       value: "https://example.com/avatar.png",
     });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Avatar URL must start with /uploads/avatars/" });
+    expect(res.body).toEqual({ error: "Avatar file name contains invalid path segments" });
   });
 
-  test("rejects avatar URLs with path traversal", async () => {
+  test("rejects avatar storage keys with path traversal", async () => {
     const res = await request(baseURL).patch("/api/profile").set("Cookie", cookie).send({
       field: "avatarUrl",
-      value: "/uploads/avatars/../secret.png",
+      value: "../secret.png",
     });
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "Avatar URL contains invalid path segments" });
+    expect(res.body).toEqual({ error: "Avatar file name contains invalid path segments" });
   });
 
-  test("accepts a valid local avatar URL", async () => {
-    const avatarUrl = "/uploads/avatars/alice_test_avatar.png";
+  test("accepts a valid avatar storage key", async () => {
+    const avatarUrl = "alice_test_avatar.png";
 
     const res = await request(baseURL).patch("/api/profile").set("Cookie", cookie).send({
       field: "avatarUrl",

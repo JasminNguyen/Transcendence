@@ -26,7 +26,7 @@ export default function SignUpForm() {
       const data = await res.json();
       const email = encodeURIComponent(data.email ?? "");
       form.reset();
-      router.push(`/verifyEmail/pending?email=${email}`);
+      router.push(`/verify-email/pending?email=${email}`);
     } else {
       alert("Error submitting form: " + (await res.json()).error);
     }
