@@ -9,6 +9,7 @@
  */
 
 import { Prisma } from "@prisma/client";
+import acceptFriendRequest from "@/lib/friends/server/acceptFriendRequest";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
@@ -93,16 +94,20 @@ export async function DELETE(req: Request) {
 }
 
 /**
- * Accepts a friend request by creating the mirrored friendship rows.
+ * Persists a friendship after the route-level checks have passed.
  *
  * Current behavior:
  * - parses and validates the JSON request body with Zod
- * - returns `400` when the body is missing/invalid
+ * - returns `400` when the body is missing or invalid
  * - validates that `requesterId` and `receiverId` are non-empty strings
+ * - verifies that the logged-in user matches `receiverId`
  * - prevents a user from creating a friendship with themselves
- * - creates both friendship directions in one transaction
- * - removes the open friend request in the same transaction
+ * - delegates the database transaction to the shared server helper
  * - returns `409` when the friendship already exists
+ *
+ * This route is the correct place for higher-level validation, such as checking
+ * whether the friend request exists and whether the current user is allowed to
+ * accept it. The shared helper only performs the database transaction.
  *
  * TODO:
  * - validate the ID format more strictly if the project requires it
@@ -110,7 +115,8 @@ export async function DELETE(req: Request) {
  * - verify that the open friend request exists before accepting it and return
  *   a more specific error when no matching request is found
  *
- * @param req Incoming HTTP request containing `requesterId` and `receiverId` (the logged-in user who accepts the request).
+ * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
+ * `receiverId` must be the logged-in user who accepts the friendship.
  * @returns A JSON response with the created friendship rows or an error.
  */
 export async function POST(req: Request) {
@@ -150,32 +156,14 @@ export async function POST(req: Request) {
   }
 
   try {
-    const [requesterFriendship, receiverFriendship, deleteRequests] = await prisma.$transaction([
-      prisma.friendship.create({
-        data: {
-          userIdA: body.requesterId,
-          userIdB: body.receiverId,
-        },
-      }),
-      prisma.friendship.create({
-        data: {
-          userIdA: body.receiverId,
-          userIdB: body.requesterId,
-        },
-      }),
-      prisma.friendRequest.deleteMany({
-        where: {
-          requesterId: body.requesterId,
-          receiverId: body.receiverId,
-        },
-      }),
-    ]);
-    // Intentionally ignore the deleteMany result; friendship creation is the primary outcome.
-    void deleteRequests;
+    const result = await acceptFriendRequest({
+      requesterId: body.requesterId,
+      receiverId: body.receiverId,
+    });
 
     return NextResponse.json(
       {
-        friendships: [requesterFriendship, receiverFriendship],
+        friendships: result.friendships,
       },
       { status: 201 }
     );
