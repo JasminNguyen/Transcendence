@@ -165,11 +165,11 @@ export default function ProfilePageView({ user }: Props) {
       return null;
     });
   }
-/**
- * brief - uploads the selected avatar image file to the backend API with progress tracking. It creates a FormData object, appends the file and its metadata, and sends a POST request to the "/api/uploads/avatar" endpoint. The function returns a promise that resolves with the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails.
- * @param file 
- * @returns - a promise that resolves with an object containing the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails. The storage key can be used to reference the uploaded avatar image in the user's profile.
- */
+  /**
+   * brief - uploads the selected avatar image file to the backend API with progress tracking. It creates a FormData object, appends the file and its metadata, and sends a POST request to the "/api/uploads/avatar" endpoint. The function returns a promise that resolves with the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails.
+   * @param file
+   * @returns - a promise that resolves with an object containing the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails. The storage key can be used to reference the uploaded avatar image in the user's profile.
+   */
   function uploadAvatarWithProgress(file: File) {
     return new Promise<{ storageKey: string; sizeBytes?: number }>((resolve, reject) => {
       const formData = new FormData(); // Create a FormData object to send the file in the POST request
