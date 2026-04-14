@@ -68,6 +68,13 @@ export async function DELETE(req: Request) {
   const requesterId = parsed.data.requesterId;
   const receiverId = parsed.data.receiverId;
 
+  if (requesterId === receiverId) {
+    return NextResponse.json(
+      { error: "You cannot cancel a friend request to yourself" },
+      { status: 400 }
+    );
+  }
+
   try {
     await prisma.friendRequest.delete({
       where: {
