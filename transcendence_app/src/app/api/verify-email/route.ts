@@ -10,7 +10,7 @@ import sha256 from "@/lib/crypto";
  * @returns Redirect response to the verify-email error route.
  */
 function errorRedirect(req: Request, reason: string) {
-  return NextResponse.redirect(new URL(`/verifyEmail/error?reason=${reason}`, req.url));
+  return NextResponse.redirect(new URL(`/verify-email/error?reason=${reason}`, req.url));
 }
 
 /**

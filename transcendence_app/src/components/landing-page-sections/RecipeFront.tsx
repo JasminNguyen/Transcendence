@@ -22,6 +22,7 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
           onError={() => {
             if (imageIndex !== 0) setImageIndex(0);
           }}
+          unoptimized
           className="mx-auto rounded-lg mb-4 cursor-pointer"
         />
       </div>

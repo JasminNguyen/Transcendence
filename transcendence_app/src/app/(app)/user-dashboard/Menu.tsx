@@ -12,7 +12,7 @@ export function Menu() {
 
       <Grid className="mt-10" sm={1} md={2} lg={2} itemClassName="min-w-0">
         <Card
-          href="/recipeBrowser"
+          href="/recipe-browser"
           design={{ color: "bg-pink-200", title: "Find Recipes", text: "" }}
         />
         <Card

@@ -40,7 +40,7 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
       />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps steps={steps} />
-      <BackButton href="/recipeBrowser" />
+      <BackButton href="/recipe-browser" />
     </div>
   );
 }
