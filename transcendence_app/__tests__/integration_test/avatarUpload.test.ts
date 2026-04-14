@@ -2,6 +2,7 @@ import { rm } from "fs/promises";
 import path from "node:path";
 import request from "supertest";
 import sharp from "sharp";
+import { prisma } from "@/lib/prisma";
 
 const baseURL = "http://localhost:3000";
 
@@ -42,6 +43,12 @@ describe("POST /api/uploads/avatar", () => {
   });
 
   afterEach(async () => {
+    if (createdFiles.length > 0) {
+      await prisma.asset.deleteMany({
+        where: { storageKey: { in: [...createdFiles] } },
+      });
+    }
+
     while (createdFiles.length > 0) {
       const fileName = createdFiles.pop();
       if (!fileName) {
