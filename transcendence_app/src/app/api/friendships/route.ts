@@ -102,6 +102,7 @@ export async function DELETE(req: Request) {
  * - validates that `requesterId` and `receiverId` are non-empty strings
  * - verifies that the logged-in user matches `receiverId`
  * - prevents a user from creating a friendship with themselves
+ * - verifies that there is an open friend request between the two users
  * - delegates the database transaction to the shared server helper
  * - returns `409` when the friendship already exists
  *
@@ -112,8 +113,6 @@ export async function DELETE(req: Request) {
  * TODO:
  * - validate the ID format more strictly if the project requires it
  * - verify that both referenced users exist and return `404` when they do not
- * - verify that the open friend request exists before accepting it and return
- *   a more specific error when no matching request is found
  *
  * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
  * `receiverId` must be the logged-in user who accepts the friendship.
@@ -153,6 +152,24 @@ export async function POST(req: Request) {
       { error: "A user cannot become friends with themselves" },
       { status: 400 }
     );
+  }
+
+  const openFriendRequest = await prisma.friendRequest.findFirst({
+    where: {
+      OR: [
+        {
+          requesterId: body.requesterId,
+          receiverId: body.receiverId,
+        },
+        {
+          requesterId: body.receiverId,
+          receiverId: body.requesterId,
+        },
+      ],
+    },
+  });
+  if (!openFriendRequest) {
+    return NextResponse.json({ error: "No open friend request found" }, { status: 404 });
   }
 
   try {
