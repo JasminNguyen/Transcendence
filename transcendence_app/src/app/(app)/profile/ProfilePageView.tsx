@@ -49,6 +49,7 @@ export default function ProfilePageView({ user }: Props) {
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarUploadProgress, setAvatarUploadProgress] = useState<number | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
   /**
@@ -164,6 +165,65 @@ export default function ProfilePageView({ user }: Props) {
       return null;
     });
   }
+/**
+ * brief - uploads the selected avatar image file to the backend API with progress tracking. It creates a FormData object, appends the file and its metadata, and sends a POST request to the "/api/uploads/avatar" endpoint. The function returns a promise that resolves with the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails.
+ * @param file 
+ * @returns - a promise that resolves with an object containing the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails. The storage key can be used to reference the uploaded avatar image in the user's profile.
+ */
+  function uploadAvatarWithProgress(file: File) {
+    return new Promise<{ storageKey: string; sizeBytes?: number }>((resolve, reject) => {
+      const formData = new FormData(); // Create a FormData object to send the file in the POST request
+      formData.append("file", file);
+      formData.append("kind", "avatar");
+
+      const xhr = new XMLHttpRequest(); // Create a new XMLHttpRequest to handle the file upload with progress tracking
+      xhr.open("POST", "/api/uploads/avatar"); //  POST request to the backend API route for uploading avatar images
+
+      xhr.upload.onprogress = (event) => {
+        if (!event.lengthComputable) {
+          return;
+        }
+
+        const percent = Math.round((event.loaded / event.total) * 100);
+        setAvatarUploadProgress(percent);
+      };
+
+      xhr.onload = () => {
+        let data: { error?: string; storageKey?: string; sizeBytes?: number } | null = null;
+
+        try {
+          data = JSON.parse(xhr.responseText) as {
+            error?: string;
+            storageKey?: string;
+            sizeBytes?: number;
+          };
+        } catch {
+          reject(new Error("Invalid upload response"));
+          return;
+        }
+
+        if (xhr.status < 200 || xhr.status >= 300 || !data.storageKey) {
+          reject(new Error(data.error ?? "Failed to upload avatar image"));
+          return;
+        }
+
+        resolve({
+          storageKey: data.storageKey,
+          sizeBytes: data.sizeBytes,
+        });
+      };
+
+      xhr.onerror = () => {
+        reject(new Error("Network error during avatar upload"));
+      };
+
+      xhr.onabort = () => {
+        reject(new Error("Avatar upload was cancelled"));
+      };
+
+      xhr.send(formData);
+    });
+  }
 
   /**
    * brief - handles the change event when the user selects a new avatar image file. It retrieves the selected file from the input, creates a FormData object to send the file in a POST request to the backend API route for uploading avatar images. If the upload is successful, it logs the URL of the uploaded avatar image. If there is an error during the upload process, it logs an error message to the console.
@@ -203,29 +263,12 @@ export default function ProfilePageView({ user }: Props) {
       return;
     }
 
-    const formData = new FormData();
-    formData.append("file", pendingAvatarFile);
-    formData.append("kind", "avatar");
-
     try {
       setAvatarError(null);
       setAvatarUploading(true);
+      setAvatarUploadProgress(0);
 
-      const response = await fetch("/api/uploads/avatar", {
-        // send pending (and confirmed) avatar file to backend API route for processing and storage
-        method: "POST",
-        body: formData,
-      });
-
-      const data = (await response.json()) as {
-        error?: string;
-        storageKey?: string;
-        sizeBytes?: number;
-      };
-
-      if (!response.ok || !data.storageKey) {
-        throw new Error(data.error ?? "Failed to upload avatar image");
-      }
+      const data = await uploadAvatarWithProgress(pendingAvatarFile); // Upload the avatar file and get the storage key and size from the response
 
       await handleFieldSave("avatarUrl", {
         value: data.storageKey,
@@ -237,6 +280,7 @@ export default function ProfilePageView({ user }: Props) {
       setAvatarError(error instanceof Error ? error.message : "Upload failed");
     } finally {
       setAvatarUploading(false); // Reset uploading state regardless of success or failure
+      setAvatarUploadProgress(null); // clear upload progress after completion
     }
   }
 
@@ -337,6 +381,19 @@ export default function ProfilePageView({ user }: Props) {
                       Cancel
                     </button>
                   </div>
+                  {avatarUploading && avatarUploadProgress !== null ? (
+                    <div className="space-y-2">
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                        <div
+                          className="h-full rounded-full bg-pink-400 transition-[width]"
+                          style={{ width: `${avatarUploadProgress}%` }}
+                        />
+                      </div>
+                      <p className="text-center text-sm text-slate-600">
+                        Uploading avatar... {avatarUploadProgress}%
+                      </p>
+                    </div>
+                  ) : null}
                 </div>
               ) : null}
               {avatarError ? (
