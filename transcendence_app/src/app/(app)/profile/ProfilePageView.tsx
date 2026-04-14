@@ -169,7 +169,7 @@ export default function ProfilePageView({ user }: Props) {
    * @param - a React change event triggered when the user selects a new avatar image file from the file input. The event contains information about the selected file, which is used to create the FormData object for the API request.
    *
    */
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (avatarUploading) { // if already uploading
       e.target.value = ""; // Clear the file input value to allow re-selection of the same file later
       return;
