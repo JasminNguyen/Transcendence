@@ -8,7 +8,6 @@ interface CardProps {
   imageSrc?: string;
   imageFallbackSrc?: string;
   imageAlt?: string;
-  imageSize?: number;
   href?: string;
   onClick?: () => void;
   className?: string;
@@ -22,7 +21,6 @@ export function Card({
   imageSrc,
   imageFallbackSrc,
   imageAlt,
-  imageSize = 100,
   href,
   onClick,
   className = "",

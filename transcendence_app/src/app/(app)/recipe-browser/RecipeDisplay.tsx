@@ -89,7 +89,6 @@ export function RecipeDisplay<K extends keyof Recipe>({
                 : "/recipes/default.webp"
             }
             imageFallbackSrc="/recipes/default.webp"
-            imageSize={190}
             href={`/recipe/${recipe.id}`}
             className="w-55"
             actions={
