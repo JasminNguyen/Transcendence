@@ -44,15 +44,16 @@ const DeleteFriendRequestBody = z.object({
  * - parses and validates the JSON request body with Zod
  * - returns `400` when the body is missing or invalid
  * - verifies that the logged-in user is either requester or receiver
- * - deletes the friend request identified by the requester/receiver pair
- * - returns `404` when no matching friend request exists
+ * - prevents self-targeted delete payloads (`requesterId === receiverId`)
+ * - deletes the friend request in either direction (order-agnostic)
+ * - returns `200` even when no matching friend request exists (idempotent)
  *
  * TODO:
  * - validate the ID format more strictly if the project requires it
  * - verify that both referenced users still exist and return a more specific error when needed
  *
  * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
- * @returns A JSON response indicating success or failure of the deletion.
+ * @returns A JSON response indicating success, with the number of deleted rows.
  */
 export async function DELETE(req: Request) {
   const parsed = DeleteFriendRequestBody.safeParse(await req.json().catch(() => null));
@@ -76,22 +77,34 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    await prisma.friendRequest.delete({
+    const deleteResult = await prisma.friendRequest.deleteMany({
       where: {
-        requesterId_receiverId: {
-          requesterId,
-          receiverId,
-        },
+        OR: [
+          {
+            requesterId,
+            receiverId,
+          },
+          {
+            requesterId: receiverId,
+            receiverId: requesterId,
+          },
+        ],
       },
     });
-    return NextResponse.json({ message: "Friend request declined/canceled successfully" }, { status: 200 });
+
+    const message =
+      deleteResult.count > 0
+        ? "Friend request declined/canceled successfully"
+        : "No matching friend request found; nothing to delete";
+
+    return NextResponse.json(
+      {
+        message,
+        deletedCount: deleteResult.count,
+      },
+      { status: 200 }
+    );
   } catch (error: unknown) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      const prismaError = error as Prisma.PrismaClientKnownRequestError;
-      if (prismaError.code === "P2025") {
-        return NextResponse.json({ error: "Friend request not found" }, { status: 404 });
-      }
-    }
     return NextResponse.json({ error: "Failed to decline/cancel friend request" }, { status: 500 });
   }
 }
