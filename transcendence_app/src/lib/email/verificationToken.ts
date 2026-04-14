@@ -9,11 +9,15 @@ import sha256 from "@/lib/crypto";
  * @returns Newly generated raw verification token for email delivery.
  */
 export async function rotateVerificationToken(userId: string): Promise<string> {
-  await prisma.emailVerificationToken.deleteMany({ where: { userId } });
   const rawToken = crypto.randomBytes(32).toString("hex");
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  await prisma.emailVerificationToken.create({
-    data: { tokenHash: sha256(rawToken), userId, expiresAt },
-  });
+
+  await prisma.$transaction([
+    prisma.emailVerificationToken.deleteMany({ where: { userId } }),
+    prisma.emailVerificationToken.create({
+      data: { tokenHash: sha256(rawToken), userId, expiresAt },
+    }),
+  ]);
+
   return rawToken;
 }

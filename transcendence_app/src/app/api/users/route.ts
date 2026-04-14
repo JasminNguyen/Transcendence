@@ -124,8 +124,9 @@ export async function POST(req: Request) {
   const hashedPassword = await bcrypt.hash(password, 10); // 10 is the rounds (how many times the pw will get hashed, more rounds = more secure but also more time consuming)
 
   // Create the user and return only public fields.
+  let user;
   try {
-    const user = await prisma.user.create({
+    user = await prisma.user.create({
       data: {
         email: email,
         name: name,
@@ -145,14 +146,6 @@ export async function POST(req: Request) {
         // password intentionally omitted
       },
     });
-
-    const rawToken = await rotateVerificationToken(user.id);
-    sendVerificationEmail(user.email, rawToken).catch((err) =>
-      console.error("Failed to send verification email on registration:", err)
-    );
-
-    // Return the created user with status 201 (Created).
-    return NextResponse.json(user, { status: 201 });
   } catch (error: unknown) {
     console.error("Error creating user:", error);
 
@@ -168,4 +161,19 @@ export async function POST(req: Request) {
     // Generic fallback for unexpected failures.
     return NextResponse.json({ error: "Could not create user" }, { status: 500 });
   }
+
+  // Token rotation and email are non-critical: a failure here must never turn a
+  // successful signup into a 500, as the user record already exists and the
+  // client can trigger a resend.
+  try {
+    const rawToken = await rotateVerificationToken(user.id);
+    sendVerificationEmail(user.email, rawToken).catch((err) =>
+      console.error("Failed to send verification email on registration:", err)
+    );
+  } catch (err) {
+    console.error("Failed to create verification token on registration:", err);
+  }
+
+  // Return the created user with status 201 (Created).
+  return NextResponse.json(user, { status: 201 });
 }
