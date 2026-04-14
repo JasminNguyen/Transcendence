@@ -27,7 +27,7 @@ export default async function VerifyEmailErrorPage({ searchParams }: Props) {
         <p className="mt-4 text-sm text-slate-700">{message}</p>
         <p className="mt-6 text-sm text-slate-600">
           Request a new link on the{" "}
-          <Link href="/verifyEmail/pending" className="font-medium underline">
+          <Link href="/verify-email/pending" className="font-medium underline">
             verification pending
           </Link>{" "}
           page, or{" "}

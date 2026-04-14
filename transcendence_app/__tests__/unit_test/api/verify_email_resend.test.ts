@@ -16,6 +16,7 @@ jest.mock("@/lib/prisma", () => ({
       deleteMany: (...args: unknown[]) => mockDeleteMany(...args),
       create: (...args: unknown[]) => mockCreate(...args),
     },
+    $transaction: (ops: Promise<unknown>[]) => Promise.all(ops),
   },
 }));
 
