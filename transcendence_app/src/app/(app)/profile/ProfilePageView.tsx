@@ -170,6 +170,11 @@ export default function ProfilePageView({ user }: Props) {
    *
    */
   async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
+    if (avatarUploading) { // if already uploading
+      e.target.value = ""; // Clear the file input value to allow re-selection of the same file later
+      return;
+    }
+
     const file = e.target.files?.[0]; // Get the selected file from the input
     if (!file) {
       console.log("No file selected for avatar change.");
@@ -291,13 +296,20 @@ export default function ProfilePageView({ user }: Props) {
                 </div>
               </div>
 
-              <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
+              <label
+                className={`inline-flex w-full items-center justify-center rounded-xl border border-slate-300 px-4 py-2.5 text-base font-medium text-slate-900 transition ${
+                  avatarUploading
+                    ? "cursor-not-allowed bg-slate-100 text-slate-500"
+                    : "cursor-pointer bg-white hover:bg-slate-50"
+                }`}
+              >
                 Change avatar
                 <input
                   type="file"
                   className="hidden"
                   accept="image/*"
                   onChange={handleAvatarChange}
+                  disabled={avatarUploading}
                 />
               </label>
               {pendingAvatarFile ? (
