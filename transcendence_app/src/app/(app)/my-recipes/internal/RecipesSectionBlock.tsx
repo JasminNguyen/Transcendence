@@ -3,7 +3,7 @@
 import type { Recipe } from "@prisma/client";
 import { AppButton } from "@/components/reusable-components/AppButton";
 import { PaginationSelector } from "@/components/reusable-components/PaginationSelector";
-import { RecipeDisplay } from "../../recipeBrowser/RecipeDisplay";
+import { RecipeDisplay } from "../../recipe-browser/RecipeDisplay";
 import type { WhereCondition } from "@/lib/recipes/client_side/useRecipes";
 import type { PagedState } from "./usePagedSection";
 
@@ -19,7 +19,7 @@ type RecipesSectionBlockProps = {
   likedOnly?: boolean;
 };
 
-const DISPLAY_FIELDS: (keyof Recipe)[] = ["id", "name", "descShort"];
+const DISPLAY_FIELDS: (keyof Recipe)[] = ["id", "name", "descShort", "imageCount"];
 
 /**
  * Generic section renderer for paginated recipe lists with optional filters.

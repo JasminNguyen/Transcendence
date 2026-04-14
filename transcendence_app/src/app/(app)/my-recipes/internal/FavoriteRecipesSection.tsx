@@ -18,8 +18,8 @@ export default function FavoriteRecipesSection({ pageState }: FavoriteRecipesSec
       title="Favorite Recipes"
       subtitle="All recipes you currently like."
       emptyStateMessage="You do not have any liked recipes yet."
-      buttonHref="/recipeBrowser"
-      buttonLabel="Find More Recipes"
+      buttonHref="/recipe-browser"
+      buttonLabel="Browse More Recipes"
       pageState={pageState}
       likedOnly
     />

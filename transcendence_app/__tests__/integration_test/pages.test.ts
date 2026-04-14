@@ -78,13 +78,13 @@ describe("Profile Page", () => {
 
 describe("Browse Recipes Page", () => {
   test("returns 307 when unauthenticated", async () => {
-    const res = await request("http://localhost:3000").get("/recipeBrowser");
+    const res = await request("http://localhost:3000").get("/recipe-browser");
     expect(res.status).toBe(307);
   });
 
   test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
-    const res = await request("http://localhost:3000").get("/recipeBrowser").set("Cookie", cookie);
+    const res = await request("http://localhost:3000").get("/recipe-browser").set("Cookie", cookie);
     expect(res.status).toBe(200);
     expect(res.text).not.toContain("error_in_the_page");
   });

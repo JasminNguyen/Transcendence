@@ -5,7 +5,7 @@ export function Menu() {
   return (
     <Grid className="mt-10" sm={2} md={2} lg={2}>
       <Card
-        href="/recipeBrowser"
+        href="/recipe-browser"
         design={{ color: "bg-pink-200", title: "Recipe Browser", text: "" }}
       />
       <Card
