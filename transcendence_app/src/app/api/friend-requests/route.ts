@@ -16,6 +16,46 @@ const CreateFriendRequestBody = z.object({
   idFriend: z.string().trim().min(1),
 });
 
+const DeleteFriendRequestBody = z.object({
+  requesterId: z.string().trim().min(1),
+  receiverId: z.string().trim().min(1),
+});
+
+export async function DELETE(req: Request) {
+  const parsed = DeleteFriendRequestBody.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser || (loggedInUser.id !== parsed.data.receiverId && loggedInUser.id !== parsed.data.requesterId)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const requesterId = parsed.data.requesterId;
+  const receiverId = parsed.data.receiverId;
+
+  try {
+    await prisma.friendRequest.delete({
+      where: {
+        requesterId_receiverId: {
+          requesterId,
+          receiverId,
+        },
+      },
+    });
+    return NextResponse.json({ message: "Friend request declined/canceled successfully" }, { status: 200 });
+  } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2025") {
+        return NextResponse.json({ error: "Friend request not found" }, { status: 404 });
+      }
+    }
+    return NextResponse.json({ error: "Failed to decline/cancel friend request" }, { status: 500 });
+  }
+}
+
 export async function POST(req: Request) {
   const parsed = CreateFriendRequestBody.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
