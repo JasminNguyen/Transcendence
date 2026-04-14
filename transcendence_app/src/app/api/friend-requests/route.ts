@@ -47,13 +47,14 @@ const DeleteFriendRequestBody = z.object({
  * - prevents self-targeted delete payloads (`requesterId === receiverId`)
  * - deletes the friend request in either direction (order-agnostic)
  * - returns `200` even when no matching friend request exists (idempotent)
+ * - returns a contextual success message and `deletedCount`
  *
  * TODO:
  * - validate the ID format more strictly if the project requires it
  * - verify that both referenced users still exist and return a more specific error when needed
  *
  * @param req Incoming HTTP request containing `requesterId` and `receiverId`.
- * @returns A JSON response indicating success, with the number of deleted rows.
+ * @returns A JSON response indicating success, with `message` and `deletedCount`.
  */
 export async function DELETE(req: Request) {
   const parsed = DeleteFriendRequestBody.safeParse(await req.json().catch(() => null));
