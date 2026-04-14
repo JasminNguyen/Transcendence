@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
@@ -46,6 +46,22 @@ export default function ProfilePageView({ user }: Props) {
   const [dietarySaving, setDietarySaving] = useState(false);
   const [dietaryError, setDietaryError] = useState<string | null>(null);
   const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
+  const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
+  const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
+  const [avatarUploading, setAvatarUploading] = useState(false);
+  const [avatarError, setAvatarError] = useState<string | null>(null);
+
+  /**
+   * brief - cleans up the object URL created for the avatar preview when the component unmounts or when a new avatar file is selected. This prevents memory leaks by revoking the previously created object URL whenever it is no longer needed.
+    The useEffect hook is used to perform this cleanup action, and it depends on the avatarPreviewUrl state variable. Whenever avatarPreviewUrl changes (for example, when a new avatar file is selected), the effect will run and revoke the previous object URL if it exists. Additionally, when the component unmounts, the cleanup function will also be called to ensure that any remaining object URL is revoked.
+   */
+  useEffect(() => {
+    return () => {
+      if (avatarPreviewUrl) {
+        URL.revokeObjectURL(avatarPreviewUrl);
+      }
+    };
+  }, [avatarPreviewUrl]);
 
   /**
    * Persists a single profile field to the API and updates local state on success.
@@ -126,10 +142,26 @@ export default function ProfilePageView({ user }: Props) {
    */
   async function handleAvatarRemove() {
     try {
+      setAvatarError(null);
+      clearPendingAvatar();
       await handleFieldSave("avatarUrl", { value: null });
     } catch (error) {
       console.error("Failed to remove avatar image", error);
     }
+  }
+
+  /**
+   * brief - clears the pending avatar file and revokes the object URL created for the avatar preview. This function is called when the user cancels the avatar change or after a successful avatar upload to clean up any temporary state related to the avatar preview.
+    It sets the pendingAvatarFile state to null and updates the avatarPreviewUrl state to null after revoking the previous object URL if it exists. This ensures that any resources associated with the avatar preview are properly released and prevents memory leaks.
+   */
+  function clearPendingAvatar() {
+    setPendingAvatarFile(null);
+    setAvatarPreviewUrl((previousPreviewUrl) => {
+      if (previousPreviewUrl) {
+        URL.revokeObjectURL(previousPreviewUrl);
+      }
+      return null;
+    });
   }
 
   /**
@@ -143,32 +175,67 @@ export default function ProfilePageView({ user }: Props) {
       console.log("No file selected for avatar change.");
       return;
     }
+    setAvatarError(null); // Clear any previous error messages
+    setPendingAvatarFile(file); // Update state with the selected avatar file
+    setAvatarPreviewUrl((previousPreviewUrl) => { // Create a preview URL for the selected avatar file
+      if (previousPreviewUrl) {
+        URL.revokeObjectURL(previousPreviewUrl);
+      }
+      return URL.createObjectURL(file);
+    });
+    e.target.value = "";
+  }
+
+  /**
+   * brief - handles the confirmation of the avatar upload by sending the selected avatar file to the backend API for processing. It creates a FormData object, appends the selected file and its metadata, and makes a POST request to the "/api/uploads/avatar" endpoint. If the upload is successful, it calls the handleFieldSave function to update the user's profile with the new avatar URL and clears the pending avatar state. If there is an error during the upload process, it sets an error message in the component's state to inform the user.
+   * This function is typically called when the user confirms their avatar selection and wants to save the new avatar image to their profile.
+   */
+  async function handleAvatarUploadConfirm() {
+    if (!pendingAvatarFile) {
+      return;
+    }
 
     const formData = new FormData();
-    formData.append("file", file); // Append the file to the form data with the key "file"
-    formData.append("kind", "avatar"); // Specify the kind of upload (e.g., "avatar")
+    formData.append("file", pendingAvatarFile);
+    formData.append("kind", "avatar");
 
     try {
-      const response = await fetch("/api/uploads/avatar", {
+      setAvatarError(null);
+      setAvatarUploading(true);
+
+      const response = await fetch("/api/uploads/avatar", { // send pending (and confirmed) avatar file to backend API route for processing and storage
         method: "POST",
-        body: formData, // Send the form data as the request body
+        body: formData,
       });
 
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        throw new Error(body.error ?? "Failed to upload avatar image");
+      const data = (await response.json()) as {
+        error?: string;
+        storageKey?: string;
+        sizeBytes?: number;
+      };
+
+      if (!response.ok || !data.storageKey) {
+        throw new Error(data.error ?? "Failed to upload avatar image");
       }
 
-      const data = await response.json(); // this returns the private avatar storage key from the API response
-      // save the returned avatar storage key in the database and update the profile state
       await handleFieldSave("avatarUrl", {
         value: data.storageKey,
         sizeBytes: data.sizeBytes,
       });
+
+      clearPendingAvatar();
     } catch (error) {
-      alert(error instanceof Error ? error.message : "Upload failed");
+      setAvatarError(error instanceof Error ? error.message : "Upload failed");
+    } finally {
+      setAvatarUploading(false); // Reset uploading state regardless of success or failure
     }
   }
+
+  const displayedAvatarSrc = avatarPreviewUrl // deciding which avatar URL to display: the preview URL for a newly selected avatar file, or the existing avatar URL from the user's profile (if it exists). If neither is available, it will be null and a placeholder will be shown instead.
+    ? avatarPreviewUrl
+    : profileUser.avatarUrl
+      ? `/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl)}`
+      : null;
 
   return (
     <>
@@ -196,21 +263,23 @@ export default function ProfilePageView({ user }: Props) {
             <div className="w-full max-w-xl space-y-6">
               <div className="flex justify-center">
                 <div className="relative">
-                  {profileUser.avatarUrl ? (
+                  {displayedAvatarSrc ? (
                     <>
                       <img
-                        src={`/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl ?? "")}`}
+                        src={displayedAvatarSrc}
                         alt="User avatar"
                         className="h-44 w-44 rounded-full border border-slate-300 object-cover"
                       />
-                      <button
-                        type="button"
-                        aria-label="Remove avatar"
-                        onClick={handleAvatarRemove}
-                        className="absolute -right-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
-                      >
-                        x
-                      </button>
+                      {!pendingAvatarFile ? (
+                        <button
+                          type="button"
+                          aria-label="Remove avatar"
+                          onClick={handleAvatarRemove}
+                          className="absolute -right-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
+                        >
+                          x
+                        </button>
+                      ) : null}
                     </>
                   ) : (
                     <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-5xl font-semibold text-slate-500">
@@ -229,6 +298,32 @@ export default function ProfilePageView({ user }: Props) {
                   onChange={handleAvatarChange}
                 />
               </label>
+              {pendingAvatarFile ? (
+                <div className="space-y-3">
+                  <p className="text-center text-sm text-slate-600">
+                    Previewing `{pendingAvatarFile.name}`. Save it to update your avatar.
+                  </p>
+                  <div className="flex gap-3">
+                    <button
+                      type="button"
+                      onClick={() => void handleAvatarUploadConfirm()}
+                      disabled={avatarUploading}
+                      className="flex-1 rounded-xl bg-pink-100 px-4 py-2.5 text-base font-medium text-pink-700 transition hover:bg-pink-200 disabled:opacity-50"
+                    >
+                      {avatarUploading ? "Saving..." : "Save avatar"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearPendingAvatar}
+                      disabled={avatarUploading}
+                      className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50 disabled:opacity-50"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </div>
+              ) : null}
+              {avatarError ? <p className="text-center text-sm text-red-500">{avatarError}</p> : null}
             </div>
           </div>
 
