@@ -63,7 +63,10 @@ export async function DELETE(req: Request) {
   }
 
   const loggedInUser = await getAuthenticatedUser();
-  if (!loggedInUser || (loggedInUser.id !== parsed.data.receiverId && loggedInUser.id !== parsed.data.requesterId)) {
+  if (
+    !loggedInUser ||
+    (loggedInUser.id !== parsed.data.receiverId && loggedInUser.id !== parsed.data.requesterId)
+  ) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 

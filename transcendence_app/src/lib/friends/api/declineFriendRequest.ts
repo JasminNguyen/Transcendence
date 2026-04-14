@@ -8,7 +8,7 @@
  * We use this to safely read `body.error` when the request fails.
  */
 type FriendRequestMutationErrorResponse = {
-    error?: string;
+  error?: string;
 };
 
 /**
@@ -24,30 +24,30 @@ type FriendRequestMutationErrorResponse = {
  * @throws {Error} throws an error with a user-friendly message when the request fails
  */
 export default async function declineFriendRequest(
-    requesterId: string,
-    receiverId: string,
+  requesterId: string,
+  receiverId: string
 ): Promise<void> {
-    const response = await fetch("/api/friend-requests", {
-        method: "DELETE",
-        headers: {
-            "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ requesterId, receiverId }),
-    });
+  const response = await fetch("/api/friend-requests", {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ requesterId, receiverId }),
+  });
 
-    if (!response.ok) {
-        let errorMessage = "Could not decline friend request";
+  if (!response.ok) {
+    let errorMessage = "Could not decline friend request";
 
-        try {
-            const body = (await response.json()) as FriendRequestMutationErrorResponse;
+    try {
+      const body = (await response.json()) as FriendRequestMutationErrorResponse;
 
-            if (body.error) {
-                errorMessage = body.error;
-            }
-        } catch {
-            throw new Error("Failed to decline friend request");
-        }
-
-        throw new Error(errorMessage);
+      if (body.error) {
+        errorMessage = body.error;
+      }
+    } catch {
+      throw new Error("Failed to decline friend request");
     }
+
+    throw new Error(errorMessage);
+  }
 }
