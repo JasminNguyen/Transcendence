@@ -1,4 +1,5 @@
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import acceptFriendRequest from "@/lib/friends/api/acceptFriendRequest";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
@@ -16,14 +17,14 @@ const CreateFriendRequestBody = z.object({
 });
 
 export async function POST(req: Request) {
-  const loggedInUser = await getAuthenticatedUser();
-  if (!loggedInUser) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
-
   const parsed = CreateFriendRequestBody.safeParse(await req.json().catch(() => null));
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
+  }
+
+  const loggedInUser = await getAuthenticatedUser();
+  if (!loggedInUser) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const userId = loggedInUser.id;
@@ -36,14 +37,69 @@ export async function POST(req: Request) {
     );
   }
 
-  // TODO:Validate required fields.
-  // check if fields are non-empty strings, if not return 400 with error message
-  // check if user ids are valid IDs, if not return 400 with error message
-  // check if users are not the same, if they are return 400 with error message
-  // check if the users are not already friends, if they are return 409 with error message
+  // check if user ids are valid IDs, if not return 400 with error message (not necessary as users are checked directly)
   // check if users exist, if not return 404 with error message
+  let checkFriend = await prisma.user.findUnique({
+    where: { id: friendId },
+  });
+  if (!checkFriend) {
+    return NextResponse.json({ error: "There is no friend with this id." }, { status: 404 });
+  }
+
+  // Exclude already accepted friendships.
+  // check if the users are not already friends, if they are return 409 with error message
+  let where: Prisma.FriendshipWhereInput = {
+    AND: [{ userIdA: userId }, { userIdB: friendId }],
+  };
+
+  let already_friends = await prisma.friendship.count({
+    where,
+  });
+  if (already_friends) {
+    return NextResponse.json(
+      { error: "You are already in friendship with " + checkFriend.name },
+      { status: 409 }
+    );
+  }
+
   // check if there is already a pending friend request from the requester to the receiver, if there is return 409 with error message
-  // check if there is already a pending friend request from the receiver to the requester, if there is, accept the friend request and return 200 with the friendship, this means that if user A sends a friend request to user B, and then user B sends a friend request to user A, they should become friends immediately without having to wait for user A to accept the friend request from user B
+  // not necessary as it gets checked by last try and error check for P2002 (as requester and receiver Id have to be unique)
+  let friendRequestExists = await prisma.friendRequest.count({
+    where: { AND: [{ requesterId: userId }, { receiverId: friendId }] },
+  });
+  if (friendRequestExists) {
+    return NextResponse.json(
+      { error: "You have already requsted a friendship with " + checkFriend.name + " before." },
+      { status: 409 }
+    );
+  }
+
+  // check if there is already a pending friend request from the receiver to the requester, 
+  // if there is, accept the friend request and return 200 with the friendship, 
+  // this means that if user A sends a friend request to user B, 
+  // and then user B sends a friend request to user A, 
+  // they should become friends immediately without having to wait for user A to accept the friend request from user B
+  let friendRequestAccpeted = await prisma.friendRequest.findUnique({
+    where: { 
+      requesterId_receiverId: { 
+        requesterId: friendId,
+        receiverId: userId,
+      }
+      }, 
+  });
+  if (friendRequestAccpeted) {
+    //call the already existing function to accept the friendship
+    try {
+      await acceptFriendRequest(userId, friendId);
+      let errorMessage = "Could not send friend request";
+    } catch (error: unknown) {
+      if (error instanceof Error) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+    return NextResponse.json({ error: "Failed to create friend request" }, { status: 500 });
+    }
+
+    }
+  }
 
   try {
     const friendRequest = await prisma.friendRequest.create({
