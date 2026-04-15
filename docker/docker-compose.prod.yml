@@ -6,8 +6,9 @@ services:
     image: nginx:alpine
     container_name: nginx-proxy
     ports:
-      - "443:443"
-      - "80:80"
+      - "8080:80"
+      - "8443:443"
+
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
@@ -184,7 +185,7 @@ services:
     environment:
       GF_SECURITY_ADMIN_USER: admin
       GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-transcendence_admin}"
-      GF_SERVER_ROOT_URL: "https://localhost/grafana/"
+      GF_SERVER_ROOT_URL: "https://localhost:8443/grafana/"
       GF_SERVER_SERVE_FROM_SUB_PATH: "true"
     volumes:
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
@@ -237,6 +238,8 @@ services:
   cadvisor:
     image: gcr.io/cadvisor/cadvisor:latest
     container_name: cadvisor
+    user: "nobody"
+    userns_mode: host
     privileged: true
     command:
       - "--store_container_labels=true"
