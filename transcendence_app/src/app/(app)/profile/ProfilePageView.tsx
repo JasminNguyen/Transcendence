@@ -58,10 +58,6 @@ export default function ProfilePageView({ user }: Props) {
   /**
    * Persists a single profile field to the API and updates local state on success.
    *
-   * TODO:
-   * Add funcionality to upload and update the user's avatar image,
-   * which will require changes to the API and database to store the image URL or data.
-   *
    * @param fieldName - Profile key to update (for example: "name" or "city").
    * @param payload - New value data to store for the given field.
    * @throws Error when the API request fails or returns a non-OK status.
