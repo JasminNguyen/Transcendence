@@ -32,6 +32,9 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
 
   return (
     <div className="space-y-6">
+      <div className="w-full">
+        <BackButton href="/recipe-browser" />
+      </div>
       <RecipeHeader
         recipe={recipe}
         initialLiked={Boolean(likedByUser)}
@@ -40,7 +43,9 @@ export default async function RecipePage({ params }: RecipeDetailProps) {
       />
       <RecipeIngredients ingredients={ingredients} getIngredientImage={getIngredientImage} />
       <RecipeSteps steps={steps} />
-      <BackButton href="/recipe-browser" />
+      <div className="w-full">
+        <BackButton href="/recipe-browser" />
+      </div>
     </div>
   );
 }

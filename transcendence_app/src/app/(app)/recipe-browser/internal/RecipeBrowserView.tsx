@@ -47,7 +47,7 @@ export default function RecipeBrowserView() {
   return (
     <div className="min-h-screen bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
       <div className="w-full">
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
       <RecipeSelector
         searchTerm={searchTerm}
@@ -76,7 +76,7 @@ export default function RecipeBrowserView() {
       />
       <NumberSelector label="Page" value={page} onChange={setPage} min={1} max={maxPage} />
       <div className="w-full">
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
     </div>
   );

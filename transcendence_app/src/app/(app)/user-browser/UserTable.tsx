@@ -40,9 +40,8 @@ export default function UserTable<K extends keyof User>({
   userWhere,
   userId,
 }: UserTableProps<K>) {
-  // Keep long unbroken usernames/emails from overlapping adjacent content on narrow screens.
+  // Keep long unbroken usernames from overlapping adjacent content on narrow screens.
   const nameCellClassName = "break-words [overflow-wrap:anywhere]";
-  const emailCellClassName = "break-all";
 
   const { users, loading, error } = useUsers<K>(userId, {
     selectedFields,
@@ -65,10 +64,10 @@ export default function UserTable<K extends keyof User>({
           renderCell: (user) => user.username ?? "--",
         },
         {
-          id: "email",
-          header: "Email",
-          cellClassName: emailCellClassName,
-          renderCell: (user) => user.email ?? "--",
+          id: "country",
+          header: "Country",
+          cellClassName: nameCellClassName,
+          renderCell: (user) => user.country ?? "—",
         },
         {
           id: "actions",

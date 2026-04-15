@@ -18,6 +18,7 @@
  */
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button, ButtonLink } from "@/components/reusable-components/Button";
 import removeFriend from "@/lib/friends/api/removeFriend";
 
@@ -54,6 +55,7 @@ export default function FriendActions({
   removeFriendAction = removeFriend,
   onActionComplete,
 }: FriendActionsProps) {
+  const router = useRouter();
   const [isRemoved, setIsRemoved] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -67,6 +69,7 @@ export default function FriendActions({
     try {
       await removeFriendAction(userId, friendId);
       setIsRemoved(true);
+      router.refresh();
 
       if (onActionComplete) {
         await onActionComplete();

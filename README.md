@@ -153,8 +153,8 @@ make dev-run                # setup + Next.js on http://localhost:3000
 make dev-pstudio            # optional: Prisma Studio on http://localhost:5555
 make dev-run-pstudio        # optional: Next.js + Prisma Studio in one terminal
 
-# Production-like (app + DB in Docker)
-make prod                   # app on http://localhost:3000
+# Production-like (app + DB + nginx + monitoring in Docker)
+make prod                   # full stack on https://localhost (HTTPS)
 make prod-studio            # optional: Prisma Studio on http://localhost:5555
 make prod-seed              # optional: run seeding job
 
@@ -237,6 +237,87 @@ Each route group's `layout.tsx` is minimal, it simply wraps page content with th
 - Add new pages with zero layout boilerplate  
 - Different sections (auth, app, public) can have different visual designs easily
 
+## Monitoring System (Prometheus & Grafana) — Major Module
+
+### Why Monitoring?
+
+Without observability, debugging production issues means SSH-ing into containers and grepping logs. The monitoring module provides real-time visibility into application health, database performance, and container resource usage — with automated alerts when something breaks.
+
+### Architecture
+
+```
+  User ──▶ :443 (HTTPS) ──▶ nginx ──▶ Next.js app ──▶ PostgreSQL
+                              │
+                              ├──▶ /grafana → Grafana dashboards
+                              │
+                         Prometheus scrapes:
+                           ├── app:3000/api/metrics    (Node.js + business metrics)
+                           ├── postgres-exporter:9187  (DB metrics)
+                           ├── nginx-exporter:9113     (HTTP traffic metrics)
+                           └── cadvisor:8080           (container CPU/memory/disk)
+```
+
+### Components
+
+| Service | Purpose | Port |
+|---------|---------|------|
+| **Prometheus** | Metrics collection and alerting | 9090 (internal) |
+| **Grafana** | Dashboard visualization | Via nginx at `/grafana` |
+| **postgres-exporter** | PostgreSQL metrics | 9187 (internal) |
+| **nginx-exporter** | HTTP request metrics | 9113 (internal) |
+| **cAdvisor** | Container resource metrics | 8080 (internal) |
+
+### Access Instructions
+
+1. Start the full production stack: `make prod`
+2. Open Grafana: **https://localhost/grafana**
+3. Login with:
+   - **Username:** `admin`
+   - **Password:** Value of `GRAFANA_ADMIN_PASSWORD` in `.env` (default: `transcendence_admin`)
+
+### Custom Dashboards
+
+Three auto-provisioned dashboards are available in the "Transcendence" folder:
+
+1. **Golden Signals** — Service health status (UP/DOWN), nginx request rate, active connections, login/signup rates, Node.js event loop lag, heap usage
+2. **PostgreSQL** — Database size, active connections, transaction rate (commits vs rollbacks), cache hit ratio
+3. **Container Resources** — CPU usage, memory usage, network I/O, and disk I/O per container
+
+### Metrics Collected
+
+**Application metrics** (via `prom-client`):
+- `app_login_total` — Login attempts (success/failure)
+- `app_signup_total` — User registrations
+- Node.js runtime: event loop lag, heap size, GC pauses, active handles
+
+**Infrastructure metrics:**
+- Nginx: request rate, active connections, error rates
+- PostgreSQL: connections, database size, transactions, cache hit ratio
+- Containers: CPU, memory, network, disk per container
+
+### Alerting Rules
+
+Alerts are configured in Prometheus and visible in Grafana:
+- **TargetDown** — Any monitored service becomes unreachable
+- **AppDown** — Next.js application is not responding
+- **PostgresDown** — Database is unreachable
+- **HighNginxErrorRate** — More than 10% of requests return 5xx errors
+- **HighDatabaseConnections** — PostgreSQL exceeds 80 active connections
+- **HighEventLoopLag** — Node.js event loop p99 exceeds 500ms
+
+### Security
+
+- Grafana requires authentication (non-default password, configurable via `.env`)
+- Prometheus is only accessible within the Docker network (not exposed to host)
+- All monitoring endpoints are internal-only
+- All traffic goes through nginx with HTTPS (TLS)
+
+### HTTPS
+
+The production setup uses nginx as a reverse proxy with TLS termination:
+- Self-signed certificates are auto-generated on first `make prod` run
+- HTTP (port 80) redirects to HTTPS (port 443)
+- Certificates are stored in `docker/nginx/certs/` (gitignored)
 ## Individual Contributions
 
 ### Markus S.

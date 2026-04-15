@@ -28,7 +28,7 @@ export default function LoginForm() {
         // if 2FA is enabled, we alert the user and redirect to the 2FA code input form
         setTwoFactorEnabled(true);
       } else {
-        router.push("/userDashboard");
+        router.push("/user-dashboard");
       }
     } else {
       alert("Error logging in: " + (await res.json()).error);

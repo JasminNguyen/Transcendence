@@ -12,11 +12,11 @@ import { useRouter } from "next/navigation";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
-import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
 import { ActionButton } from "@/components/reusable-components/ActionButton";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 import ProfileAvatarCard from "./ProfileAvatarCard";
 import DietaryPreferencesSection from "./DietaryPreferencesSection";
+import AccountManagementSection from "./AccountManagementSection";
 import { logger } from "@/lib/logger";
 
 /**
@@ -34,6 +34,7 @@ export type ProfileUser = {
   city?: string | null;
   dietaries?: string[];
   avatarUrl?: string | null;
+  twoFactorEnabled?: boolean;
 };
 
 /**
@@ -60,10 +61,6 @@ type ProfileUpdatePayload = {
 export default function ProfilePageView({ user }: Props) {
   const router = useRouter();
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
-  const [dietarySelections, setDietarySelections] = useState<string[]>(user.dietaries ?? []);
-  const [dietarySaving, setDietarySaving] = useState(false);
-  const [dietaryError, setDietaryError] = useState<string | null>(null);
-  const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
   const [showDeleteForm, setShowDeleteForm] = useState(false);
   const [deletePassword, setDeletePassword] = useState("");
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -173,7 +170,7 @@ export default function ProfilePageView({ user }: Props) {
         {/* HEADER */}
         <div className="relative flex items-center justify-center">
           <div className="absolute left-0">
-            <BackButton href="/userDashboard" />
+            <BackButton href="/user-dashboard" />
           </div>
           <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
@@ -194,11 +191,10 @@ export default function ProfilePageView({ user }: Props) {
 
           <div className="w-full">
             <ProfileSection
-              title="Account information"
+              title="Account Information"
               fields={privateDataFields}
               user={profileUser}
               onFieldSave={handleTextFieldSave}
-              showPasswordChange={true} // Show password change form in this section
             />
           </div>
         </div>
@@ -206,37 +202,44 @@ export default function ProfilePageView({ user }: Props) {
         {/* LOWER SECTIONS */}
         <div className="mt-2 space-y-6">
           <ProfileSection
-            title="Personal details"
+            title="Personal Details"
             fields={personalInfoFields}
             user={profileUser}
             onFieldSave={handleTextFieldSave}
           />
         </div>
-
         <DietaryPreferencesSection
           user={profileUser}
           onDietariesSaved={(dietaries) => {
             setProfileUser((prev) => ({ ...prev, dietaries }));
           }}
         />
-        <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-red-700">Delete account</h2>
-              <p className="text-sm text-red-500">This action is permanent and cannot be undone.</p>
-            </div>
-            <ActionButton
-              color="red"
-              onClick={() => {
-                setShowDeleteForm((prev) => !prev);
-                setDeletePassword("");
-                setDeleteError(null);
-              }}
-            >
-              {showDeleteForm ? "Cancel" : "Delete Account"}
-            </ActionButton>
-          </div>
+        <AccountManagementSection twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
 
+        <div className="flex flex-col items-center space-y-8 bg-red-200 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
+          {/* <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4"> */}
+          {/* <div className="flex items-center justify-between"> */}
+          {/* <div> */}
+          <div className="w-full max-w-xl space-y-6">
+            <h2 className="text-center font-extrabold text-4xl sm:text-5xl md:text-5xl text-pink-300">
+              Delete Account
+            </h2>
+            {/* <h2 className="text-lg font-semibold text-red-700">Delete account</h2> */}
+            <p className="text-center font-bold text-red-500">
+              This action is permanent and cannot be undone.
+            </p>
+          </div>
+          <ActionButton
+            color="red"
+            onClick={() => {
+              setShowDeleteForm((prev) => !prev);
+              setDeletePassword("");
+              setDeleteError(null);
+            }}
+          >
+            {showDeleteForm ? "Cancel" : "Delete Account"}
+          </ActionButton>
+          {/* </div> */}
           {showDeleteForm && (
             <div className="space-y-4 pt-2">
               <p className="text-sm text-red-600">
@@ -273,8 +276,7 @@ export default function ProfilePageView({ user }: Props) {
             </div>
           )}
         </div>
-
-        <BackButton href="/userDashboard" />
+        <BackButton href="/user-dashboard" />
       </div>
     </>
   );

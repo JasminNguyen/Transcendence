@@ -30,6 +30,7 @@ const DEFAULT_RECEIVER_SELECT = {
   id: true,
   username: true,
   email: true,
+  country: true,
 } as const;
 
 /**
@@ -45,6 +46,7 @@ function mapFriendRequestSentToRow(request: {
     id: string;
     username: string;
     email: string;
+    country: string | null;
   };
 }): SentFriendRequestRow {
   return {
@@ -52,6 +54,7 @@ function mapFriendRequestSentToRow(request: {
     receiverId: request.receiver.id,
     receiverUsername: request.receiver.username,
     receiverEmail: request.receiver.email,
+    receiverCountry: request.receiver.country,
     createdAt: request.createdAt.toISOString(),
   };
 }

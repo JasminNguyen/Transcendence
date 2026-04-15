@@ -16,6 +16,8 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import { logger } from "@/lib/logger";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
+import { signupTotal } from "@/lib/metrics";
+import { withMetrics } from "@/lib/withMetrics";
 
 /**
  * Handles `GET /api/users`.
@@ -103,7 +105,7 @@ export async function GET(req: Request) {
  * @param req Incoming request containing user registration data.
  * @returns Created user (`201`) or validation/conflict/server error response.
  */
-export async function POST(req: Request) {
+export const POST = withMetrics("/api/users", async function POST(req: Request) {
   let body: any;
   // Safely parse JSON from the request.
   try {
@@ -176,5 +178,6 @@ export async function POST(req: Request) {
   }
 
   // Return the created user with status 201 (Created).
+  signupTotal.inc();
   return NextResponse.json(user, { status: 201 });
-}
+});
