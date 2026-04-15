@@ -111,6 +111,9 @@ prod-certs:
 prod-up: prod-certs
 	@echo "🏗 Building and starting production containers..."
 	$(COMPOSE_PROD) up -d --build
+	@echo "🗺️  Generating container name map..."
+	@./scripts/gen-container-map.sh
+	@docker kill --signal=HUP prometheus >/dev/null 2>&1 || true
 
 ## Start Prisma Studio in production mode (optional tooling)
 prod-studio:

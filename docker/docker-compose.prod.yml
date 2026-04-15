@@ -137,6 +137,7 @@ services:
     volumes:
       - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./monitoring/prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - ./monitoring/prometheus/container-map.yml:/etc/prometheus/container-map.yml:ro
       - prometheus_data:/prometheus
     expose:
       - "9090"

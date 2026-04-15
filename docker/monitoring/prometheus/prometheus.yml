@@ -4,6 +4,7 @@ global:
 
 rule_files:
   - "alert-rules.yml"
+  - "container-map.yml"
 
 scrape_configs:
   # Next.js application metrics (prom-client)

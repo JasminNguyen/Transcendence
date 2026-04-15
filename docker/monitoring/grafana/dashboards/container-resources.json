@@ -10,8 +10,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "label_replace(rate(container_cpu_usage_seconds_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m]), \"container\", \"$1\", \"id\", \".*docker[-/]([a-f0-9]{12}).*\")",
-          "legendFormat": "{{ container }}"
+          "expr": "sum by (name) (label_replace(rate(container_cpu_usage_seconds_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m]), \"container\", \"$1\", \"id\", \".*docker[-/]([a-f0-9]{12}).*\") * on(container) group_left(name) container_name_info)",
+          "legendFormat": "{{ name }}"
         }
       ],
       "fieldConfig": {
@@ -29,8 +29,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "label_replace(container_memory_usage_bytes{id=~\".*docker[-/][a-f0-9]{12,}.*\"}, \"container\", \"$1\", \"id\", \".*docker[-/]([a-f0-9]{12}).*\")",
-          "legendFormat": "{{ container }}"
+          "expr": "sum by (name) (label_replace(container_memory_usage_bytes{id=~\".*docker[-/][a-f0-9]{12,}.*\"}, \"container\", \"$1\", \"id\", \".*docker[-/]([a-f0-9]{12}).*\") * on(container) group_left(name) container_name_info)",
+          "legendFormat": "{{ name }}"
         }
       ],
       "fieldConfig": {
@@ -65,5 +65,5 @@
   "time": { "from": "now-1h", "to": "now" },
   "title": "Container Resources - Transcendence",
   "uid": "container-resources",
-  "version": 8
+  "version": 9
 }
