@@ -16,9 +16,9 @@ export default function AccountManagementSection({ twoFactorEnabled }: Props) {
 
   return (
     <ProfileSection title="Account Security" fields={[]}>
-      <h2 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
+      <h3 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
         Change Password
-      </h2>
+      </h3>
       <PasswordChangeForm
         currentPassword={currentPassword}
         newPassword={newPassword}
@@ -27,9 +27,9 @@ export default function AccountManagementSection({ twoFactorEnabled }: Props) {
         setNewPassword={setNewPassword}
         setConfirmPassword={setConfirmPassword}
       />
-      <h2 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
+      <h3 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
         Advanced Security Options
-      </h2>
+      </h3>
       <div className="flex justify-center mt-8">
         <TwoFactorAuthToggle twoFactorEnabled={twoFactorEnabled} />
       </div>
