@@ -1,5 +1,12 @@
 "use client";
 
+/**
+ * ProfilePageView.tsx
+ *
+ * Client-side profile page where the user can view and edit profile data,
+ * update preferences, and manage the avatar preview/upload flow.
+ */
+
 import { useEffect, useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
@@ -23,12 +30,21 @@ export type ProfileUser = {
   avatarUrl?: string | null;
 };
 
+/**
+ * Fixed list of dietary options displayed in the preferences section.
+ */
 const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten Free", "Dairy Free", "Nut Free"];
 
+/**
+ * Props used by the profile page component.
+ */
 type Props = {
   user: ProfileUser;
 };
 
+/**
+ * Shape of the payload sent when a profile field is updated.
+ */
 type ProfileUpdatePayload = {
   value: string | null;
   sizeBytes?: number;
@@ -53,8 +69,16 @@ export default function ProfilePageView({ user }: Props) {
   const [avatarError, setAvatarError] = useState<string | null>(null);
 
   /**
-   * brief - cleans up the object URL created for the avatar preview when the component unmounts or when a new avatar file is selected. This prevents memory leaks by revoking the previously created object URL whenever it is no longer needed.
-    The useEffect hook is used to perform this cleanup action, and it depends on the avatarPreviewUrl state variable. Whenever avatarPreviewUrl changes (for example, when a new avatar file is selected), the effect will run and revoke the previous object URL if it exists. Additionally, when the component unmounts, the cleanup function will also be called to ensure that any remaining object URL is revoked.
+   * brief - cleans up the object URL created for the avatar preview when the
+   * component unmounts or when a new avatar file is selected. This prevents
+   * memory leaks by revoking the previously created object URL whenever it is
+   * no longer needed.
+   * The useEffect hook is used to perform this cleanup action, and it depends
+   * on the avatarPreviewUrl state variable. Whenever avatarPreviewUrl changes
+   * (for example, when a new avatar file is selected), the effect will run and
+   * revoke the previous object URL if it exists. Additionally, when the
+   * component unmounts, the cleanup function will also be called to ensure
+   * that any remaining object URL is revoked.
    */
   useEffect(() => {
     return () => {
@@ -108,10 +132,21 @@ export default function ProfilePageView({ user }: Props) {
     }));
   };
 
+  /**
+   * Saves a normal text-based profile field by forwarding the value to
+   * `handleFieldSave`.
+   *
+   * @param fieldName - Profile key to update.
+   * @param value - New value to store for the given field.
+   */
   const handleTextFieldSave = async (fieldName: string, value: string) => {
     await handleFieldSave(fieldName, { value });
   };
 
+  /**
+   * Saves the currently selected dietary restrictions and updates the local
+   * UI state so the page reflects the saved values immediately.
+   */
   const handleDietarySave = async () => {
     setDietarySaving(true);
     setDietaryError(null);
@@ -139,7 +174,10 @@ export default function ProfilePageView({ user }: Props) {
   };
 
   /**
-   * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.
+   * brief - handles the removal of the user's avatar image by calling the
+   * handleFieldSave function with a null value for the "avatarUrl" field. This
+   * will trigger the API to update the user's profile and remove the avatar
+   * image from their profile.
    */
   async function handleAvatarRemove() {
     try {
@@ -153,8 +191,14 @@ export default function ProfilePageView({ user }: Props) {
   }
 
   /**
-   * brief - clears the pending avatar file and revokes the object URL created for the avatar preview. This function is called when the user cancels the avatar change or after a successful avatar upload to clean up any temporary state related to the avatar preview.
-    It sets the pendingAvatarFile state to null and updates the avatarPreviewUrl state to null after revoking the previous object URL if it exists. This ensures that any resources associated with the avatar preview are properly released and prevents memory leaks.
+   * brief - clears the pending avatar file and revokes the object URL created
+   * for the avatar preview. This function is called when the user cancels the
+   * avatar change or after a successful avatar upload to clean up any
+   * temporary state related to the avatar preview.
+   * It sets the pendingAvatarFile state to null and updates the
+   * avatarPreviewUrl state to null after revoking the previous object URL if
+   * it exists. This ensures that any resources associated with the avatar
+   * preview are properly released and prevents memory leaks.
    */
   function clearPendingAvatar() {
     setPendingAvatarFile(null);
@@ -165,10 +209,19 @@ export default function ProfilePageView({ user }: Props) {
       return null;
     });
   }
+
   /**
-   * brief - uploads the selected avatar image file to the backend API with progress tracking. It creates a FormData object, appends the file and its metadata, and sends a POST request to the "/api/uploads/avatar" endpoint. The function returns a promise that resolves with the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails.
+   * brief - uploads the selected avatar image file to the backend API with
+   * progress tracking. It creates a FormData object, appends the file and its
+   * metadata, and sends a POST request to the "/api/uploads/avatar" endpoint.
+   * The function returns a promise that resolves with the storage key and size
+   * of the uploaded avatar image on success, or rejects with an error message
+   * if the upload fails.
    * @param file
-   * @returns - a promise that resolves with an object containing the storage key and size of the uploaded avatar image on success, or rejects with an error message if the upload fails. The storage key can be used to reference the uploaded avatar image in the user's profile.
+   * @returns - a promise that resolves with an object containing the storage
+   * key and size of the uploaded avatar image on success, or rejects with an
+   * error message if the upload fails. The storage key can be used to
+   * reference the uploaded avatar image in the user's profile.
    */
   function uploadAvatarWithProgress(file: File) {
     return new Promise<{ storageKey: string; sizeBytes?: number }>((resolve, reject) => {
@@ -226,9 +279,16 @@ export default function ProfilePageView({ user }: Props) {
   }
 
   /**
-   * brief - handles the change event when the user selects a new avatar image file. It retrieves the selected file from the input, creates a FormData object to send the file in a POST request to the backend API route for uploading avatar images. If the upload is successful, it logs the URL of the uploaded avatar image. If there is an error during the upload process, it logs an error message to the console.
-   * @param - a React change event triggered when the user selects a new avatar image file from the file input. The event contains information about the selected file, which is used to create the FormData object for the API request.
-   *
+   * brief - handles the change event when the user selects a new avatar image
+   * file. It retrieves the selected file from the input, creates a FormData
+   * object to send the file in a POST request to the backend API route for
+   * uploading avatar images. If the upload is successful, it logs the URL of
+   * the uploaded avatar image. If there is an error during the upload process,
+   * it logs an error message to the console.
+   * @param - a React change event triggered when the user selects a new avatar
+   * image file from the file input. The event contains information about the
+   * selected file, which is used to create the FormData object for the API
+   * request.
    */
   function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (avatarUploading) {
@@ -255,8 +315,16 @@ export default function ProfilePageView({ user }: Props) {
   }
 
   /**
-   * brief - handles the confirmation of the avatar upload by sending the selected avatar file to the backend API for processing. It creates a FormData object, appends the selected file and its metadata, and makes a POST request to the "/api/uploads/avatar" endpoint. If the upload is successful, it calls the handleFieldSave function to update the user's profile with the new avatar URL and clears the pending avatar state. If there is an error during the upload process, it sets an error message in the component's state to inform the user.
-   * This function is typically called when the user confirms their avatar selection and wants to save the new avatar image to their profile.
+   * brief - handles the confirmation of the avatar upload by sending the
+   * selected avatar file to the backend API for processing. It creates a
+   * FormData object, appends the selected file and its metadata, and makes a
+   * POST request to the "/api/uploads/avatar" endpoint. If the upload is
+   * successful, it calls the handleFieldSave function to update the user's
+   * profile with the new avatar URL and clears the pending avatar state. If
+   * there is an error during the upload process, it sets an error message in
+   * the component's state to inform the user.
+   * This function is typically called when the user confirms their avatar
+   * selection and wants to save the new avatar image to their profile.
    */
   async function handleAvatarUploadConfirm() {
     if (!pendingAvatarFile) {
@@ -284,9 +352,18 @@ export default function ProfilePageView({ user }: Props) {
     }
   }
 
-  const displayedAvatarSrc = avatarPreviewUrl // deciding which avatar URL to display: the preview URL for a newly selected avatar file, or the existing avatar URL from the user's profile (if it exists). If neither is available, it will be null and a placeholder will be shown instead.
-    ? avatarPreviewUrl // If there is a pending avatar file with a preview URL, use that for display
-    : profileUser.avatarUrl // If there is no pending avatar but the user has an existing avatar URL, construct the URL to fetch the avatar image from the server
+  /**
+   * deciding which avatar URL to display: the preview URL for a newly selected
+   * avatar file, or the existing avatar URL from the user's profile (if it
+   * exists). If neither is available, it will be null and a placeholder will
+   * be shown instead.
+   * If there is a pending avatar file with a preview URL, use that for display
+   * If there is no pending avatar but the user has an existing avatar URL,
+   * construct the URL to fetch the avatar image from the server
+   */
+  const displayedAvatarSrc = avatarPreviewUrl
+    ? avatarPreviewUrl
+    : profileUser.avatarUrl
       ? `/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl)}`
       : null;
 
