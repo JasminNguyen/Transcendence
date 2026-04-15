@@ -30,9 +30,6 @@ export function RecipeFront({ recipe }: RecipeFrontProps) {
       <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-2">{recipe.name}</h2>
 
       <p className="text-gray-700 text-sm sm:text-base md:text-lg mb-4">{recipe.descShort}</p>
-      <ButtonLink href={`/recipe/${recipe.id}`} variant="accent" className="hover:scale-105">
-        View Recipe
-      </ButtonLink>
     </section>
   );
 }

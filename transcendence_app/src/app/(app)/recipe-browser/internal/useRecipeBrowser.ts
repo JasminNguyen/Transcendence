@@ -20,7 +20,7 @@ export function useRecipeBrowser() {
   const [myPreferenceOnly, setMyPreferenceOnly] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(6);
-  const [order, setOrder] = useState<OrderBy<keyof Recipe>>({ field: "id", direction: "asc" });
+  const [order, setOrder] = useState<OrderBy<keyof Recipe>>({ field: "name", direction: "asc" });
   const [totalRecipes, setTotalRecipes] = useState(0);
 
   const maxPage = Math.max(1, Math.ceil(totalRecipes / pageSize));

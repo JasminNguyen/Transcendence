@@ -5,6 +5,7 @@
  * It composes search state, search input, and the user table into the rendered page UI.
  */
 
+import { BackButton } from "@/components/reusable-components/BackButton";
 import UserSearchInput from "./UserSearchInput";
 import UserTable from "./UserTable";
 import { useUserSearchState } from "./useUserSearch";
@@ -22,14 +23,20 @@ export default function UserBrowserView({ userId }: { userId: string }) {
 
   return (
     <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8 space-y-6 flex flex-col items-center">
+      <div className="w-full">
+        <BackButton href="/userDashboard" />
+      </div>
       <h1 className="text-3xl font-bold text-gray-800">Find friends and add them to your list</h1>
       <p className="text-gray-600">This page is under construction. Please check back later.</p>
       <UserSearchInput searchTerm={searchTerm} onSearchChange={setSearchTerm} />
       <UserTable
-        selectedFields={["id", "username", "email"]}
+        selectedFields={["id", "username", "country"]}
         userWhere={userWhere}
         userId={userId}
       />
+      <div className="w-full">
+        <BackButton href="/userDashboard" />
+      </div>
     </div>
   );
 }

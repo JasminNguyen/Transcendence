@@ -14,6 +14,7 @@
  */
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/reusable-components/Button";
 import declineFriendRequest from "@/lib/friends/api/declineFriendRequest";
 
@@ -54,6 +55,7 @@ export default function OutgoingRequestActions({
   declineFriendRequestAction = declineFriendRequest,
   onActionComplete,
 }: OutgoingRequestActionsProps) {
+  const router = useRouter();
   const [isRejected, setIsRejected] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -71,6 +73,7 @@ export default function OutgoingRequestActions({
       if (onActionComplete) {
         await onActionComplete();
       }
+      router.refresh();
     } catch (err) {
       if (err instanceof Error) {
         setError(err.message);
@@ -91,7 +94,7 @@ export default function OutgoingRequestActions({
         variant={isRejected ? "success" : "surface"}
         size="sm"
       >
-        {isRejected ? "Request Rejected" : isSubmitting ? "Rejecting..." : "Reject Request"}
+        {isRejected ? "Request Canceled" : isSubmitting ? "Canceling..." : "Cancel Request"}
       </Button>
 
       {error ? <span className="text-sm text-red-600">{error}</span> : null}

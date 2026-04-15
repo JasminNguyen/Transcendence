@@ -33,6 +33,7 @@ const DEFAULT_USER_SELECT = {
   id: true,
   username: true,
   email: true,
+  country: true,
   lastSeenAt: true,
 } as const;
 
@@ -49,6 +50,7 @@ function mapFriendshipToRow(request: {
     id: string;
     username: string;
     email: string;
+    country: string | null;
     lastSeenAt: Date | null;
   };
 }): FriendshipRow {
@@ -57,6 +59,7 @@ function mapFriendshipToRow(request: {
     friendId: request.userB.id,
     friendUsername: request.userB.username,
     friendEmail: request.userB.email,
+    friendCountry: request.userB.country,
     createdAt: request.createdAt.toISOString(),
     lastSeenAt: request.userB.lastSeenAt?.toISOString() ?? null,
     isOnline: isUserOnline(request.userB.lastSeenAt),

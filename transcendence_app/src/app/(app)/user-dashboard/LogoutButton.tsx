@@ -14,7 +14,7 @@ export default function LogoutButton() {
         return;
       }
 
-      router.push("/login");
+      router.push("/");
     } catch (error) {
       console.error("Logout request failed:", error);
     }

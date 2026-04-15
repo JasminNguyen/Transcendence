@@ -20,6 +20,7 @@ export type ReceivedFriendRequestRow = {
   requesterId: string;
   requesterUsername: string;
   requesterEmail: string;
+  requesterCountry: string | null;
   createdAt: string;
 };
 
@@ -33,6 +34,7 @@ export type SentFriendRequestRow = {
   receiverId: string;
   receiverUsername: string;
   receiverEmail: string;
+  receiverCountry: string | null;
   createdAt: string;
 };
 
@@ -46,6 +48,7 @@ export type FriendshipRow = {
   friendId: string;
   friendUsername: string;
   friendEmail: string;
+  friendCountry: string | null;
   createdAt: string;
   lastSeenAt: string | null;
   isOnline: boolean;

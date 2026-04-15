@@ -14,6 +14,7 @@
  */
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import acceptFriendRequest from "@/lib/friends/api/acceptFriendRequest";
 import declineFriendRequest from "@/lib/friends/api/declineFriendRequest";
 import { Button } from "@/components/reusable-components/Button";
@@ -59,6 +60,7 @@ export default function IncomingRequestActions({
   declineFriendRequestAction = declineFriendRequest,
   onActionComplete,
 }: IncomingRequestActionsProps) {
+  const router = useRouter();
   const [resolvedAction, setResolvedAction] = useState<"accept" | "reject" | null>(null);
   const [activeAction, setActiveAction] = useState<"accept" | "reject" | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +79,7 @@ export default function IncomingRequestActions({
       }
 
       setResolvedAction(action);
+      router.refresh();
 
       if (onActionComplete) {
         await onActionComplete();
