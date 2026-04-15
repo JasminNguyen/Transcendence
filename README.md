@@ -303,7 +303,6 @@ Alerts are configured in Prometheus and visible in Grafana:
 - **PostgresDown** — Database is unreachable
 - **HighNginxErrorRate** — More than 10% of requests return 5xx errors
 - **HighDatabaseConnections** — PostgreSQL exceeds 80 active connections
-- **HighContainerMemory** — Container using more than 80% of memory limit
 - **HighEventLoopLag** — Node.js event loop p99 exceeds 500ms
 
 ### Security
@@ -319,6 +318,12 @@ The production setup uses nginx as a reverse proxy with TLS termination:
 - Self-signed certificates are auto-generated on first `make prod` run
 - HTTP (port 80) redirects to HTTPS (port 443)
 - Certificates are stored in `docker/nginx/certs/` (gitignored)
+## Individual Contributions
+
+### Markus S.
+
+- Implemented the user-browser page as a client-side rendered search interface and the friend-browser page as a server-side rendered view for existing friendships and friend-request data. A key challenge on the user-browser page was enabling responsive client-side search and filtering behavior, which required client-side rendering so user input could update the visible results directly in the browser without waiting for a full page reload. A key challenge on the friend-browser page was connecting the request workflow to the database so incoming requests, outgoing requests, and accepted friendships could be loaded and handled consistently.
+- Implemented the reusable `FlexibleTable` component together with the reusable `Button` / `ButtonLink` component and the related row-action components used by the browser views. A central challenge was responsive rendering: traditional tables work well on desktop because users can compare columns side by side, but they become hard to read and interact with on narrow mobile screens when rows contain long emails, timestamps, and multiple action buttons. This was addressed by designing the table system in two responsive layers: a shared scroll-safe desktop table with controlled column widths and wrapping rules, plus a stacked mobile card view for the friend-browser page. The final solution chooses one render mode per viewport so the same data stays understandable and usable across different screen sizes while avoiding duplicate row-action trees and reusing a consistent button design for the actions.
 
 -------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 ## OLD VERSION ##

@@ -4,6 +4,13 @@ import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+/**
+ * Zod schema for validating the request body when creating a friend request.
+ * It is like a runtime description of what an object is supposed to look like,
+ * and can be used to check if the incoming data matches that shape.
+ * Expected is an object with a string 'idFriend' property, which is the ID of the user to send a friend request to.
+ * Whitespace is trimmed and the value must be non-empty.
+ */
 const CreateFriendRequestBody = z.object({
   idFriend: z.string().trim().min(1),
 });
@@ -46,11 +53,13 @@ export async function POST(req: Request) {
       },
     });
     return NextResponse.json(friendRequest, { status: 201 });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ error: "Friend request already exists" }, { status: 409 });
+  } catch (error: unknown) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        return NextResponse.json({ error: "Friend request already exists" }, { status: 409 });
+      }
     }
-
     return NextResponse.json({ error: "Failed to create friend request" }, { status: 500 });
   }
 }

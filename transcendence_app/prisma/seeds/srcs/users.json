@@ -4,6 +4,7 @@
     "email": "johndoe@example.com",
     "username": "johndoe",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1995-04-12",
     "country": "USA",
     "city": "Springfield"
@@ -13,6 +14,7 @@
     "email": "alice@example.com",
     "username": "alice",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1995-04-12",
     "country": "France",
     "city": "Paris"
@@ -22,6 +24,7 @@
     "email": "bob@example.com",
     "username": "bob",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1992-08-03",
     "country": "Germany",
     "city": "Berlin"
@@ -31,6 +34,7 @@
     "email": "carla@example.com",
     "username": "carla",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1998-01-22",
     "country": "Italy",
     "city": "Rome"
@@ -40,6 +44,7 @@
     "email": "daniel@example.com",
     "username": "daniel",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1990-11-05",
     "country": "United Kingdom",
     "city": "London"
@@ -49,6 +54,7 @@
     "email": "eva@example.com",
     "username": "eva",
     "password": "123",
+    "emailVerified": true,
     "dateOfBirth": "1997-06-17",
     "country": "Spain",
     "city": "Madrid"

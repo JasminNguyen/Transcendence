@@ -1,44 +1,50 @@
-import React from "react";
+"use client";
+import React, { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 
 interface CardProps {
   design: { color: string; title: string; text?: string };
   imageSrc?: string;
+  imageFallbackSrc?: string;
   imageAlt?: string;
-  imageSize?: number;
   href?: string;
   onClick?: () => void;
   className?: string;
-  disableHover?: boolean; // nouvelle prop
+  disableHover?: boolean;
+  actions?: React.ReactNode;
   children?: React.ReactNode;
 }
 
 export function Card({
   design,
   imageSrc,
+  imageFallbackSrc,
   imageAlt,
-  imageSize = 100,
   href,
   onClick,
   className = "",
   disableHover = false,
+  actions,
   children,
 }: CardProps) {
-  const content = (
+  const [src, setSrc] = useState(imageSrc);
+
+  const inner = (
     <div
-      className={`rounded-xl p-6 text-center transition-transform duration-300 ${
-        disableHover ? "" : "hover:scale-102 hover:shadow"
+      className={`relative rounded-xl p-6 text-center transition-transform duration-300 ${
+        disableHover ? "" : "group-hover:scale-102 group-hover:shadow"
       } ${design.color} ${className}`}
     >
-      {imageSrc && (
+      {src && (
         <div className="relative w-full h-48 mb-4">
           <Image
-            src={imageSrc}
+            src={src}
             alt={imageAlt || design.title}
-            width={imageSize}
-            height={imageSize}
-            className="rounded"
+            fill
+            unoptimized
+            className="rounded object-cover"
+            onError={() => setSrc(imageFallbackSrc)}
           />
         </div>
       )}
@@ -54,18 +60,39 @@ export function Card({
     </div>
   );
 
-  if (href) return <Link href={href}>{content}</Link>;
+  if (href)
+    return (
+      <div className={`group relative ${actions ? "inline-block" : "block w-full"}`}>
+        <Link href={href} className={actions ? "block" : "block w-full"}>
+          {inner}
+        </Link>
+        {actions && (
+          <div className="pointer-events-none absolute right-3 top-3 z-10">
+            <div className="pointer-events-auto">{actions}</div>
+          </div>
+        )}
+      </div>
+    );
+
+  const actionsEl = actions && <div className="mt-3 flex justify-center">{actions}</div>;
+
   if (onClick) {
     return (
       <button
         type="button"
         onClick={onClick}
-        className="w-full text-left p-0 border-none bg-transparent"
+        className="group w-full border-none bg-transparent p-0 text-left"
       >
-        {content}
+        {inner}
+        {actionsEl}
       </button>
     );
   }
 
-  return content;
+  return (
+    <div className="group">
+      {inner}
+      {actionsEl}
+    </div>
+  );
 }

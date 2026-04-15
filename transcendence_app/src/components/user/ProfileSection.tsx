@@ -20,6 +20,7 @@ export type ProfileSectionProps = {
   fields: FieldConfig[];
   user?: Record<string, unknown> | null;
   onFieldSave?: (fieldName: string, value: string) => Promise<void>;
+  children?: React.ReactNode;
   showPasswordChange?: boolean; // Optional prop to conditionally show password change form
 };
 
@@ -37,6 +38,7 @@ export function ProfileSection({
   fields,
   user,
   onFieldSave,
+  children,
   showPasswordChange,
 }: ProfileSectionProps) {
   const [currentPassword, setCurrentPassword] = useState("");
@@ -79,6 +81,7 @@ export function ProfileSection({
             />
           );
         })}
+        {children}
       </div>
       {showPasswordChange && (
         <PasswordChangeForm

@@ -16,24 +16,9 @@ all: help
 #   Only PostgreSQL database is running in Docker.
 
 
-## Runs the full dev setup (DB + migrations + seed) in one command
+## Runs the full dev setup (DB + migrations + seed + studio) in one command
 dev-run: dev dev-reset-generated
-	@echo "▶ Starting Next.js locally (dev server)..."
-	cd $(APP_DIR) && pnpm dev
-
-## Runs full dev setup and starts Next.js + Prisma Studio in one terminal
-dev-run-pstudio: dev dev-reset-generated
-	@echo "▶ Starting Next.js + Prisma Studio locally..."
-	@echo "➡ Next.js: http://localhost:3000 | Prisma Studio: http://localhost:5555"
-	@cd $(APP_DIR) || exit $$?; \
-		pnpm exec prisma studio --port 5555 --browser none & \
-		STUDIO_PID=$$!; \
-		trap 'kill $$STUDIO_PID 2>/dev/null || true' INT TERM EXIT; \
-		pnpm dev; \
-		STATUS=$$?; \
-		kill $$STUDIO_PID 2>/dev/null || true; \
-		wait $$STUDIO_PID 2>/dev/null || true; \
-		exit $$STATUS
+	@bash ./scripts/dev-run.sh "$(APP_DIR)"
 
 ## Create .env symlink in app dir if missing (points to repo-root .env)
 dev-env-link:
@@ -186,8 +171,8 @@ clean-db:
 fclean: 
 	$(COMPOSE_DEV) down --remove-orphans --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --rmi local
-	@echo "🛑 Stopping processes on ports 3000 and 3001 (if any)..."
-	@fuser -k 3000/tcp 3001/tcp >/dev/null 2>&1 || true
+	@echo "🛑 Stopping processes on ports 3000, 3001 and 5555 (if any)..."
+	@fuser -k 3000/tcp 3001/tcp 5555/tcp >/dev/null 2>&1 || true
 
 ## "Factory reset" for this repo:
 ## - removes containers/networks

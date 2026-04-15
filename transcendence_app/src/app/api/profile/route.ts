@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { rm } from "fs/promises";
 import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
 import {
   parseJsonOrThrow,
   parseNullableDateString,
@@ -19,11 +20,13 @@ type UpdatableField =
   | "dateOfBirth"
   | "country"
   | "city"
+  | "dietaries"
   | "avatarUrl";
 
 type UpdateProfileBody = {
   field?: unknown;
   value?: unknown;
+  sizeBytes?: unknown;
 };
 
 /**
@@ -51,36 +54,20 @@ function inferMimeTypeFromUrl(url: string): string {
 }
 
 /**
- * Validates avatar URLs so profile records can only point at files from the
- * local avatar upload directory.
- * @param value Candidate avatar URL from the request body.
- * @returns A safe avatar URL or null.
+ * brief - validates the optional sizeBytes field for avatar uploads. It checks that if the value is provided, it must be a non-negative integer. This ensures that the sizeBytes field, which represents the size of the uploaded avatar file in bytes, is valid and can be safely stored in the database without causing issues with data integrity or type mismatches.
+ * @param value
+ * @returns
  */
-function parseSafeAvatarUrl(value: unknown): string | null {
-  if (value === null) {
-    return null;
-  }
-  const avatarUrl = parseNullableString(value, "Value must be a string");
-
-  if (avatarUrl === null) {
-    return null;
+function parseOptionalSizeBytes(value: unknown): number | undefined {
+  if (value === undefined) {
+    return undefined;
   }
 
-  const avatarPathPrefix = "/uploads/avatars/";
-
-  if (!avatarUrl.startsWith(avatarPathPrefix)) {
-    throw new RequestValidationError("Avatar URL must start with /uploads/avatars/");
+  if (typeof value !== "number" || !Number.isInteger(value) || value < 0) {
+    throw new RequestValidationError("Avatar sizeBytes must be a non-negative integer");
   }
 
-  if (avatarUrl.includes("..") || avatarUrl.includes("\\")) {
-    throw new RequestValidationError("Avatar URL contains invalid path segments");
-  }
-
-  if (avatarUrl.length <= avatarPathPrefix.length) {
-    throw new RequestValidationError("Avatar URL must include a file name");
-  }
-
-  return avatarUrl;
+  return value;
 }
 
 // Explicit allow-list of profile fields that can be updated through this route.
@@ -92,6 +79,7 @@ const updatableFields = new Set<UpdatableField>([
   "dateOfBirth",
   "country",
   "city",
+  "dietaries",
   "avatarUrl",
 ]);
 
@@ -149,25 +137,32 @@ export async function PATCH(req: Request) {
   //if the field being updated is the avatarUrl, we need to handle it differently by updating the Asset table and linking it to the user's avatar relation. For other fields, we can directly update the User table.
   try {
     if (field === "avatarUrl") {
-      const avatarUrl = parseSafeAvatarUrl(body.value);
+      const avatarUrl = parseSafeAvatarStorageKey(body.value);
+      const avatarSizeBytes = parseOptionalSizeBytes(body.sizeBytes);
+      const existingAvatar = await prisma.asset.findUnique({
+        where: { userAvatarId: user.id },
+        select: {
+          id: true,
+          url: true,
+          storageKey: true,
+        },
+      });
 
       if (avatarUrl === null) {
-        const existingAvatar = await prisma.asset.findUnique({
-          where: { userAvatarId: user.id },
-          select: {
-            id: true,
-            url: true,
-          },
-        });
-
         if (existingAvatar) {
-          const safeAvatarUrl = parseSafeAvatarUrl(existingAvatar.url);
+          const safeAvatarStorageKey = parseSafeAvatarStorageKey(existingAvatar.storageKey);
 
-          if (safeAvatarUrl === null) {
-            throw new RequestValidationError("Avatar URL must not be null");
+          if (safeAvatarStorageKey === null) {
+            throw new RequestValidationError("Avatar storage key must not be null");
           }
 
-          const avatarFilePath = path.join(process.cwd(), "public", safeAvatarUrl);
+          const avatarFilePath = path.join(
+            process.cwd(),
+            "private",
+            "uploads",
+            "avatars",
+            safeAvatarStorageKey
+          );
 
           await rm(avatarFilePath, { force: true });
 
@@ -184,6 +179,7 @@ export async function PATCH(req: Request) {
             storageKey: avatarUrl,
             url: avatarUrl,
             mimeType: inferMimeTypeFromUrl(avatarUrl),
+            ...(avatarSizeBytes !== undefined ? { sizeBytes: avatarSizeBytes } : {}),
           },
           create: {
             // If no existing avatar Asset, create a new one and connect it to the user's avatar relation
@@ -191,12 +187,31 @@ export async function PATCH(req: Request) {
             storageKey: avatarUrl,
             url: avatarUrl,
             mimeType: inferMimeTypeFromUrl(avatarUrl),
-            sizeBytes: 0,
+            sizeBytes: avatarSizeBytes ?? 0,
             userAvatar: {
               connect: { id: user.id },
             },
           },
         });
+
+        if (existingAvatar && existingAvatar.storageKey !== avatarUrl) {
+          // if there was a previous avatar and its storage key is different from the new one, we should delete the old avatar file from the filesystem to prevent orphaned files and free up storage space.
+          const previousAvatarStorageKey = parseSafeAvatarStorageKey(existingAvatar.storageKey);
+
+          if (previousAvatarStorageKey === null) {
+            throw new RequestValidationError("Avatar storage key must not be null");
+          }
+
+          const previousAvatarFilePath = path.join(
+            process.cwd(),
+            "private",
+            "uploads",
+            "avatars",
+            previousAvatarStorageKey
+          );
+
+          await rm(previousAvatarFilePath, { force: true });
+        }
       }
 
       const updatedUser = await prisma.user.findUniqueOrThrow({
@@ -229,6 +244,44 @@ export async function PATCH(req: Request) {
       country?: string | null;
       city?: string | null;
     } = {};
+
+    // Dietary preferences are a many-to-many relation; handle them separately.
+    if (field === "dietaries") {
+      if (!Array.isArray(body.value) || body.value.some((v) => typeof v !== "string")) {
+        return NextResponse.json(
+          { error: "Value must be an array of dietary names" },
+          { status: 400 }
+        );
+      }
+
+      const names = body.value as string[];
+      const uniqueNames = [...new Set(names)];
+
+      // Validate that all requested dietary names exist in the database.
+      const existingDietaries = await prisma.dietary.findMany({
+        where: { name: { in: uniqueNames } },
+        select: { name: true },
+      });
+      const existingNames = new Set(existingDietaries.map((d) => d.name));
+      const invalid = uniqueNames.filter((n) => !existingNames.has(n));
+      if (invalid.length > 0) {
+        return NextResponse.json(
+          { error: `Unknown dietary preferences: ${invalid.join(", ")}` },
+          { status: 400 }
+        );
+      }
+
+      await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          dietaries: {
+            set: uniqueNames.map((name) => ({ name })),
+          },
+        },
+      });
+
+      return NextResponse.json({ dietaries: uniqueNames }, { status: 200 });
+    }
 
     if (field === "username") {
       data.username = parseRequiredTrimmedString(
@@ -282,8 +335,11 @@ export async function PATCH(req: Request) {
     return NextResponse.json(updatedUser, { status: 200 });
   } catch (error: unknown) {
     // Prisma P2002: unique constraint violation (likely username/email).
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      const prismaError = error as Prisma.PrismaClientKnownRequestError;
+      if (prismaError.code === "P2002") {
+        return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+      }
     }
 
     // Known request validation failures from helper parsers.

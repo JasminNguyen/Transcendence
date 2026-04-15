@@ -251,3 +251,7 @@ volumes:
   prod_postgres_db_data:
   prometheus_data:
   grafana_data:
+
+networks:
+  default:
+    name: transcendence_net
