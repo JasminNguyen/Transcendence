@@ -3,7 +3,6 @@ const isServer = typeof window === "undefined";
 
 function incrementErrorMetric() {
   if (!isProd || !isServer) return;
-  // Lazy import keeps prom-client out of the client bundle.
   import("./metrics")
     .then(({ appErrorsTotal }) => {
       appErrorsTotal.inc({ source: "logger" });
@@ -11,6 +10,27 @@ function incrementErrorMetric() {
     .catch(() => {
       // Metric increment failures must never break the caller.
     });
+}
+
+function serializeArg(arg: unknown): unknown {
+  if (arg instanceof Error) {
+    return { name: arg.name, message: arg.message, stack: arg.stack };
+  }
+  return arg;
+}
+
+function writeStructured(level: "error" | "warn" | "info", args: unknown[]) {
+  if (!isServer) return;
+  const entry = {
+    level,
+    time: new Date().toISOString(),
+    msg: args.map(serializeArg),
+  };
+  try {
+    process.stderr.write(JSON.stringify(entry) + "\n");
+  } catch {
+    // Never let a logging failure bubble up into request handling.
+  }
 }
 
 export const logger = {
@@ -21,13 +41,18 @@ export const logger = {
     if (!isProd) console.info(...args);
   },
   warn: (...args: unknown[]) => {
-    if (!isProd) console.warn(...args);
+    if (!isProd) {
+      console.warn(...args);
+      return;
+    }
+    writeStructured("warn", args);
   },
   error: (...args: unknown[]) => {
     if (!isProd) {
       console.error(...args);
       return;
     }
+    writeStructured("error", args);
     incrementErrorMetric();
   },
   debug: (...args: unknown[]) => {
