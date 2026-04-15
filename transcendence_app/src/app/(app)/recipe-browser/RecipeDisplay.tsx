@@ -90,7 +90,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
             }
             imageFallbackSrc="/recipes/default.webp"
             href={`/recipe/${recipe.id}`}
-            className="w-55"
+            className="w-55 mx-auto"
             actions={
               onToggleLike ? (
                 <button

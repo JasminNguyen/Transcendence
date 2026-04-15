@@ -111,13 +111,13 @@ describe("Recipe Detail Page", () => {
 
 describe("My Recipes Page", () => {
   test("returns 307 when unauthenticated", async () => {
-    const res = await request("http://localhost:3000").get("/my_recipes");
+    const res = await request("http://localhost:3000").get("/my-recipes");
     expect(res.status).toBe(307);
   });
 
   test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
-    const res = await request("http://localhost:3000").get("/my_recipes").set("Cookie", cookie);
+    const res = await request("http://localhost:3000").get("/my-recipes").set("Cookie", cookie);
     expect(res.status).toBe(200);
     expect(res.text).not.toContain("error_in_the_page");
     expect(res.text).toContain("My Recipes");
