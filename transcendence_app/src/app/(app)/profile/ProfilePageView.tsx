@@ -8,9 +8,13 @@
  */
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
+import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
+import { ActionButton } from "@/components/reusable-components/ActionButton";
+import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 import ProfileAvatarCard from "./ProfileAvatarCard";
 import DietaryPreferencesSection from "./DietaryPreferencesSection";
 
@@ -53,7 +57,16 @@ type ProfileUpdatePayload = {
  * reflected immediately without a full page reload.
  */
 export default function ProfilePageView({ user }: Props) {
+  const router = useRouter();
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
+  const [dietarySelections, setDietarySelections] = useState<string[]>(user.dietaries ?? []);
+  const [dietarySaving, setDietarySaving] = useState(false);
+  const [dietaryError, setDietaryError] = useState<string | null>(null);
+  const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
+  const [showDeleteForm, setShowDeleteForm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   /**
    * Persists a single profile field to the API and updates local state on success.
@@ -123,6 +136,36 @@ export default function ProfilePageView({ user }: Props) {
     await handleFieldSave("avatarUrl", { value: null });
   };
 
+  /**
+   * Sends a DELETE request to permanently remove the user's account.
+   *
+   * On success the browser is redirected to the landing page. On failure the
+   * error message returned by the API is displayed inline in the form.
+   */
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    setDeleteError(null);
+    try {
+      const res = await fetch("/api/users/me", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
+      });
+
+      if (res.ok) {
+        router.push("/");
+        return;
+      }
+
+      const body = (await res.json()) as { error?: string };
+      setDeleteError(body.error ?? "Failed to delete account");
+    } catch {
+      setDeleteError("Network error");
+    } finally {
+      setDeleteLoading(false);
+    }
+  };
+
   return (
     <>
       <div className="space-y-10 ">
@@ -168,12 +211,68 @@ export default function ProfilePageView({ user }: Props) {
             onFieldSave={handleTextFieldSave}
           />
         </div>
+
         <DietaryPreferencesSection
           user={profileUser}
           onDietariesSaved={(dietaries) => {
             setProfileUser((prev) => ({ ...prev, dietaries }));
           }}
         />
+        <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-red-700">Delete account</h2>
+              <p className="text-sm text-red-500">This action is permanent and cannot be undone.</p>
+            </div>
+            <ActionButton
+              color="red"
+              onClick={() => {
+                setShowDeleteForm((prev) => !prev);
+                setDeletePassword("");
+                setDeleteError(null);
+              }}
+            >
+              {showDeleteForm ? "Cancel" : "Delete Account"}
+            </ActionButton>
+          </div>
+
+          {showDeleteForm && (
+            <div className="space-y-4 pt-2">
+              <p className="text-sm text-red-600">
+                This will permanently delete your account, all your recipes, and all associated
+                data. Enter your password to confirm.
+              </p>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                className="w-full rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+              />
+              <ErrorMessage error={deleteError} />
+              <div className="flex gap-3">
+                <ActionButton
+                  color="red"
+                  onClick={() => void handleDeleteAccount()}
+                  disabled={deleteLoading || !deletePassword}
+                >
+                  {deleteLoading ? "Deleting…" : "Confirm Delete"}
+                </ActionButton>
+                <ActionButton
+                  color="blue"
+                  onClick={() => {
+                    setShowDeleteForm(false);
+                    setDeletePassword("");
+                    setDeleteError(null);
+                  }}
+                >
+                  Cancel
+                </ActionButton>
+              </div>
+            </div>
+          )}
+        </div>
+
         <BackButton href="/userDashboard" />
       </div>
     </>

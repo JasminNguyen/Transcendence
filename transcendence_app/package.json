@@ -13,7 +13,7 @@
     "build": "next build",
     "prisma.seed": "prisma db seed",
     "test:integration": "jest __tests__/integration_test --forceExit --runInBand",
-    "test:unit": "jest __tests__/unit_test --forceExit",
+    "test:unit": "jest __tests__/unit_test",
     "test:all": "pnpm run test:integration && pnpm run test:unit",
     "test:watch": "jest --watch --detectOpenHandles",
     "typecheck": "tsc --noEmit",
