@@ -126,22 +126,6 @@ export async function POST(req: Request) {
 
   const body = parsed.data;
 
-  // let body: any;
-  // try {
-  // body = await req.json();
-  // } catch {
-  // return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
-  // }
-
-  // if (
-  // typeof body.requesterId !== "string" ||
-  // body.requesterId.length === 0 ||
-  // typeof body.receiverId !== "string" ||
-  // body.receiverId.length === 0
-  // ) {
-  // return NextResponse.json({ error: "requesterId and receiverId are required" }, { status: 400 });
-  // }
-
   const loggedInUser = await getAuthenticatedUser();
   if (!loggedInUser || body.receiverId !== loggedInUser.id) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -156,18 +140,11 @@ export async function POST(req: Request) {
 
   const openFriendRequest = await prisma.friendRequest.findFirst({
     where: {
-      OR: [
-        {
-          requesterId: body.requesterId,
-          receiverId: body.receiverId,
-        },
-        {
-          requesterId: body.receiverId,
-          receiverId: body.requesterId,
-        },
-      ],
+      requesterId: body.requesterId,
+      receiverId: body.receiverId,
     },
   });
+
   if (!openFriendRequest) {
     return NextResponse.json({ error: "No open friend request found" }, { status: 404 });
   }

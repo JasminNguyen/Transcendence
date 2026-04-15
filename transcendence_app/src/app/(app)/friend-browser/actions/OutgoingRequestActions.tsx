@@ -20,7 +20,7 @@ import declineFriendRequest from "@/lib/friends/api/declineFriendRequest";
 /**
  * Function signature for the decline/cancel friend request helper.
  */
-type RejectFriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
+type DeclineFriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
 
 /**
  * Props accepted by the `OutgoingRequestActions` component.
@@ -33,7 +33,7 @@ type RejectFriendRequestAction = (userId: string, otherUserId: string) => Promis
 type OutgoingRequestActionsProps = {
   userId: string;
   receiverId: string;
-  declineFriendRequestAction?: RejectFriendRequestAction;
+  declineFriendRequestAction?: DeclineFriendRequestAction;
   onActionComplete?: () => void | Promise<void>;
 };
 

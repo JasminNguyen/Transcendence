@@ -182,7 +182,7 @@ export async function POST(req: Request) {
   });
   if (friendRequestExists) {
     return NextResponse.json(
-      { error: "You have already requsted a friendship with " + checkFriend.name + " before." },
+      { error: "You have already requested a friendship with " + checkFriend.name + " before." },
       { status: 409 }
     );
   }
