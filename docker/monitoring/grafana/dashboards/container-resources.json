@@ -10,8 +10,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "label_replace(rate(container_cpu_usage_seconds_total{id=~\"/docker/.+\"}[1m]), \"container\", \"$1\", \"container_label_com_docker_compose_service\", \"(.+)\")",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "rate(container_cpu_usage_seconds_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m])",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -29,8 +29,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "container_memory_usage_bytes{id=~\"/docker/.+\"}",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "container_memory_usage_bytes{id=~\".*docker[-/][a-f0-9]{12,}.*\"}",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -44,13 +44,13 @@
     {
       "title": "Container Network I/O (Received)",
       "type": "timeseries",
-      "description": "Note: Network metrics are only available on Linux. macOS Docker Desktop does not expose per-container network data.",
+      "description": "Note: Network metrics only available on Linux with native Docker.",
       "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(container_network_receive_bytes_total{id=~\"/docker/.+\"}[1m])",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "rate(container_network_receive_bytes_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m])",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -63,14 +63,14 @@
     },
     {
       "title": "Container Network I/O (Transmitted)",
-      "description": "Note: Network metrics are only available on Linux. macOS Docker Desktop does not expose per-container network data.",
+      "description": "Note: Network metrics only available on Linux with native Docker.",
       "type": "timeseries",
       "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(container_network_transmit_bytes_total{id=~\"/docker/.+\"}[1m])",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "rate(container_network_transmit_bytes_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m])",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -88,8 +88,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(container_blkio_device_usage_total{id=~\"/docker/.+\", operation=\"Read\"}[1m])",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "rate(container_blkio_device_usage_total{id=~\".*docker[-/][a-f0-9]{12,}.*\", operation=\"Read\"}[1m])",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -107,8 +107,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(container_blkio_device_usage_total{id=~\"/docker/.+\", operation=\"Write\"}[1m])",
-          "legendFormat": "{{ container_label_com_docker_compose_service }}{{ container_short_id }}"
+          "expr": "rate(container_blkio_device_usage_total{id=~\".*docker[-/][a-f0-9]{12,}.*\", operation=\"Write\"}[1m])",
+          "legendFormat": "{{ id }}"
         }
       ],
       "fieldConfig": {
@@ -126,7 +126,7 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "count(container_last_seen{id=~\"/docker/.+\"})",
+          "expr": "count(container_last_seen{id=~\".*docker[-/][a-f0-9]{12,}.*\"})",
           "legendFormat": "Running"
         }
       ],
@@ -143,5 +143,5 @@
   "time": { "from": "now-1h", "to": "now" },
   "title": "Container Resources - Transcendence",
   "uid": "container-resources",
-  "version": 4
+  "version": 5
 }
