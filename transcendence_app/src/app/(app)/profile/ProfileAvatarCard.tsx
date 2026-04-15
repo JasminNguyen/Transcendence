@@ -7,7 +7,7 @@
  * avatar image on the profile page.
  */
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useState, type ChangeEvent } from "react";
 
 /**
  * Props accepted by the `ProfileAvatarCard` component.
@@ -39,24 +39,11 @@ export default function ProfileAvatarCard({
   onAvatarSave,
   onAvatarRemove,
 }: ProfileAvatarCardProps) {
-  const activeUploadXhrRef = useRef<XMLHttpRequest | null>(null);
-  const isMountedRef = useRef(true);
   const [pendingAvatarFile, setPendingAvatarFile] = useState<File | null>(null);
   const [avatarPreviewUrl, setAvatarPreviewUrl] = useState<string | null>(null);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarUploadProgress, setAvatarUploadProgress] = useState<number | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-
-  /**
-   * When leaving the page, stop the current upload and mark the component as unmounted.
-   * This prevents XHR callbacks from trying to update state after navigation.
-   */
-  useEffect(() => {
-    return () => {
-      isMountedRef.current = false;
-      activeUploadXhrRef.current?.abort();
-    };
-  }, []);
 
   /**
    * Cleans up the temporary object URL used for avatar previews.
@@ -95,11 +82,10 @@ export default function ProfileAvatarCard({
       formData.append("kind", "avatar");
 
       const xhr = new XMLHttpRequest();
-      activeUploadXhrRef.current = xhr;
       xhr.open("POST", "/api/uploads/avatar");
 
       xhr.upload.onprogress = (event) => {
-        if (!event.lengthComputable || !isMountedRef.current) {
+        if (!event.lengthComputable) {
           return;
         }
 
@@ -138,13 +124,6 @@ export default function ProfileAvatarCard({
 
       xhr.onabort = () => {
         reject(new Error("Avatar upload was cancelled"));
-      };
-
-      // Clear the ref when this request finishes so we do not keep stale XHR objects.
-      xhr.onloadend = () => {
-        if (activeUploadXhrRef.current === xhr) {
-          activeUploadXhrRef.current = null;
-        }
       };
 
       xhr.send(formData);
@@ -187,31 +166,18 @@ export default function ProfileAvatarCard({
     }
 
     try {
-      // Extra guard: do not start UI state updates if unmount already happened.
-      if (!isMountedRef.current) {
-        return;
-      }
-
       setAvatarError(null);
       setAvatarUploading(true);
       setAvatarUploadProgress(0);
 
       const data = await uploadAvatarWithProgress(pendingAvatarFile);
       await onAvatarSave(data.storageKey, data.sizeBytes);
-
-      // The component may unmount while awaiting upload/save, so check before setState.
-      if (isMountedRef.current) {
-        clearPendingAvatar();
-      }
+      clearPendingAvatar();
     } catch (error) {
-      if (isMountedRef.current) {
-        setAvatarError(error instanceof Error ? error.message : "Upload failed");
-      }
+      setAvatarError(error instanceof Error ? error.message : "Upload failed");
     } finally {
-      if (isMountedRef.current) {
-        setAvatarUploading(false);
-        setAvatarUploadProgress(null);
-      }
+      setAvatarUploading(false);
+      setAvatarUploadProgress(null);
     }
   }
 
