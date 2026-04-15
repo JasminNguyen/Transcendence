@@ -199,7 +199,6 @@ services:
     privileged: true
     command:
       - "--store_container_labels=true"
-      - "--docker_only=true"
     volumes:
       - /:/rootfs:ro
       - /var/run:/var/run:ro
