@@ -56,18 +56,13 @@ describe("DELETE /api/users/me", () => {
   });
 
   test("returns 401 when not authenticated", async () => {
-    const res = await request(baseURL)
-      .delete("/api/users/me")
-      .send({ password: user.password });
+    const res = await request(baseURL).delete("/api/users/me").send({ password: user.password });
 
     expect(res.status).toBe(401);
   });
 
   test("returns 400 when password field is missing", async () => {
-    const res = await request(baseURL)
-      .delete("/api/users/me")
-      .set("Cookie", cookie)
-      .send({});
+    const res = await request(baseURL).delete("/api/users/me").set("Cookie", cookie).send({});
 
     expect(res.status).toBe(400);
   });

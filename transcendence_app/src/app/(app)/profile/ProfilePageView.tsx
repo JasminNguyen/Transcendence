@@ -312,7 +312,6 @@ export default function ProfilePageView({ user }: Props) {
             </div>
           </ProfileSection>
         </div>
-        {/* DELETE ACCOUNT */}
         <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
