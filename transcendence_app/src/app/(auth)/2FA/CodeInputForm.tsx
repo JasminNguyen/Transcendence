@@ -78,7 +78,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-2"
               id="code-1"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -94,7 +94,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-3"
               id="code-2"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -110,7 +110,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-4"
               id="code-3"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -126,7 +126,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-5"
               id="code-4"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -142,7 +142,7 @@ export default function CodeInputForm() {
               data-focus-input-next="code-6"
               id="code-5"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center"
               required
             />
           </div>
@@ -157,13 +157,13 @@ export default function CodeInputForm() {
               data-focus-input-prev="code-5"
               id="code-6"
               onChange={handleInputChange}
-              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-base focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center "
+              className="block bg-neutral-secondary-medium border border-default-medium text-heading text-sm rounded-xl focus:ring-brand focus:border-brand h-10 w-10 shadow-xs placeholder:text-body text-center "
               required
             />
           </div>
         </div>
         <button
-          className="mt-5 block mx-auto h-10 w-18 rounded-md border border-transparent bg-slate-800 px-3 text-center text-sm font-bold text-white transition-all shadow-md hover:bg-slate-700 hover:shadow-lg focus:bg-slate-700 focus:shadow-none active:bg-slate-700 active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
+          className="mt-5 block mx-auto h-10 w-18 rounded-xl border border-transparent bg-slate-800 px-3 text-center text-sm font-bold text-white transition-all shadow-md hover:bg-slate-700 hover:shadow-lg focus:bg-slate-700 focus:shadow-none active:bg-slate-700 active:shadow-none disabled:pointer-events-none disabled:opacity-50 disabled:shadow-none"
           type="submit"
         >
           Verify

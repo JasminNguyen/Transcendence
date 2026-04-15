@@ -40,24 +40,26 @@ export default function TwoFactorAuthToggle({ twoFactorEnabled }: { twoFactorEna
   };
 
   return (
-    <label className="inline-flex w-full max-w-sm cursor-pointer items-center gap-4 rounded-2xl border border-blue-200 bg-green-200 px-5 py-4 shadow-md transition hover:shadow-lg">
+    <label className="inline-flex w-full max-w-sm cursor-pointer items-center gap-4 rounded-2xl border border-blue-200 bg-white px-5 py-4 shadow-md transition hover:shadow-lg">
       <input type="checkbox" checked={enabled} onChange={handleChange} className="peer sr-only" />
       {/* pill toggle */}
       <div
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors duration-300 peer-focus-visible:ring-2 peer-focus-visible:ring-pink-400 peer-focus-visible:ring-offset-2 ${
-          enabled ? "bg-pink-200" : "bg-green-100"
+          enabled ? "bg-green-200" : "bg-pink-100"
         }`}
       >
         <span
-          className={`absolute top-[3px] left-[3px] block h-[22px] w-[22px] rounded-full bg-green-500 shadow transition-transform duration-300 ${
-            enabled ? "translate-x-5" : "translate-x-0"
+          className={`absolute top-[3px] left-[3px] block h-[22px] w-[22px] rounded-full shadow transition-transform duration-300 ${
+            enabled ? "translate-x-5 bg-green-600" : "translate-x-0 bg-pink-600"
           }`}
         />
       </div>
 
       {/* text */}
       <div className="select-none">
-        <p className="text-sm font-semibold text-slate-800">Two-Factor Authentication</p>
+        <p className={`"text-xl font-semibold ${enabled ? "text-green-600" : "text-pink-600"}`}>
+          Two-Factor Authentication
+        </p>
       </div>
     </label>
   );
