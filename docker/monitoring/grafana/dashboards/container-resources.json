@@ -63,6 +63,7 @@
   "schemaVersion": 39,
   "tags": ["transcendence", "containers"],
   "time": { "from": "now-1h", "to": "now" },
+  "refresh": "5s",
   "title": "Container Resources - Transcendence",
   "uid": "container-resources",
   "version": 9
