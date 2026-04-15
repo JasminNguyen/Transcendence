@@ -6,9 +6,13 @@ import { useRef, useState } from "react";
 export default function RecipeImageUpload({
   recipeId,
   imageCount,
+  selectedImageIndex,
+  onDeleteSuccess,
 }: {
   recipeId: number;
   imageCount: number | null;
+  selectedImageIndex?: number;
+  onDeleteSuccess?: () => void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -66,12 +70,17 @@ export default function RecipeImageUpload({
     setDeleting(true);
     setError(null);
     try {
-      const res = await fetch(`/api/uploads/recipe?recipeId=${recipeId}`, { method: "DELETE" });
+      const url =
+        selectedImageIndex !== undefined
+          ? `/api/uploads/recipe?recipeId=${recipeId}&imageIndex=${selectedImageIndex}`
+          : `/api/uploads/recipe?recipeId=${recipeId}`;
+      const res = await fetch(url, { method: "DELETE" });
       if (!res.ok) {
         const body = (await res.json()) as { error?: string };
         throw new Error(body.error ?? "Delete failed");
       }
-      router.refresh();
+      onDeleteSuccess?.();
+      window.location.reload();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Delete failed");
     } finally {
