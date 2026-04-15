@@ -6,7 +6,7 @@
  * Client-side profile subsection for editing and saving dietary preferences.
  */
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
 import { preferencesFields } from "./profile-fields";
@@ -40,12 +40,46 @@ export default function DietaryPreferencesSection({
   const [dietarySaving, setDietarySaving] = useState(false);
   const [dietaryError, setDietaryError] = useState<string | null>(null);
   const [dietarySuccess, setDietarySuccess] = useState<string | null>(null);
+  const dietarySuccessTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  /**
+   * Clears the pending success-reset timeout if one is currently scheduled.
+   */
+  const clearDietarySuccessTimeout = () => {
+    if (dietarySuccessTimeoutRef.current) {
+      clearTimeout(dietarySuccessTimeoutRef.current);
+      dietarySuccessTimeoutRef.current = null;
+    }
+  };
+
+  /**
+   * Schedules automatic dismissal of the dietary success message.
+   */
+  const scheduleDietarySuccessReset = () => {
+    clearDietarySuccessTimeout();
+    dietarySuccessTimeoutRef.current = setTimeout(() => {
+      setDietarySuccess(null);
+      dietarySuccessTimeoutRef.current = null;
+    }, 1000);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearDietarySuccessTimeout();
+    };
+  }, []);
 
   /**
    * Saves the currently selected dietary restrictions and updates the local
    * UI state so the section reflects the saved values immediately.
    */
   const handleDietarySave = async () => {
+    if (dietarySaving) {
+      return;
+    }
+
+    clearDietarySuccessTimeout();
+
     setDietarySaving(true);
     setDietaryError(null);
     setDietarySuccess(null);
@@ -62,7 +96,7 @@ export default function DietaryPreferencesSection({
       } else {
         onDietariesSaved(dietarySelections);
         setDietarySuccess("Dietary preferences updated successfully!");
-        setTimeout(() => setDietarySuccess(null), 1000);
+        scheduleDietarySuccessReset();
       }
     } catch {
       setDietaryError("Network error");
@@ -74,7 +108,6 @@ export default function DietaryPreferencesSection({
   return (
     <div className="mt-2 space-y-6">
       <ProfileSection title="Your Preferences" fields={preferencesFields} user={user}>
-        {/* DIETARY RESTRICTIONS */}
         <div className="space-y-3 pt-2">
           <p className=" font-semibold text-slate-700">Dietary restrictions</p>
           <p className="text-sm text-slate-500">Select all that apply to you.</p>
