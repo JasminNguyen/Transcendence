@@ -1,14 +1,11 @@
 "use client";
 
 /**
- * OutgoingRequestActions.tsx
- *
- * Client-side React component that renders the action button used in the
- * "Outgoing Friend Requests" table of the friend-browser page.
+ * Client-side React component for handling actions on outgoing friend requests.
  *
  * This file contains:
- * - a fallback placeholder for the future reject-request client helper
- * - a UI component that handles loading, success, and error states
+ * - the integrated decline/cancel friend request helper
+ * - a UI component that handles loading, success, and error states for the action
  *
  * Why `"use client"` is needed:
  * In Next.js, this directive marks the file as a Client Component.
@@ -18,31 +15,25 @@
 
 import { useState } from "react";
 import { Button } from "@/components/reusable-components/Button";
+import declineFriendRequest from "@/lib/friends/api/declineFriendRequest";
 
 /**
- * Function signature expected from the future reject request helper.
+ * Function signature for the decline/cancel friend request helper.
  */
-type RejectFriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
-
-/**
- * Placeholder implementation used until the real reject helper is connected.
- *
- * Replace this by importing your real helper from:
- * `@/lib/friends/api/rejectFriendRequest`
- */
-const notIntegratedRejectRequest: RejectFriendRequestAction = async () => {
-  throw new Error(
-    "Reject friend request is not wired yet. Creation at '@/lib/friends/api/rejectFriendRequest' (as rejectFriendRequestAction.) is planned"
-  );
-};
+type DeclineFriendRequestAction = (userId: string, otherUserId: string) => Promise<void>;
 
 /**
  * Props accepted by the `OutgoingRequestActions` component.
+ *
+ * @property userId - The ID of the logged-in user (the sender of the request)
+ * @property receiverId - The ID of the user who received the friend request
+ * @property declineFriendRequestAction - Optional override for the decline/cancel action
+ * @property onActionComplete - Optional callback after action completes
  */
 type OutgoingRequestActionsProps = {
   userId: string;
   receiverId: string;
-  rejectFriendRequestAction?: RejectFriendRequestAction;
+  declineFriendRequestAction?: DeclineFriendRequestAction;
   onActionComplete?: () => void | Promise<void>;
 };
 
@@ -50,15 +41,17 @@ type OutgoingRequestActionsProps = {
  * Renders the action area for one row in the "Outgoing Friend Requests" table.
  *
  * Available action:
- * - reject or cancel a previously sent friend request
+ * - Decline or cancel a previously sent friend request
  *
- * @param props Component props containing ids and optional callbacks.
+ * Handles loading, success, and error states for the action.
+ *
+ * @param props Component props containing user IDs and optional callbacks.
  * @returns A button with optional error feedback.
  */
 export default function OutgoingRequestActions({
   userId,
   receiverId,
-  rejectFriendRequestAction = notIntegratedRejectRequest,
+  declineFriendRequestAction = declineFriendRequest,
   onActionComplete,
 }: OutgoingRequestActionsProps) {
   const [isRejected, setIsRejected] = useState(false);
@@ -72,7 +65,7 @@ export default function OutgoingRequestActions({
     setError(null);
 
     try {
-      await rejectFriendRequestAction(userId, receiverId);
+      await declineFriendRequestAction(userId, receiverId);
       setIsRejected(true);
 
       if (onActionComplete) {
@@ -82,7 +75,7 @@ export default function OutgoingRequestActions({
       if (err instanceof Error) {
         setError(err.message);
       } else {
-        setError("Could not reject friend request");
+        setError("Could not cancel the friend request");
       }
     } finally {
       setIsSubmitting(false);
