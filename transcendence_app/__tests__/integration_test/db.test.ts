@@ -1,4 +1,19 @@
 import request from "supertest";
+import { execSync } from "child_process";
+import path from "path";
+import { prisma } from "@/lib/prisma";
+
+const APP_DIR = path.resolve(__dirname, "../..");
+
+afterAll(() => prisma.$disconnect());
+
+beforeAll(() => {
+  execSync("node prisma/seed.mjs", {
+    cwd: APP_DIR,
+    stdio: "inherit",
+    env: { ...process.env, WIPE_DB: "true" },
+  });
+});
 
 describe("test_db", () => {
   test("recipes db not empty", async () => {

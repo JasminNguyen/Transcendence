@@ -1,11 +1,26 @@
 // Integration tests for DELETE /api/users/me (account deletion).
 
 import request from "supertest";
+import { cpSync, rmSync } from "fs";
+import path from "path";
 import { prisma } from "@/lib/prisma";
 
 const baseURL = "http://localhost:3000";
+const RECIPES_DIR = path.resolve(__dirname, "../../public/recipes");
+const BACKUP_DIR = path.resolve(__dirname, "fixtures/recipe-images");
 
-afterAll(() => prisma.$disconnect());
+beforeAll(() => {
+  cpSync(RECIPES_DIR, BACKUP_DIR, {
+    recursive: true,
+    filter: (src) => !src.endsWith("default.webp"),
+  });
+});
+
+afterAll(() => {
+  prisma.$disconnect();
+  cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
+  rmSync(BACKUP_DIR, { recursive: true, force: true });
+});
 
 describe("DELETE /api/users/me", () => {
   const id = Date.now();
