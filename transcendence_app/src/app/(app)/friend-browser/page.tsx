@@ -12,6 +12,7 @@ import getFriendships from "@/lib/friends/server/getFriendships";
 import { ReceivedFriendRequestsData } from "@/lib/friends/types";
 import { SentFriendRequestsData } from "@/lib/friends/types";
 import { FriendshipsData } from "@/lib/friends/types";
+import { logger } from "@/lib/logger";
 
 /**
  * Loads all friend-browser data needed for the current logged-in user.
@@ -40,7 +41,7 @@ export default async function FriendsBrowser() {
   try {
     receivedFriendRequests = await getFriendRequestReceived(userId);
   } catch (error) {
-    console.error("Error fetching received friend requests:", error);
+    logger.error("Error fetching received friend requests:", error);
     receivedFriendRequestsError = "Could not load incoming friend requests.";
   }
 
@@ -53,7 +54,7 @@ export default async function FriendsBrowser() {
   try {
     sentFriendRequests = await getFriendRequestSent(userId);
   } catch (error) {
-    console.error("Error fetching sent friend requests:", error);
+    logger.error("Error fetching sent friend requests:", error);
     sentFriendRequestsError = "Could not load outgoing friend requests.";
   }
 
@@ -66,7 +67,7 @@ export default async function FriendsBrowser() {
   try {
     friendships = await getFriendships(userId);
   } catch (error) {
-    console.error("Error fetching friendships:", error);
+    logger.error("Error fetching friendships:", error);
     friendshipsError = "Could not load friends.";
   }
 

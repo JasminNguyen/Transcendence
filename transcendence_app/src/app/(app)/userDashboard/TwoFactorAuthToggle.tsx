@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation"; //react hook that lets me change pages
+import { logger } from "@/lib/logger";
 
 /**
  * brief - renders a toggle switch that allows the user to enable or disable Two Factor Authentication (2FA) for their account. When the toggle is switched on, the user is redirected to the 2FA setup page. When the toggle is switched off, a request is sent to the backend API route to disable 2FA for the user's account. The component also handles error cases and displays appropriate alerts if the API request fails.
@@ -29,7 +30,7 @@ export default function TwoFactorAuthToggle({ twoFactorEnabled }: { twoFactorEna
             return;
           }
         } catch (error) {
-          console.error("Error disabling 2FA:", error);
+          logger.error("Error disabling 2FA:", error);
           alert("An error occurred while disabling Two Factor Authentication. Please try again.");
           setEnabled(true);
           return;

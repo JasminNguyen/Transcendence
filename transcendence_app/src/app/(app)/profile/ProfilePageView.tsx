@@ -17,6 +17,7 @@ import { ActionButton } from "@/components/reusable-components/ActionButton";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
 import ProfileAvatarCard from "./ProfileAvatarCard";
 import DietaryPreferencesSection from "./DietaryPreferencesSection";
+import { logger } from "@/lib/logger";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -96,7 +97,7 @@ export default function ProfilePageView({ user }: Props) {
           errorMessage = body.error;
         }
       } catch (parseError) {
-        console.error("Failed to parse profile update error response as JSON", parseError);
+        logger.error("Failed to parse profile update error response as JSON", parseError);
       }
 
       throw new Error(errorMessage);

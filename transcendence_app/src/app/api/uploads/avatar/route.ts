@@ -3,6 +3,7 @@
 import { NextResponse } from "next/server";
 import uploadFile from "@/lib/uploadFile";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { logger } from "@/lib/logger";
 
 const allowedAvatarMimeTypes = new Set(["image/png", "image/jpeg", "image/webp", "image/gif"]);
 const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
@@ -54,7 +55,7 @@ export async function POST(request: Request) {
       sizeBytes: uploadResult.sizeBytes,
     });
   } catch (error) {
-    console.error("Error uploading file:", error);
+    logger.error("Error uploading file:", error);
     return NextResponse.json({ error: "Failed to upload file" }, { status: 500 });
   }
 }

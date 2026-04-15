@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import validateCredentials from "@/lib/validCredentials";
 import { prisma } from "@/lib/prisma";
+import { logger } from "@/lib/logger";
 
 /**
  * DELETE /api/users/me
@@ -78,7 +79,7 @@ export async function DELETE(req: Request) {
       prisma.user.delete({ where: { id: user.id } }),
     ]);
   } catch (err) {
-    console.error("[DELETE /api/users/me] transaction failed", err);
+    logger.error("[DELETE /api/users/me] transaction failed", err);
     return NextResponse.json({ error: "Failed to delete account" }, { status: 500 });
   }
 
