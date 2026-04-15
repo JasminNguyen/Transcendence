@@ -5,7 +5,9 @@ import { prisma } from "@/lib/prisma";
 
 const APP_DIR = path.resolve(__dirname, "../..");
 
-afterAll(() => prisma.$disconnect());
+afterAll(async () => {
+  await prisma.$disconnect();
+});
 
 beforeAll(() => {
   execSync("node prisma/seed.mjs", {

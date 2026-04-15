@@ -28,6 +28,12 @@ import { prisma } from "@/lib/prisma";
  * The response is returned to the client before disk cleanup runs (fire-and-forget).
  * Disk failures are silently ignored — the DB record is already gone.
  *
+ * Note on validateCredentials: this function can return a 403 NextResponse when emailVerified is
+ * false, which the guard below would mask as a 401. That branch is unreachable here because a valid
+ * session (required to reach this point via getAuthenticatedUser) can only be created after a
+ * successful login, which itself requires emailVerified. The instanceof NextResponse check is
+ * therefore a defensive guard against a hypothetical future change in session or verification logic.
+ *
  * @param req Incoming HTTP request with JSON body `{ password }`.
  * @returns 200 on success, 400 for bad input, 401 for auth/password failure, 500 on unexpected error.
  */

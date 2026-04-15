@@ -15,7 +15,7 @@ WIPE_DB=true pnpm exec prisma db seed
 SERVER_PID=""
 if ! curl -sf http://localhost:3000 > /dev/null 2>&1; then
   echo "▶ Starting Next.js server..."
-  pnpm dev &
+  pnpm exec next dev &
   SERVER_PID=$!
   trap 'kill $SERVER_PID 2>/dev/null || true' EXIT
 

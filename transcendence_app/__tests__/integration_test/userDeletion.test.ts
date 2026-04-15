@@ -16,8 +16,8 @@ beforeAll(() => {
   });
 });
 
-afterAll(() => {
-  prisma.$disconnect();
+afterAll(async () => {
+  await prisma.$disconnect();
   cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
   rmSync(BACKUP_DIR, { recursive: true, force: true });
 });
@@ -84,6 +84,15 @@ describe("DELETE /api/users/me", () => {
 
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ message: "Account deleted" });
+
+    const setCookie: string[] = res.headers["set-cookie"] ?? [];
+    expect(
+      setCookie.some(
+        (c) =>
+          c.startsWith("session=") &&
+          (c.includes("Expires=Thu, 01 Jan 1970") || c.includes("Max-Age=0"))
+      )
+    ).toBe(true);
   });
 
   test("user no longer exists in the database", async () => {
@@ -94,7 +103,7 @@ describe("DELETE /api/users/me", () => {
     expect(deletedUser).toBeNull();
   });
 
-  test("session cookie is cleared after deletion", async () => {
+  test("old session cookie is rejected after deletion", async () => {
     const res = await request(baseURL)
       .delete("/api/users/me")
       .set("Cookie", cookie)
