@@ -64,6 +64,12 @@ export default function UserTable<K extends keyof User>({
           renderCell: (user) => user.username ?? "--",
         },
         {
+          id: "country",
+          header: "Country",
+          cellClassName: nameCellClassName,
+          renderCell: (user) => user.country ?? "—",
+        },
+        {
           id: "actions",
           header: "Actions",
           renderCell: (user) => <UserActionButton userId={userId} friendId={user.id} />,

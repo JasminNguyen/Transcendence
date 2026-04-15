@@ -26,6 +26,7 @@ import { useEffect, useState } from "react";
  */
 
 // import useFriendBrowser from "@/lib/friends/client/useFriendBrowser";
+import { BackButton } from "@/components/reusable-components/BackButton";
 import FlexibleTable from "@/components/reusable-components/FlexibleTable";
 import FriendActions from "./actions/FriendActions";
 import IncomingRequestActions from "./actions/IncomingRequestActions";
@@ -184,6 +185,9 @@ export default function FriendsBrowserView({
   return (
     <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
+        <div className="w-full">
+          <BackButton href="/userDashboard" />
+        </div>
         <h1 className="text-3xl font-bold text-gray-800 sm:text-4xl">
           Manage your recipe-sharing network
         </h1>
@@ -200,6 +204,14 @@ export default function FriendsBrowserView({
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (friend) => friend.friendUsername ?? "N/A",
+            },
+            {
+              id: "country",
+              header: "Country",
+              mobileLabel: "Country",
+              headerClassName: "w-[18%]",
+              cellClassName: nameCellClassName,
+              renderCell: (friend) => friend.friendCountry ?? "—",
             },
             {
               id: "status",
@@ -245,6 +257,14 @@ export default function FriendsBrowserView({
               cellClassName: nameCellClassName,
               renderCell: (receivedFriendRequest) =>
                 receivedFriendRequest.requesterUsername ?? "N/A",
+            },
+            {
+              id: "country",
+              header: "Country",
+              mobileLabel: "Country",
+              headerClassName: "w-[18%]",
+              cellClassName: nameCellClassName,
+              renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterCountry ?? "—",
             },
             {
               id: "created_at",
@@ -296,6 +316,14 @@ export default function FriendsBrowserView({
               renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A",
             },
             {
+              id: "country",
+              header: "Country",
+              mobileLabel: "Country",
+              headerClassName: "w-[18%]",
+              cellClassName: nameCellClassName,
+              renderCell: (sentFriendRequest) => sentFriendRequest.receiverCountry ?? "—",
+            },
+            {
               id: "date",
               header: "Requested at",
               mobileLabel: "Requested",
@@ -324,6 +352,9 @@ export default function FriendsBrowserView({
           error={sentFriendRequestsError ? "Could not load outgoing friend requests." : undefined}
           emptyState="You have not sent any friend requests."
         />
+        <div className="w-full">
+          <BackButton href="/userDashboard" />
+        </div>
       </div>
     </div>
   );
