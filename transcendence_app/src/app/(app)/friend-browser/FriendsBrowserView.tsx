@@ -170,7 +170,6 @@ export default function FriendsBrowserView({
 }: FriendsBrowserViewProps) {
   const tableClassName = "min-w-[840px] w-full table-fixed";
   const nameCellClassName = "break-words";
-  const emailCellClassName = "break-all";
   const statusOrDateHeaderClassName = "w-[22%]";
   const actionHeaderClassName = "w-px whitespace-nowrap";
   const actionCellClassName = "whitespace-nowrap";
@@ -201,14 +200,6 @@ export default function FriendsBrowserView({
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (friend) => friend.friendUsername ?? "N/A",
-            },
-            {
-              id: "email",
-              header: "Email",
-              mobileLabel: "Email",
-              headerClassName: "w-[28%]",
-              cellClassName: emailCellClassName,
-              renderCell: (friend) => friend.friendEmail ?? "N/A",
             },
             {
               id: "status",
@@ -254,14 +245,6 @@ export default function FriendsBrowserView({
               cellClassName: nameCellClassName,
               renderCell: (receivedFriendRequest) =>
                 receivedFriendRequest.requesterUsername ?? "N/A",
-            },
-            {
-              id: "email",
-              header: "Email",
-              mobileLabel: "Email",
-              headerClassName: "w-[28%]",
-              cellClassName: emailCellClassName,
-              renderCell: (receivedFriendRequest) => receivedFriendRequest.requesterEmail ?? "N/A",
             },
             {
               id: "created_at",
@@ -311,14 +294,6 @@ export default function FriendsBrowserView({
               headerClassName: "w-[18%]",
               cellClassName: nameCellClassName,
               renderCell: (sentFriendRequest) => sentFriendRequest.receiverUsername ?? "N/A",
-            },
-            {
-              id: "email",
-              header: "Email",
-              mobileLabel: "Email",
-              headerClassName: "w-[28%]",
-              cellClassName: emailCellClassName,
-              renderCell: (sentFriendRequest) => sentFriendRequest.receiverEmail ?? "N/A",
             },
             {
               id: "date",
