@@ -1,13 +1,22 @@
 "use client";
 
+/**
+ * ProfilePageView.tsx
+ *
+ * Client-side profile page where the user can view and edit profile data,
+ * update preferences, and coordinate the main profile sub-sections.
+ */
+
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ProfileSection } from "@/components/user/ProfileSection";
-import { privateDataFields, personalInfoFields, preferencesFields } from "./profile-fields";
+import { privateDataFields, personalInfoFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
 import { MultiFilterGroup } from "@/components/reusable-components/MultiFilterGroup";
 import { ActionButton } from "@/components/reusable-components/ActionButton";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
+import ProfileAvatarCard from "./ProfileAvatarCard";
+import DietaryPreferencesSection from "./DietaryPreferencesSection";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -26,12 +35,16 @@ export type ProfileUser = {
   avatarUrl?: string | null;
 };
 
-const DIETARY_OPTIONS = ["Vegan", "Vegetarian", "Gluten Free", "Dairy Free", "Nut Free"];
-
+/**
+ * Props used by the profile page component.
+ */
 type Props = {
   user: ProfileUser;
 };
 
+/**
+ * Shape of the payload sent when a profile field is updated.
+ */
 type ProfileUpdatePayload = {
   value: string | null;
   sizeBytes?: number;
@@ -58,12 +71,8 @@ export default function ProfilePageView({ user }: Props) {
   /**
    * Persists a single profile field to the API and updates local state on success.
    *
-   * TODO:
-   * Add funcionality to upload and update the user's avatar image,
-   * which will require changes to the API and database to store the image URL or data.
-   *
    * @param fieldName - Profile key to update (for example: "name" or "city").
-   * @param value - New value to store for the given field.
+   * @param payload - New value data to store for the given field.
    * @throws Error when the API request fails or returns a non-OK status.
    */
   const handleFieldSave = async (fieldName: string, payload: ProfileUpdatePayload) => {
@@ -99,84 +108,33 @@ export default function ProfilePageView({ user }: Props) {
     }));
   };
 
+  /**
+   * Saves a normal text-based profile field by forwarding the value to
+   * `handleFieldSave`.
+   *
+   * @param fieldName - Profile key to update.
+   * @param value - New value to store for the given field.
+   */
   const handleTextFieldSave = async (fieldName: string, value: string) => {
     await handleFieldSave(fieldName, { value });
   };
 
-  const handleDietarySave = async () => {
-    setDietarySaving(true);
-    setDietaryError(null);
-    setDietarySuccess(null);
-    try {
-      const response = await fetch("/api/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ field: "dietaries", value: dietarySelections }),
-      });
-
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        setDietaryError(body.error ?? "Could not save dietary preferences");
-      } else {
-        setProfileUser((prev) => ({ ...prev, dietaries: dietarySelections }));
-        setDietarySuccess("Dietary preferences updated successfully!");
-        setTimeout(() => setDietarySuccess(null), 1000);
-      }
-    } catch {
-      setDietaryError("Network error");
-    } finally {
-      setDietarySaving(false);
-    }
+  /**
+   * Stores the uploaded avatar reference in the user's profile.
+   *
+   * @param storageKey The uploaded avatar path returned by the upload endpoint.
+   * @param sizeBytes Optional file size metadata returned by the upload endpoint.
+   */
+  const handleAvatarSave = async (storageKey: string, sizeBytes?: number) => {
+    await handleFieldSave("avatarUrl", { value: storageKey, sizeBytes });
   };
 
   /**
-   * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.
+   * Removes the saved avatar reference from the user's profile.
    */
-  async function handleAvatarRemove() {
-    try {
-      await handleFieldSave("avatarUrl", { value: null });
-    } catch (error) {
-      console.error("Failed to remove avatar image", error);
-    }
-  }
-
-  /**
-   * brief - handles the change event when the user selects a new avatar image file. It retrieves the selected file from the input, creates a FormData object to send the file in a POST request to the backend API route for uploading avatar images. If the upload is successful, it logs the URL of the uploaded avatar image. If there is an error during the upload process, it logs an error message to the console.
-   * @param - a React change event triggered when the user selects a new avatar image file from the file input. The event contains information about the selected file, which is used to create the FormData object for the API request.
-   *
-   */
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]; // Get the selected file from the input
-    if (!file) {
-      console.log("No file selected for avatar change.");
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append("file", file); // Append the file to the form data with the key "file"
-    formData.append("kind", "avatar"); // Specify the kind of upload (e.g., "avatar")
-
-    try {
-      const response = await fetch("/api/uploads/avatar", {
-        method: "POST",
-        body: formData, // Send the form data as the request body
-      });
-
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        throw new Error(body.error ?? "Failed to upload avatar image");
-      }
-
-      const data = await response.json(); // this returns the private avatar storage key from the API response
-      // save the returned avatar storage key in the database and update the profile state
-      await handleFieldSave("avatarUrl", {
-        value: data.storageKey,
-        sizeBytes: data.sizeBytes,
-      });
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Upload failed");
-    }
-  }
+  const handleAvatarRemove = async () => {
+    await handleFieldSave("avatarUrl", { value: null });
+  };
 
   /**
    * Sends a DELETE request to permanently remove the user's account.
@@ -226,49 +184,12 @@ export default function ProfilePageView({ user }: Props) {
 
         {/* AVATAR + ACCOUNT */}
         <div className="mt-2 grid gap-8 md:grid-cols-[380px_1fr]">
-          <div className="flex h-full flex-col items-center space-y-8 rounded-2xl bg-blue-200 px-4 py-10 shadow-lg sm:px-6 md:px-10">
-            <h2 className="text-center font-extrabold text-4xl text-pink-300 sm:text-5xl">
-              Avatar
-            </h2>
-
-            <div className="w-full max-w-xl space-y-6">
-              <div className="flex justify-center">
-                <div className="relative">
-                  {profileUser.avatarUrl ? (
-                    <>
-                      <img
-                        src={`/api/getAvatar?v=${encodeURIComponent(profileUser.avatarUrl ?? "")}`}
-                        alt="User avatar"
-                        className="h-44 w-44 rounded-full border border-slate-300 object-cover"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Remove avatar"
-                        onClick={handleAvatarRemove}
-                        className="absolute -right-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
-                      >
-                        x
-                      </button>
-                    </>
-                  ) : (
-                    <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-5xl font-semibold text-slate-500">
-                      {profileUser?.name?.[0]?.toUpperCase() ?? "U"}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
-                Change avatar
-                <input
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                />
-              </label>
-            </div>
-          </div>
+          <ProfileAvatarCard
+            avatarUrl={profileUser.avatarUrl}
+            displayName={profileUser.name}
+            onAvatarSave={handleAvatarSave}
+            onAvatarRemove={handleAvatarRemove}
+          />
 
           <div className="w-full">
             <ProfileSection
@@ -290,28 +211,13 @@ export default function ProfilePageView({ user }: Props) {
             onFieldSave={handleTextFieldSave}
           />
         </div>
-        <div className="mt-2 space-y-6">
-          <ProfileSection title="Your Preferences" fields={preferencesFields} user={profileUser}>
-            {/* DIETARY RESTRICTIONS */}
-            <div className="space-y-3 pt-2">
-              <p className=" font-semibold text-slate-700">Dietary restrictions</p>
-              <p className="text-sm text-slate-500">Select all that apply to you.</p>
-              <MultiFilterGroup
-                options={DIETARY_OPTIONS}
-                selected={dietarySelections}
-                onSelect={setDietarySelections}
-              />
-              {dietaryError && <p className="text-sm text-red-500">{dietaryError}</p>}
-              <button
-                onClick={() => void handleDietarySave()}
-                disabled={dietarySaving}
-                className="mx-auto mt-10 flex w-[max-content] min-w-[280px] justify-center rounded-xl bg-pink-100 px-4 py-2.5 text-xl font-semibold text-pink-600 transition hover:bg-pink-300 disabled:opacity-50"
-              >
-                {dietarySuccess ? "Saved!" : "Save dietary preferences"}
-              </button>
-            </div>
-          </ProfileSection>
-        </div>
+
+        <DietaryPreferencesSection
+          user={profileUser}
+          onDietariesSaved={(dietaries) => {
+            setProfileUser((prev) => ({ ...prev, dietaries }));
+          }}
+        />
         <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
