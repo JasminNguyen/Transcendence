@@ -15,6 +15,8 @@ export default function PasswordChangeForm({
   setNewPassword: (value: string) => void;
   setConfirmPassword: (value: string) => void;
 }) {
+  const [success, setSuccess] = useState(false);
+
   async function handleChangePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const res = await fetch("/api/passwordChange", {
@@ -29,7 +31,8 @@ export default function PasswordChangeForm({
     if (!res.ok) {
       alert("Error changing password: " + (await res.json()).error);
     } else {
-      alert("Password changed successfully");
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 1000);
     }
   }
   return (
@@ -58,12 +61,14 @@ export default function PasswordChangeForm({
         className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-900 outline-none transition focus:border-slate-900 focus:ring-2 focus:ring-slate-200"
         required
       />
-      <button
-        className="border rounded-xl border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50"
-        type="submit"
-      >
-        Change Password
-      </button>
+      <div className="flex justify-center">
+        <button
+          className="mx-auto flex w-full max-w-xs justify-center rounded-xl bg-pink-100 px-4 py-2.5 text-xl font-semibold text-pink-600 transition hover:bg-pink-300 disabled:opacity-50"
+          type="submit"
+        >
+          {success ? "Saved!" : "Change Password"}
+        </button>
+      </div>
     </form>
   );
 }

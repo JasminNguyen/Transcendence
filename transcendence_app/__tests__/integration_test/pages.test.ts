@@ -50,13 +50,13 @@ describe("Privacy Policy Page", () => {
 
 describe("User Dashboard Page", () => {
   test("returns 307 when unauthenticated", async () => {
-    const res = await request("http://localhost:3000").get("/userDashboard");
+    const res = await request("http://localhost:3000").get("/user-dashboard");
     expect(res.status).toBe(307);
   });
 
   test("returns 200 when logged in", async () => {
     const cookie = await loginAs("alice", "123");
-    const res = await request("http://localhost:3000").get("/userDashboard").set("Cookie", cookie);
+    const res = await request("http://localhost:3000").get("/user-dashboard").set("Cookie", cookie);
     expect(res.status).toBe(200);
   });
 });
