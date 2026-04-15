@@ -45,7 +45,7 @@ jobs:
 
       - name: wait for prod server
         run: |
-          timeout 2m bash -c 'until curl -sk https://localhost > /dev/null; do
+          timeout 2m bash -c 'until curl -sk https://localhost:8443 > /dev/null; do
             echo "Waiting for server..."
             sleep 1
           done'
