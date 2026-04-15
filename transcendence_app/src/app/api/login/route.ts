@@ -3,13 +3,15 @@ import { NextResponse } from "next/server"; //helper object from Next.js that he
 import { Prisma } from "@prisma/client"; //importing prisma types/errors for better error handling
 import validateCredentials from "@/lib/validCredentials"; // helper function to validate the user's credentials and return the user object if valid, or an error response if not
 import createSession from "@/lib/createSession"; //helper function to create session token for user
+import { loginTotal } from "@/lib/metrics";
+import { withMetrics } from "@/lib/withMetrics";
 
 /**
  * brief - checks the user's sign-in credentials, creates a session if valid, and returns an appropriate response
  * @param req - the incoming HTTP request containing the user's sign-in credentials in JSON format
  * @returns a JSON response indicating success or failure of the sign-in attempt, and sets a session cookie if successful
  */
-export async function POST(req: Request) {
+export const POST = withMetrics("/api/login", async function POST(req: Request) {
   let body: any;
 
   // 1. Safely parse JSON from the request
@@ -47,15 +49,18 @@ export async function POST(req: Request) {
     }
 
     if (result === null) {
+      loginTotal.inc({ success: "false" });
       return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
     }
 
     //5. if credentials are correct and 2FA ISN'T enabled, create session token for user and return success response
     if (!result.twoFactorEnabled) {
+      loginTotal.inc({ success: "true" });
       return await createSession(result, false);
     }
 
     //6. if credentials are correct and 2FA IS enabled, create a session token with a flag indicating that 2FA verification is required, this session will be short-lived and will be used to track the user's login state during the 2FA verification process, the frontend will check for this flag in the response and if it's present, it will redirect the user to the 2FA code input form instead of the dashboard
+    loginTotal.inc({ success: "true" });
     return await createSession(result, true);
     // return NextResponse.json(
     //   { error: "2FA verification required", twoFactorEnabled: true },
@@ -73,4 +78,4 @@ export async function POST(req: Request) {
     // Handle other unexpected errors
     return NextResponse.json({ error: "An unexpected error occurred" }, { status: 500 });
   }
-}
+});

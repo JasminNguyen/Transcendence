@@ -1,8 +1,23 @@
 services:
-  # ------------------------------
-  # Production app (evaluation-ready)
-  # ------------------------------
-  # Build a self-contained image (no bind mounts in prod)
+  nginx:
+    image: nginx:alpine
+    container_name: nginx-proxy
+    ports:
+      - "8080:80"
+      - "8443:443"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:80 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   app:
     image: transcendence-app:prod
     build:
@@ -12,7 +27,6 @@ services:
         DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
     container_name: node_container
     env_file:
-      # Production environment variables (Docker DNS hostnames like "db")
       - ../.env
     environment:
       DATABASE_URL: "${DATABASE_URL:-postgresql://postgres:postgres_pw@db:5432/postgres_db?schema=public}"
@@ -25,8 +39,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
-    ports:
-      - "3000:3000"
+    expose:
+      - "3000"
     restart: unless-stopped
     healthcheck:
       test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:3000 || exit 1"]
@@ -35,9 +49,6 @@ services:
       retries: 12
       start_period: 60s
 
-  # ------------------------------
-  # Database
-  # ------------------------------
   db:
     image: postgres:16
     container_name: postgres-db-prod
@@ -54,9 +65,6 @@ services:
       retries: 10
     restart: unless-stopped
 
-  # ------------------------------
-  # Migration job (one-shot, runs before app)
-  # ------------------------------
   migrate:
     build:
       context: ..
@@ -74,9 +82,6 @@ services:
         condition: service_healthy
     restart: "no"
 
-  # ------------------------------
-  # Prisma Studio (OPTIONAL tooling)
-  # ------------------------------
   studio:
     build:
       context: ..
@@ -94,14 +99,10 @@ services:
       db:
         condition: service_healthy
     ports:
-      # Expose Studio only when profile is enabled
       - "5555:5555"
     profiles:
       - tools
 
-  # ------------------------------
-  # Seed (OPTIONAL one-shot job)
-  # ------------------------------
   seed:
     build:
       context: ..
@@ -124,5 +125,96 @@ services:
     profiles:
       - tools
 
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/prometheus/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+      - ./monitoring/prometheus/container-map.yml:/etc/prometheus/container-map.yml:ro
+      - prometheus_data:/prometheus
+    expose:
+      - "9090"
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:latest
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_ADMIN_PASSWORD:-transcendence_admin}"
+      GF_SERVER_ROOT_URL: "https://localhost:8443/grafana/"
+      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
+    volumes:
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    expose:
+      - "3000"
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:latest
+    container_name: postgres-exporter
+    environment:
+      DATA_SOURCE_NAME: "postgresql://postgres:postgres_pw@db:5432/postgres_db?sslmode=disable"
+    expose:
+      - "9187"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:9187/metrics || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx-exporter:
+    image: nginx/nginx-prometheus-exporter:latest
+    container_name: nginx-exporter
+    command:
+      - "--nginx.scrape-uri=http://nginx:8080/stub_status"
+    expose:
+      - "9113"
+    depends_on:
+      - nginx
+    restart: unless-stopped
+
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:latest
+    container_name: cadvisor
+    privileged: true
+    command:
+      - "--store_container_labels=true"
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    devices:
+      - /dev/kmsg
+    expose:
+      - "8080"
+    restart: unless-stopped
+
 volumes:
   prod_postgres_db_data:
+  prometheus_data:
+  grafana_data:
+
+networks:
+  default:
+    name: transcendence_net
