@@ -85,7 +85,8 @@ describe("DELETE /api/users/me", () => {
     expect(res.status).toBe(200);
     expect(res.body).toMatchObject({ message: "Account deleted" });
 
-    const setCookie: string[] = res.headers["set-cookie"] ?? [];
+    const setCookie: string[] =
+      (res.headers["set-cookie"] as unknown as string[] | undefined) ?? [];
     expect(
       setCookie.some(
         (c) =>
