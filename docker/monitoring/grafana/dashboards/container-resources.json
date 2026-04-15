@@ -42,87 +42,9 @@
       }
     },
     {
-      "title": "Container Network I/O (Received)",
-      "type": "timeseries",
-      "description": "Note: Network metrics only available on Linux with native Docker.",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 8 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [
-        {
-          "expr": "rate(container_network_receive_bytes_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m])",
-          "legendFormat": "{{ id }}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": { "drawStyle": "line", "fillOpacity": 10 }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "title": "Container Network I/O (Transmitted)",
-      "description": "Note: Network metrics only available on Linux with native Docker.",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 8 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [
-        {
-          "expr": "rate(container_network_transmit_bytes_total{id=~\".*docker[-/][a-f0-9]{12,}.*\"}[1m])",
-          "legendFormat": "{{ id }}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": { "drawStyle": "line", "fillOpacity": 10 }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "title": "Container Disk Read",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 16 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [
-        {
-          "expr": "rate(container_blkio_device_usage_total{id=~\".*docker[-/][a-f0-9]{12,}.*\", operation=\"Read\"}[1m])",
-          "legendFormat": "{{ id }}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": { "drawStyle": "line", "fillOpacity": 10 }
-        },
-        "overrides": []
-      }
-    },
-    {
-      "title": "Container Disk Write",
-      "type": "timeseries",
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 16 },
-      "datasource": { "type": "prometheus", "uid": "prometheus" },
-      "targets": [
-        {
-          "expr": "rate(container_blkio_device_usage_total{id=~\".*docker[-/][a-f0-9]{12,}.*\", operation=\"Write\"}[1m])",
-          "legendFormat": "{{ id }}"
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "unit": "Bps",
-          "custom": { "drawStyle": "line", "fillOpacity": 10 }
-        },
-        "overrides": []
-      }
-    },
-    {
       "title": "Running Containers",
       "type": "stat",
-      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 24 },
+      "gridPos": { "h": 4, "w": 24, "x": 0, "y": 8 },
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
@@ -143,5 +65,5 @@
   "time": { "from": "now-1h", "to": "now" },
   "title": "Container Resources - Transcendence",
   "uid": "container-resources",
-  "version": 5
+  "version": 7
 }
