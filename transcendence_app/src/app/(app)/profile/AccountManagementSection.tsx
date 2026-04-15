@@ -15,7 +15,7 @@ export default function AccountManagementSection({ twoFactorEnabled }: Props) {
   const [confirmPassword, setConfirmPassword] = useState("");
 
   return (
-    <ProfileSection title="Account Management" fields={[]}>
+    <ProfileSection title="Account Security" fields={[]}>
       <h2 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
         Change Password
       </h2>
@@ -28,7 +28,7 @@ export default function AccountManagementSection({ twoFactorEnabled }: Props) {
         setConfirmPassword={setConfirmPassword}
       />
       <h2 className=" text-center font-extrabold text-3xl text-pink-300 sm:text-3xl">
-        Connections
+        Advanced Security Options
       </h2>
       <div className="flex justify-center mt-8">
         <TwoFactorAuthToggle twoFactorEnabled={twoFactorEnabled} />

@@ -190,7 +190,7 @@ export default function ProfilePageView({ user }: Props) {
 
           <div className="w-full">
             <ProfileSection
-              title="Account information"
+              title="Account Information"
               fields={privateDataFields}
               user={profileUser}
               onFieldSave={handleTextFieldSave}
@@ -201,7 +201,7 @@ export default function ProfilePageView({ user }: Props) {
         {/* LOWER SECTIONS */}
         <div className="mt-2 space-y-6">
           <ProfileSection
-            title="Personal details"
+            title="Personal Details"
             fields={personalInfoFields}
             user={profileUser}
             onFieldSave={handleTextFieldSave}
