@@ -130,8 +130,8 @@ prod-seed:
 ## Prod setup (app+db+nginx+monitoring)
 prod: prod-up
 	@echo "✅ Production/evaluation environment running."
-	@echo "➡ App URL:   https://localhost (HTTPS)"
-	@echo "➡ Grafana:   https://localhost/grafana (admin / see .env GRAFANA_ADMIN_PASSWORD)"
+	@echo "➡ App URL:   https://localhost:8443 (HTTPS)"
+	@echo "➡ Grafana:   https://localhost:8443/grafana (admin / see .env GRAFANA_ADMIN_PASSWORD)"
 
 ## Stop production containers
 prod-down:
