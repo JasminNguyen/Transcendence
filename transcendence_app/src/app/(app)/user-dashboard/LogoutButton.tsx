@@ -21,7 +21,7 @@ export default function LogoutButton() {
   }
 
   return (
-    <Button onClick={handleLogout} size="sm">
+    <Button onClick={handleLogout} size="lg">
       Logout
     </Button>
   );

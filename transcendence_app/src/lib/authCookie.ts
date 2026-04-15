@@ -71,7 +71,7 @@ export async function getAuthenticatedUser(options?: {
  * @param destination - Route to redirect authenticated users to.
  */
 export async function redirectIfAuthenticated(
-  destination: string = "/userDashboard"
+  destination: string = "/user-dashboard"
 ): Promise<void> {
   // Short-circuit before DB access when no session cookie exists.
   const token = (await cookies()).get("session")?.value;

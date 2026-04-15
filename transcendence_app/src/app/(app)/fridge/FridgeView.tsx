@@ -71,7 +71,7 @@ export default function FridgeView() {
       )}
 
       <div className="flex justify-start">
-        <AppButton href="/userDashboard">Back</AppButton>
+        <AppButton href="/user-dashboard">Back</AppButton>
       </div>
     </div>
   );
