@@ -215,11 +215,14 @@ export default function ProfilePageView({ user }: Props) {
         />
         <AccountManagementSection twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
 
-        <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold text-red-700">Delete account</h2>
-              <p className="text-sm text-red-500">This action is permanent and cannot be undone.</p>
+        <div className="flex flex-col items-center space-y-8 bg-red-200 py-10 px-4 sm:px-6 md:px-10 rounded-2xl shadow-lg">
+        {/* <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4"> */}
+          {/* <div className="flex items-center justify-between"> */}
+            {/* <div> */}
+          <div className="w-full max-w-xl space-y-6">
+          <h2 className="text-center font-extrabold text-4xl sm:text-5xl md:text-5xl text-pink-300">Delete Account</h2>
+              {/* <h2 className="text-lg font-semibold text-red-700">Delete account</h2> */}
+              <p className="text-center font-bold text-red-500">This action is permanent and cannot be undone.</p>
             </div>
             <ActionButton
               color="red"
@@ -231,7 +234,7 @@ export default function ProfilePageView({ user }: Props) {
             >
               {showDeleteForm ? "Cancel" : "Delete Account"}
             </ActionButton>
-          </div>
+          {/* </div> */}
           {showDeleteForm && (
             <div className="space-y-4 pt-2">
               <p className="text-sm text-red-600">
