@@ -1,11 +1,22 @@
 "use client";
 
+/**
+ * ProfilePageView.tsx
+ *
+ * Client-side profile page where the user can view and edit profile data,
+ * update preferences, and coordinate the main profile sub-sections.
+ */
+
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { ProfileSection } from "@/components/user/ProfileSection";
 import { privateDataFields, personalInfoFields } from "./profile-fields";
 import { BackButton } from "@/components/reusable-components/BackButton";
+import { ActionButton } from "@/components/reusable-components/ActionButton";
+import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
+import ProfileAvatarCard from "./ProfileAvatarCard";
+import DietaryPreferencesSection from "./DietaryPreferencesSection";
 import AccountManagementSection from "./AccountManagementSection";
-import PreferencesSection from "./PreferencesSection";
 
 /**
  * UI-facing user shape used by the profile page.
@@ -20,13 +31,24 @@ export type ProfileUser = {
   dateOfBirth?: Date | string | null;
   country?: string | null;
   city?: string | null;
-  twoFactorEnabled?: boolean;
   dietaries?: string[];
   avatarUrl?: string | null;
+  twoFactorEnabled?: boolean;
 };
 
+/**
+ * Props used by the profile page component.
+ */
 type Props = {
   user: ProfileUser;
+};
+
+/**
+ * Shape of the payload sent when a profile field is updated.
+ */
+type ProfileUpdatePayload = {
+  value: string | null;
+  sizeBytes?: number;
 };
 
 /**
@@ -36,20 +58,21 @@ type Props = {
  * reflected immediately without a full page reload.
  */
 export default function ProfilePageView({ user }: Props) {
+  const router = useRouter();
   const [profileUser, setProfileUser] = useState<ProfileUser>(user);
+  const [showDeleteForm, setShowDeleteForm] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleteLoading, setDeleteLoading] = useState(false);
 
   /**
    * Persists a single profile field to the API and updates local state on success.
    *
-   * TODO:
-   * Add funcionality to upload and update the user's avatar image,
-   * which will require changes to the API and database to store the image URL or data.
-   *
    * @param fieldName - Profile key to update (for example: "name" or "city").
-   * @param value - New value to store for the given field.
+   * @param payload - New value data to store for the given field.
    * @throws Error when the API request fails or returns a non-OK status.
    */
-  const handleFieldSave = async (fieldName: string, value: string | null) => {
+  const handleFieldSave = async (fieldName: string, payload: ProfileUpdatePayload) => {
     const response = await fetch("/api/profile", {
       method: "PATCH",
       headers: {
@@ -57,7 +80,7 @@ export default function ProfilePageView({ user }: Props) {
       },
       body: JSON.stringify({
         field: fieldName,
-        value,
+        ...payload,
       }),
     });
 
@@ -78,126 +101,99 @@ export default function ProfilePageView({ user }: Props) {
 
     setProfileUser((previousUser) => ({
       ...previousUser,
-      [fieldName]: value,
+      [fieldName]: payload.value,
     }));
   };
 
   /**
-   * brief - handles the removal of the user's avatar image by calling the handleFieldSave function with a null value for the "avatarUrl" field. This will trigger the API to update the user's profile and remove the avatar image from their profile.
+   * Saves a normal text-based profile field by forwarding the value to
+   * `handleFieldSave`.
+   *
+   * @param fieldName - Profile key to update.
+   * @param value - New value to store for the given field.
    */
-  async function handleAvatarRemove() {
-    try {
-      await handleFieldSave("avatarUrl", null);
-    } catch (error) {
-      console.error("Failed to remove avatar image", error);
-    }
-  }
+  const handleTextFieldSave = async (fieldName: string, value: string) => {
+    await handleFieldSave(fieldName, { value });
+  };
 
   /**
-   * brief - handles the change event when the user selects a new avatar image file. It retrieves the selected file from the input, creates a FormData object to send the file in a POST request to the backend API route for uploading avatar images. If the upload is successful, it logs the URL of the uploaded avatar image. If there is an error during the upload process, it logs an error message to the console.
-   * @param - a React change event triggered when the user selects a new avatar image file from the file input. The event contains information about the selected file, which is used to create the FormData object for the API request.
+   * Stores the uploaded avatar reference in the user's profile.
    *
+   * @param storageKey The uploaded avatar path returned by the upload endpoint.
+   * @param sizeBytes Optional file size metadata returned by the upload endpoint.
    */
-  async function handleAvatarChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]; // Get the selected file from the input
-    if (!file) {
-      console.log("No file selected for avatar change.");
-      return;
-    }
+  const handleAvatarSave = async (storageKey: string, sizeBytes?: number) => {
+    await handleFieldSave("avatarUrl", { value: storageKey, sizeBytes });
+  };
 
-    const formData = new FormData();
-    formData.append("file", file); // Append the file to the form data with the key "file"
-    formData.append("kind", "avatar"); // Specify the kind of upload (e.g., "avatar")
+  /**
+   * Removes the saved avatar reference from the user's profile.
+   */
+  const handleAvatarRemove = async () => {
+    await handleFieldSave("avatarUrl", { value: null });
+  };
 
+  /**
+   * Sends a DELETE request to permanently remove the user's account.
+   *
+   * On success the browser is redirected to the landing page. On failure the
+   * error message returned by the API is displayed inline in the form.
+   */
+  const handleDeleteAccount = async () => {
+    setDeleteLoading(true);
+    setDeleteError(null);
     try {
-      const response = await fetch("/api/uploads/avatar", {
-        method: "POST",
-        body: formData, // Send the form data as the request body
+      const res = await fetch("/api/users/me", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: deletePassword }),
       });
 
-      if (!response.ok) {
-        const body = (await response.json()) as { error?: string };
-        throw new Error(body.error ?? "Failed to upload avatar image");
+      if (res.ok) {
+        router.push("/");
+        return;
       }
 
-      const data = await response.json(); //this returns the URL of the uploaded avatar image from the API response
-      //save the returned avatar URL in the database and update the user's profile to display the new avatar image
-      await handleFieldSave("avatarUrl", data.url);
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Upload failed");
+      const body = (await res.json()) as { error?: string };
+      setDeleteError(body.error ?? "Failed to delete account");
+    } catch {
+      setDeleteError("Network error");
+    } finally {
+      setDeleteLoading(false);
     }
-  }
+  };
 
   return (
     <>
       <div className="space-y-10 ">
         {/* HEADER */}
-        <div className="flex items-start gap-4">
-          <div className="shrink-0 pt-1">
+        <div className="relative flex items-center justify-center">
+          <div className="absolute left-0">
             <BackButton href="/user-dashboard" />
           </div>
-          <div className="flex-1 text-center space-y-2">
+          <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
             <p className="mt-2 text-base text-slate-600">
               Manage your personal info, optional details, and preferences.
             </p>
           </div>
-          {/* spacer to visually balance the back button */}
-          <div className="shrink-0 w-16" aria-hidden="true" />
         </div>
 
         {/* AVATAR + ACCOUNT */}
         <div className="mt-2 grid gap-8 md:grid-cols-[380px_1fr]">
-          <div className="flex h-full flex-col items-center space-y-8 rounded-2xl bg-blue-200 px-4 py-10 shadow-lg sm:px-6 md:px-10">
-            <h2 className="text-center font-extrabold text-4xl text-pink-300 sm:text-5xl">
-              Avatar
-            </h2>
-
-            <div className="w-full max-w-xl space-y-6">
-              <div className="flex justify-center">
-                <div className="relative">
-                  {profileUser.avatarUrl ? (
-                    <>
-                      <img
-                        src={profileUser.avatarUrl}
-                        alt="User avatar"
-                        className="h-44 w-44 rounded-full border border-slate-300 object-cover"
-                      />
-                      <button
-                        type="button"
-                        aria-label="Remove avatar"
-                        onClick={handleAvatarRemove}
-                        className="absolute -right-1 -top-1 flex h-9 w-9 items-center justify-center rounded-full border border-slate-300 bg-white text-lg font-semibold text-slate-700 shadow-sm transition hover:bg-slate-100"
-                      >
-                        x
-                      </button>
-                    </>
-                  ) : (
-                    <div className="flex h-44 w-44 items-center justify-center overflow-hidden rounded-full border border-slate-300 bg-slate-100 text-5xl font-semibold text-slate-500">
-                      {profileUser?.name?.[0]?.toUpperCase() ?? "U"}
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              <label className="inline-flex w-full cursor-pointer items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-base font-medium text-slate-900 transition hover:bg-slate-50">
-                Change avatar
-                <input
-                  type="file"
-                  className="hidden"
-                  accept="image/*"
-                  onChange={handleAvatarChange}
-                />
-              </label>
-            </div>
-          </div>
+          <ProfileAvatarCard
+            avatarUrl={profileUser.avatarUrl}
+            displayName={profileUser.name}
+            onAvatarSave={handleAvatarSave}
+            onAvatarRemove={handleAvatarRemove}
+          />
 
           <div className="w-full">
             <ProfileSection
               title="Account information"
               fields={privateDataFields}
               user={profileUser}
-              onFieldSave={handleFieldSave}
+              onFieldSave={handleTextFieldSave}
             />
           </div>
         </div>
@@ -208,18 +204,70 @@ export default function ProfilePageView({ user }: Props) {
             title="Personal details"
             fields={personalInfoFields}
             user={profileUser}
-            onFieldSave={handleFieldSave}
+            onFieldSave={handleTextFieldSave}
           />
         </div>
-        <div className="mt-2 space-y-6">
-          <PreferencesSection initialDietaries={profileUser.dietaries ?? []} />
-        </div>
+        <DietaryPreferencesSection
+          user={profileUser}
+          onDietariesSaved={(dietaries) => {
+            setProfileUser((prev) => ({ ...prev, dietaries }));
+          }}
+        />
+        <AccountManagementSection twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
 
-        {/* ACCOUNT MANAGEMENT */}
-        <div className="mt-2 space-y-6">
-          <AccountManagementSection twoFactorEnabled={profileUser.twoFactorEnabled ?? false} />
+        <div className="mt-2 rounded-2xl border border-red-200 bg-red-50 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-red-700">Delete account</h2>
+              <p className="text-sm text-red-500">This action is permanent and cannot be undone.</p>
+            </div>
+            <ActionButton
+              color="red"
+              onClick={() => {
+                setShowDeleteForm((prev) => !prev);
+                setDeletePassword("");
+                setDeleteError(null);
+              }}
+            >
+              {showDeleteForm ? "Cancel" : "Delete Account"}
+            </ActionButton>
+          </div>
+          {showDeleteForm && (
+            <div className="space-y-4 pt-2">
+              <p className="text-sm text-red-600">
+                This will permanently delete your account, all your recipes, and all associated
+                data. Enter your password to confirm.
+              </p>
+              <input
+                type="password"
+                placeholder="Enter your password"
+                value={deletePassword}
+                onChange={(e) => setDeletePassword(e.target.value)}
+                className="w-full rounded-xl border border-red-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-red-300"
+              />
+              <ErrorMessage error={deleteError} />
+              <div className="flex gap-3">
+                <ActionButton
+                  color="red"
+                  onClick={() => void handleDeleteAccount()}
+                  disabled={deleteLoading || !deletePassword}
+                >
+                  {deleteLoading ? "Deleting…" : "Confirm Delete"}
+                </ActionButton>
+                <ActionButton
+                  color="blue"
+                  onClick={() => {
+                    setShowDeleteForm(false);
+                    setDeletePassword("");
+                    setDeleteError(null);
+                  }}
+                >
+                  Cancel
+                </ActionButton>
+              </div>
+            </div>
+          )}
         </div>
-
         <BackButton href="/user-dashboard" />
       </div>
     </>

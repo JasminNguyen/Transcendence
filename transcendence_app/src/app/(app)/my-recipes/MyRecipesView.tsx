@@ -15,7 +15,10 @@ export default function MyRecipesView({ authorId, authorUsername }: MyRecipesVie
   const favoriteRecipesState = usePagedSection();
 
   return (
-    <div className="min-h-screen space-y-10 bg-blue-100 px-4 py-10 sm:px-6 lg:px-8">
+    <div className="min-h-screen space-y-10 bg-blue-100 px-4 py-10 sm:px-6 lg:px-8 flex flex-col items-center">
+      <div className="flex w-full justify-start">
+        <AppButton href="/user-dashboard">Back</AppButton>
+      </div>
       <MyRecipesSection
         authorId={authorId}
         authorUsername={authorUsername}
@@ -24,7 +27,7 @@ export default function MyRecipesView({ authorId, authorUsername }: MyRecipesVie
 
       <FavoriteRecipesSection pageState={favoriteRecipesState} />
 
-      <div className="flex justify-start">
+      <div className="flex w-full justify-start">
         <AppButton href="/user-dashboard">Back</AppButton>
       </div>
     </div>

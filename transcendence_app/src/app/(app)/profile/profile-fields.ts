@@ -67,8 +67,7 @@ export const personalInfoFields: FieldConfig[] = [
  * User preference fields
  *
  * TODO:
- * (1) implement saving preferences to database and loading them on profile view
- * (2) think about privacy settings
+ * (1) think about privacy settings
  *
  */
 export const preferencesFields: FieldConfig[] = [];
