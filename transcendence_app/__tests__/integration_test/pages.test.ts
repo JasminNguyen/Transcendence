@@ -139,3 +139,25 @@ describe("Fridge Page", () => {
     expect(res.text).toContain("Fridge to Recipe");
   });
 });
+
+describe("404 Error Page", () => {
+  test("returns 404 for an unknown route", async () => {
+    const res = await request("http://localhost:3000").get("/this-route-does-not-exist");
+    expect(res.status).toBe(404);
+  });
+
+  test("renders the custom not-found page", async () => {
+    const res = await request("http://localhost:3000").get("/this-route-does-not-exist");
+    expect(res.text).toContain("404");
+    expect(res.text).toContain("Page not found");
+  });
+});
+
+describe("500 Error Page", () => {
+  // error.tsx is a client component — its rendered text is hydrated on the client
+  // and not present in the raw server response. Status code is sufficient here.
+  test("returns 500 for a route that throws", async () => {
+    const res = await request("http://localhost:3000").get("/test-error");
+    expect(res.status).toBe(500);
+  });
+});
