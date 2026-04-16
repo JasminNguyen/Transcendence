@@ -63,6 +63,7 @@ export async function GET(req: Request) {
     const browseWhere: Prisma.UserWhereInput = {
       AND: [
         { id: { not: loggedInUser.id } },
+        { emailVerified: true },
         // Exclude accepted friendships.
         // We exclude both directions to be robust as friendships can be stored with the current user as either userIdA or userIdB.
         { friendsOf: { none: { userIdA: loggedInUser.id } } },
