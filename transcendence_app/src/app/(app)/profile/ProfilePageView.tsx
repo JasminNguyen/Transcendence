@@ -168,14 +168,15 @@ export default function ProfilePageView({ user }: Props) {
     <>
       <div className="space-y-10 ">
         {/* HEADER */}
-        <div className="relative flex items-center justify-center">
-          <div className="absolute left-0">
+        <div className="space-y-6">
+          <div>
             <BackButton href="/user-dashboard" />
           </div>
           <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
             <p className="mt-2 text-base text-slate-600">
-              Manage your personal info, optional details, and preferences.
+              Manage your personal info, optional details, preferences and change your security
+              settings.
             </p>
           </div>
         </div>

@@ -5,14 +5,14 @@
 Tests are split into two layers: **integration** (live server + DB) and **unit** (logic only, no server). Both layers run sequentially via a single entry point.
 
 ```
-make dev-test          # seed DB → start server if needed → test:integration → test:unit
+make test              # seed DB → start server if needed → test:integration → reseed → test:unit
 pnpm run test:all      # same, from inside transcendence_app/
 pnpm run test:integration
 pnpm run test:unit
 pnpm run test:watch    # Jest watch mode (unit or integration by path)
 ```
 
-`make dev-test` requires the dev DB to be running (`make dev-db-up` is called implicitly). It wipes and reseeds the DB before each run to keep IDs deterministic.
+`make test` manages the dev DB container: starts it if not already running, and stops it afterward only if it started it. Running `make test` during an active `make dev` session leaves the DB running. The DB is wiped and reseeded at the start to keep IDs deterministic, and reseeded again between integration and unit tests — integration tests (e.g. account deletion) can mutate or remove seeded users.
 
 ---
 
@@ -83,9 +83,9 @@ Per-test timeout: **5 minutes** (covers 2 attempts × 120s pipeline timeout + ov
 
 ### `ci.yml` — runs on every PR and `workflow_dispatch`
 
-1. Start dev stack (`make dev-run`)
+1. Start dev stack (`make dev`)
 2. Wait for server on port 3000
-3. Run `make dev-test` — **without** `OPENAI_API_KEY` (Phase 2 skipped)
+3. Run `make test` — **without** `OPENAI_API_KEY` (Phase 2 skipped)
 4. Typecheck (`pnpm typecheck`)
 5. Format check (`pnpm format:check`)
 6. Full production build smoke test (`make prod` → wait → `make prod-down`)
@@ -94,7 +94,7 @@ This is the primary CI signal. Deterministic — no external network calls.
 
 ### `ci-ai.yml` — runs weekly (Monday 04:00 UTC) or via `workflow_dispatch`
 
-Runs `make dev-test` with `OPENAI_API_KEY` injected from secrets. Phase 2 AI tests execute. Use this to catch regressions in the AI parse path without polluting PR CI with flaky network calls.
+Runs `make test` with `OPENAI_API_KEY` injected from secrets. Phase 2 AI tests execute. Use this to catch regressions in the AI parse path without polluting PR CI with flaky network calls.
 
 Trigger manually from the GitHub Actions UI after prompt or schema changes.
 

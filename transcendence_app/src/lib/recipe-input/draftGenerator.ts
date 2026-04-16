@@ -2,7 +2,7 @@
  * Core draft generation orchestrator.
  * Streams a structured recipe draft from cleaned input text via the OpenAI Responses API.
  * Falls back to the heuristic parser when the API key is absent or AI output is unparseable.
- * Exports: streamDraftFromText (async generator), PROMPT_VERSION (string constant "v6").
+ * Exports: streamDraftFromText (async generator), PROMPT_VERSION (string constant "v7").
  */
 import { DRAFT_SCHEMA } from "./draftGenerator.schema";
 import type { DraftGenerationResult, DraftRecipe, DraftStreamEvent } from "./draftGenerator.types";
@@ -10,7 +10,7 @@ import { buildHeuristicDraft, shouldRejectHeuristic } from "./draftGenerator.heu
 import fs from "fs";
 import path from "path";
 
-export const PROMPT_VERSION = "v6";
+export const PROMPT_VERSION = "v7";
 
 /**
  * Extracts the outermost JSON object from a string by finding the first "{" and last "}".
@@ -71,7 +71,7 @@ function heuristicCompleteEvent(
 
 /**
  * Sends a streaming request to the OpenAI Responses API with JSON schema enforcement.
- * Reads the prompt template from disk at `src/llm/recipe_draft_prompt_v6.txt`.
+ * Reads the prompt template from disk at `src/llm/recipe_draft_prompt_v7.txt`.
  * Applies AbortSignal.timeout for the given timeoutMs.
  * @param apiKey OpenAI API key (Bearer token).
  * @param model Model identifier (e.g. "gpt-5-nano").
@@ -90,7 +90,7 @@ async function requestOpenAIStream(
   timeoutMs: number
 ): Promise<Response> {
   const prompt = fs.readFileSync(
-    path.join(process.cwd(), "src/llm/recipe_draft_prompt_v6.txt"),
+    path.join(process.cwd(), "src/llm/recipe_draft_prompt_v7.txt"),
     "utf-8"
   );
   return fetch("https://api.openai.com/v1/responses", {
@@ -190,6 +190,34 @@ async function* consumeOpenAISseStream(
 }
 
 /**
+ * Injects MISSING_STEPS_SECTION and/or MISSING_INGREDIENTS_SECTION issues into a
+ * draft when the corresponding arrays are empty and the issue is not already present.
+ * Matches the behaviour of the heuristic path (draftGenerator.heuristicDraft.ts).
+ * @param draft DraftRecipe to check and mutate.
+ * @returns The same draft object with issues injected if needed.
+ */
+function injectMissingSectionIssues(draft: DraftRecipe): DraftRecipe {
+  const hasMissingIng = draft.issues.some((i) => i.code === "MISSING_INGREDIENTS_SECTION");
+  const hasMissingSteps = draft.issues.some((i) => i.code === "MISSING_STEPS_SECTION");
+
+  if (draft.ingredients.length === 0 && !hasMissingIng) {
+    draft.issues.push({
+      code: "MISSING_INGREDIENTS_SECTION",
+      severity: "warning",
+      message: "No ingredients found in the input.",
+    });
+  }
+  if (draft.steps.length === 0 && !hasMissingSteps) {
+    draft.issues.push({
+      code: "MISSING_STEPS_SECTION",
+      severity: "warning",
+      message: "No cooking steps found in the input.",
+    });
+  }
+  return draft;
+}
+
+/**
  * Resolves accumulated SSE text into a DraftGenerationResult.
  * Tries direct JSON.parse, falls back to extractJson recovery, then heuristic parser.
  * @param accumulatedText Full text accumulated from SSE delta events.
@@ -209,7 +237,7 @@ function parseAccumulatedJson(
     const direct = JSON.parse(accumulatedText);
     if (isDraftRecipe(direct)) {
       return {
-        draft: direct,
+        draft: injectMissingSectionIssues(direct),
         model: resolvedModel,
         promptVersion,
         providerResponseMeta,
@@ -224,7 +252,7 @@ function parseAccumulatedJson(
         const parsed = JSON.parse(extracted);
         if (isDraftRecipe(parsed)) {
           return {
-            draft: parsed,
+            draft: injectMissingSectionIssues(parsed),
             model: resolvedModel,
             promptVersion,
             providerResponseMeta: { ...providerResponseMeta, recovered: true },

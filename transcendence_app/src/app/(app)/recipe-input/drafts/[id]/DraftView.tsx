@@ -189,12 +189,14 @@ function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridP
               </li>
             ))}
           </ul>
-        ) : (
+        ) : isStreaming ? (
           <div className="mt-4 space-y-2">
             <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
           </div>
+        ) : (
+          <p className="mt-4 text-sm italic text-slate-400">No ingredients found in this recipe.</p>
         )}
       </div>
 
@@ -206,12 +208,14 @@ function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridP
               <li key={idx}>{(step.text ?? "").replace(/^\d+[.)]\s*/, "")}</li>
             ))}
           </ol>
-        ) : (
+        ) : isStreaming ? (
           <div className="mt-4 space-y-2">
             <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-4/5 animate-pulse rounded bg-slate-200" />
           </div>
+        ) : (
+          <p className="mt-4 text-sm italic text-slate-400">No steps found in this recipe.</p>
         )}
       </div>
     </section>

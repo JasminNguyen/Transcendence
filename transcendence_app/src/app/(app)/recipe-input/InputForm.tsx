@@ -59,7 +59,7 @@ export default function InputForm() {
   const searchParams = useSearchParams();
   const prefill = searchParams.get("text") ?? undefined;
   const { isSubmitting, error, rateLimit, handleSubmit } = usePrepareSubmit((draftId) =>
-    router.push(`/recipeInput/drafts/${draftId}`)
+    router.push(`/recipe-input/drafts/${draftId}`)
   );
 
   return (

@@ -4,7 +4,7 @@
  */
 import { prisma } from "@/lib/prisma";
 import { Prisma, DraftStatus } from "@prisma/client";
-import { PROMPT_VERSION } from "@/lib/recipeInput/draftGenerator";
+import { PROMPT_VERSION } from "@/lib/recipe-input/draftGenerator";
 
 /**
  * Creates a new RecipeDraft in GENERATING status for the given RawInput.

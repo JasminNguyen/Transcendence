@@ -6,7 +6,7 @@ import { existsSync } from "fs";
 import { join } from "path";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
-import type { DraftRecipe } from "@/lib/recipeInput/draftGenerator.types";
+import type { DraftRecipe } from "@/lib/recipe-input/draftGenerator.types";
 import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";

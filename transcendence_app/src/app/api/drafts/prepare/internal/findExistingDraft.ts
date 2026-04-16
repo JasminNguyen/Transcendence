@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { PROMPT_VERSION } from "@/lib/recipeInput/draftGenerator";
+import { PROMPT_VERSION } from "@/lib/recipe-input/draftGenerator";
 
 /**
  * Looks up an existing RawInput+Draft pair for deduplication.

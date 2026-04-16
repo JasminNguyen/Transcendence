@@ -1,7 +1,7 @@
 // Integration tests for DELETE /api/users/me (account deletion).
 
 import request from "supertest";
-import { cpSync, rmSync } from "fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 
@@ -9,7 +9,22 @@ const baseURL = "http://localhost:3000";
 const RECIPES_DIR = path.resolve(__dirname, "../../public/recipes");
 const BACKUP_DIR = path.resolve(__dirname, "fixtures/recipe-images");
 
+/**
+ * Polls until `dirPath` no longer exists, then returns.
+ * Used to wait for fire-and-forget rm() calls in the deletion route to settle
+ * before restoring the backup — otherwise restored files get wiped afterward.
+ * @param dirPath Directory to watch for removal.
+ * @param maxMs Maximum time to wait before giving up.
+ */
+async function waitUntilGone(dirPath: string, maxMs = 5000): Promise<void> {
+  const deadline = Date.now() + maxMs;
+  while (existsSync(dirPath) && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 100));
+  }
+}
+
 beforeAll(() => {
+  mkdirSync(BACKUP_DIR, { recursive: true });
   cpSync(RECIPES_DIR, BACKUP_DIR, {
     recursive: true,
     filter: (src) => !src.endsWith("default.webp"),
@@ -17,9 +32,12 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  await prisma.$disconnect();
+  // The deletion route uses fire-and-forget rm(). Wait for johndoe's recipe dir
+  // to disappear before restoring — otherwise the rm() would wipe the restored files.
+  await waitUntilGone(path.join(RECIPES_DIR, "1"));
   cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
   rmSync(BACKUP_DIR, { recursive: true, force: true });
+  await prisma.$disconnect();
 });
 
 describe("DELETE /api/users/me", () => {
