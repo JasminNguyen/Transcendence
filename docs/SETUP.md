@@ -20,8 +20,9 @@
 
 ```bash
 make dev                            # Setup + start app (localhost:3000) + Prisma Studio (localhost:5555)
+make dev SKIP_SEED=1                # Same, but skip the seed step (useful when data already exists)
 make reset                          # Wipe dev DB data + reseed (no volume/container changes)
-make test                           # Wipe/reseed DB + run full test suite
+make test                           # Wipe/reseed DB + run full test suite; stops DB after unless it was already running
 make migrate MIGRATION_NAME=<name>  # Create a named migration
 make lint                           # Auto-fix formatting + TypeScript strict check
 make clean                          # Stop dev containers, keep volumes (data safe)

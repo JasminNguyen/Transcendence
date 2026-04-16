@@ -5,14 +5,14 @@
 Tests are split into two layers: **integration** (live server + DB) and **unit** (logic only, no server). Both layers run sequentially via a single entry point.
 
 ```
-make test              # seed DB → start server if needed → test:integration → test:unit
+make test              # seed DB → start server if needed → test:integration → reseed → test:unit
 pnpm run test:all      # same, from inside transcendence_app/
 pnpm run test:integration
 pnpm run test:unit
 pnpm run test:watch    # Jest watch mode (unit or integration by path)
 ```
 
-`make test` starts the dev DB internally if needed. It wipes and reseeds the DB before each run to keep IDs deterministic.
+`make test` manages the dev DB container: starts it if not already running, and stops it afterward only if it started it. Running `make test` during an active `make dev` session leaves the DB running. The DB is wiped and reseeded at the start to keep IDs deterministic, and reseeded again between integration and unit tests — integration tests (e.g. account deletion) can mutate or remove seeded users.
 
 ---
 
