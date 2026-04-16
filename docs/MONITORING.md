@@ -342,4 +342,4 @@ make prod-down
 | `grafana_data` | Grafana configuration, user preferences |
 | `prod_postgres_db_data` | PostgreSQL database files |
 
-Data persists across container restarts. Use `make clean-db` to wipe volumes.
+Data persists across container restarts. Use `make clean-volumes` to wipe volumes.

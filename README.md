@@ -34,7 +34,7 @@ cp .env.example .env
 ### Development
 
 ```bash
-make dev-run    # DB in Docker + Next.js on http://localhost:3000
+make dev    # DB in Docker + Next.js on http://localhost:3000 + Prisma Studio on :5555
 ```
 
 ### Production
