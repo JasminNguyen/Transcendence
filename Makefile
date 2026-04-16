@@ -16,7 +16,8 @@ all: help
 #   Only PostgreSQL database is running in Docker.
 
 ## Setup and start the dev environment: app (:3000) + Prisma Studio (:5555)
-dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate dev-seed dev-reset-generated
+## Pass SKIP_SEED=1 to skip seeding: make dev SKIP_SEED=1
+dev: check-node check-pnpm install-deps dev-env-link dev-db-up dev-migrate $(if $(SKIP_SEED),,dev-seed) dev-reset-generated
 	@bash ./scripts/dev-run.sh "$(APP_DIR)" "$(COMPOSE_DEV_FILE)"
 
 ## Wipe dev DB data and reseed without touching the volume or containers
@@ -26,8 +27,13 @@ reset:
 	@echo "✅ Dev DB reset complete"
 
 ## Wipe/reseed DB and run the full test suite
-test: dev-db-up
-	@./scripts/run-tests.sh "$(APP_DIR)"
+test:
+	@$(COMPOSE_DEV) ps --status running -q db 2>/dev/null | grep -q . && DB_WAS_UP=1 || DB_WAS_UP=0; \
+	$(COMPOSE_DEV) up -d db; \
+	./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30; \
+	./scripts/run-tests.sh "$(APP_DIR)"; EXIT=$$?; \
+	[ "$$DB_WAS_UP" -eq 0 ] && $(COMPOSE_DEV) stop db || true; \
+	exit $$EXIT
 
 ## Create a new migration — Usage: make migrate MIGRATION_NAME=<name>
 migrate:

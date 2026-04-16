@@ -16,9 +16,12 @@ BEGIN { pending="" }
   next
 }
 /^##[ \t]+/ {
+  line=$0
+  sub(/^##[ \t]+/, "", line)
   if (pending == "") {
-    pending=$0
-    sub(/^##[ \t]+/, "", pending)
+    pending=line
+  } else {
+    pending=pending "\n                   " line
   }
   next
 }
