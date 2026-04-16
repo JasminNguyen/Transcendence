@@ -40,7 +40,7 @@ make dev-run    # DB in Docker + Next.js on http://localhost:3000
 ### Production
 
 ```bash
-make prod       # Full stack on https://localhost
+make prod       # Full stack on https://localhost:8443
 ```
 
 > For detailed setup instructions, port configuration, and troubleshooting see [docs/SETUP.md](docs/SETUP.md).
