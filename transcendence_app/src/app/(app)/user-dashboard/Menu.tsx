@@ -20,7 +20,7 @@ export function Menu() {
           design={{ color: "bg-purple-200", title: "Your Recipes", text: "" }}
         />
         <Card
-          href="/recipeInput"
+          href="/recipe-input"
           design={{ color: "bg-yellow-100", title: "Add Recipes", text: "" }}
         />
         <Card href="/fridge" design={{ color: "bg-red-200", title: "Recipe Ideas", text: "" }} />

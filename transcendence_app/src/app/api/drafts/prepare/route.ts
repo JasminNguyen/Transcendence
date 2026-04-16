@@ -1,13 +1,13 @@
 /**
  * POST /api/drafts/prepare
  * Creates a RawInput and a pending RecipeDraft (status: GENERATING), then returns the draftId.
- * The client should redirect to /recipeInput/drafts/[id] immediately.
+ * The client should redirect to /recipe-input/drafts/[id] immediately.
  * Actual generation is driven by GET /api/drafts/[id]/generate.
  */
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-import { preprocessRawRecipe } from "@/lib/recipeInput/preprocess";
-import { createGeneratingDraft } from "@/lib/recipeInput/createGeneratingDraft";
+import { preprocessRawRecipe } from "@/lib/recipe-input/preprocess";
+import { createGeneratingDraft } from "@/lib/recipe-input/createGeneratingDraft";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 import { checkDailyRateLimit } from "./internal/checkDailyRateLimit";

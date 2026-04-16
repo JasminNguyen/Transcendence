@@ -15,9 +15,9 @@
 
 import path from "path";
 import fs from "fs";
-import { streamDraftFromText } from "@/lib/recipeInput/draftGenerator";
-import { preprocessRawRecipe } from "@/lib/recipeInput/preprocess";
-import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.types";
+import { streamDraftFromText } from "@/lib/recipe-input/draftGenerator";
+import { preprocessRawRecipe } from "@/lib/recipe-input/preprocess";
+import type { DraftGenerationResult } from "@/lib/recipe-input/draftGenerator.types";
 
 // ---------------------------------------------------------------------------
 // Helpers
