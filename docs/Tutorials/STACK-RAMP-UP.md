@@ -56,7 +56,7 @@
   - `src/app/(auth)/registration/SignUpForm.tsx`
   - `src/app/(auth)/login/LogInForm.tsx`
 - Tailwind usage:
-  - `src/app/(app)/recipeInput/WrappedInputForm.tsx`
+  - `src/app/(app)/recipe-input/WrappedInputForm.tsx`
   - `src/components/landing-page-sections/SignUpSection.tsx`
 
 ## Short Learning Path

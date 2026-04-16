@@ -186,7 +186,7 @@ export default function FriendsBrowserView({
     <div className="min-h-screen bg-green-100 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
         <div className="w-full">
-          <BackButton href="/userDashboard" />
+          <BackButton href="/user-dashboard" />
         </div>
         <h1 className="text-3xl font-bold text-gray-800 sm:text-4xl">
           Manage your recipe-sharing network
@@ -353,7 +353,7 @@ export default function FriendsBrowserView({
           emptyState="You have not sent any friend requests."
         />
         <div className="w-full">
-          <BackButton href="/userDashboard" />
+          <BackButton href="/user-dashboard" />
         </div>
       </div>
     </div>

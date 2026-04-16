@@ -9,10 +9,10 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { prisma } from "@/lib/prisma";
-import { getDraftForUser } from "@/lib/recipeInput/getDraftForUser";
-import { streamDraftFromText } from "@/lib/recipeInput/draftGenerator";
-import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipeInput/draftGenerator.resolveUnit";
-import type { DraftGenerationResult } from "@/lib/recipeInput/draftGenerator.types";
+import { getDraftForUser } from "@/lib/recipe-input/getDraftForUser";
+import { streamDraftFromText } from "@/lib/recipe-input/draftGenerator";
+import { buildUnitLookup, resolveDraftUnits } from "@/lib/recipe-input/draftGenerator.resolveUnit";
+import type { DraftGenerationResult } from "@/lib/recipe-input/draftGenerator.types";
 import { Prisma, DraftStatus } from "@prisma/client";
 
 /**

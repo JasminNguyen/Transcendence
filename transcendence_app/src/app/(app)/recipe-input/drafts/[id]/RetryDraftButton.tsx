@@ -19,7 +19,7 @@ export default function RetryDraftButton({ draftId }: { draftId: string }) {
       const data = await res.json();
       const newId = data?.draftId;
       if (newId) {
-        router.push(`/recipeInput/drafts/${newId}`);
+        router.push(`/recipe-input/drafts/${newId}`);
       } else {
         setError("Retry succeeded but no draft id returned.");
         setIsRetrying(false);

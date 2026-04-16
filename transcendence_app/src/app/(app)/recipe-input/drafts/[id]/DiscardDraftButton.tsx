@@ -16,7 +16,7 @@ export default function DiscardDraftButton({ draftId }: { draftId: string }) {
     try {
       const res = await fetch(`/api/drafts/${draftId}`, { method: "DELETE" });
       if (res.ok) {
-        router.push("/recipeInput");
+        router.push("/recipe-input");
       } else {
         const body = await res.json().catch(() => ({}));
         setError(body.error ?? "Discard failed. Please try again.");
