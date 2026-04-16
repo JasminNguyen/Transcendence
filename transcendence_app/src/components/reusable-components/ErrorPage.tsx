@@ -11,6 +11,14 @@ interface ErrorPageProps {
   reset?: () => void;
 }
 
+/**
+ * Full-page error display used by both `not-found.tsx` (404) and `error.tsx` (500).
+ *
+ * @param code - HTTP status code shown prominently on the page.
+ * @param title - Short error title displayed below the code.
+ * @param description - Optional explanatory sentence shown below the title.
+ * @param reset - When provided, renders a "Try again" button that calls this callback (error boundary reset).
+ */
 export function ErrorPage({ code, title, description, reset }: ErrorPageProps) {
   return (
     <main
