@@ -101,8 +101,8 @@ function dateFormatter(timestamp: string | null | undefined): string | null {
 }
 
 /**
- * brief - A React component that displays the online status of a friend. If the friend is currently online, 
- * it shows a green "Online" badge. If the friend is offline, it shows the last seen time formatted as a human-readable string. 
+ * brief - A React component that displays the online status of a friend. If the friend is currently online,
+ * it shows a green "Online" badge. If the friend is offline, it shows the last seen time formatted as a human-readable string.
  * If the last seen time is missing or invalid, it indicates that there is no recent activity.
  * @param param0
  * @returns

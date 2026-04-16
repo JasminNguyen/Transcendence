@@ -121,8 +121,6 @@ export default function DietaryPreferencesSection({
             onClick={() => void handleDietarySave()}
             disabled={dietarySaving}
             className="mx-auto flex w-full max-w-xs items-center justify-center rounded-xl bg-pink-100 px-3 py-2.5 text-xl font-semibold leading-tight text-center text-pink-600 transition hover:bg-pink-300 disabled:opacity-50"
-
-
           >
             <span className="max-w-[14ch] sm:max-w-none">
               {dietarySuccess ? "Saved!" : "Save dietary preferences"}

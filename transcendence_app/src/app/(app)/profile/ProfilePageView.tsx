@@ -174,7 +174,8 @@ export default function ProfilePageView({ user }: Props) {
           <div className="text-center space-y-2">
             <h1 className="text-4xl font-extrabold text-slate-900 sm:text-5xl">User Profile</h1>
             <p className="mt-2 text-base text-slate-600">
-              Manage your personal info, optional details, preferences and change your security settings.
+              Manage your personal info, optional details, preferences and change your security
+              settings.
             </p>
           </div>
         </div>

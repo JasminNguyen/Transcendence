@@ -32,8 +32,8 @@ export default function UserBrowserView({ userId }: { userId: string }) {
         Once you have sent a friend request to a user, you can manage your friend requests on the{" "}
         <Link href="/friend-browser" className="text-blue-700 underline hover:text-blue-900">
           Your Friends
-        </Link>
-        {" "}page.
+        </Link>{" "}
+        page.
       </p>
       <UserSearchInput searchTerm={searchTerm} onSearchChange={setSearchTerm} />
       <UserTable
