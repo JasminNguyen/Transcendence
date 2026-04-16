@@ -1,7 +1,7 @@
 // Integration tests for DELETE /api/users/me (account deletion).
 
 import request from "supertest";
-import { cpSync, rmSync } from "fs";
+import { cpSync, mkdirSync, rmSync } from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 
@@ -10,6 +10,7 @@ const RECIPES_DIR = path.resolve(__dirname, "../../public/recipes");
 const BACKUP_DIR = path.resolve(__dirname, "fixtures/recipe-images");
 
 beforeAll(() => {
+  mkdirSync(BACKUP_DIR, { recursive: true });
   cpSync(RECIPES_DIR, BACKUP_DIR, {
     recursive: true,
     filter: (src) => !src.endsWith("default.webp"),
