@@ -100,6 +100,7 @@ describe("recipe pipeline — heuristic path (no AI)", () => {
     { file: "13_ingredient_list_only.txt", minIng: 0, minSteps: 0, reject: false }, // no headings
     { file: "14_mixed_language.txt", minIng: 4, minSteps: 2, reject: false },
     { file: "15_long_complex.txt", minIng: 8, minSteps: 6, reject: false },
+    { file: "16_ingredients_only.txt", minIng: 2, minSteps: 0, reject: false },
   ] as const;
 
   test.each(cases)("$file", async ({ file, minIng, minSteps, reject }) => {
@@ -113,6 +114,11 @@ describe("recipe pipeline — heuristic path (no AI)", () => {
     expect(result.rejected).toBeFalsy();
     expect(result.draft.ingredients.length).toBeGreaterThanOrEqual(minIng);
     expect(result.draft.steps.length).toBeGreaterThanOrEqual(minSteps);
+  });
+
+  test("16_ingredients_only emits MISSING_STEPS_SECTION issue", async () => {
+    const result = await runPipeline(fixture("16_ingredients_only.txt"));
+    expect(result.draft.issues.some((i) => i.code === "MISSING_STEPS_SECTION")).toBe(true);
   });
 });
 
@@ -158,5 +164,15 @@ const hasApiKey = !!process.env.OPENAI_API_KEY;
       },
       300_000 // 5 minutes: covers 2 attempts × 120s pipeline timeout + overhead
     );
+
+    test("16_ingredients_only emits MISSING_STEPS_SECTION issue (AI path)", async () => {
+      const result = await runPipelineWithRetry(fixture("16_ingredients_only.txt"), 2);
+      expect(result.rejected).toBeFalsy();
+      expect(result.draft.ingredients.length).toBeGreaterThanOrEqual(5);
+      expect(result.draft.steps.length).toBe(0);
+      expect(result.draft.meta.title).not.toBeNull();
+      expect(result.draft.confidence).toBeGreaterThanOrEqual(0.5);
+      expect(result.draft.issues.some((i) => i.code === "MISSING_STEPS_SECTION")).toBe(true);
+    }, 300_000);
   }
 );
