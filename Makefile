@@ -49,41 +49,50 @@ lint:
 # Private dev helpers (not shown in help)
 # ------------------------------
 
+## Check if correct Node.js version is installed
 check-node:
 	@./scripts/check-node.sh "$(NODE_VERSION)"
 
+## Ensure project is installed with pnpm
 check-pnpm:
 	@./scripts/check-pnpm.sh "$(APP_DIR)"
 
+## Install/update pnpm dependencies (handles new deps after git pull)
 install-deps:
 	@echo "📦 Installing dependencies..."
 	# Use pnpm lockfile for deterministic installs across team and CI
 	@cd $(APP_DIR) && pnpm install
 	@echo "✅ Dependencies installed"
 
+## Create .env symlink in app dir if missing (points to repo-root .env)
 dev-env-link:
 	@if [ ! -e "$(APP_DIR)/.env" ]; then \
 		ln -s ../.env $(APP_DIR)/.env; \
 		echo "🔗 Created $(APP_DIR)/.env -> ../.env"; \
 	fi
 
+## Start only the database container for dev workflow
 dev-db-up:
 	@echo "🚀 Starting database..."
 	$(COMPOSE_DEV) up -d db
 	@./scripts/wait-for-db.sh "$(COMPOSE_DEV_FILE)" db postgres 30
 
+## Apply existing migrations for dev workflow (non-interactive)
 dev-migrate:
 	@echo "🔄 Applying existing Prisma migrations (deploy mode)..."
 	# Keep `make dev` non-interactive by applying only committed migrations
 	@cd $(APP_DIR) && pnpm exec prisma migrate deploy
 	@echo "✅ Dev migrations applied"
 
+## Seed the database (uses Prisma's official seeding command configured in package.json)
+## Called by 'make dev', also runnable standalone to update seed data without reapplying migrations
 dev-seed:
 	@echo "🌱 Seeding database..."
 	# Use local Prisma binary via pnpm to keep toolchain consistent
 	@cd $(APP_DIR) && pnpm exec prisma db seed
 	@echo "✅ Dev seed completed"
 
+## Reset generated Next.js artifacts when previously created by root
 dev-reset-generated:
 	@./scripts/reset-generated.sh "$(APP_DIR)"
 
@@ -121,7 +130,7 @@ prod-down:
 	$(COMPOSE_PROD) down
 	$(COMPOSE_PROD) --profile tools down
 
-# Private prod helper
+## Generate self-signed TLS certificates (if not already present)
 prod-certs:
 	@./scripts/generate-certs.sh
 

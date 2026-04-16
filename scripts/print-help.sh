@@ -35,7 +35,7 @@ BEGIN { pending="" }
 }
 function add(t, d,    g) {
   if (t == "dev" || t == "reset" || t == "test" || t == "migrate" || t == "lint") g = "Development"
-  else if (t ~ /^prod/) g = "Production"
+  else if (t == "prod" || t == "prod-seed" || t == "prod-studio" || t == "prod-down") g = "Production"
   else if (t ~ /^(clean|fclean)/) g = "Cleanup"
   else return
   n[g]++
