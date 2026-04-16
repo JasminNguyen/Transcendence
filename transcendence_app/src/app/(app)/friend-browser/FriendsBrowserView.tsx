@@ -51,8 +51,8 @@ function useFriendsTableMode(): "scroll" | "stack" {
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_TABLE_QUERY);
 
-    const updateMode = () => {
-      setIsDesktop(mediaQuery.matches);
+    const updateMode = (event?: MediaQueryListEvent) => {
+      setIsDesktop(event?.matches ?? mediaQuery.matches);
     };
 
     updateMode();
@@ -65,10 +65,10 @@ function useFriendsTableMode(): "scroll" | "stack" {
       };
     }
 
-    mediaQuery.addListener(updateMode);
+    mediaQuery.onchange = updateMode;
 
     return () => {
-      mediaQuery.removeListener(updateMode);
+      mediaQuery.onchange = null;
     };
   }, []);
 
