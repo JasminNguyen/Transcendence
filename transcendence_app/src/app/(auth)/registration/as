@@ -1,0 +1,415 @@
+Up to now the fields on the profile-page do not seem to be validated in both frontend AND backend. Please check and suggest where to place those validations and how they could look like. Consider best practices and that this is a student project that should not be over-enginereed. Do not change, but you can create diffs
+2:34 PM
+
+
+
+Worked for 3m 10s
+Findings
+
+Backend validation on profile updates is currently too weak and inconsistent with signup. In route.ts (line 286), username, email, and name are only checked as “non-empty strings”, while signup already validates email format in createUserValidation.ts (line 67).
+Most importantly, profile email updates are not lowercased, but login assumes lowercase storage in validCredentials.ts (line 18). That can cause email-login bugs.
+
+Frontend validation is mostly absent. UserDataField.tsx (line 51) just sends whatever string is entered. InputField.tsx (line 58) renders required and type, but native browser validation is not really triggered here because the save flow is manual, not a real form submit.
+
+The profile field config has no place for validation metadata yet. ProfileSection.tsx (line 6) and profile-fields.ts (line 34) only describe labels/placeholders, not rules.
+
+Once you add backend normalization, the UI should use the server-returned value, not the submitted one. Right now ProfilePageView.tsx (line 102) writes payload.value back into local state, so trimmed/lowercased values would not show until reload.
+
+Where I’d put the validation
+
+Backend source of truth: a small src/lib/profileValidation.ts used by /api/profile.
+Frontend UX validation: lightweight rules in src/app/(app)/profile/profile-fields.ts, consumed by UserDataField.
+Keep it simple: backend does the real enforcement; frontend only mirrors the most useful checks for instant feedback.
+Avatar is already reasonably validated on the backend in uploads/avatar/route.ts (line 7). Client-side avatar checks would be optional UX polish, not urgent.
+Suggested rules
+
+username: required, trim, 3-20 chars, letters/numbers/./_/-
+email: required, trim, lowercase, valid email, max 254
+name: required, trim, max 80
+dateOfBirth: optional, must be YYYY-MM-DD, valid date, not in the future
+country, city: optional, trim, max 80
+Example diffs
+
+diff --git a/transcendence_app/src/lib/profileValidation.ts b/transcendence_app/src/lib/profileValidation.ts
+new file mode 100644
++import { RequestValidationError, parseNullableString, parseRequiredTrimmedString } from "@/lib/requestValidation";
++
++const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
++const USERNAME_REGEX = /^[A-Za-z0-9._-]+$/;
++const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
++
++function maxLength(value: string, limit: number, label: string) {
++  if (value.length > limit) throw new RequestValidationError(`${label} must be at most ${limit} characters`);
++}
++
++export function validateUsername(value: unknown): string {
++  const username = parseRequiredTrimmedString(value, "Username must be a string", "Username cannot be empty");
++  if (username.length < 3) throw new RequestValidationError("Username must be at least 3 characters");
++  maxLength(username, 20, "Username");
++  if (!USERNAME_REGEX.test(username)) throw new RequestValidationError("Username may only contain letters, numbers, dots, underscores, and hyphens");
++  return username;
++}
++
++export function validateEmail(value: unknown): string {
++  const email = parseRequiredTrimmedString(value, "Email must be a string", "Email cannot be empty").toLowerCase();
++  maxLength(email, 254, "Email");
++  if (!EMAIL_REGEX.test(email)) throw new RequestValidationError("Email must be a valid email address");
++  return email;
++}
++
++export function validateName(value: unknown): string {
++  const name = parseRequiredTrimmedString(value, "Name must be a string", "Name cannot be empty");
++  maxLength(name, 80, "Name");
++  return name;
++}
++
++export function validateDateOfBirth(value: unknown): Date | null {
++  if (typeof value !== "string") throw new RequestValidationError("Date of birth must be a string");
++  const trimmed = value.trim();
++  if (trimmed === "") return null;
++  if (!ISO_DATE_REGEX.test(trimmed)) throw new RequestValidationError("Date of birth must be in YYYY-MM-DD format");
++  const parsed = new Date(`${trimmed}T00:00:00.000Z`);
++  if (Number.isNaN(parsed.getTime())) throw new RequestValidationError("Date of birth must be a valid date");
++  const today = new Date();
++  today.setUTCHours(0, 0, 0, 0);
++  if (parsed > today) throw new RequestValidationError("Date of birth cannot be in the future");
++  return parsed;
++}
++
++export function validateOptionalLocation(value: unknown, label: "Country" | "City"): string | null {
++  const parsed = parseNullableString(value, `${label} must be a string`);
++  if (parsed === null) return null;
++  maxLength(parsed, 80, label);
++  return parsed;
++}
+diff --git a/transcendence_app/src/app/api/profile/route.ts b/transcendence_app/src/app/api/profile/route.ts
+@@
+-import { parseJsonOrThrow, parseNullableDateString, parseNullableString, parseRequiredTrimmedString, RequestValidationError } from "@/lib/requestValidation";
++import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
++import { validateDateOfBirth, validateEmail, validateName, validateOptionalLocation, validateUsername } from "@/lib/profileValidation";
+@@
+-    if (field === "username") {
+-      data.username = parseRequiredTrimmedString(...)
+-    } else if (field === "email") {
+-      data.email = parseRequiredTrimmedString(...)
+-    } else if (field === "name") {
+-      data.name = parseRequiredTrimmedString(...)
+-    } else if (field === "dateOfBirth") {
+-      data.dateOfBirth = parseNullableDateString(...)
+-    } else if (field === "country") {
+-      data.country = parseNullableString(...)
+-    } else if (field === "city") {
+-      data.city = parseNullableString(...)
++    if (field === "username") {
++      data.username = validateUsername(body.value);
++    } else if (field === "email") {
++      data.email = validateEmail(body.value);
++    } else if (field === "name") {
++      data.name = validateName(body.value);
++    } else if (field === "dateOfBirth") {
++      data.dateOfBirth = validateDateOfBirth(body.value);
++    } else if (field === "country") {
++      data.country = validateOptionalLocation(body.value, "Country");
++    } else if (field === "city") {
++      data.city = validateOptionalLocation(body.value, "City");
+     }
+diff --git a/transcendence_app/src/components/user/ProfileSection.tsx b/transcendence_app/src/components/user/ProfileSection.tsx
+@@
+ export type FieldConfig = {
+   label: string;
+   labelInfo?: string;
+   name: string;
+   type?: string;
+   required?: boolean;
++  minLength?: number;
++  maxLength?: number;
++  pattern?: string;
++  title?: string;
++  max?: string;
++  validate?: (value: string) => string | null;
+   readOnly?: boolean;
+   placeholder?: string;
+   formatter?: (value: unknown) => string;
+ };
+@@
+               required={field.required}
++              minLength={field.minLength}
++              maxLength={field.maxLength}
++              pattern={field.pattern}
++              title={field.title}
++              max={field.max}
++              validate={field.validate}
+diff --git a/transcendence_app/src/components/user/UserDataField.tsx b/transcendence_app/src/components/user/UserDataField.tsx
+@@
+   required?: boolean;
++  minLength?: number;
++  maxLength?: number;
++  pattern?: string;
++  title?: string;
++  max?: string;
++  validate?: (value: string) => string | null;
+@@
+-    setIsSaving(true);
++    const clientError = validate?.(currentValue) ?? null;
++    if (clientError) {
++      setErrorMessage(clientError);
++      return;
++    }
++    setIsSaving(true);
+@@
+             required={required}
++            minLength={minLength}
++            maxLength={maxLength}
++            pattern={pattern}
++            title={title}
++            max={max}
+diff --git a/transcendence_app/src/components/reusable-components/InputField.tsx b/transcendence_app/src/components/reusable-components/InputField.tsx
+@@
+   required?: boolean;
++  minLength?: number;
++  maxLength?: number;
++  pattern?: string;
++  title?: string;
++  max?: string;
+@@
+         required={required}
++        minLength={minLength}
++        maxLength={maxLength}
++        pattern={pattern}
++        title={title}
++        max={max}
+diff --git a/transcendence_app/src/app/(app)/profile/profile-fields.ts b/transcendence_app/src/app/(app)/profile/profile-fields.ts
+@@
++const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
++const USERNAME_PATTERN = "[A-Za-z0-9._-]+";
++const TODAY = new Date().toISOString().slice(0, 10);
++
++const validateUsername = (value: string) => {
++  const trimmed = value.trim();
++  if (trimmed.length < 3) return "Username must be at least 3 characters.";
++  if (trimmed.length > 20) return "Username must be at most 20 characters.";
++  if (!new RegExp(`^${USERNAME_PATTERN}$`).test(trimmed)) return "Use only letters, numbers, dots, underscores, and hyphens.";
++  return null;
++};
+@@
+-  { label: "Username", name: "username", required: true },
+-  { label: "Email", name: "email", type: "email", required: true },
+-  { label: "Name", name: "name", required: true },
++  { label: "Username", name: "username", required: true, minLength: 3, maxLength: 20, pattern: USERNAME_PATTERN, title: "3-20 characters; letters, numbers, dots, underscores, hyphens", validate: validateUsername },
++  { label: "Email", name: "email", type: "email", required: true, maxLength: 254, validate: (v) => EMAIL_REGEX.test(v.trim()) ? null : "Enter a valid email address." },
++  { label: "Name", name: "name", required: true, maxLength: 80, validate: (v) => v.trim() ? null : "Name cannot be empty." },
+@@
+-    placeholder: "YYYY-MM-DD",
++    placeholder: "YYYY-MM-DD",
++    max: TODAY,
++    validate: (v) => !v || v <= TODAY ? null : "Date of birth cannot be in the future.",
+@@
+-    placeholder: "e.g. France",
++    placeholder: "e.g. France",
++    maxLength: 80,
+@@
+-    placeholder: "e.g. Lyon",
++    placeholder: "e.g. Lyon",
++    maxLength: 80,
+diff --git a/transcendence_app/src/app/(app)/profile/ProfilePageView.tsx b/transcendence_app/src/app/(app)/profile/ProfilePageView.tsx
+@@
+-    setProfileUser((previousUser) => ({
+-      ...previousUser,
+-      [fieldName]: payload.value,
+-    }));
++    const body = (await response.json()) as Record<string, unknown> & {
++      avatar?: { url?: string | null } | null;
++    };
++
++    const normalizedValue =
++      fieldName === "avatarUrl"
++        ? (body.avatar?.url ?? null)
++        : ((body[fieldName] as string | null | undefined) ?? payload.value);
++
++    setProfileUser((previousUser) => ({
++      ...previousUser,
++      [fieldName]: normalizedValue,
++    }));
+If you want, I can turn this into a smaller “recommended minimum patch set” next, so you get just the 2-3 diffs I’d actually apply for a student project.
+
+
+2:37 PM
+We do already have a createUserValidation.ts Can this be used for profile-page as well? I think I would have to change the validate-function to only have optional arguments as on the profile page they are validated field per field. Is this true?
+2:49 PM
+
+
+Yes, but I wouldn’t reuse validateCreateUserInput directly for profile updates by making every field optional.
+
+That function in createUserValidation.ts (line 54) is doing a different job: it validates a full signup payload where email, name, username, and password are required together. The profile page updates one field at a time, so turning that whole function into “everything optional” would make signup validation weaker and blur two different use cases.
+
+The cleaner approach is:
+
+Keep validateCreateUserInput(body) for signup.
+Extract small reusable field validators from it, for example:
+validateEmail(value)
+validateUsername(value)
+validateName(value)
+validateOptionalDateOfBirth(value)
+validateOptionalCountry(value)
+validateOptionalCity(value)
+Let both routes compose those:
+signup route uses several validators together and still requires password
+profile route uses just one validator depending on field
+So your intuition is partly right: profile validation should work with optional or single-field inputs, but that does not mean the existing top-level create-user validator should become fully optional. Better to split it into reusable per-field functions.
+
+A good shape would be:
+
+export function validateEmail(value: unknown): string { ... }
+export function validateUsername(value: unknown): string { ... }
+export function validateName(value: unknown): string { ... }
+export function validateOptionalDateOfBirth(value: unknown): Date | undefined { ... }
+export function validateOptionalCountry(value: unknown): string | undefined { ... }
+export function validateOptionalCity(value: unknown): string | undefined { ... }
+
+export function validateCreateUserInput(body: any): ValidationResult {
+  return {
+    ok: true,
+    data: {
+      email: validateEmail(body.email),
+      username: validateUsername(body.username),
+      name: validateName(body.name),
+      password: validatePassword(body.password),
+      dateOfBirth: validateOptionalDateOfBirth(body.dateOfBirth),
+      country: validateOptionalCountry(body.country),
+      city: validateOptionalCity(body.city),
+    },
+  };
+}
+Then in /api/profile:
+
+if (field === "email") data.email = validateEmail(body.value);
+if (field === "username") data.username = validateUsername(body.value);
+if (field === "name") data.name = validateName(body.value);
+Two extra notes:
+
+I would move those shared validators out of src/app/api/users/createUserValidation.ts into something like src/lib/userValidation.ts, because profile and signup are both using them.
+Keep password validation separate from profile unless the profile page also edits password through the same route.
+So: reuse the logic, yes; reuse the current whole function as-is, no.
+
+
+2:49 PM
+Do I need to consider SQL injection attempts,
+XSS attempts, ... Or does next.js | prisma pretend it automatically?
+3:40 PM
+
+
+Yes, you still need to think about them. Next.js and Prisma help a lot, but they do not make the whole app automatically safe.
+
+SQL injection: mostly protected when you use normal Prisma calls like prisma.user.findUnique, update, create, etc. Prisma parameterizes values for you.
+
+Not automatically safe for SQL injection if you use raw SQL like $queryRawUnsafe, string-built queries, or unsafe dynamic query construction.
+
+XSS: not automatically solved by Prisma at all.
+
+React/Next.js do escape values in normal JSX, so <div>{user.name}</div> is generally safe.
+
+Not automatically safe for XSS if you use dangerouslySetInnerHTML, render user-supplied HTML/Markdown without sanitizing, put untrusted data into risky contexts like custom script snippets, or trust file/URL input too much.
+
+For your profile page, the practical rule is:
+
+Validate on the backend: type, length, format, allowed characters.
+Optionally validate on the frontend for UX.
+Store plain text, normalized where useful.
+Render via normal React JSX, not raw HTML.
+So for your current setup:
+
+username, email, name, city, country: backend validation is enough for the main security concerns.
+XSS is low risk there as long as you only render them as text in React.
+If later you add rich text fields like bio/about-me with HTML or Markdown, then you must explicitly sanitize.
+A good mental model:
+
+Validation answers: “is this input allowed?”
+Escaping/sanitizing answers: “is it safe to render/use here?”
+Prisma helps with SQL.
+React helps with plain-text rendering.
+You still need to design the rules.
+If you want, I can give you a small “student-project security checklist” for this codebase, focused on the profile feature.
+
+
+3:41 PM
+lib/profileValidation.ts -> That would check it on server-side, true? How to validate EMAIL or USERNAME-regex on client-side?
+3:45 PM
+
+
+
+Yes. lib/profileValidation.ts would be server-side validation if you import and use it inside your API route, for example in /api/profile.
+
+A simple split is:
+
+Server-side: src/lib/profileValidation.ts
+This is the real source of truth. It protects the database and handles malicious or bypassed requests.
+Client-side: small checks in the form component
+This is mainly for UX, so users get feedback before the request is sent.
+For email and username on the client, you have 2 lightweight options.
+
+Native HTML validation
+Use input attributes like type="email", pattern, minLength, maxLength.
+<input
+  type="email"
+  required
+  maxLength={254}
+/>
+
+<input
+  type="text"
+  required
+  minLength={3}
+  maxLength={20}
+  pattern="[A-Za-z0-9._-]+"
+  title="Use 3-20 letters, numbers, dots, underscores or hyphens."
+/>
+This is easy, but with your current “Save” button flow you may need to call input.checkValidity() or rely on a wrapping <form> to actually show browser errors.
+
+Small JS/TS validators in the frontend
+This fits your current setup better.
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const USERNAME_REGEX = /^[A-Za-z0-9._-]+$/;
+
+export function validateEmailClient(value: string): string | null {
+  const trimmed = value.trim().toLowerCase();
+  if (!trimmed) return "Email cannot be empty.";
+  if (!EMAIL_REGEX.test(trimmed)) return "Enter a valid email address.";
+  return null;
+}
+
+export function validateUsernameClient(value: string): string | null {
+  const trimmed = value.trim();
+  if (!trimmed) return "Username cannot be empty.";
+  if (trimmed.length < 3) return "Username must be at least 3 characters.";
+  if (trimmed.length > 20) return "Username must be at most 20 characters.";
+  if (!USERNAME_REGEX.test(trimmed)) {
+    return "Use only letters, numbers, dots, underscores and hyphens.";
+  }
+  return null;
+}
+Then before onSave(currentValue) in UserDataField.tsx:
+
+const clientError = validate?.(currentValue) ?? null;
+if (clientError) {
+  setErrorMessage(clientError);
+  return;
+}
+And in your field config:
+
+{
+  label: "Username",
+  name: "username",
+  required: true,
+  validate: validateUsernameClient,
+}
+Best practice for your project:
+
+Keep full validation on the server in lib/profileValidation.ts
+Mirror only the most useful checks on the client
+It is fine if regex/constants are duplicated a little for a student project
+If you want less duplication, put shared regex/constants in a small neutral file like src/lib/userFieldRules.ts
+So the short answer is:
+
+Yes, lib/profileValidation.ts would be server-side.
+Client-side regex validation is usually done with pattern and/or a small validate(value) function in the React form.
+If you want, I can sketch the exact minimal file structure for profileValidation.ts plus matching client validators for your current profile components.
