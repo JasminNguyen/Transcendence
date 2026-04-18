@@ -8,6 +8,15 @@ const ISO_DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 function maxLength(value: string, limit: number, label: string) {
     if (value.length > limit) throw new RequestValidationError(`${label} must be at most ${limit} characters`);
 }
+
+export function validateUsername(value: unknown): string {
+    const username = parseRequiredTrimmedString(value, "Username must be a string", "Username cannot be empty");
+    if (username.length < 3) throw new RequestValidationError("Username must be at least 3 characters");
+    maxLength(username, 20, "Username");
+    if (!USERNAME_REGEX.test(username)) throw new RequestValidationError("Username may only contain letters, numbers, dots, underscores, and hyphens");
+    return username;
+}
+
 export function validateEmail(value: unknown): string {
     const email = parseRequiredTrimmedString(value, "Email must be a string", "Email cannot be empty").toLowerCase();
     maxLength(email, 254, "Email");
