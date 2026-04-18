@@ -11,6 +11,13 @@ import { getSessionTokenHashFromCookie } from "@/lib/authCookie";
  * @returns JSON response `{ ok: true }` and a cookie expiration for `session`.
  */
 export async function POST() {
+  let isSecureCookie;
+  if (process.env.NODE_ENV === "production") {
+    isSecureCookie = true;
+  } else {
+    isSecureCookie = false;
+  }
+
   const tokenHash = await getSessionTokenHashFromCookie();
 
   if (tokenHash) {
@@ -22,7 +29,7 @@ export async function POST() {
     path: "/",
     expires: new Date(0),
     httpOnly: true,
-    secure: false,
+    secure: isSecureCookie,
     sameSite: "lax",
   });
   return res;

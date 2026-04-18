@@ -38,6 +38,13 @@ import { prisma } from "@/lib/prisma";
  * @returns 200 on success, 400 for bad input, 401 for auth/password failure, 500 on unexpected error.
  */
 export async function DELETE(req: Request) {
+  let isSecureCookie;
+  if (process.env.NODE_ENV === "production") {
+    isSecureCookie = true;
+  } else {
+    isSecureCookie = false;
+  }
+
   const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -87,7 +94,7 @@ export async function DELETE(req: Request) {
     path: "/",
     expires: new Date(0),
     httpOnly: true,
-    secure: false,
+    secure: isSecureCookie,
     sameSite: "lax",
   });
 

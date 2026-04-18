@@ -10,6 +10,13 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
  * @returns - a NextResponse object with the session cookie set if successful, or an error response if there was an issue creating the session
  */
 export default async function createSession(user: any, tempSessionFor2FA: boolean) {
+  let isSecureCookie;
+  if (process.env.NODE_ENV === "production") {
+    isSecureCookie = true;
+  } else {
+    isSecureCookie = false;
+  }
+
   // create session token (to make the user stay logged in across requests), token will be used by the browser in future request to identify the user
   const sessionToken = crypto.randomBytes(32).toString("hex"); // creates a random string/pw
   const tokenHash = sha256(sessionToken); //this random pw will be stored in the db as a hash
@@ -38,7 +45,7 @@ export default async function createSession(user: any, tempSessionFor2FA: boolea
 
   response.cookies.set("session", sessionToken, {
     httpOnly: true, //javascript is not allowed to access this cookie, only the browser can send it with requests, this is important for security to prevent XSS attacks (js injection)
-    secure: false, //  cookie sent over HTTPS only -> right now set to false for local dev -> should be true in production when we have HTTPS to prevent cookie from being sent over unencrypted connections
+    secure: isSecureCookie, // send over HTTPS in production while keeping local HTTP development working
     sameSite: "lax", //cookie is sent on same-site requests which prevents CSRF attacks (request from another site), but still sent on top-level navigation to allow normal login flow
     path: "/",
     expires: expiresAt,
