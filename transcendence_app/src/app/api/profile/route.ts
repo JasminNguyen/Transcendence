@@ -5,13 +5,8 @@ import { rm } from "fs/promises";
 import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
-import {
-  parseJsonOrThrow,
-  parseNullableDateString,
-  parseNullableString,
-  parseRequiredTrimmedString,
-  RequestValidationError,
-} from "@/lib/requestValidation";
+import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
+import { validateDateOfBirth, validateEmail, validateName, validateOptionalLocation, validateUsername } from "@/lib/userFieldValidation";
 
 type UpdatableField =
   | "username"
@@ -284,33 +279,17 @@ export async function PATCH(req: Request) {
     }
 
     if (field === "username") {
-      data.username = parseRequiredTrimmedString(
-        body.value,
-        "Value must be a string",
-        "Value cannot be empty"
-      );
+      data.username = validateUsername(body.value);
     } else if (field === "email") {
-      data.email = parseRequiredTrimmedString(
-        body.value,
-        "Value must be a string",
-        "Value cannot be empty"
-      );
+      data.email = validateEmail(body.value);
     } else if (field === "name") {
-      data.name = parseRequiredTrimmedString(
-        body.value,
-        "Value must be a string",
-        "Value cannot be empty"
-      );
+      data.name = validateName(body.value);
     } else if (field === "dateOfBirth") {
-      data.dateOfBirth = parseNullableDateString(
-        body.value,
-        "Date of birth must be a string",
-        "Date of birth must be a valid date"
-      );
+      data.dateOfBirth = validateDateOfBirth(body.value);
     } else if (field === "country") {
-      data.country = parseNullableString(body.value, "Value must be a string");
+      data.country = validateOptionalLocation(body.value, "Country");
     } else if (field === "city") {
-      data.city = parseNullableString(body.value, "Value must be a string");
+      data.city = validateOptionalLocation(body.value, "City");
     }
 
     // Persist update and return only profile-relevant fields to the client.
