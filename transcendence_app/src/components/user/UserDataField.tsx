@@ -99,9 +99,9 @@ export default function UserDataField({
               readOnly
                 ? undefined
                 : (event) => {
-                  setCurrentValue(event.target.value);
-                  setErrorMessage(null);
-                }
+                    setCurrentValue(event.target.value);
+                    setErrorMessage(null);
+                  }
             }
             readOnly={readOnly}
           />

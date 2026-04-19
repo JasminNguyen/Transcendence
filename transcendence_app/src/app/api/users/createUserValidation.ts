@@ -107,10 +107,12 @@ export function validateCreateUserInput(body: unknown): ValidationResult {
     const normalizedCountry =
       typeof country === "undefined"
         ? undefined
-        : validateOptionalLocation(country, "Country") ?? undefined;
+        : (validateOptionalLocation(country, "Country") ?? undefined);
 
     const normalizedCity =
-      typeof city === "undefined" ? undefined : validateOptionalLocation(city, "City") ?? undefined;
+      typeof city === "undefined"
+        ? undefined
+        : (validateOptionalLocation(city, "City") ?? undefined);
 
     return {
       ok: true,

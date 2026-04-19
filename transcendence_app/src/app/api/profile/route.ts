@@ -6,7 +6,13 @@ import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
 import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
-import { validateDateOfBirth, validateEmail, validateName, validateOptionalLocation, validateUsername } from "@/lib/userFieldValidation";
+import {
+  validateDateOfBirth,
+  validateEmail,
+  validateName,
+  validateOptionalLocation,
+  validateUsername,
+} from "@/lib/userFieldValidation";
 
 type UpdatableField =
   | "username"
