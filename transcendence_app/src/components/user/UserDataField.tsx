@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import FormInput from "@/components/reusable-components/InputField";
 import { Button } from "@/components/reusable-components/Button";
+import type { UserFieldClientRule } from "@/lib/userFieldClientRules";
 
-type UserDataFieldProps = {
+type UserDataFieldProps = UserFieldClientRule & {
   label: string;
   labelInfo?: string;
   name: string;
@@ -17,12 +18,10 @@ type UserDataFieldProps = {
 };
 
 /**
- * Function to create a user data field component that can be used to display and edit user information. It accepts various props to customize its behavior and appearance, including an onSave callback for handling save actions.
- * The component manages its own state for the current value and tracks whether it has been modified (isDirty) to conditionally show a save button. It also handles asynchronous save operations with a loading state (isSaving) to prevent multiple saves at once.
- * readOnly prop allows the field to be displayed without allowing user edits, which is useful for showing non-editable information in a consistent style.
- * The component uses the FormInput component for the input field, and it conditionally renders a save button when the value has been modified and is not read-only. When the save button is clicked, it calls the onSave callback and updates the initial value upon successful save.
+ * Renders an editable profile field with local draft state and save handling.
  *
- * NOTE: Save button can be extracted into a separate component if needed for better separation of concerns and reusability, but it is kept within the UserDataField component for simplicity in this implementation.
+ * The field uses browser-native validation before calling `onSave`, which keeps
+ * the client-side checks lightweight while the server remains the final authority.
  */
 export default function UserDataField({
   label,
@@ -34,11 +33,17 @@ export default function UserDataField({
   value,
   readOnly = false,
   onSave,
+  minLength,
+  maxLength,
+  pattern,
+  title,
+  max,
 }: UserDataFieldProps) {
   const [currentValue, setCurrentValue] = useState(value ?? "");
   const [initialValue, setInitialValue] = useState(value ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setCurrentValue(value ?? "");
@@ -50,6 +55,12 @@ export default function UserDataField({
 
   const handleSave = async () => {
     if (isSaving) {
+      return;
+    }
+
+    // Profile fields save through a button click instead of form submit,
+    // so we trigger native browser validation manually before sending.
+    if (inputRef.current && !inputRef.current.reportValidity()) {
       return;
     }
 
@@ -71,20 +82,26 @@ export default function UserDataField({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
         <div className="flex-1">
           <FormInput
+            ref={inputRef}
             label={label}
             labelInfo={labelInfo}
             name={name}
             type={type}
             placeholder={placeholder}
             required={required}
+            minLength={minLength}
+            maxLength={maxLength}
+            pattern={pattern}
+            title={title}
+            max={max}
             value={currentValue}
             onChange={
               readOnly
                 ? undefined
                 : (event) => {
-                    setCurrentValue(event.target.value);
-                    setErrorMessage(null);
-                  }
+                  setCurrentValue(event.target.value);
+                  setErrorMessage(null);
+                }
             }
             readOnly={readOnly}
           />
