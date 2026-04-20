@@ -22,16 +22,16 @@ export type UserFieldClientRule = {
 };
 
 /**
- * Formats the current local date as `YYYY-MM-DD` for native date inputs.
+ * Formats the current UTC date as `YYYY-MM-DD` for native date inputs.
  *
  * This is used by the date-of-birth rule so the browser can block future dates
  * before the request is sent to the server.
  */
 function formatTodayForDateInput(): string {
   const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, "0");
-  const day = String(today.getDate()).padStart(2, "0");
+  const year = today.getUTCFullYear();
+  const month = String(today.getUTCMonth() + 1).padStart(2, "0");
+  const day = String(today.getUTCDate()).padStart(2, "0");
 
   return `${year}-${month}-${day}`;
 }
@@ -46,7 +46,7 @@ export const userFieldClientRules = {
   username: {
     required: true,
     minLength: 3,
-    maxLength: 20,
+    maxLength: 25,
     pattern: "[A-Za-z0-9._-]+",
     title: "Use 3 to 20 letters, numbers, dots, underscores, or hyphens.",
   },

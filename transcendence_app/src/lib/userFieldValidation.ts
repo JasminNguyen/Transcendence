@@ -30,7 +30,7 @@ function maxLength(value: string, limit: number, label: string) {
  * - surrounding whitespace is trimmed
  * - username cannot be empty
  * - minimum length is 3 characters
- * - maximum length is 20 characters
+ * - maximum length is 25 characters
  * - only letters, numbers, dots, underscores, and hyphens are allowed
  *
  * @param value Raw request value to validate.
@@ -48,7 +48,7 @@ export function validateUsername(value: unknown): string {
     throw new RequestValidationError("Username must be at least 3 characters");
   }
 
-  maxLength(username, 20, "Username");
+  maxLength(username, 25, "Username");
 
   if (!USERNAME_REGEX.test(username)) {
     throw new RequestValidationError(
