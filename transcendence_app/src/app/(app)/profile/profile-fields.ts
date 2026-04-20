@@ -1,4 +1,5 @@
 import type { FieldConfig } from "@/components/user/ProfileSection";
+import { userFieldClientRules } from "@/lib/userFieldClientRules";
 
 // ============================================================================
 // Field Configurations - Page-specific data defining what fields to show
@@ -28,17 +29,35 @@ export const formatDateInput = (value: unknown): string => {
 };
 
 /**
- * Required private data fields from registration
+ * Fields shown in the "Account Information" section.
  *
+ * The shared client rules keep the profile page aligned with the same
+ * validation expectations used elsewhere in the app.
  */
 export const privateDataFields: FieldConfig[] = [
-  { label: "Username", name: "username", required: true },
-  { label: "Email", name: "email", type: "email", required: true },
-  { label: "Name", name: "name", required: true },
+  {
+    label: "Username",
+    name: "username",
+    placeholder: "janedoe",
+    ...userFieldClientRules.username,
+  },
+  {
+    label: "Email",
+    name: "email",
+    type: "email",
+    placeholder: "you@example.com",
+    ...userFieldClientRules.email,
+  },
+  {
+    label: "Name",
+    name: "name",
+    placeholder: "Jane Doe",
+    ...userFieldClientRules.name,
+  },
 ];
 
 /**
- * Optional personal information
+ * Optional personal information fields.
  *
  * TODO: think about privacy settings
  */
@@ -50,16 +69,19 @@ export const personalInfoFields: FieldConfig[] = [
     type: "date",
     formatter: formatDateInput,
     placeholder: "YYYY-MM-DD",
+    ...userFieldClientRules.dateOfBirth,
   },
   {
     label: "Country",
     name: "country",
     placeholder: "e.g. France",
+    ...userFieldClientRules.country,
   },
   {
     label: "City",
     name: "city",
     placeholder: "e.g. Lyon",
+    ...userFieldClientRules.city,
   },
 ];
 

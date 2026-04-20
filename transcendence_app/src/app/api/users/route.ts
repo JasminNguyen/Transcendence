@@ -16,6 +16,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
 import { signupTotal } from "@/lib/metrics";
+import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
 import { withMetrics } from "@/lib/withMetrics";
 
 /**
@@ -106,11 +107,16 @@ export async function GET(req: Request) {
  * @returns Created user (`201`) or validation/conflict/server error response.
  */
 export const POST = withMetrics("/api/users", async function POST(req: Request) {
-  let body: any;
-  // Safely parse JSON from the request.
+  let body: unknown;
+  // Parse JSON through the shared request helper so malformed bodies are
+  // handled the same way across API routes.
   try {
-    body = await req.json();
-  } catch {
+    body = await parseJsonOrThrow<unknown>(req);
+  } catch (error) {
+    if (error instanceof RequestValidationError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
     return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
   }
 
