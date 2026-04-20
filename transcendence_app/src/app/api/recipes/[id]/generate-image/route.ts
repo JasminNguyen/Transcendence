@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import OpenAI from "openai";
 import { getAuthenticatedUser } from "@/lib/authCookie";
-import { prisma } from "@/lib/prisma";
 import { buildImagePrompt } from "@/app/api/admin/generate-image/_internal/buildImagePrompt";
 import { generateImage } from "@/app/api/admin/generate-image/_internal/generateImage";
-import { saveImage } from "@/app/api/admin/generate-image/_internal/saveImage";
+import { fetchRecipeEligibleForImageGeneration } from "./_internal/fetchRecipeEligibleForImageGeneration";
+import { checkDailyImageGenerationLimit } from "./_internal/checkDailyImageGenerationLimit";
+import { acquireImageGenerationLock, releaseImageGenerationLock } from "./_internal/imageLock";
+import { finalizeImageGeneration } from "./_internal/finalizeImageGeneration";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthenticatedUser();
@@ -13,50 +15,37 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
   const recipeId = parseInt((await params).id, 10);
   if (isNaN(recipeId)) return NextResponse.json({ error: "Invalid recipeId" }, { status: 400 });
 
-  const recipe = await prisma.recipe.findFirst({
-    where: { id: recipeId, authorId: user.id },
-    select: {
-      name: true,
-      desc: true,
-      imageCount: true,
-      ingredients: {
-        select: { ingredient: { select: { name: true } }, position: true },
-        orderBy: { position: "asc" },
-        take: 4,
-      },
-      steps: {
-        select: { text: true },
-        orderBy: { position: "asc" },
-      },
-    },
-  });
+  const recipeOrError = await fetchRecipeEligibleForImageGeneration(recipeId, user.id);
+  if (recipeOrError instanceof NextResponse) return recipeOrError;
+  const recipe = recipeOrError;
 
-  if (!recipe)
-    return NextResponse.json({ error: "Recipe not found or not owned by user" }, { status: 404 });
-  if ((recipe.imageCount ?? 0) > 0)
-    return NextResponse.json({ error: "Image already exists" }, { status: 409 });
+  const rateLimitError = await checkDailyImageGenerationLimit(user.id);
+  if (rateLimitError) return rateLimitError;
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000);
-  const userData = await prisma.user.findUnique({
-    where: { id: user.id },
-    select: { lastImageGeneratedAt: true },
-  });
-  if (userData?.lastImageGeneratedAt && userData.lastImageGeneratedAt >= since) {
-    return NextResponse.json({ error: "Daily generation limit reached (1/day)" }, { status: 429 });
+  const locked = await acquireImageGenerationLock(recipeId, user.id);
+  if (!locked) {
+    return NextResponse.json(
+      { error: "Image generation already in progress or image already exists" },
+      { status: 409 }
+    );
   }
 
-  const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  // From this point on, we own the lock — always release it on failure
   let buffer: Buffer;
   try {
+    const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
     buffer = await generateImage(
       openai,
       buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps)
     );
-  } catch {
+  } catch (err) {
+    console.error("[generate-image] OpenAI generation failed:", err);
+    await releaseImageGenerationLock(recipeId);
     return NextResponse.json({ error: "Image generation failed" }, { status: 500 });
   }
 
-  await saveImage(recipeId, buffer);
-  await prisma.user.update({ where: { id: user.id }, data: { lastImageGeneratedAt: new Date() } });
+  const saveError = await finalizeImageGeneration(recipeId, user.id, buffer);
+  if (saveError) return saveError;
+
   return NextResponse.json({ ok: true });
 }

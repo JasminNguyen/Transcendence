@@ -155,6 +155,23 @@ TODO: Short paragraph describing the data model
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
 | TODO: feature | TODO: description | TODO |
 
+### Registration And Profile Form Rules
+
+The backend is the source of truth for user form validation. Registration and
+profile updates reuse the same server-side field validators so the same input
+rules apply in both places.
+
+- `username`: required, trimmed, 3-25 characters, only letters, numbers, dots, underscores, and hyphens are allowed
+- `email`: required, trimmed, stored in lowercase, must match a basic email format, maximum 254 characters
+- `name`: required, trimmed, cannot be empty, maximum 80 characters
+- `dateOfBirth`: optional, must use `YYYY-MM-DD`, must be a real calendar date, and cannot be in the future
+- `country`: optional, trimmed, empty strings are treated as no value, maximum 80 characters
+- `city`: optional, trimmed, empty strings are treated as no value, maximum 80 characters
+- `password` on registration: required and must be at least 6 characters long
+
+This keeps validation behavior consistent and prevents a user from registering
+with data that would later be rejected on the profile page.
+
 ---
 
 ## Modules

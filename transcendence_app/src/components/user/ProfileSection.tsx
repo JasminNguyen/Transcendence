@@ -2,8 +2,15 @@ import UserDataField from "@/components/user/UserDataField";
 import { useState } from "react";
 import React from "react";
 import PasswordChangeForm from "@/components/user/PasswordChangeForm";
-// Type for field configuration - controls how each field is rendered
-export type FieldConfig = {
+import type { UserFieldClientRule } from "@/lib/userFieldClientRules";
+
+/**
+ * Field metadata used by the profile page.
+ *
+ * Each entry describes both how a field should look and which lightweight
+ * browser-side validation attributes should be applied to it.
+ */
+export type FieldConfig = UserFieldClientRule & {
   label: string;
   labelInfo?: string;
   name: string;
@@ -14,7 +21,9 @@ export type FieldConfig = {
   formatter?: (value: unknown) => string; // Custom formatting (e.g., dates)
 };
 
-// Props for the reusable ProfileSection component
+/**
+ * Props for the reusable profile section component.
+ */
 export type ProfileSectionProps = {
   title: string;
   fields: FieldConfig[];
@@ -25,8 +34,10 @@ export type ProfileSectionProps = {
 };
 
 /**
- * Reusable ProfileSection component that renders a section with a title and fields.
- * This data-driven approach reduces duplication and makes it easy to add/modify sections.
+ * Renders a profile section from a list of field definitions.
+ *
+ * This data-driven approach keeps the profile page easy to extend because the
+ * rendering logic stays in one place and field-specific details live in config.
  *
  * @param title - The section heading (e.g., "Your private data")
  * @param fields - Array of field configurations defining what to display
@@ -72,6 +83,11 @@ export function ProfileSection({
               required={field.required}
               readOnly={field.readOnly}
               placeholder={field.placeholder}
+              minLength={field.minLength}
+              maxLength={field.maxLength}
+              pattern={field.pattern}
+              title={field.title}
+              max={field.max}
               value={displayValue}
               onSave={
                 !isPasswordChangeField && onFieldSave
