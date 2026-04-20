@@ -1,7 +1,9 @@
 node_modules
 # Keep environment variables out of version control
-# .env
+.env
 transcendence_app/.env
+# Local credentials file for team sharing — never commit
+CREDENTIALS.md
 
 .pnpm-store
 /generated/prisma

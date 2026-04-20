@@ -15,6 +15,9 @@ jobs:
       - name: Enable Corepack (pnpm from packageManager)
         run: corepack enable
 
+      - name: Create .env from example
+        run: cp .env.example .env
+
       - name: dev
         run: make dev &
       
