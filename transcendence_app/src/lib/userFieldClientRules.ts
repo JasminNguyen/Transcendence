@@ -65,8 +65,12 @@ export const userFieldClientRules = {
   },
   country: {
     maxLength: 80,
+    pattern: ".*\\S.*",
+    title: "Name cannot be only spaces.",
   },
   city: {
     maxLength: 80,
+    pattern: ".*\\S.*",
+    title: "Name cannot be only spaces.",
   },
 } as const satisfies Record<string, UserFieldClientRule>;
