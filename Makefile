@@ -155,6 +155,7 @@ fclean:
 	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
 	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
 	@rm -rf $(APP_DIR)/node_modules
+	@rm -rf $(APP_DIR)/.next
 	@docker builder prune -f
 	@echo "🛑 Stopping processes on ports 3000, 3001 and 5555 (if any)..."
 	@fuser -k 3000/tcp 3001/tcp 5555/tcp >/dev/null 2>&1 || true
