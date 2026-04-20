@@ -7,6 +7,7 @@ export type RecipeForPrompt = {
   steps: { text: string }[];
 };
 
+/** Fetches recipe data needed to build the image prompt. Returns null if the recipe does not exist. */
 export async function fetchRecipe(recipeId: number): Promise<RecipeForPrompt | null> {
   return prisma.recipe.findUnique({
     where: { id: recipeId },
