@@ -2,7 +2,18 @@
 
 ## Overview
 
-> TODO (maweiss): add overview paragraph describing the data model and key design decisions
+The schema covers two primary domains: **user/social** (accounts, auth, sessions, friendships) and the **recipe pipeline** (ingestion, AI drafting, structured recipes).
+
+The recipe pipeline is split into two phases: *ingestion* — raw user input (`RawInput`) is deduplicated by SHA-256 hash and processed into an AI-generated draft (`RecipeDraft`) — and *publication*, where a draft is promoted into a structured `Recipe` with normalized ingredients, steps, and units.
+
+Key design decisions:
+
+- **Ingredient and unit catalogues are global**, not user-scoped. `Ingredient`, `Unit`, and `IngredientCategory` are shared across all recipes to enable future aggregation and search.
+- **Unit display is rule-driven.** `PreferredUnit` holds ordered threshold rules that convert stored base-unit quantities into human-readable display units (e.g. `10 ml → 2 tsp`).
+- **Friendships use a mirrored pair pattern** — both directions are stored explicitly to simplify query logic.
+- **Delete semantics are explicit throughout**: cascades are narrow (child rows only), `Restrict` protects shared catalogue data, and `SetNull` preserves history where losing the FK is acceptable.
+- **PKs are mixed**: `CUID` for user-facing pipeline models (`RawInput`, `RecipeDraft`, `User`), auto-increment `Int` for catalogues and join tables.
+- **PostgreSQL `Json` columns are used deliberately in the AI pipeline** to store data whose structure is owned by the model layer, not the database schema. `RecipeDraft.draft` holds the full structured AI output; `RecipeDraft.issues` holds model-returned warnings; `RecipeDraft.providerResponseMeta` captures raw provider metadata (token counts, finish reason). `Recipe.ingredientsRaw` preserves the unprocessed AI snapshot for debugging and reprocessing. These fields are intentionally untyped at the DB level — validation and typing happen in application code.
 
 ## Entity Relationship Summary
 
@@ -263,4 +274,36 @@ erDiagram
 
 ## Migration Strategy
 
-> TODO (maweiss): document migration approach and naming conventions
+### Tooling
+
+Migrations are managed by Prisma Migrate. Never edit the database schema manually — all changes go through `schema.prisma`.
+
+- **Development:** `prisma migrate dev` — generates a new migration, applies it, and regenerates the client.
+- **Production:** `prisma migrate deploy` — applies pending migrations only; does not generate new ones.
+
+### Naming Conventions
+
+Prisma generates the timestamp prefix automatically (`YYYYMMDDHHmmss`). You supply the suffix when prompted:
+
+- Use `snake_case`
+- Describe the **change**, not the table: `add_recipe_slug`, `drop_legacy_status_enum`, `rename_asset_kind`
+- Avoid generic names like `update`, `fix`, or `changes` — they carry no meaning in `git log`
+
+**Examples:**
+
+| Good | Avoid |
+|------|-------|
+| `add_recipe_slug` | `update_recipe` |
+| `drop_legacy_status_enum` | `fix_enum` |
+| `rename_asset_kind_to_type` | `asset_changes` |
+
+### Rules
+
+- **One logical change per migration** where possible. Bundling unrelated changes makes rollback analysis harder.
+- **Never hand-edit generated SQL** unless absolutely necessary. If you do, add a comment at the top of the SQL file explaining why (`-- manual: backfill required, Prisma cannot express this`).
+- **Seeding is separate from migrations.** Do not put data initialization in migration SQL. Use `prisma db seed` (`prisma/seed.mjs`) for seed data.
+- **Deployment order:** `migrate deploy` must run before the app starts. This is enforced in the Docker entrypoint — do not change that order.
+
+### Migration Files
+
+Migrations live in `transcendence_app/prisma/migrations/`. Each migration is a directory named `{timestamp}_{description}/` containing `migration.sql`. The `migration_lock.toml` pins the provider — do not edit it.
