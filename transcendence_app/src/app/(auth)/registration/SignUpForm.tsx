@@ -2,7 +2,14 @@
 import { Field } from "../../../components/reusable-components/Field";
 import { useRouter } from "next/navigation";
 import { Button } from "../../../components/reusable-components/Button";
+import { userFieldClientRules } from "@/lib/userFieldClientRules";
 
+/**
+ * Signup form for creating a new user account.
+ *
+ * The form uses shared client-side rules for quick browser feedback. The API
+ * still validates the same fields server-side before creating the user.
+ */
 export default function SignUpForm() {
   const router = useRouter();
 
@@ -34,11 +41,22 @@ export default function SignUpForm() {
 
   return (
     <form onSubmit={handleSubmit} className="mt-8 space-y-5">
-      <Field label="Full name" id="name" placeholder="Jane Doe" required />
+      <Field label="Full name" id="name" placeholder="Jane Doe" {...userFieldClientRules.name} />
 
-      <Field label="Email" id="email" type="email" placeholder="you@example.com" required />
+      <Field
+        label="Email"
+        id="email"
+        type="email"
+        placeholder="you@example.com"
+        {...userFieldClientRules.email}
+      />
 
-      <Field label="Username" id="username" placeholder="janedoe" required />
+      <Field
+        label="Username"
+        id="username"
+        placeholder="janedoe"
+        {...userFieldClientRules.username}
+      />
 
       <Field
         label="Password"

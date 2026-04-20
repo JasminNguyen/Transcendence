@@ -4,6 +4,7 @@ import { join } from "path";
 import sharp from "sharp";
 import { prisma } from "@/lib/prisma";
 
+/** Converts the buffer to WebP, writes it to disk, and creates the Asset row + updates imageCount. */
 export async function saveImage(recipeId: number, buffer: Buffer): Promise<void> {
   const dir = join(process.cwd(), "public", "recipes", String(recipeId));
   mkdirSync(dir, { recursive: true });

@@ -137,6 +137,7 @@ model Recipe {
   ingredients    RecipeIngredient[] // join rows
   steps          RecipeStep[]
   imageCount     Int?
+  imageGeneratingAt DateTime?
   servings       Int?
   dietaries      Dietary[]          @relation("RecipeDietary")
   likedBy        User[]             @relation("UserLikedRecipes")
