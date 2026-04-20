@@ -38,7 +38,8 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       openai,
       buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps)
     );
-  } catch {
+  } catch (err) {
+    console.error("[generate-image] OpenAI generation failed:", err);
     await releaseImageGenerationLock(recipeId);
     return NextResponse.json({ error: "Image generation failed" }, { status: 500 });
   }
