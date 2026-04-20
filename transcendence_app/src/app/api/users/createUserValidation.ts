@@ -6,8 +6,18 @@
  * is valid, or a structured error object when something is missing or invalid.
  *
  * The goal is to keep validation logic out of route handlers so the route file
- * stays short, readable, and easier to test.
+ * stays short, readable, and easier to test. Field-specific rules are reused
+ * from shared helpers so signup and profile updates follow the same rules.
  */
+
+import { RequestValidationError } from "@/lib/requestValidation";
+import {
+  validateDateOfBirth,
+  validateEmail,
+  validateName,
+  validateOptionalLocation,
+  validateUsername,
+} from "@/lib/userFieldValidation";
 
 /**
  * Standard error shape returned when payload validation fails.
@@ -51,37 +61,25 @@ type ValidationResult =
  * @param body Raw request body from the HTTP handler.
  * @returns A success result with normalized data, or a typed validation error.
  */
-export function validateCreateUserInput(body: any): ValidationResult {
-  const email = body.email;
-  const name = body.name;
-  const username = body.username;
-  const password = body.password;
-  const dateOfBirth = body.dateOfBirth;
-  const country = body.country;
-  const city = body.city;
-
-  if (typeof email !== "string") {
-    return { ok: false, error: { message: "Email is required and must be a string", status: 400 } };
-  }
-
-  const normalizedEmail = email.trim().toLowerCase();
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-  if (!emailRegex.test(normalizedEmail)) {
-    return { ok: false, error: { message: "Email must be a valid email address", status: 400 } };
-  }
-
-  if (typeof name !== "string") {
-    return { ok: false, error: { message: "Name is required and must be a string", status: 400 } };
-  }
-
-  if (typeof username !== "string") {
+export function validateCreateUserInput(body: unknown): ValidationResult {
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
     return {
       ok: false,
-      error: { message: "Username is required and must be a string", status: 400 },
+      error: { message: "Request body must be a JSON object", status: 400 },
     };
   }
 
+  const payload = body as Record<string, unknown>;
+  const email = payload.email;
+  const name = payload.name;
+  const username = payload.username;
+  const password = payload.password;
+  const dateOfBirth = payload.dateOfBirth;
+  const country = payload.country;
+  const city = payload.city;
+
+  // Password stays local to signup validation because profile updates do not
+  // use this rule set and passwords should not be trimmed automatically.
   if (typeof password !== "string") {
     return {
       ok: false,
@@ -96,37 +94,46 @@ export function validateCreateUserInput(body: any): ValidationResult {
     };
   }
 
-  if (typeof country !== "undefined" && typeof country !== "string") {
-    return { ok: false, error: { message: "Country must be a string", status: 400 } };
-  }
+  try {
+    const normalizedEmail = validateEmail(email);
+    const normalizedName = validateName(name);
+    const normalizedUsername = validateUsername(username);
 
-  if (typeof city !== "undefined" && typeof city !== "string") {
-    return { ok: false, error: { message: "City must be a string", status: 400 } };
-  }
+    let parsedDateOfBirth: Date | undefined;
+    if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
+      parsedDateOfBirth = validateDateOfBirth(dateOfBirth) ?? undefined;
+    }
 
-  let parsedDateOfBirth: Date | undefined;
-  if (typeof dateOfBirth === "string" && dateOfBirth.trim() !== "") {
-    parsedDateOfBirth = new Date(dateOfBirth);
-    if (Number.isNaN(parsedDateOfBirth.getTime())) {
+    const normalizedCountry =
+      typeof country === "undefined"
+        ? undefined
+        : (validateOptionalLocation(country, "Country") ?? undefined);
+
+    const normalizedCity =
+      typeof city === "undefined"
+        ? undefined
+        : (validateOptionalLocation(city, "City") ?? undefined);
+
+    return {
+      ok: true,
+      data: {
+        email: normalizedEmail,
+        name: normalizedName,
+        username: normalizedUsername,
+        password,
+        dateOfBirth: parsedDateOfBirth,
+        country: normalizedCountry,
+        city: normalizedCity,
+      },
+    };
+  } catch (error) {
+    if (error instanceof RequestValidationError) {
       return {
         ok: false,
-        error: { message: "Date of birth must be a valid date", status: 400 },
+        error: { message: error.message, status: 400 },
       };
     }
-  } else if (typeof dateOfBirth !== "undefined" && dateOfBirth !== null) {
-    return { ok: false, error: { message: "Date of birth must be a string", status: 400 } };
-  }
 
-  return {
-    ok: true,
-    data: {
-      email: normalizedEmail,
-      name,
-      username,
-      password,
-      dateOfBirth: parsedDateOfBirth,
-      country: country || undefined,
-      city: city || undefined,
-    },
-  };
+    throw error;
+  }
 }

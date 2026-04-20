@@ -172,29 +172,17 @@ function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridP
                     ([item.quantityRaw, item.unitRaw, item.nameRaw].filter(Boolean).join(" ") ||
                       "Unnamed ingredient")}
                 </span>
-                {!isStreaming && (
-                  <span className="flex shrink-0 gap-1.5">
-                    {item.parseStatus && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
-                        {item.parseStatus}
-                      </span>
-                    )}
-                    {item.confidence != null && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-400">
-                        {(item.confidence * 100).toFixed(0)}%
-                      </span>
-                    )}
-                  </span>
-                )}
               </li>
             ))}
           </ul>
-        ) : (
+        ) : isStreaming ? (
           <div className="mt-4 space-y-2">
             <div className="h-4 w-3/4 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-1/2 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
           </div>
+        ) : (
+          <p className="mt-4 text-sm italic text-slate-400">No ingredients found in this recipe.</p>
         )}
       </div>
 
@@ -206,12 +194,14 @@ function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridP
               <li key={idx}>{(step.text ?? "").replace(/^\d+[.)]\s*/, "")}</li>
             ))}
           </ol>
-        ) : (
+        ) : isStreaming ? (
           <div className="mt-4 space-y-2">
             <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-5/6 animate-pulse rounded bg-slate-200" />
             <div className="h-4 w-4/5 animate-pulse rounded bg-slate-200" />
           </div>
+        ) : (
+          <p className="mt-4 text-sm italic text-slate-400">No steps found in this recipe.</p>
         )}
       </div>
     </section>

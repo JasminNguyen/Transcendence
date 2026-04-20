@@ -6,40 +6,40 @@ groups:
       - record: container_name_info
         expr: vector(1)
         labels:
-          container: "15fc0f3dfb87"
-          name: "nginx-exporter"
-      - record: container_name_info
-        expr: vector(1)
-        labels:
-          container: "be02c65cb564"
-          name: "grafana"
-      - record: container_name_info
-        expr: vector(1)
-        labels:
-          container: "ae134e6df753"
-          name: "nginx-proxy"
-      - record: container_name_info
-        expr: vector(1)
-        labels:
-          container: "251e25e23d1b"
-          name: "prometheus"
-      - record: container_name_info
-        expr: vector(1)
-        labels:
-          container: "8688c2ad9b1b"
+          container: "c26970b4f9af"
           name: "node_container"
       - record: container_name_info
         expr: vector(1)
         labels:
-          container: "8562092027a1"
+          container: "96e93c20c0d2"
+          name: "nginx-exporter"
+      - record: container_name_info
+        expr: vector(1)
+        labels:
+          container: "f9d39f0ea37a"
+          name: "grafana"
+      - record: container_name_info
+        expr: vector(1)
+        labels:
+          container: "a1d88d513b59"
+          name: "nginx-proxy"
+      - record: container_name_info
+        expr: vector(1)
+        labels:
+          container: "1fba38292227"
+          name: "prometheus"
+      - record: container_name_info
+        expr: vector(1)
+        labels:
+          container: "4844463374bc"
           name: "postgres-exporter"
       - record: container_name_info
         expr: vector(1)
         labels:
-          container: "fb98846384a7"
+          container: "30db3351b837"
           name: "postgres-db-prod"
       - record: container_name_info
         expr: vector(1)
         labels:
-          container: "eea76ec8c0d7"
+          container: "233a55bca90a"
           name: "cadvisor"

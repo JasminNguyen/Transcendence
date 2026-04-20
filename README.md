@@ -34,7 +34,7 @@ cp .env.example .env
 ### Development
 
 ```bash
-make dev-run    # DB in Docker + Next.js on http://localhost:3000
+make dev    # DB in Docker + Next.js on http://localhost:3000 + Prisma Studio on :5555
 ```
 
 ### Production
@@ -56,7 +56,7 @@ make prod       # Full stack on https://localhost:8443
 | <!-- TODO: Name --> | <!-- TODO: login --> | Product Owner | <!-- TODO: responsibilities --> |
 | <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
 | <!-- TODO: Name --> | <!-- TODO: login --> | Technical Lead / Architect | <!-- TODO: responsibilities --> |
-| <!-- TODO: Name --> | <!-- TODO: login --> | Developer | <!-- TODO: responsibilities --> |
+| Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
 
@@ -121,15 +121,15 @@ make prod       # Full stack on https://localhost:8443
 
 | Feature | Description | Implemented by |
 |---------|-------------|---------------|
-| User registration & login | Email + password auth with hashed/salted passwords | <!-- TODO --> |
-| Email verification | Token-based email confirmation flow | <!-- TODO --> |
-| Two-Factor Authentication | TOTP-based 2FA with recovery codes | <!-- TODO --> |
-| Password change | Authenticated password update | <!-- TODO --> |
-| User profiles | Avatar upload, bio, location, dietary preferences | <!-- TODO --> |
+| User registration & login | Email + password auth with hashed/salted passwords | Jasmin |
+| Email verification | Token-based email confirmation flow | Jasmin |
+| Two-Factor Authentication | TOTP-based 2FA with recovery codes | Jasmin |
+| Password change | Authenticated password update | Jasmin |
+| User profiles | Avatar upload, bio, location, dietary preferences | Jasmin, Markus S. |
 | User browser | Client-side search and filtering of all users | Markus S. |
 | Friend requests | Send, accept, reject friend requests | Markus S. |
 | Friend browser | Server-rendered view of friendships and requests | Markus S. |
-| Online status | `lastSeenAt` tracking across sessions | <!-- TODO --> |
+| Online status | `lastSeenAt` tracking across sessions | Jasmin |
 | Recipe browser | Browse, filter, and search recipes | <!-- TODO --> |
 | Recipe creation | Create recipes with ingredients, steps, and images | <!-- TODO --> |
 | Recipe likes | Like and save favourite recipes | <!-- TODO --> |
@@ -137,11 +137,28 @@ make prod       # Full stack on https://localhost:8443
 | AI recipe drafts | Parse raw text/URL/OCR into structured recipe via OpenAI | <!-- TODO --> |
 | AI image generation | Generate recipe images via OpenAI | <!-- TODO --> |
 | Dietary preferences | Tag recipes and users with dietary labels | <!-- TODO --> |
-| Privacy Policy & ToS | Legal pages accessible from footer | <!-- TODO --> |
+| Privacy Policy & ToS | Legal pages accessible from footer | Jasmin |
 | Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | <!-- TODO --> |
 | HTTPS | nginx reverse proxy with TLS termination | <!-- TODO --> |
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
 | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+
+### Registration And Profile Form Rules
+
+The backend is the source of truth for user form validation. Registration and
+profile updates reuse the same server-side field validators so the same input
+rules apply in both places.
+
+- `username`: required, trimmed, 3-25 characters, only letters, numbers, dots, underscores, and hyphens are allowed
+- `email`: required, trimmed, stored in lowercase, must match a basic email format, maximum 254 characters
+- `name`: required, trimmed, cannot be empty, maximum 80 characters
+- `dateOfBirth`: optional, must use `YYYY-MM-DD`, must be a real calendar date, and cannot be in the future
+- `country`: optional, trimmed, empty strings are treated as no value, maximum 80 characters
+- `city`: optional, trimmed, empty strings are treated as no value, maximum 80 characters
+- `password` on registration: required and must be at least 6 characters long
+
+This keeps validation behavior consistent and prevents a user from registering
+with data that would later be rejected on the profile page.
 
 ---
 
@@ -172,7 +189,6 @@ make prod       # Full stack on https://localhost:8443
 ## Individual Contributions
 
 <!-- TODO: Add a section for every team member -->
-
 ### <!-- TODO: Member name (login) -->
 
 <!-- TODO: Role: ... -->
@@ -189,7 +205,16 @@ make prod       # Full stack on https://localhost:8443
 
 ### <!-- TODO: Member name (login) -->
 
-<!-- TODO -->
+### Jasmin (jasnguye)
+
+**Role:** Developer
+
+- Implemented the core **authentication and account-management flow**, including registration, login, session handling, email verification, password change, and route protection. Key challenge: connecting Prisma, API routes, and UI forms into one coherent flow while keeping validation and access control consistent across frontend and backend.
+- Implemented **Two-Factor Authentication (2FA)** with temporary login sessions and recovery-code support. Key challenge: extending the login flow without breaking the normal session flow, which required a separate temporary session state for users who still needed to complete 2FA verification.
+- Implemented the **online-status system** based on `lastSeenAt`, heartbeat updates, and user-facing online indicators. Key challenge: making status updates feel live and reliable without causing UI flicker or inconsistent browser/server rendering.
+- Implemented the **avatar and file-upload flow**, including upload preview, progress feedback, disabled states during upload, and error handling in the UI. Key challenge: providing a smooth user experience while keeping uploads safe and state transitions understandable.
+- Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration, healthcheck improvements, and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
+
 
 ---
 

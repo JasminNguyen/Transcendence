@@ -51,8 +51,8 @@ function useFriendsTableMode(): "scroll" | "stack" {
   useEffect(() => {
     const mediaQuery = window.matchMedia(DESKTOP_TABLE_QUERY);
 
-    const updateMode = () => {
-      setIsDesktop(mediaQuery.matches);
+    const updateMode = (event?: MediaQueryListEvent) => {
+      setIsDesktop(event?.matches ?? mediaQuery.matches);
     };
 
     updateMode();
@@ -65,10 +65,10 @@ function useFriendsTableMode(): "scroll" | "stack" {
       };
     }
 
-    mediaQuery.addListener(updateMode);
+    mediaQuery.onchange = updateMode;
 
     return () => {
-      mediaQuery.removeListener(updateMode);
+      mediaQuery.onchange = null;
     };
   }, []);
 
@@ -101,7 +101,9 @@ function dateFormatter(timestamp: string | null | undefined): string | null {
 }
 
 /**
- * brief - A React component that displays the online status of a friend. If the friend is currently online, it shows a green "Online" badge. If the friend is offline, it shows the last seen time formatted as a human-readable string. If the last seen time is missing or invalid, it indicates that there is no recent activity.
+ * brief - A React component that displays the online status of a friend. If the friend is currently online,
+ * it shows a green "Online" badge. If the friend is offline, it shows the last seen time formatted as a human-readable string.
+ * If the last seen time is missing or invalid, it indicates that there is no recent activity.
  * @param param0
  * @returns
  */

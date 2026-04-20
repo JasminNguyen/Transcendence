@@ -28,7 +28,7 @@ export function Menu() {
 
       <h2 className="text-3xl font-bold text-center mt-10">User Section</h2>
 
-      <Grid className="mt-10" sm={1} md={3} lg={3}>
+      <Grid className="mt-10" sm={1} md={3} lg={3} itemClassName="min-w-0">
         <Card href="/profile" design={{ color: "bg-blue-200", title: "Your Profile", text: "" }} />
         <Card
           href="/friend-browser"
