@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getSessionTokenHashFromCookie } from "@/lib/authCookie";
+import { shouldUseSecureCookies } from "@/lib/appConfig";
 
 /**
  * Logs out the current user.
@@ -11,7 +12,7 @@ import { getSessionTokenHashFromCookie } from "@/lib/authCookie";
  * @returns JSON response `{ ok: true }` and a cookie expiration for `session`.
  */
 export async function POST() {
-  const isSecureCookie = process.env.NODE_ENV === "production"; // means: if process.env.NODE_ENV is "production", then isSecureCookie will be true, otherwise it will be false, this is important because secure cookies only work over HTTPS, so we want to make sure we only set the secure flag in production where we have HTTPS, while in development we can still use cookies without HTTPS by not setting the secure flag
+  const isSecureCookie = shouldUseSecureCookies();
 
   const tokenHash = await getSessionTokenHashFromCookie();
 

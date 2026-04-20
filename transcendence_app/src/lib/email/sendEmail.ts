@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { buildVerificationEmailContent } from "./verificationEmailContent";
+import { getAppUrl } from "@/lib/appConfig";
 
 /**
  * Creates a nodemailer transporter from environment variables.
@@ -28,7 +29,7 @@ function createTransporter() {
  * @param token   - The raw verification token (will be embedded in the link).
  */
 export async function sendVerificationEmail(toEmail: string, token: string): Promise<void> {
-  const appUrl = process.env.APP_URL ?? "http://localhost:3000";
+  const appUrl = getAppUrl();
   const verifyUrl = `${appUrl}/api/verify-email?token=${encodeURIComponent(token)}`;
   const transporter = createTransporter();
   const emailContent = buildVerificationEmailContent(verifyUrl);

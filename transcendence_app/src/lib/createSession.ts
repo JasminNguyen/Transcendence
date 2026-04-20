@@ -2,6 +2,7 @@ import sha256 from "@/lib/crypto"; //helper function in lib
 import crypto from "crypto"; //for random byte generation and hashing
 import { NextResponse } from "next/server"; //helper object from Next.js that helps us send HTTP responses
 import { prisma } from "@/lib/prisma"; //gives us the Prisma database client that was defined in another file, so we can talk to the db from here
+import { shouldUseSecureCookies } from "@/lib/appConfig";
 
 /**
  * brief - creates a session for the user after they log in, this involves creating a random session token, hashing it, storing the hash in the database with an association to the user and an expiry date, and then setting a cookie with the session token in the user's browser so that they stay logged in across requests, if tempSessionFor2FA is true, this indicates that this session is being created during the login process for a user that has 2FA enabled, and this session will be short-lived and will have a flag set in the database to indicate that 2FA verification is still required, the frontend will check for this flag in the response from the login API route and if it's present, it will redirect the user to the 2FA code input form instead of the dashboard
@@ -10,7 +11,7 @@ import { prisma } from "@/lib/prisma"; //gives us the Prisma database client tha
  * @returns - a NextResponse object with the session cookie set if successful, or an error response if there was an issue creating the session
  */
 export default async function createSession(user: any, tempSessionFor2FA: boolean) {
-  const isSecureCookie = process.env.NODE_ENV === "production";
+  const isSecureCookie = shouldUseSecureCookies();
 
   // create session token (to make the user stay logged in across requests), token will be used by the browser in future request to identify the user
   const sessionToken = crypto.randomBytes(32).toString("hex"); // creates a random string/pw

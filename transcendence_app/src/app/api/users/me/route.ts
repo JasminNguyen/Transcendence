@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import validateCredentials from "@/lib/validCredentials";
 import { prisma } from "@/lib/prisma";
+import { shouldUseSecureCookies } from "@/lib/appConfig";
 
 /**
  * DELETE /api/users/me
@@ -38,7 +39,7 @@ import { prisma } from "@/lib/prisma";
  * @returns 200 on success, 400 for bad input, 401 for auth/password failure, 500 on unexpected error.
  */
 export async function DELETE(req: Request) {
-  const isSecureCookie = process.env.NODE_ENV === "production";
+  const isSecureCookie = shouldUseSecureCookies();
 
   const user = await getAuthenticatedUser();
   if (!user) {

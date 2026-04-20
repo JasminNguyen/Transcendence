@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import sha256 from "@/lib/crypto";
+import { getAppUrl } from "@/lib/appConfig";
 
 /**
  * Redirects to the verify-email error page with a specific failure reason.
@@ -8,10 +9,8 @@ import sha256 from "@/lib/crypto";
  * @param reason - Error reason key consumed by the error page.
  * @returns Redirect response to the verify-email error route.
  */
-const appUrl = process.env.APP_URL ?? "http://localhost:3000";
-
 function errorRedirect(reason: string) {
-  return NextResponse.redirect(new URL(`/verify-email/error?reason=${reason}`, appUrl));
+  return NextResponse.redirect(new URL(`/verify-email/error?reason=${reason}`, getAppUrl()));
 }
 
 /**
@@ -47,5 +46,5 @@ export async function GET(req: Request) {
   }
 
   await consumeToken(record);
-  return NextResponse.redirect(new URL("/login?verified=true", appUrl));
+  return NextResponse.redirect(new URL("/login?verified=true", getAppUrl()));
 }
