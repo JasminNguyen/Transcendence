@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by TODO: login1, TODO: login2, TODO: login3, TODO: login4.*
+*This project has been created as part of the 42 curriculum by jasnguye, jholterh, maweiss, mstracke, tdeliot.*
 
 # Transcendence — TODO: Project subtitle
 
@@ -180,16 +180,16 @@ TODO: Verify which modules are claimed and confirm point total
 
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
-| Use a framework (Next.js — full-stack) | Web | Major | 2 | TODO | TODO |
+| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend | jasnguye, maweiss, mstracke, tdeliot |
 | User interaction (friends, profile) | Web | Major | 2 | TODO | TODO |
-| ORM (Prisma) | Web | Minor | 1 | TODO | TODO |
-| Server-Side Rendering | Web | Minor | 1 | TODO | TODO |
+| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language | jasnguye, maweiss, mstracke, tdeliot |
+| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js | jasnguye, maweiss, mstracke, tdeliot |
 | Advanced search | Web | Minor | 1 | TODO | TODO |
-| File upload system | Web | Minor | 1 | TODO | TODO |
-| Standard user management | User Management | Major | 2 | TODO | TODO |
+| File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
+| Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
 | Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
-| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | TODO | TODO |
-| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | TODO |
+| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
+| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
 | TODO: module | TODO: category | TODO | TODO | TODO | TODO |
 
 **Total: TODO: X points** (14 required)
@@ -200,24 +200,6 @@ TODO: Verify which modules are claimed and confirm point total
 
 ## Individual Contributions
 
-### TODO: Member name (login)
-
-TODO: Role, features/modules implemented, challenges faced
-
----
-
-### TODO: Member name (login)
-
-TODO: Role, features/modules implemented, challenges faced
-
----
-
-### TODO: Member name (login)
-
-TODO: Role, features/modules implemented, challenges faced
-
----
-
 ### Jasmin (jasnguye)
 
 **Role:** Developer
@@ -227,6 +209,12 @@ TODO: Role, features/modules implemented, challenges faced
 - Implemented the **online-status system** based on `lastSeenAt`, heartbeat updates, and user-facing online indicators. Key challenge: making status updates feel live and reliable without causing UI flicker or inconsistent browser/server rendering.
 - Implemented the **avatar and file-upload flow**, including upload preview, progress feedback, disabled states during upload, and error handling in the UI. Key challenge: providing a smooth user experience while keeping uploads safe and state transitions understandable.
 - Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration, healthcheck improvements, and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
+
+---
+
+### Jakob (jholterh)
+
+TODO: Role, features/modules implemented, challenges faced
 
 ---
 
@@ -255,6 +243,12 @@ TODO: Role, features/modules implemented, challenges faced
 
 ---
 
+### Theo (tdeliot)
+
+TODO: Role, features/modules implemented, challenges faced
+
+---
+
 ## Resources
 
 ### Documentation & References
@@ -263,4 +257,12 @@ TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometh
 
 ### AI Usage
 
-TODO: Describe how AI tools were used in this project — which tools (GitHub Copilot, Claude, ChatGPT, ...), which tasks (code generation, debugging, documentation, ...), which parts of the project, and how output was reviewed and validated.
+**Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+
+**Jakob (jholterh):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+
+**Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
+
+**Markus S. (mstracke):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+
+**Theo (tdeliot):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.

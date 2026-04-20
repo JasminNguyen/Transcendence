@@ -2,6 +2,8 @@
 
 ## Overview
 
+> TODO (maweiss): add overview paragraph describing the data model and key design decisions
+
 ## Entity Relationship Summary
 
 | Model | Purpose |
@@ -28,19 +30,35 @@
 
 ### User
 
+> TODO (jasnguye): document User model fields (auth state, 2FA flags, profile fields, social data)
+
 ### Authentication
+
+> TODO (jasnguye): document auth model fields
 
 #### Session
 
+> TODO (jasnguye): document Session fields (token, expiry, temp2FA flag)
+
 #### EmailVerificationToken
+
+> TODO (jasnguye): document EmailVerificationToken fields
 
 #### RecoveryCode
 
+> TODO (jasnguye): document RecoveryCode fields
+
 ### Social
+
+> TODO (mstracke): document social models
 
 #### Friendship
 
+> TODO (mstracke): document Friendship fields (mirrored pair pattern)
+
 #### FriendRequest
+
+> TODO (mstracke): document FriendRequest fields (status, sender, receiver)
 
 ### Recipe Pipeline
 
@@ -187,6 +205,8 @@ Index on `(dimension, position)` for ordered rule lookup.
 
 #### Dietary
 
+> TODO (tdeliot, jasnguye): document Dietary fields (used for recipe tags and user preferences)
+
 ### Assets
 
 ## Key Relationships
@@ -242,3 +262,5 @@ erDiagram
 | `UnitDimension` | `WEIGHT`, `VOLUME`, `COUNT`, `UNSTRUCTURED` | `Unit`, `IngredientCategory`, `PreferredUnit` |
 
 ## Migration Strategy
+
+> TODO (maweiss): document migration approach and naming conventions

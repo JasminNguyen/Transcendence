@@ -1,5 +1,7 @@
 # Monitoring System — Prometheus & Grafana
 
+> Implemented by: Jakob (jholterh)
+
 ## Overview
 
 The Transcendence monitoring system provides full-stack observability: application health, database performance, HTTP traffic analysis, and container resource usage — all accessible through Grafana dashboards behind HTTPS.

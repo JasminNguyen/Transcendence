@@ -2,9 +2,13 @@
 
 ## Authentication
 
+> TODO (jasnguye): document authentication overview (session tokens, cookie name, expiry)
+
 ## Endpoints
 
 ### Auth
+
+> TODO (jasnguye): document request/response for auth endpoints below
 
 #### `POST /api/users` — Register user
 
@@ -20,6 +24,8 @@
 
 ### Two-Factor Authentication
 
+> TODO (jasnguye): document request/response for 2FA endpoints below
+
 #### `POST /api/2FA/setup` — Enable 2FA
 
 #### `POST /api/2FA/verify` — Verify 2FA code
@@ -27,6 +33,8 @@
 #### `POST /api/2FA/disable` — Disable 2FA
 
 ### Users & Profile
+
+> TODO (jasnguye): document request/response for user/profile endpoints below (user deletion already documented above)
 
 #### `GET /api/users` — List users
 
@@ -75,6 +83,8 @@ Asset files (avatar, recipe images) are deleted from disk asynchronously after t
 
 ### Friends
 
+> TODO (mstracke): document request/response for friendship endpoints below
+
 #### `GET /api/friendships` — List friendships
 
 #### `GET /api/friend-requests` — List friend requests
@@ -84,6 +94,8 @@ Asset files (avatar, recipe images) are deleted from disk asynchronously after t
 ### Recipes
 
 #### `GET /api/recipes` — List recipes
+
+> TODO (tdeliot): document query params, response shape, and filtering options
 
 #### `POST /api/recipes` — Publish recipe from draft
 
@@ -113,9 +125,15 @@ Auth required. Promotes a completed `RecipeDraft` to a permanent `Recipe`. Creat
 
 #### `POST /api/recipes/[id]/like` — Like a recipe
 
+> TODO (tdeliot): document request/response
+
 #### `GET /api/recipes/likes` — Get liked recipes
 
+> TODO (tdeliot): document request/response
+
 #### `GET /api/recipes/[id]/generate-image` — Generate recipe image
+
+> TODO (tdeliot): document request/response
 
 ### Drafts (AI Recipe Pipeline)
 
@@ -271,15 +289,25 @@ Auth required. Creates a new `RecipeDraft` in `GENERATING` status reusing the sa
 
 #### `POST /api/fridge` — Upload fridge image, get recipe suggestions
 
+> TODO (tdeliot): document request/response
+
 ### Uploads
 
 #### `POST /api/uploads/avatar` — Upload avatar
 
+> TODO (jasnguye): document request/response
+
 #### `POST /api/uploads/recipe` — Upload recipe image
+
+> TODO (tdeliot): document request/response
 
 #### `DELETE /api/uploads/recipe/[id]` — Delete recipe image
 
+> TODO (tdeliot): document request/response
+
 ### Admin
+
+> TODO (tdeliot): document admin endpoints
 
 #### `GET /api/admin/generate-image` — Admin image generation
 
@@ -292,3 +320,5 @@ Auth required. Creates a new `RecipeDraft` in `GENERATING` status reusing the sa
 #### `GET /api/metrics` — Prometheus metrics
 
 ## Error Codes
+
+> TODO: document common error codes and their meanings
