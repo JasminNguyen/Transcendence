@@ -155,8 +155,8 @@ clean-volumes:
 
 ## [dev+prod] Nuclear: remove containers, volumes, images, and node_modules
 fclean:
-	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local
-	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local
+	$(COMPOSE_DEV) down --remove-orphans --volumes --rmi local || true
+	$(COMPOSE_PROD) down --remove-orphans --volumes --rmi local || true
 	@rm -rf $(APP_DIR)/node_modules
 	@rm -rf $(APP_DIR)/.next
 	@docker builder prune -f

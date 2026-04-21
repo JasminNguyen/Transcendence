@@ -35,10 +35,6 @@ services:
       # Overrides the env_file value with the correct Docker-internal hostname (@db).
       # POSTGRES_PASSWORD must be set in .env (or shell env) on the host.
       DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD}@db:5432/postgres_db?schema=public"
-      OPENAI_API_KEY: ${OPENAI_API_KEY}
-      OPENAI_DRAFT_MODEL: ${OPENAI_DRAFT_MODEL:-gpt-4o-mini}
-      OPENAI_DRAFT_MAX_OUTPUT_TOKENS: ${OPENAI_DRAFT_MAX_OUTPUT_TOKENS:-7000}
-      OPENAI_DRAFT_REASONING_EFFORT: ${OPENAI_DRAFT_REASONING_EFFORT:-low}
     depends_on:
       db:
         condition: service_healthy

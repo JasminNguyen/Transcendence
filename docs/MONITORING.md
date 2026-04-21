@@ -52,7 +52,7 @@ The Transcendence monitoring system provides full-stack observability: applicati
    - cAdvisor (container CPU, memory, disk, network from Docker)
    - Prometheus itself (self-monitoring)
 5. Prometheus stores all metrics in its local time-series database (15-day retention)
-6. **Grafana** queries Prometheus and renders dashboards accessible at `https://localhost/grafana`
+6. **Grafana** queries Prometheus and renders dashboards accessible at `https://localhost:8443/grafana`
 
 ## Components
 
@@ -324,13 +324,13 @@ transcendence_app/
 make prod
 
 # Access the app
-open https://localhost                      # Accept self-signed cert warning
+open https://localhost:8443                 # Accept self-signed cert warning
 
 # Access Grafana dashboards
-open https://localhost/grafana              # Login: admin / transcendence_admin
+open https://localhost:8443/grafana         # Login: admin / see .env GRAFANA_ADMIN_PASSWORD
 
 # Check app health
-curl -sk https://localhost/api/health
+curl -sk https://localhost:8443/api/health
 
 # Stop everything
 make prod-down
