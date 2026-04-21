@@ -47,8 +47,8 @@ export const userFieldClientRules = {
     required: true,
     minLength: 3,
     maxLength: 25,
-    pattern: "[A-Za-z0-9._-]+",
-    title: "Use 3 to 20 letters, numbers, dots, underscores, or hyphens.",
+    pattern: "[A-Za-z0-9._\\-]+",
+    title: "Use 3 to 25 letters, numbers, dots, underscores, or hyphens.",
   },
   email: {
     required: true,

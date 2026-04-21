@@ -69,9 +69,9 @@ make prod       # Full stack on https://localhost:8443
 
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
-| TODO: Name | TODO: login | Product Owner | TODO: responsibilities |
-| TODO: Name | TODO: login | Project Manager / Scrum Master | TODO: responsibilities |
-| TODO: Name | TODO: login | Technical Lead / Architect | TODO: responsibilities |
+| <!-- TODO: Name --> | <!-- TODO: login --> | Product Owner | <!-- TODO: responsibilities --> |
+| <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
+| Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
@@ -190,11 +190,13 @@ TODO: Verify which modules are claimed and confirm point total
 | Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
 | LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
 | Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
+| Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
 | TODO: module | TODO: category | TODO | TODO | TODO | TODO |
 
 **Total: TODO: X points** (14 required)
 
 > See [docs/MONITORING.md](docs/MONITORING.md) for the full monitoring module documentation.
+> See [docs/FRIENDS.md](docs/FRIENDS.md) for the full Friend Request Management module documentation.
 
 ---
 
@@ -220,8 +222,16 @@ TODO: Role, features/modules implemented, challenges faced
 
 ### Markus S. (mstracke)
 
+**Role:** Tech Lead
+
+- In general: understand the role and the importance of the role. The faster the project moves, the more important the role of the tech lead becomes. 
+- Defining coding rules and integrating format-checks
+- Establish an **advanced project setup** to improve work experience during development and at the same time provide stability and easy reproducibility on production (evaluation) mode. Key challenge: Understand and address different key targets during different stages of the project (development mode vs. production mode)
+- Implemented the **app routing groups** with layout definitions for each group. Key challenge: How to structure a big project like this, how to keep the project readable and components re-usable, how to consider DRY
+
 **Role:** Developer
 
+- Implemented the **profile-page** reachable from dashboard. Key challenge: implementation of a frontend/ and backend logic to validate the user input field usable on profile page and registration page. Key learnings: decision about where re-usable components could make sense and where not (especially communication with group members that are responsible for parts that interfere with this one).
 - Implemented the **user-browser** page as a client-side rendered search interface. Key challenge: enabling responsive filtering without full page reloads required client-side rendering so user input updates visible results directly in the browser.
 - Implemented the **friend-browser** page as a server-side rendered view for existing friendships and friend-request data. Key challenge: connecting the request workflow to the database so incoming requests, outgoing requests, and accepted friendships could be loaded and handled consistently.
 - Implemented the reusable **`FlexibleTable`** component together with the **`Button`** / **`ButtonLink`** components and related row-action components used by the browser views. Key challenge: responsive rendering — traditional tables break on narrow mobile screens when rows contain long emails, timestamps, and multiple action buttons. Solved with a two-layer approach: a scroll-safe desktop table with controlled column widths, plus a stacked mobile card view for the friend-browser. The final design selects one render mode per viewport, avoiding duplicate row-action trees while reusing a consistent button design.
@@ -257,12 +267,20 @@ TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometh
 
 ### AI Usage
 
+<!-- TODO: Describe how AI tools were used in this project:
+  - Which tools (GitHub Copilot, Claude, ChatGPT, ...)
+  - Which tasks (code generation, debugging, documentation, ...)
+  - Which parts of the project
+  - How output was reviewed and validated
+-->
+
 **Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+General: All Pull Requests were reviewed by AI in draft-mode before assigning team-members to it. 
+
+**Markus S. (mstracke):** AI tools (Copilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
 
 **Jakob (jholterh):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
 
 **Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
-
-**Markus S. (mstracke):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
 
 **Theo (tdeliot):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
