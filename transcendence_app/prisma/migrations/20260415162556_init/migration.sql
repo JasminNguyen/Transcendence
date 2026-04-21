@@ -114,6 +114,7 @@ CREATE TABLE "Recipe" (
     "descShort" TEXT,
     "ingredientsRaw" JSONB,
     "imageCount" INTEGER,
+    "imageGeneratingAt" TIMESTAMP(3),
     "servings" INTEGER,
 
     CONSTRAINT "Recipe_pkey" PRIMARY KEY ("id")

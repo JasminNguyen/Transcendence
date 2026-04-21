@@ -55,7 +55,7 @@ make prod       # Full stack on https://localhost:8443
 |--------|----------|---------|-----------------|
 | <!-- TODO: Name --> | <!-- TODO: login --> | Product Owner | <!-- TODO: responsibilities --> |
 | <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
-| <!-- TODO: Name --> | <!-- TODO: login --> | Technical Lead / Architect | <!-- TODO: responsibilities --> |
+| Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
@@ -218,10 +218,18 @@ with data that would later be rejected on the profile page.
 
 ---
 
-### Markus S. (wssmrks)
+### Markus S. (mstracke)
+
+**Role:** Tech Lead
+
+- In general: understand the role and the importance of the role. The faster the project moves, the more important the role of the tech lead becomes. 
+- Defining coding rules and integrating format-checks
+- Establish an **advanced project setup** to improve work experience during development and at the same time provide stability and easy reproducibility on production (evaluation) mode. Key challenge: Understand and address different key targets during different stages of the project (development mode vs. production mode)
+- Implemented the **app routing groups** with layout defintions for each group. Key challenge: How to structure a big project like this, how to keep the project readable and components re-usable, how to consider DRY
 
 **Role:** Developer
 
+- Implemented the **profile-page** reachable from dashboard. Key challenge: implementation of a frontend/ and backend logic to validate the user input field usable on profile page and registration page. Key learnings: decision about where re-usable components could make sense and where not (especially communication with group members that are responsibile for parts that interfere with this one).
 - Implemented the **user-browser** page as a client-side rendered search interface. Key challenge: enabling responsive filtering without full page reloads required client-side rendering so user input updates visible results directly in the browser.
 - Implemented the **friend-browser** page as a server-side rendered view for existing friendships and friend-request data. Key challenge: connecting the request workflow to the database so incoming requests, outgoing requests, and accepted friendships could be loaded and handled consistently.
 - Implemented the reusable **`FlexibleTable`** component together with the **`Button`** / **`ButtonLink`** components and related row-action components used by the browser views. Key challenge: responsive rendering — traditional tables break on narrow mobile screens when rows contain long emails, timestamps, and multiple action buttons. Solved with a two-layer approach: a scroll-safe desktop table with controlled column widths, plus a stacked mobile card view for the friend-browser. The final design selects one render mode per viewport, avoiding duplicate row-action trees while reusing a consistent button design.
@@ -235,6 +243,11 @@ with data that would later be rejected on the profile page.
 <!-- TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometheus, Grafana, ...) -->
 
 ### AI Usage
+
+General: All Pull Requests were reviewd by AI in draft-mode before assigning team-members to it. 
+
+Markus S. (mstracke): AI tools (CoPilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
+
 
 <!-- TODO: Describe how AI tools were used in this project:
   - Which tools (GitHub Copilot, Claude, ChatGPT, ...)
