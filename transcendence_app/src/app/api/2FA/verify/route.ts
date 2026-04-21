@@ -33,8 +33,8 @@ export async function POST(req: Request) {
   } catch (error) {
     return NextResponse.json({ error: "Invalid request body" }, { status: 400 });
   }
-  if (typeof code !== "string" && typeof code !== "number") {
-    //validate that code is a string or number, if not return error
+  if (typeof code !== "string" || !/^\d{6}$/.test(code)) {
+    //validate that code is a string of 6 digits using regex, if not return error
     return NextResponse.json({ error: "Missing or invalid code" }, { status: 400 });
   }
 
