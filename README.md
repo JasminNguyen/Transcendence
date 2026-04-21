@@ -275,7 +275,7 @@ TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometh
 -->
 
 **Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
-General: All Pull Requests were reviewd by AI in draft-mode before assigning team-members to it. 
+General: All Pull Requests were reviewed by AI in draft-mode before assigning team-members to it. 
 
 **Markus S. (mstracke):** AI tools (CoPilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
 
