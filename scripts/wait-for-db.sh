@@ -12,7 +12,7 @@ if [[ -z "$compose_file" ]]; then
   exit 1
 fi
 
-compose_cmd=(docker compose -f "$compose_file")
+compose_cmd=(docker compose --env-file .env -f "$compose_file")
 
 echo "⏳ Waiting for database to accept connections..."
 attempt=0
