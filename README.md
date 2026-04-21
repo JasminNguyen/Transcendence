@@ -227,7 +227,7 @@ TODO: Role, features/modules implemented, challenges faced
 - In general: understand the role and the importance of the role. The faster the project moves, the more important the role of the tech lead becomes. 
 - Defining coding rules and integrating format-checks
 - Establish an **advanced project setup** to improve work experience during development and at the same time provide stability and easy reproducibility on production (evaluation) mode. Key challenge: Understand and address different key targets during different stages of the project (development mode vs. production mode)
-- Implemented the **app routing groups** with layout defintions for each group. Key challenge: How to structure a big project like this, how to keep the project readable and components re-usable, how to consider DRY
+- Implemented the **app routing groups** with layout definitions for each group. Key challenge: How to structure a big project like this, how to keep the project readable and components re-usable, how to consider DRY
 
 **Role:** Developer
 
