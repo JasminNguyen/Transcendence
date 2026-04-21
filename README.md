@@ -190,63 +190,13 @@ TODO: Verify which modules are claimed and confirm point total
 | Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
 | LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
 | Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
+| Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
 | TODO: module | TODO: category | TODO | TODO | TODO | TODO |
 
 **Total: TODO: X points** (14 required)
 
 > See [docs/MONITORING.md](docs/MONITORING.md) for the full monitoring module documentation.
-
-### User Interaction Module: Friend Request Management
-
-This section describes the **friend request management** part of the user
-interaction module. It intentionally does not claim the already documented
-baseline feature where users can add other users as friends and see their
-online status. The focus here is the lifecycle around a request before it
-becomes an accepted friendship.
-
-**Why we chose this module**
-
-The project is built around shared recipe discovery, so social interaction
-needs more than a one-click connection. A request workflow gives both users
-control over their network: one user can invite, the other can accept or
-reject, and the requester can still see or cancel pending outgoing requests.
-This makes the friend system feel intentional instead of automatic.
-
-**Technical challenges addressed**
-
-- The system has to model multiple relationship states: no relation, outgoing
-  request, incoming request, accepted friendship, and removed friendship.
-- Accepting a request must be consistent in the database. The implementation
-  creates both mirrored `Friendship` rows and removes the resolved
-  `FriendRequest` rows inside one transaction, preventing half-created
-  friendships or stale pending requests.
-- API routes validate request bodies with Zod, check authentication and
-  authorization, prevent self-requests, reject duplicate pending requests, and
-  handle reverse pending requests by auto-accepting them.
-- The friends page server-loads three separate datasets: accepted friendships,
-  incoming requests, and outgoing requests. Each dataset is mapped into a flat
-  UI shape so the page can render clear action tables with independent error
-  handling.
-- The UI provides separate actions for each state: accept or reject incoming
-  requests, cancel outgoing requests, and remove existing friendships.
-
-**Value added to the project**
-
-Friend request management turns the social layer into a usable workflow. Users
-can understand who is waiting for their response, which invitations they have
-already sent, and which connections are already established. This reduces
-confusion, avoids accidental connections, and creates a better foundation for
-recipe sharing between trusted users.
-
-**Why it deserves Major status**
-
-This deserves **Major** status as part of the user interaction module because it
-is not only a visual addition. It combines database design, transactional
-server-side mutations, authenticated API routes, server-side data loading,
-client-side action components, responsive table rendering, and user-facing
-state management. A Minor module would usually be a narrower isolated feature;
-this implementation connects persistence, backend rules, and frontend workflow
-across several parts of the application.
+> See [docs/FRIENDS.md](docs/FRIENDS.md) for the full Friend Request Management module documentation.
 
 ---
 
