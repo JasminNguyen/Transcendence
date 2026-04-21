@@ -1,10 +1,11 @@
-import { cookies } from "next/headers"; //importing cookies helper from Next.js to read cookies in this server component
-import { redirect } from "next/navigation"; // importing redirect
 import CodeInputForm from "./CodeInputForm"; //importing form
 // import GoBackToDashboardButton from "../../../components/reusable-components/GoBackToDashboardButton"; //importing a button component that I use in multiple places to go back to the dashboard
 import { BackButton } from "@/components/reusable-components/BackButton";
 import { FormCardWrapper } from "@/components/layout-components/FormCardWrapper";
-import { getAppUrl } from "@/lib/appConfig";
+import checkUserLoggedIn from "@/lib/authCookie";
+import { createTwoFactorSetup } from "@/lib/2FA/setup/createTwoFactorSetup";
+
+export const dynamic = "force-dynamic"; // do not prerender this page during build; render it dynamically when a real request comes in
 
 /**
  * brief - sets up 2FA (by calling the API route that generates the code + QR Code), renders response from API route (QR Code)
@@ -13,25 +14,8 @@ import { getAppUrl } from "@/lib/appConfig";
  */
 
 export default async function enableTwoFactorAuth() {
-  const baseUrl = getAppUrl();
-  const cookieStore = await cookies(); //get cookie session so we can send them with the request to the API route
-  //call the API route to set up 2FA for this user (generate secret, save to db, return QR code data URL)
-  const response = await fetch(`${baseUrl}/api/2FA/setup`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Cookie: cookieStore.toString(), //include cookies in the request so that the API route can check if the user is logged in and get their info from the cookie
-    },
-  });
-
-  if (
-    !response.ok ||
-    response.redirected ||
-    !response.headers.get("content-type")?.includes("application/json")
-  ) {
-    redirect("/login"); //if session has expired, I redirect back to login
-  }
-  const data = await response.json(); //read the JSON response from the API route, which contains { qrDataUrl, otpauth }
+  const user = await checkUserLoggedIn();
+  const data = await createTwoFactorSetup(user);
 
   return (
     <div>
