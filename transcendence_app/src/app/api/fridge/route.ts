@@ -6,6 +6,7 @@ import { processImages } from "./_internal/imageProcessor";
 import { buildUserPromptText } from "./_internal/promptBuilder";
 import { parseFridgeFormData } from "./_internal/parseFormData";
 import { validateFridgeInput } from "./_internal/validateInput";
+import { isRateLimited, recordSuccess } from "./_internal/rateLimiter";
 import { generateRecipe } from "./_internal/generateRecipe";
 
 /**
@@ -20,6 +21,10 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
+  if (isRateLimited(user.id)) {
+    return NextResponse.json({ error: "Rate limit exceeded. Try again in an hour." }, { status: 429 });
+  }
+
   const dietaries = await getUserDietaries(user.id);
   const { timeOption, tags, imageFiles } = await parseFridgeFormData(req);
 
@@ -31,6 +36,7 @@ export async function POST(req: Request) {
   const imageContents = await processImages(imageFiles);
   const userPromptText = buildUserPromptText({ timeOption, dietaries, tags });
   const recipe = await generateRecipe({ openai, imageContents, userPromptText });
+  recordSuccess(user.id);
 
   return NextResponse.json({ recipe });
 }
