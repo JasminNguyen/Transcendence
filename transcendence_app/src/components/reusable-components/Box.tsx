@@ -3,11 +3,13 @@ interface BoxProps {
   onClick?: (e: React.MouseEvent<HTMLDivElement, MouseEvent>) => void;
   selected?: boolean;
   className?: string;
+  title?: string;
 }
 
-export const Box: React.FC<BoxProps> = ({ label, onClick, selected = false, className = "" }) => {
+export const Box: React.FC<BoxProps> = ({ label, onClick, selected = false, className = "", title }) => {
   return (
     <div
+      title={title}
       onClick={onClick}
       className={`
         cursor-pointer

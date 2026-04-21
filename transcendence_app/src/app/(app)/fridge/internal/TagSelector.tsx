@@ -72,6 +72,8 @@ export function TagSelector({
             <Box
               key={tag}
               label={`#${tag}`}
+              title={`#${tag}`}
+              className="max-w-[10rem] truncate"
               selected={selectedTags.includes(tag)}
               onClick={() => onToggle(tag)}
             />
@@ -85,6 +87,7 @@ export function TagSelector({
           value={tagInput}
           onChange={(e) => onTagInputChange(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && onAddCustomTag()}
+          maxLength={50}
           placeholder="Add your own tag…"
           className="flex-1 px-3 py-1.5 rounded-full text-sm border border-gray-200 focus:outline-none focus:border-blue-300"
         />
