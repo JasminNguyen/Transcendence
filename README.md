@@ -1,18 +1,18 @@
-*This project has been created as part of the 42 curriculum by <!-- TODO: login1 -->, <!-- TODO: login2 -->, <!-- TODO: login3 -->, <!-- TODO: login4 -->.*
+*This project has been created as part of the 42 curriculum by jasnguye, jholterh, maweiss, mstracke, tdeliot.*
 
-# Transcendence — <!-- TODO: Project subtitle -->
+# Transcendence — TODO: Project subtitle
 
-<!-- TODO: One-sentence tagline -->
+TODO: One-sentence tagline
 
 ---
 
 ## Description
 
-<!-- TODO: 2-3 paragraphs: what the app is, what problem it solves, what makes it unique -->
+TODO: 2-3 paragraphs: what the app is, what problem it solves, what makes it unique
 
 ### Key Features
 
-<!-- TODO: Bullet list of main features (auth, recipes, fridge AI, friends, monitoring, ...) -->
+TODO: Bullet list of main features (auth, recipes, fridge AI, friends, monitoring, ...)
 
 ---
 
@@ -20,7 +20,7 @@
 
 ### Prerequisites
 
-<!-- TODO: List required software + versions (Node.js, Docker, make, pnpm, ...) -->
+TODO: List required software + versions (Node.js, Docker, make, pnpm, ...)
 
 ### Environment Setup
 
@@ -29,7 +29,25 @@ cp .env.example .env
 # Fill in the required values (see .env.example for reference)
 ```
 
-<!-- TODO: List the required .env variables and what they do -->
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `APP_URL` | yes | Public URL of the app — `https://localhost:8443` for production (`make prod`) |
+| `DEV_APP_URL` | yes | App URL for development — `http://localhost:3000` for `make dev` |
+| `POSTGRES_PASSWORD` | yes | Postgres container password; must match the password in `DATABASE_URL` |
+| `DATABASE_URL` | yes | Full Prisma connection string — use `@localhost` for `make dev`, `@db` for `make prod` |
+| `EMAIL_FROM` | yes | Sender name + address shown in outgoing emails (e.g. `Transcendence <you@example.com>`) |
+| `EMAIL_HOST` | yes | SMTP hostname (e.g. `smtp.gmail.com`) |
+| `EMAIL_PORT` | yes | SMTP port (`587` for STARTTLS, `465` for SSL) |
+| `EMAIL_SECURE` | yes | `true` for port 465/SSL, `false` for port 587/STARTTLS |
+| `EMAIL_USER` | yes | SMTP login address |
+| `EMAIL_PASS` | yes | SMTP password — for Gmail use an [App Password](https://myaccount.google.com/apppasswords), not your account password |
+| `OPENAI_API_KEY` | yes | OpenAI API key for AI recipe draft and image generation |
+| `OPENAI_DRAFT_MODEL` | no | Model used for recipe drafts (default: `gpt-4o-mini`) |
+| `OPENAI_DRAFT_MAX_OUTPUT_TOKENS` | no | Max tokens per draft response (default: `7000`) |
+| `OPENAI_DRAFT_REASONING_EFFORT` | no | Reasoning effort level: `low`, `medium`, or `high` (default: `low`) |
+| `AI_REQUESTS_PER_USER_PER_DAY` | no | Per-user daily cap on AI draft requests (default: `10`) |
+| `GRAFANA_ADMIN_USER` | yes | Grafana admin username |
+| `GRAFANA_ADMIN_PASSWORD` | yes | Grafana admin password — change from default before deploying |
 
 ### Development
 
@@ -49,8 +67,6 @@ make prod       # Full stack on https://localhost:8443
 
 ## Team Information
 
-<!-- TODO: Fill in all team members -->
-
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
 | <!-- TODO: Name --> | <!-- TODO: login --> | Product Owner | <!-- TODO: responsibilities --> |
@@ -62,11 +78,9 @@ make prod       # Full stack on https://localhost:8443
 
 ## Project Management
 
-<!-- TODO: Describe how the team organized work -->
-
-- **Task tracking:** <!-- TODO: e.g. GitHub Issues, Trello, Notion -->
-- **Communication:** <!-- TODO: e.g. Discord, Slack -->
-- **Meetings:** <!-- TODO: e.g. weekly standups, bi-weekly planning -->
+- **Task tracking:** TODO: e.g. GitHub Issues, Trello, Notion
+- **Communication:** TODO: e.g. Discord, Slack
+- **Meetings:** TODO: e.g. weekly standups, bi-weekly planning
 - **Branching strategy:** Feature branches → PR review → Squash merge to `main`
 
 ---
@@ -75,21 +89,21 @@ make prod       # Full stack on https://localhost:8443
 
 | Layer | Technology | Justification |
 |-------|-----------|--------------|
-| Frontend | Next.js 16 App Router + React + TypeScript | <!-- TODO: justification --> |
-| Backend | Next.js API Routes | <!-- TODO: justification --> |
-| Database | PostgreSQL 16 | <!-- TODO: justification --> |
-| ORM | Prisma | <!-- TODO: justification --> |
-| AI / LLM | OpenAI API | <!-- TODO: justification --> |
-| Styling | <!-- TODO: CSS framework --> | <!-- TODO: justification --> |
-| Containerization | Docker Compose | <!-- TODO: justification --> |
-| Reverse Proxy | nginx (TLS termination) | <!-- TODO: justification --> |
-| Monitoring | Prometheus + Grafana | <!-- TODO: justification --> |
+| Frontend | Next.js 16 App Router + React + TypeScript | TODO: justification |
+| Backend | Next.js API Routes | TODO: justification |
+| Database | PostgreSQL 16 | TODO: justification |
+| ORM | Prisma | TODO: justification |
+| AI / LLM | OpenAI API | TODO: justification |
+| Styling | TODO: CSS framework | TODO: justification |
+| Containerization | Docker Compose | TODO: justification |
+| Reverse Proxy | nginx (TLS termination) | TODO: justification |
+| Monitoring | Prometheus + Grafana | TODO: justification |
 
 ---
 
 ## Database Schema
 
-<!-- TODO: Short paragraph describing the data model -->
+TODO: Short paragraph describing the data model
 
 | Model | Purpose |
 |-------|---------|
@@ -117,8 +131,6 @@ make prod       # Full stack on https://localhost:8443
 
 ## Features List
 
-<!-- TODO: Complete the table — add all features, descriptions, and attribution -->
-
 | Feature | Description | Implemented by |
 |---------|-------------|---------------|
 | User registration & login | Email + password auth with hashed/salted passwords | Jasmin |
@@ -130,18 +142,18 @@ make prod       # Full stack on https://localhost:8443
 | Friend requests | Send, accept, reject friend requests | Markus S. |
 | Friend browser | Server-rendered view of friendships and requests | Markus S. |
 | Online status | `lastSeenAt` tracking across sessions | Jasmin |
-| Recipe browser | Browse, filter, and search recipes | <!-- TODO --> |
-| Recipe creation | Create recipes with ingredients, steps, and images | <!-- TODO --> |
-| Recipe likes | Like and save favourite recipes | <!-- TODO --> |
-| Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | <!-- TODO --> |
-| AI recipe drafts | Parse raw text/URL/OCR into structured recipe via OpenAI | <!-- TODO --> |
-| AI image generation | Generate recipe images via OpenAI | <!-- TODO --> |
-| Dietary preferences | Tag recipes and users with dietary labels | <!-- TODO --> |
+| Recipe browser | Browse, filter, and search recipes | TODO |
+| Recipe creation | Create recipes with ingredients, steps, and images | TODO |
+| Recipe likes | Like and save favourite recipes | TODO |
+| Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | TODO |
+| AI recipe drafts | Parse raw text into structured recipe via OpenAI | Markus W. |
+| AI image generation | Generate recipe images via OpenAI | TODO |
+| Dietary preferences | Tag recipes and users with dietary labels | TODO |
 | Privacy Policy & ToS | Legal pages accessible from footer | Jasmin |
-| Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | <!-- TODO --> |
-| HTTPS | nginx reverse proxy with TLS termination | <!-- TODO --> |
+| Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | TODO |
+| HTTPS | nginx reverse proxy with TLS termination | TODO |
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
-| <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+| TODO: feature | TODO: description | TODO |
 
 ### Registration And Profile Form Rules
 
@@ -164,23 +176,23 @@ with data that would later be rejected on the profile page.
 
 ## Modules
 
-<!-- TODO: Verify which modules are claimed and confirm point total -->
+TODO: Verify which modules are claimed and confirm point total
 
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
-| Use a framework (Next.js — full-stack) | Web | Major | 2 | <!-- TODO --> | <!-- TODO --> |
-| User interaction (friends, profile) | Web | Major | 2 | <!-- TODO --> | <!-- TODO --> |
-| ORM (Prisma) | Web | Minor | 1 | <!-- TODO --> | <!-- TODO --> |
-| Server-Side Rendering | Web | Minor | 1 | <!-- TODO --> | <!-- TODO --> |
-| Advanced search | Web | Minor | 1 | <!-- TODO --> | <!-- TODO --> |
-| File upload system | Web | Minor | 1 | <!-- TODO --> | <!-- TODO --> |
-| Standard user management | User Management | Major | 2 | <!-- TODO --> | <!-- TODO --> |
-| Two-Factor Authentication | User Management | Minor | 1 | <!-- TODO --> | <!-- TODO --> |
-| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | <!-- TODO --> | <!-- TODO --> |
-| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | <!-- TODO --> | <!-- TODO --> |
-| <!-- TODO --> | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> | <!-- TODO --> |
+| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend | jasnguye, maweiss, mstracke, tdeliot |
+| User interaction (friends, profile) | Web | Major | 2 | TODO | TODO |
+| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language | jasnguye, maweiss, mstracke, tdeliot |
+| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js | jasnguye, maweiss, mstracke, tdeliot |
+| Advanced search | Web | Minor | 1 | TODO | TODO |
+| File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
+| Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
+| Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
+| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
+| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
+| TODO: module | TODO: category | TODO | TODO | TODO | TODO |
 
-**Total: <!-- TODO: X --> points** (14 required)
+**Total: TODO: X points** (14 required)
 
 > See [docs/MONITORING.md](docs/MONITORING.md) for the full monitoring module documentation.
 
@@ -240,23 +252,6 @@ across several parts of the application.
 
 ## Individual Contributions
 
-<!-- TODO: Add a section for every team member -->
-### <!-- TODO: Member name (login) -->
-
-<!-- TODO: Role: ... -->
-
-<!-- TODO: Describe features/modules implemented, challenges faced, how they were overcome -->
-
----
-
-### <!-- TODO: Member name (login) -->
-
-<!-- TODO -->
-
----
-
-### <!-- TODO: Member name (login) -->
-
 ### Jasmin (jasnguye)
 
 **Role:** Developer
@@ -267,6 +262,11 @@ across several parts of the application.
 - Implemented the **avatar and file-upload flow**, including upload preview, progress feedback, disabled states during upload, and error handling in the UI. Key challenge: providing a smooth user experience while keeping uploads safe and state transitions understandable.
 - Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration, healthcheck improvements, and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
 
+---
+
+### Jakob (jholterh)
+
+TODO: Role, features/modules implemented, challenges faced
 
 ---
 
@@ -288,18 +288,34 @@ across several parts of the application.
 
 ---
 
+### Markus W. (maweiss)
+
+**Role:** Developer
+
+- Implemented the **AI recipe input pipeline**: pasted text is preprocessed (HTML stripping, fraction normalisation, whitespace cleanup), deduplicated via SHA-256 hash, and submitted to OpenAI's Responses API with a strict JSON schema for structured output.
+- Results stream back to the client via **Server-Sent Events** with live partial-JSON parsing, giving real-time feedback as the draft builds. The user sees the structured result — title, ingredients, steps, and any warnings — and can retry, publish, or discard.
+- After generation, ingredient unit strings are resolved against the database unit catalogue before the draft is persisted.
+- Includes a **heuristic fallback** parser (no API key required), per-user daily rate limiting, and input deduplication to avoid redundant API calls.
+- Key challenge: designing the pipeline so streaming, unit resolution, deduplication, and error recovery all compose cleanly — each concern isolated without breaking the real-time UX.
+- Designed the **recipe database schema**: `Recipe`, `RecipeIngredient`, `RecipeStep`, `RawInput`, and `RecipeDraft` models, including the two-phase draft→publish flow, the ingredient catalogue with unit resolution, and the hash-based deduplication strategy.
+- Implemented **user deletion** with full cascading removal across all related tables, including uploaded assets, and the corresponding profile UI. Key challenge: ensuring no orphaned rows remain across a deeply relational schema while keeping the delete operation atomic.
+- Wrote the **integration and unit test suite** covering user deletion (cascading behaviour, image cleanup) and the full recipe input pipeline (15 fixture inputs spanning edge cases: malformed fractions, OCR noise, HTML entities, non-recipe input, multilingual text).
+
+---
+
+### Theo (tdeliot)
+
+TODO: Role, features/modules implemented, challenges faced
+
+---
+
 ## Resources
 
 ### Documentation & References
 
-<!-- TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometheus, Grafana, ...) -->
+TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometheus, Grafana, ...)
 
 ### AI Usage
-
-General: All Pull Requests were reviewd by AI in draft-mode before assigning team-members to it. 
-
-Markus S. (mstracke): AI tools (CoPilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
-
 
 <!-- TODO: Describe how AI tools were used in this project:
   - Which tools (GitHub Copilot, Claude, ChatGPT, ...)
@@ -307,3 +323,14 @@ Markus S. (mstracke): AI tools (CoPilot, CODEX, ChatGpT, Claude) were used as de
   - Which parts of the project
   - How output was reviewed and validated
 -->
+
+**Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+General: All Pull Requests were reviewd by AI in draft-mode before assigning team-members to it. 
+
+**Markus S. (mstracke):** AI tools (CoPilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
+
+**Jakob (jholterh):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+
+**Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
+
+**Theo (tdeliot):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
