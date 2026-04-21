@@ -22,7 +22,10 @@ export async function POST(req: Request) {
   }
 
   if (isRateLimited(user.id)) {
-    return NextResponse.json({ error: "Rate limit exceeded. Try again in an hour." }, { status: 429 });
+    return NextResponse.json(
+      { error: "Rate limit exceeded. Try again in an hour." },
+      { status: 429 }
+    );
   }
 
   const dietaries = await getUserDietaries(user.id);
