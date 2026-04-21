@@ -7,6 +7,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import validateCredentials from "@/lib/validCredentials";
 import { prisma } from "@/lib/prisma";
 import { logger } from "@/lib/logger";
+import { shouldUseSecureCookies } from "@/lib/appConfig";
 
 /**
  * DELETE /api/users/me
@@ -39,6 +40,8 @@ import { logger } from "@/lib/logger";
  * @returns 200 on success, 400 for bad input, 401 for auth/password failure, 500 on unexpected error.
  */
 export async function DELETE(req: Request) {
+  const isSecureCookie = shouldUseSecureCookies();
+
   const user = await getAuthenticatedUser();
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -88,7 +91,7 @@ export async function DELETE(req: Request) {
     path: "/",
     expires: new Date(0),
     httpOnly: true,
-    secure: false,
+    secure: isSecureCookie,
     sameSite: "lax",
   });
 

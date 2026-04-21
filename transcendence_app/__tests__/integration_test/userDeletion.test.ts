@@ -1,7 +1,7 @@
 // Integration tests for DELETE /api/users/me (account deletion).
 
 import request from "supertest";
-import { cpSync, existsSync, mkdirSync, rmSync } from "fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 
@@ -32,9 +32,13 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  // The deletion route uses fire-and-forget rm(). Wait for johndoe's recipe dir
-  // to disappear before restoring — otherwise the rm() would wipe the restored files.
-  await waitUntilGone(path.join(RECIPES_DIR, "1"));
+  // The deletion route uses fire-and-forget rm(). Wait for every backed-up recipe
+  // directory to disappear before restoring — otherwise concurrent rm() calls wipe
+  // restored files. Waiting only for "1" was insufficient when johndoe owns all 6.
+  const backupSubdirs = readdirSync(BACKUP_DIR, { withFileTypes: true })
+    .filter((d) => d.isDirectory())
+    .map((d) => d.name);
+  await Promise.all(backupSubdirs.map((d) => waitUntilGone(path.join(RECIPES_DIR, d))));
   cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
   rmSync(BACKUP_DIR, { recursive: true, force: true });
   await prisma.$disconnect();

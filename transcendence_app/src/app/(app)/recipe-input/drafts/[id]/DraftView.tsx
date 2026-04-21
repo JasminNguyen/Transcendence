@@ -172,20 +172,6 @@ function DraftContentGrid({ ingredients, steps, isStreaming }: DraftContentGridP
                     ([item.quantityRaw, item.unitRaw, item.nameRaw].filter(Boolean).join(" ") ||
                       "Unnamed ingredient")}
                 </span>
-                {!isStreaming && (
-                  <span className="flex shrink-0 gap-1.5">
-                    {item.parseStatus && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-500">
-                        {item.parseStatus}
-                      </span>
-                    )}
-                    {item.confidence != null && (
-                      <span className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-400">
-                        {(item.confidence * 100).toFixed(0)}%
-                      </span>
-                    )}
-                  </span>
-                )}
               </li>
             ))}
           </ul>
