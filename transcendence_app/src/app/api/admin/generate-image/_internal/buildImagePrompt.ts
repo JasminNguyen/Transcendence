@@ -21,6 +21,7 @@ function extractCookingMethod(steps: { text: string }[]): string | null {
   return found.length > 0 ? found.slice(0, 2).join(", ") : null;
 }
 
+/** Builds an English DALL-E prompt from recipe name, description, main ingredients, and detected cooking method. */
 export function buildImagePrompt(
   name: string,
   desc: string | null,

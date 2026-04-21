@@ -4,8 +4,8 @@ import CodeInputForm from "./CodeInputForm"; //importing form
 // import GoBackToDashboardButton from "../../../components/reusable-components/GoBackToDashboardButton"; //importing a button component that I use in multiple places to go back to the dashboard
 import { BackButton } from "@/components/reusable-components/BackButton";
 import { FormCardWrapper } from "@/components/layout-components/FormCardWrapper";
+import { getAppUrl } from "@/lib/appConfig";
 
-const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 /**
  * brief - sets up 2FA (by calling the API route that generates the code + QR Code), renders response from API route (QR Code)
  * params - none
@@ -13,6 +13,7 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
  */
 
 export default async function enableTwoFactorAuth() {
+  const baseUrl = getAppUrl();
   const cookieStore = await cookies(); //get cookie session so we can send them with the request to the API route
   //call the API route to set up 2FA for this user (generate secret, save to db, return QR code data URL)
   const response = await fetch(`${baseUrl}/api/2FA/setup`, {
