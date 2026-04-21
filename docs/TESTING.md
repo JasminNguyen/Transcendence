@@ -20,13 +20,19 @@ pnpm run test:watch    # Jest watch mode (unit or integration by path)
 
 **Location:** `transcendence_app/__tests__/integration_test/`
 
-Hit a live Next.js server on `localhost:3000` via `supertest`. Require the DB to be seeded.
+Hit a live Next.js server on `localhost:3000` via `supertest`. Require the DB to be seeded. Run with `--forceExit --runInBand` (sequential, no parallel workers).
 
 | File | Coverage |
 |---|---|
-| `db.test.ts` | `GET /api/recipes` and `GET /api/users` return non-empty 200 responses |
-| `pages.test.ts` | Page routes return correct HTTP status codes; auth-gated routes redirect; login/register flow via API |
+| `db.test.ts` | Wipes and reseeds DB; validates recipes and users tables are non-empty |
+| `pages.test.ts` | Page routes return correct HTTP status codes; auth-gated routes redirect (307 unauth, 200 auth); login/register flow via API |
 | `passwordChange.test.ts` | `POST /api/passwordChange` — creates user, logs in, changes password, verifies old password rejected |
+| `recipeImageUpload.test.ts` | `POST/DELETE /api/uploads/recipe` — auth checks, format validation (WEBP/JPEG/PNG), resize to 1024×1024, ownership check, image index validation, file + DB cleanup on delete, imageCount decrement |
+| `userDeletion.test.ts` | `DELETE /api/users/me` — auth check, password verification, cascade deletion of recipes/images, session invalidation |
+| `avatarUpload.test.ts` | `POST /api/uploads/avatar` — auth check, file presence, MIME type validation, storage key generation |
+| `getAvatar.test.ts` | `GET /api/getAvatar` — auth check, 404 for missing asset/file, correct Content-Type, file delivery |
+| `profileAvatarUrl.test.ts` | `PATCH /api/profile` (avatarUrl field) — path traversal prevention, storage key validation, asset record creation |
+| `monitoring.test.ts` | `GET /api/health` (status, DB connection, uptime) and `GET /api/metrics` (Prometheus format, Node.js runtime + custom business metrics) |
 
 **Assumptions:** seeded users from `prisma/seeds/users.mjs` exist with known credentials. IDs 1–5 are stable because the DB is wiped and reseeded before the run.
 
@@ -38,12 +44,16 @@ Hit a live Next.js server on `localhost:3000` via `supertest`. Require the DB to
 
 No server, no DB. Test pure logic in isolation.
 
+### Sanity (`hello_world.test.ts`)
+
+Basic arithmetic assertion — confirms Jest is wired up correctly.
+
 ### Recipe Pipeline (`recipe/pipeline.test.ts`)
 
 Fixture-based regression suite for the full parse pipeline:
 `preprocessRawRecipe` → `streamDraftFromText` → `DraftGenerationResult`.
 
-Fixtures live in `recipe/fixtures/` — 15 `.txt` files covering representative input shapes:
+Fixtures live in `recipe/fixtures/` — 16 `.txt` files covering representative input shapes:
 
 | Fixture | What it tests |
 |---|---|
@@ -62,20 +72,42 @@ Fixtures live in `recipe/fixtures/` — 15 `.txt` files covering representative 
 | `13_ingredient_list_only.txt` | Ingredient list, no steps |
 | `14_mixed_language.txt` | Mixed-language ingredient/step lines |
 | `15_long_complex.txt` | Long multi-component recipe |
+| `16_*` | Additional regression fixture |
 
 #### Phase 1 — Heuristic path (no API key)
 
-Runs all 15 fixtures. `OPENAI_API_KEY` is deleted in `beforeAll` to force the heuristic fallback. Verifies the parser does not crash and meets structural minimums (ingredient count, step count, rejected flag). Thresholds are intentionally low for fixtures with non-English or missing headings — the heuristic parser is lossy; that is expected.
+Runs all fixtures. `OPENAI_API_KEY` is deleted in `beforeAll` to force the heuristic fallback. Verifies the parser does not crash and meets structural minimums (ingredient count, step count, rejected flag). Thresholds are intentionally low for fixtures with non-English or missing headings — the heuristic parser is lossy; that is expected.
 
 Safe for CI with no credentials.
 
 #### Phase 2 — AI path (requires `OPENAI_API_KEY`)
 
-Runs 5 representative fixtures through the real OpenAI API. Skipped automatically when `OPENAI_API_KEY` is not set in the environment. When it runs, verifies higher structural minimums plus `meta.title` not null and `confidence >= 0.5`. Retries up to 2 times per fixture to reduce false negatives from occasional model misclassification.
+Runs 5 representative fixtures through the real OpenAI API. Skipped automatically when `OPENAI_API_KEY` is not set. Verifies higher structural minimums plus `meta.title` not null and `confidence >= 0.5`. Retries up to 2 times per fixture to reduce false negatives from occasional model misclassification.
 
 Per-test timeout: **5 minutes** (covers 2 attempts × 120s pipeline timeout + overhead).
 
 **Do not run Phase 2 in PR CI** — use the dedicated workflow instead (see below).
+
+### API Endpoint Unit Tests (`api/`)
+
+These test handler logic in isolation using mocked Prisma and MSW — no live server or DB.
+
+| File | Coverage |
+|---|---|
+| `GET_recipe.test.ts` | `GET /api/recipes` — field selection, where conditions, pagination, ordering, joined-table filters, case-insensitive filtering, invalid field validation |
+| `like_recipe.test.ts` | `POST/DELETE /api/recipes/[id]/like` — auth checks, like/unlike idempotency, `GET /api/recipes/likes`, `likedOnly` filter, 404/400 error handling |
+| `myPreference_recipe.test.ts` | `GET /api/recipes?myPreferenceOnly=true` — dietary preference filtering, filter precedence, empty preference, unauthenticated access |
+| `verify_email.test.ts` | `GET /api/verify-email` — token validation (missing/invalid/expired), hash verification, DB transaction atomicity, redirect behavior |
+| `verify_email_resend.test.ts` | `POST /api/verify-email/resend` — email enumeration prevention, already-verified handling, token generation and hashing, email normalization |
+
+### Query Builder Helpers (`api/helper/`)
+
+| File | Coverage |
+|---|---|
+| `buildWhere.test.ts` | Parses `where_field_operator=value` query params; multiple conditions on same field; operator support (equals, gt, lte, contains); empty params |
+| `buildSelect.test.ts` | Field selection parsing; empty field handling |
+| `buildRecipeQuery.test.ts` | Query string construction; `likedOnly` flag behavior; parameter combinations |
+| `gettersRecipe.test.ts` | Prisma query builder wrapper; field projection; WHERE conditions; DB connectivity |
 
 ---
 
@@ -83,20 +115,27 @@ Per-test timeout: **5 minutes** (covers 2 attempts × 120s pipeline timeout + ov
 
 ### `ci.yml` — runs on every PR and `workflow_dispatch`
 
-1. Start dev stack (`make dev`)
-2. Wait for server on port 3000
-3. Run `make test` — **without** `OPENAI_API_KEY` (Phase 2 skipped)
-4. Typecheck (`pnpm typecheck`)
-5. Format check (`pnpm format:check`)
-6. Full production build smoke test (`make prod` → wait → `make prod-down`)
+1. Checkout + Node 20.19 + Corepack (pnpm)
+2. Create `.env` from `.env.example`
+3. Start dev stack (`make dev &`)
+4. Wait up to 2 minutes for server on port 3000
+5. Run `make test` — **without** `OPENAI_API_KEY` (Phase 2 skipped)
+6. Typecheck (`pnpm typecheck`)
+7. Format check (`pnpm format:check`)
+8. `make fclean` (always runs, even on failure)
+9. Production build smoke test (`make prod` → wait for `:8443` → `make prod-down`)
 
 This is the primary CI signal. Deterministic — no external network calls.
 
 ### `ci-ai.yml` — runs weekly (Monday 04:00 UTC) or via `workflow_dispatch`
 
-Runs `make test` with `OPENAI_API_KEY` injected from secrets. Phase 2 AI tests execute. Use this to catch regressions in the AI parse path without polluting PR CI with flaky network calls.
+1. Checkout + Node 20.19 + Corepack
+2. Start dev stack (`make dev &`)
+3. Wait up to 2 minutes for server on port 3000
+4. Run `make test` with `OPENAI_API_KEY` injected from secrets — Phase 2 AI tests execute
+5. `make fclean` (always runs)
 
-Trigger manually from the GitHub Actions UI after prompt or schema changes.
+Use this to catch regressions in the AI parse path without polluting PR CI with flaky network calls. Trigger manually from GitHub Actions after prompt or schema changes.
 
 ---
 

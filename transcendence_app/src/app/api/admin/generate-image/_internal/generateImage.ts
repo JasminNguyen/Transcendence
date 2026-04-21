@@ -1,5 +1,6 @@
 import OpenAI from "openai";
 
+/** Calls DALL-E 3 with the given prompt and returns the raw image as a Buffer. */
 export async function generateImage(openai: OpenAI, prompt: string): Promise<Buffer> {
   const response = await openai.images.generate({
     model: "dall-e-3",

@@ -23,7 +23,7 @@ describe("test getRecipesWithCondition", () => {
   test("where condition", async () => {
     const recipes = await getRecipesWithCondition({ fields: undefined, where: { id: { lt: 5 } } });
     expect(recipes.length).toBeGreaterThan(0);
-    expect(Object.keys(recipes[0]).length).toBe(10);
+    expect(Object.keys(recipes[0]).length).toBe(11);
   });
 
   test("two where condition", async () => {
