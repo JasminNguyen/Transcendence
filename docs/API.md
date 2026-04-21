@@ -95,7 +95,49 @@ Asset files (avatar, recipe images) are deleted from disk asynchronously after t
 
 #### `GET /api/recipes` — List recipes
 
-> TODO (tdeliot): document query params, response shape, and filtering options
+No auth required. Returns a paginated list of recipes with a total count.
+
+**Query parameters**
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `page` | number | `1` | Page number (min 1) |
+| `pageSize` | number | `10` | Items per page (max 100) |
+| `fields` | string | all | Comma-separated list of fields to return. Allowed values: `id`, `name`, `authorId`, `createdAt`, `updatedAt`, `desc`, `descShort`, `ingredientsRaw`, `imageCount`, `servings`, `dietaries` |
+| `orderByField` | string | `id` | Field to sort by (must be a valid recipe field) |
+| `orderByDirection` | string | `asc` | Sort direction: `asc` or `desc` |
+| `where_<field>_<operator>` | mixed | — | Generic filter. e.g. `where_name_contains=pasta`, `where_servings_lte=4`. Supported operators: `equals`, `contains`, `gt`, `gte`, `lt`, `lte`, `mode` |
+| `where_dietaries_equals` | string | — | Filter by dietary tag name (e.g. `vegan`) |
+| `likedOnly` | boolean | `false` | Auth required. Restricts results to recipes liked by the authenticated user |
+| `myPreferenceOnly` | boolean | `false` | Auth required. Restricts results to recipes matching at least one of the authenticated user's dietary preferences. Ignored if the user has no preferences set |
+
+**Response `200`**
+
+```json
+{
+  "recipes": [
+    {
+      "id": 1,
+      "name": "Pasta al pomodoro",
+      "authorId": "abc123",
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "updatedAt": "2026-01-01T00:00:00.000Z",
+      "descShort": "A simple tomato pasta.",
+      "servings": 2,
+      "imageExists": true
+    }
+  ],
+  "total": 42
+}
+```
+
+`imageExists` is always included and indicates whether a cover image is available for the recipe, regardless of the `fields` parameter.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid fields requested" }` | `fields` or `where_*` contains an unknown field or operator |
 
 #### `POST /api/recipes` — Publish recipe from draft
 
@@ -125,15 +167,69 @@ Auth required. Promotes a completed `RecipeDraft` to a permanent `Recipe`. Creat
 
 #### `POST /api/recipes/[id]/like` — Like a recipe
 
-> TODO (tdeliot): document request/response
+Auth required. Adds the recipe to the authenticated user's liked recipes.
 
-#### `GET /api/recipes/likes` — Get liked recipes
+**URL params:** `id` — recipe ID (integer)
 
-> TODO (tdeliot): document request/response
+**Request body:** None
 
-#### `GET /api/recipes/[id]/generate-image` — Generate recipe image
+**Response `200`:** `{ "liked": true }`
 
-> TODO (tdeliot): document request/response
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid recipe id" }` | `id` is not a number |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 404 | `{ "error": "Recipe not found" }` | Unknown recipe ID |
+
+---
+
+#### `DELETE /api/recipes/[id]/like` — Unlike a recipe
+
+Auth required. Removes the recipe from the authenticated user's liked recipes.
+
+**URL params:** `id` — recipe ID (integer)
+
+**Request body:** None
+
+**Response `200`:** `{ "liked": false }`
+
+**Errors:** same as `POST /api/recipes/[id]/like`
+
+---
+
+#### `GET /api/recipes/likes` — Get liked recipe IDs
+
+Auth required. Returns the list of recipe IDs liked by the authenticated user.
+
+**Response `200`:** `{ "ids": [1, 5, 42] }`
+
+**Errors:** `401` Unauthorized
+
+---
+
+#### `POST /api/recipes/[id]/generate-image` — Generate recipe image
+
+Auth required. Triggers DALL-E 3 image generation for the recipe. The recipe must be owned by the authenticated user and must not already have an image. Limited to 1 generation per user per 24 hours. A lock prevents concurrent generation on the same recipe.
+
+**URL params:** `id` — recipe ID (integer)
+
+**Request body:** None
+
+**Response `200`:** `{ "ok": true }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid recipeId" }` | `id` is not a number |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 403 | `{ "error": "Forbidden" }` | Recipe not owned by user |
+| 404 | `{ "error": "Recipe not found" }` | Unknown recipe ID |
+| 409 | `{ "error": "Image generation already in progress or image already exists" }` | Lock held or image already generated |
+| 429 | `{ "error": "Daily generation limit reached (1/day)" }` | User already generated an image in the past 24 hours |
+| 500 | `{ "error": "Image generation failed" }` | OpenAI call failed |
 
 ### Drafts (AI Recipe Pipeline)
 
@@ -289,7 +385,26 @@ Auth required. Creates a new `RecipeDraft` in `GENERATING` status reusing the sa
 
 #### `POST /api/fridge` — Upload fridge image, get recipe suggestions
 
-> TODO (tdeliot): document request/response
+Auth required. Accepts up to 2 fridge photos and returns an AI-generated recipe based on the visible ingredients. Limited to 2 successful generations per user per hour (in-memory window, resets on server restart).
+
+**Request body:** `multipart/form-data`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `images` | File (repeat) | yes | 1–2 images. Allowed types: `image/jpeg`, `image/png`, `image/webp`, `image/gif`. Max 5 MB each |
+| `timeOption` | string | yes | `"fast"` (under 30 min) or `"full"` (no constraint) |
+| `tags` | string | no | Comma-separated style tags (max 10 tags, max 50 chars each, alphanumeric + accented chars only) |
+
+**Response `200`:** `{ "recipe": "<markdown string>" }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "..." }` | Validation failure (file count, type, size, invalid `timeOption`, invalid tags) |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 429 | `{ "error": "Rate limit exceeded. Try again in an hour." }` | 2 successful generations already used in the current window |
+| 500 | `{ "error": "Internal server error" }` | Unexpected server error |
 
 ### Uploads
 
@@ -299,19 +414,77 @@ Auth required. Creates a new `RecipeDraft` in `GENERATING` status reusing the sa
 
 #### `POST /api/uploads/recipe` — Upload recipe image
 
-> TODO (tdeliot): document request/response
+Auth required. Uploads an image for a recipe owned by the authenticated user. Images are appended sequentially (0-indexed internally).
 
-#### `DELETE /api/uploads/recipe/[id]` — Delete recipe image
+**Request body:** `multipart/form-data`
 
-> TODO (tdeliot): document request/response
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `file` | File | yes | Image file. Allowed types: `image/webp`, `image/jpeg`, `image/png`. Max 10 MB |
+| `kind` | string | yes | Must be `"recipe_image"` |
+| `recipeId` | string | yes | ID of the recipe to attach the image to (must be a positive integer) |
+
+**Response `200`:** `{ "message": "File uploaded successfully", "url": "<path>" }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Missing file, kind, or recipeId in the request" }` | Required field absent |
+| 400 | `{ "error": "File is too large. Maximum size is 10 MB." }` | File exceeds size limit |
+| 400 | `{ "error": "Invalid recipeId" }` | `recipeId` is not a positive integer |
+| 400 | `{ "error": "Invalid kind for recipe upload" }` | `kind` is not `"recipe_image"` |
+| 400 | `{ "error": "Invalid recipe image file type. Allowed types: WEBP, JPEG, PNG" }` | Unsupported MIME type |
+| 401 | `{ "error": "Unauthorized! User not logged in" }` | No valid session |
+| 403 / 404 | `{ "error": "..." }` | Recipe not found or not owned by user |
+| 500 | `{ "error": "Failed to upload file" }` | Unexpected server error |
+
+---
+
+#### `DELETE /api/uploads/recipe` — Delete recipe image
+
+Auth required. Deletes a specific image (or the last one) from a recipe owned by the authenticated user. Remaining images are reindexed to fill the gap.
+
+**Query parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `recipeId` | number | yes | ID of the recipe |
+| `imageIndex` | number | no | 1-based index of the image to delete. Defaults to the last image if omitted |
+
+**Response `200`:** `{ "message": "Image deleted successfully" }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "..." }` | Missing `recipeId`, invalid params, or `imageIndex` out of range |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 403 / 404 | `{ "error": "..." }` | Recipe not found or not owned by user |
+| 500 | `{ "error": "Failed to delete image" }` | Unexpected server error |
 
 ### Admin
 
-> TODO (tdeliot): document admin endpoints
+#### `POST /api/admin/generate-image` — Trigger image generation (admin)
 
-#### `GET /api/admin/generate-image` — Admin image generation
+Auth required. Generates a DALL-E 3 image for any recipe by ID. No ownership check, no rate limit, no lock — intended for admin/backfill use only. Overwrites any existing image at index 0.
 
-#### `POST /api/admin/generate-image` — Trigger image generation
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `recipeId` | number | yes | ID of the recipe to generate an image for |
+
+**Response `200`:** `{ "ok": true }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid recipeId" }` | `recipeId` is not a number |
+| 401 | (redirect/throw) | No valid session |
+| 404 | `{ "error": "Recipe not found" }` | Unknown recipe ID |
+| 500 | `{ "error": "No image returned" }` | OpenAI call failed |
 
 ### System
 

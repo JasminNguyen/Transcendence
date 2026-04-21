@@ -157,7 +157,16 @@ Index on `(dimension, position)` for ordered rule lookup.
 
 #### Dietary
 
-> TODO (tdeliot, jasnguye): document Dietary fields (used for recipe tags and user preferences)
+A shared tag table used for both recipe categorisation and user dietary preferences.
+
+| Column | Type | Description |
+|--------|------|-------------|
+| `id` | `Int` PK | Auto-incremented identifier |
+| `name` | `String` unique | Tag name (e.g. `"vegan"`, `"gluten free"`) |
+
+**Relations**
+- `recipes` — many-to-many with `Recipe` via `RecipeDietary`. A recipe can have multiple dietary tags.
+- `users` — many-to-many with `User` via `UserDietary`. A user's saved preferences drive filtering (`myPreferenceOnly`) and are injected as hard constraints into the fridge recipe prompt.
 
 ### Assets
 
