@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
 import { logger } from "@/lib/logger";
-import { getRequestOrigin } from "@/lib/appConfig";
 
 const SILENT_SUCCESS = {
   message: "If that address is registered, a new link has been sent.",
@@ -35,7 +34,7 @@ export async function POST(req: Request) {
   }
 
   const rawToken = await rotateVerificationToken(user.id);
-  sendVerificationEmail(user.email, rawToken, getRequestOrigin(req)).catch((err) =>
+  sendVerificationEmail(user.email, rawToken).catch((err) =>
     logger.error("Failed to resend verification email:", err)
   );
 

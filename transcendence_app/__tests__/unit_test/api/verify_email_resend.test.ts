@@ -121,23 +121,29 @@ describe("POST /api/verify-email/resend", () => {
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { email: "test@example.com" } });
   });
 
-  // Regression: the emailed verification link must use the origin of the incoming
-  // request, not a hardcoded APP_URL. Otherwise a user signing up on a LAN IP or
-  // a secondary domain gets a link pointing somewhere they can't reach.
-  test("passes the request origin to sendVerificationEmail (X-Forwarded-* preserved)", async () => {
+  // Security regression: the emailed verification link must NOT be built from
+  // the incoming request's Host/X-Forwarded-Host. The actor who triggers a
+  // resend is not necessarily the recipient, so a request-derived base URL
+  // would let a spoofed Host phish the victim via an email that legitimately
+  // came from our server. sendVerificationEmail must be called with only the
+  // recipient and the raw token — nothing host-derived.
+  test("does NOT thread request host/origin into sendVerificationEmail (host-header injection guard)", async () => {
     mockFindUnique.mockResolvedValue(UNVERIFIED_USER);
 
     await POST(
       makeRequest({ email: "test@example.com" }, "http://app:3000", {
         "x-forwarded-proto": "https",
-        "x-forwarded-host": "192.168.1.42:8443",
+        "x-forwarded-host": "attacker.example.com",
       })
     );
 
-    expect(sendVerificationEmail).toHaveBeenCalledWith(
-      "test@example.com",
-      expect.any(String),
-      "https://192.168.1.42:8443"
-    );
+    expect(sendVerificationEmail).toHaveBeenCalledTimes(1);
+    const args = (sendVerificationEmail as jest.Mock).mock.calls[0];
+    expect(args).toHaveLength(2);
+    expect(args[0]).toBe("test@example.com");
+    expect(args[1]).toEqual(expect.any(String));
+    // If any future caller starts passing a 3rd arg derived from request headers,
+    // this assertion fires — force a design conversation before shipping.
+    expect(args.some((a: unknown) => typeof a === "string" && a.includes("attacker"))).toBe(false);
   });
 });

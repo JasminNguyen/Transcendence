@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { buildVerificationEmailContent } from "./verificationEmailContent";
+import { getAppUrl } from "@/lib/appConfig";
 
 /**
  * Creates a nodemailer transporter from environment variables.
@@ -24,19 +25,19 @@ function createTransporter() {
 /**
  * Sends an email-verification link to a newly registered user.
  *
+ * SECURITY: the link must be built from a trusted configured value (APP_URL),
+ * never from the incoming request's Host/X-Forwarded-Host. The actor triggering
+ * the send (signup or resend) is not necessarily the recipient, so a request-
+ * derived origin would let an attacker with a spoofed Host header phish a
+ * victim via a legitimately-sent email that points to attacker-controlled
+ * infrastructure. Host-header injection, textbook account-takeover precursor.
+ *
  * @param toEmail - Recipient e-mail address.
  * @param token   - The raw verification token (will be embedded in the link).
- * @param baseUrl - Origin to use when building the verification link. Callers
- *                  should derive this from the incoming signup/resend request
- *                  (via `getRequestOrigin`) so the emailed link points back to
- *                  whichever host the user actually signed up on.
  */
-export async function sendVerificationEmail(
-  toEmail: string,
-  token: string,
-  baseUrl: string
-): Promise<void> {
-  const verifyUrl = `${baseUrl}/api/verify-email?token=${encodeURIComponent(token)}`;
+export async function sendVerificationEmail(toEmail: string, token: string): Promise<void> {
+  const appUrl = getAppUrl();
+  const verifyUrl = `${appUrl}/api/verify-email?token=${encodeURIComponent(token)}`;
   const transporter = createTransporter();
   const emailContent = buildVerificationEmailContent(verifyUrl);
 
