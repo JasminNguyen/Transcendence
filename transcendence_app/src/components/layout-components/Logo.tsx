@@ -14,8 +14,7 @@ export function Logo({ className }: LogoProps) {
         width={350}
         height={350}
         className={className}
-        loading="eager"
-        fetchPriority="high"
+        priority
       />
     </Link>
   );
