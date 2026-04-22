@@ -4,6 +4,7 @@
  */
 import { existsSync, mkdirSync } from "fs";
 import { join } from "path";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import type { DraftRecipe } from "@/lib/recipe-input/draftGenerator.types";
@@ -240,7 +241,11 @@ export async function POST(req: Request) {
     createRecipeInTransaction(tx, draft, user.id, ingredients, validIngredients, validSteps)
   );
 
-  mkdirSync(join(process.cwd(), "public", "recipes", String(recipe.id)), { recursive: true });
+  try {
+    mkdirSync(join(process.cwd(), "public", "recipes", String(recipe.id)), { recursive: true });
+  } catch (error) {
+    logger.error("Failed to create recipe directory:", { recipeId: recipe.id, error });
+  }
 
   return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }
