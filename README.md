@@ -212,9 +212,9 @@ with data that would later be rejected on the profile page.
 
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
-| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend. | jasnguye, maweiss, mstracke, tdeliot |
-| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language. | jasnguye, maweiss, mstracke, tdeliot |
-| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js. | jasnguye, maweiss, mstracke, tdeliot |
+| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend. | everyone |
+| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language. | everyone |
+| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js. | everyone |
 | Advanced search | Web | Minor | 1 | Usefull for recipes. | tdeliot |
 | File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing. | jasnguye, tdeliot |
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
