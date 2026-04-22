@@ -16,6 +16,7 @@ import { getAuthenticatedUser } from "@/lib/authCookie";
 import { logger } from "@/lib/logger";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
+import { getRequestOrigin } from "@/lib/appConfig";
 import { signupTotal } from "@/lib/metrics";
 import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
 import { withMetrics } from "@/lib/withMetrics";
@@ -177,7 +178,7 @@ export const POST = withMetrics("/api/users", async function POST(req: Request) 
   // client can trigger a resend.
   try {
     const rawToken = await rotateVerificationToken(user.id);
-    sendVerificationEmail(user.email, rawToken).catch((err) =>
+    sendVerificationEmail(user.email, rawToken, getRequestOrigin(req)).catch((err) =>
       logger.error("Failed to send verification email on registration:", err)
     );
   } catch (err) {

@@ -35,6 +35,22 @@ export function getAppUrl() {
 }
 
 /**
+ * brief - derives the public origin of the incoming request from proxy-forwarded
+ * headers, falling back to the raw Host header and then to the connection URL.
+ * Prefers this over getAppUrl() when a request is available, so that links and
+ * redirects reflect whichever domain/IP the user actually reached the app on —
+ * important for multi-domain deploys and LAN testing where getAppUrl()'s single
+ * APP_URL value would point people elsewhere.
+ * @returns
+ */
+export function getRequestOrigin(req: Request): string {
+  const url = new URL(req.url);
+  const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? url.host;
+  return `${proto}://${host}`;
+}
+
+/**
  * brief - determines whether to use secure cookies (cookies with the "Secure" flag that are only sent over HTTPS) based on whether the app is running in production or development, we want to use secure cookies in production for security, but in development we often run on localhost without HTTPS, and secure cookies won't be sent by the browser if we set the "Secure" flag on them in development, so we disable secure cookies in development to allow the authentication system to work properly during local development
  * @returns
  */

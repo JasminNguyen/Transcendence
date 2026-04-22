@@ -1,19 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import sha256 from "@/lib/crypto";
-
-/**
- * Derives the public origin of the incoming request from proxy-forwarded headers,
- * falling back to the connection's own URL. Using `getAppUrl()` here would pin the
- * redirect Location to a configured value (often `https://localhost:8443` behind
- * nginx), which is unreachable for a real remote user clicking an email link.
- */
-function getRequestOrigin(req: Request): string {
-  const url = new URL(req.url);
-  const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? url.host;
-  return `${proto}://${host}`;
-}
+import { getRequestOrigin } from "@/lib/appConfig";
 
 /**
  * Redirects to the verify-email error page with a specific failure reason.

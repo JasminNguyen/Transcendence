@@ -1,4 +1,5 @@
 import { POST } from "../../../src/app/api/verify-email/resend/route";
+import { sendVerificationEmail } from "@/lib/email/sendEmail";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Mocks
@@ -32,10 +33,14 @@ jest.mock("@/lib/email/sendEmail", () => ({
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
-function makeRequest(body: unknown) {
-  return new Request("http://localhost:3000/api/verify-email/resend", {
+function makeRequest(
+  body: unknown,
+  baseUrl: string = "http://localhost:3000",
+  extraHeaders?: Record<string, string>
+) {
+  return new Request(`${baseUrl}/api/verify-email/resend`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...extraHeaders },
     body: JSON.stringify(body),
   });
 }
@@ -114,5 +119,25 @@ describe("POST /api/verify-email/resend", () => {
 
     await POST(makeRequest({ email: "Test@Example.COM" }));
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { email: "test@example.com" } });
+  });
+
+  // Regression: the emailed verification link must use the origin of the incoming
+  // request, not a hardcoded APP_URL. Otherwise a user signing up on a LAN IP or
+  // a secondary domain gets a link pointing somewhere they can't reach.
+  test("passes the request origin to sendVerificationEmail (X-Forwarded-* preserved)", async () => {
+    mockFindUnique.mockResolvedValue(UNVERIFIED_USER);
+
+    await POST(
+      makeRequest({ email: "test@example.com" }, "http://app:3000", {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "192.168.1.42:8443",
+      })
+    );
+
+    expect(sendVerificationEmail).toHaveBeenCalledWith(
+      "test@example.com",
+      expect.any(String),
+      "https://192.168.1.42:8443"
+    );
   });
 });

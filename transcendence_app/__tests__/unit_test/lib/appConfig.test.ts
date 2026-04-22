@@ -1,4 +1,4 @@
-import { getAppUrl } from "@/lib/appConfig";
+import { getAppUrl, getRequestOrigin } from "@/lib/appConfig";
 
 const originalEnv = { ...process.env };
 
@@ -69,5 +69,42 @@ describe("getAppUrl", () => {
     test("does NOT throw when APP_URL is unset (dev has a safe fallback)", () => {
       expect(() => getAppUrl()).not.toThrow();
     });
+  });
+});
+
+describe("getRequestOrigin", () => {
+  test("uses the request URL's own origin when no proxy headers are present", () => {
+    const req = new Request("https://transcendence.example.com/api/verify-email?token=abc");
+    expect(getRequestOrigin(req)).toBe("https://transcendence.example.com");
+  });
+
+  test("prefers X-Forwarded-Host + X-Forwarded-Proto over the request URL", () => {
+    const req = new Request("http://app:3000/api/verify-email?token=abc", {
+      headers: {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "transcendence.example.com",
+      },
+    });
+    expect(getRequestOrigin(req)).toBe("https://transcendence.example.com");
+  });
+
+  test("preserves non-default ports carried in X-Forwarded-Host", () => {
+    const req = new Request("http://app:3000/api/verify-email?token=abc", {
+      headers: {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "localhost:8443",
+      },
+    });
+    expect(getRequestOrigin(req)).toBe("https://localhost:8443");
+  });
+
+  test("falls back to the Host header when X-Forwarded-Host is missing", () => {
+    const req = new Request("http://app:3000/api/verify-email?token=abc", {
+      headers: {
+        "x-forwarded-proto": "https",
+        host: "transcendence.example.com",
+      },
+    });
+    expect(getRequestOrigin(req)).toBe("https://transcendence.example.com");
   });
 });
