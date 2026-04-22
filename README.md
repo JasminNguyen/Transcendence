@@ -255,7 +255,17 @@ TODO: Role, features/modules implemented, challenges faced
 
 ### Theo (tdeliot)
 
-TODO: Role, features/modules implemented, challenges faced
+**Role:** Developer
+
+- Implemented the **fridge-to-recipe** page: users upload photos of their fridge and receive an AI-generated recipe via OpenAI's vision API. Includes image upload with preview, time preference and tag selection, and streamed recipe display. Added full server-side validation (file count, MIME type, size, input sanitisation against prompt injection) and an in-memory per-user rate limiter (2 generations per hour).
+- Implemented **email verification** for new accounts: sends a tokenised link on registration, validates and expires the token on click, and gates login behind verified status.
+- Implemented the **user dashboard**: aggregates the user's published recipes, liked recipes, and profile information in a single authenticated view.
+- Implemented the **landing page**: public-facing entry point presenting the product.
+- Implemented the **recipe GET endpoint with search**: query-based filtering and sorting of the recipe catalogue, exposed via a structured API consumed by the search bar UI.
+- Implemented the **recipe listing and presentation**: card-based display of recipe results with ingredient and step previews.
+- Implemented **recipe likes**: authenticated users can like and unlike recipes, with counts reflected in real time.
+- Integrated **user dietary restrictions** into the recipe generation model: the fridge prompt builder reads the user's saved dietary preferences from the database and injects them as hard constraints into the OpenAI prompt.
+- Set up and stabilised the **Jest test infrastructure**, ensuring the unit and integration test suite runs reliably across the team.
 
 ---
 
@@ -283,4 +293,5 @@ General: All Pull Requests were reviewed by AI in draft-mode before assigning te
 
 **Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
 
-**Theo (tdeliot):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+
+**Theo (tdeliot):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
