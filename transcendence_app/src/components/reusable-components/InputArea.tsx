@@ -6,6 +6,7 @@ export type InputAreaProps = {
   placeholder?: string;
   required?: boolean;
   rows?: number;
+  maxLength?: number;
   className?: string;
   defaultValue?: string;
 };
@@ -16,6 +17,7 @@ export function InputArea({
   placeholder,
   required = false,
   rows,
+  maxLength,
   className,
   defaultValue,
 }: InputAreaProps) {
@@ -30,6 +32,7 @@ export function InputArea({
         placeholder={placeholder}
         required={required}
         rows={rows}
+        maxLength={maxLength}
         defaultValue={defaultValue}
         className={
           className ??
