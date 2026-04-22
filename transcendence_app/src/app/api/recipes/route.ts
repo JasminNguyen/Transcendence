@@ -2,7 +2,7 @@
  * Recipes API route.
  * Parses query parameters and returns filtered recipe data with pagination metadata.
  */
-import { existsSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { join } from "path";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
@@ -148,6 +148,7 @@ async function createRecipeInTransaction(
       authorId: userId,
       servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
       descShort: draft.meta.descShort ?? null,
+      imageCount: 0,
     },
   });
 
@@ -238,6 +239,8 @@ export async function POST(req: Request) {
   const recipe = await prisma.$transaction((tx) =>
     createRecipeInTransaction(tx, draft, user.id, ingredients, validIngredients, validSteps)
   );
+
+  mkdirSync(join(process.cwd(), "public", "recipes", String(recipe.id)), { recursive: true });
 
   return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }
