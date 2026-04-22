@@ -244,7 +244,7 @@ TODO: Verify which modules are claimed and confirm point total
 - Implemented **Two-Factor Authentication (2FA)** with temporary login sessions and recovery-code support. Key challenge: extending the login flow without breaking the normal session flow, which required a separate temporary session state for users who still needed to complete 2FA verification.
 - Implemented the **online-status system** based on `lastSeenAt`, heartbeat updates, and user-facing online indicators. Key challenge: making status updates feel live and reliable without causing UI flicker or inconsistent browser/server rendering.
 - Implemented the **avatar and file-upload flow**, including upload preview, progress feedback, disabled states during upload, and error handling in the UI. Key challenge: providing a smooth user experience while keeping uploads safe and state transitions understandable.
-- Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
+- Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration, and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
 
 ---
 
