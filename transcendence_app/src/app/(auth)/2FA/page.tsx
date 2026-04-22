@@ -5,6 +5,10 @@ import { FormCardWrapper } from "@/components/layout-components/FormCardWrapper"
 import checkUserLoggedIn from "@/lib/authCookie";
 import { createTwoFactorSetup } from "@/lib/2FA/setup";
 
+// Skip prerender at build time — the page hits Prisma (via checkUserLoggedIn
+// and createTwoFactorSetup), and the build runs against a dummy DATABASE_URL.
+export const dynamic = "force-dynamic";
+
 /**
  * brief - sets up 2FA (by calling the API route that generates the code + QR Code), renders response from API route (QR Code)
  * params - none
