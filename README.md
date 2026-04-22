@@ -33,7 +33,8 @@ A social layer lets users find other members, send and manage friend requests, a
 
 | Tool | Version | Notes |
 |------|---------|-------|
-| Node.js | 20 LTS | Installed via NodeSource by the bootstrap script |
+| 
+| Node.js | 20 LTS | download from https://nodejs.org/en/download |
 | pnpm | any | Enabled automatically via `corepack enable` (bundled with Node.js) |
 | Docker Engine | latest | Includes `docker compose` plugin — installed by the bootstrap script |
 | make | any | `sudo apt install make` |

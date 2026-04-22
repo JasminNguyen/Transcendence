@@ -236,12 +236,20 @@ function parseAccumulatedJson(
   try {
     const direct = JSON.parse(accumulatedText);
     if (isDraftRecipe(direct)) {
+      if (isRejected(direct)) {
+        return {
+          draft: direct,
+          model: resolvedModel,
+          promptVersion,
+          providerResponseMeta,
+          rejected: true as const,
+        };
+      }
       return {
         draft: injectMissingSectionIssues(direct),
         model: resolvedModel,
         promptVersion,
         providerResponseMeta,
-        ...(isRejected(direct) ? { rejected: true as const } : {}),
       };
     }
     throw new Error("not a DraftRecipe");

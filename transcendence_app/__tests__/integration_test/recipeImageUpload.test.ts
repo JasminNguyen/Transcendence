@@ -52,10 +52,17 @@ describe("POST /api/uploads/recipe", () => {
 
   afterEach(async () => {
     if (recipeId !== null) {
-      await rm(path.join(process.cwd(), "public", "recipes", String(recipeId)), {
-        recursive: true,
-        force: true,
-      });
+      const dirPath = path.join(process.cwd(), "public", "recipes", String(recipeId));
+      // NFS filesystems rename open files to .nfs* instead of unlinking, which can leave
+      // the directory non-empty. Retry a few times to let the file handles close.
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          await rm(dirPath, { recursive: true, force: true });
+          break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 500));
+        }
+      }
 
       await prisma.recipe.deleteMany({
         where: { id: recipeId },
@@ -233,10 +240,15 @@ describe("DELETE /api/uploads/recipe", () => {
 
   afterEach(async () => {
     if (recipeId !== null) {
-      await rm(path.join(process.cwd(), "public", "recipes", String(recipeId)), {
-        recursive: true,
-        force: true,
-      });
+      const dirPath = path.join(process.cwd(), "public", "recipes", String(recipeId));
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          await rm(dirPath, { recursive: true, force: true });
+          break;
+        } catch {
+          await new Promise((r) => setTimeout(r, 500));
+        }
+      }
       await prisma.recipe.deleteMany({ where: { id: recipeId } });
       recipeId = null;
     }

@@ -123,6 +123,7 @@ function useDraftStream(
             setIsStreaming(false);
             return;
           } else if (event.type === "error") {
+            setDraft(null);
             setStreamError(event.message ?? "Generation failed.");
             setIsStreaming(false);
             return;

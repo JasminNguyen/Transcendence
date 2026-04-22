@@ -28,7 +28,7 @@ beforeAll(() => {
   mkdirSync(BACKUP_DIR, { recursive: true });
   cpSync(RECIPES_DIR, BACKUP_DIR, {
     recursive: true,
-    filter: (src) => !src.endsWith("default.webp"),
+    filter: (src) => !src.endsWith("default.webp") && !path.basename(src).startsWith(".nfs"),
   });
 });
 
@@ -40,7 +40,10 @@ afterAll(async () => {
   await Promise.all(
     recipeDirIdsToWaitForRemoval.map((id) => waitUntilGone(path.join(RECIPES_DIR, id)))
   );
-  cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
+  cpSync(BACKUP_DIR, RECIPES_DIR, {
+    recursive: true,
+    filter: (src) => !path.basename(src).startsWith(".nfs"),
+  });
   rmSync(BACKUP_DIR, { recursive: true, force: true });
   await prisma.$disconnect();
 }, 15000);
