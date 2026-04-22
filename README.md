@@ -176,7 +176,7 @@ The schema is centred around `User`, which connects to auth models (`Session`, `
 | Friend browser | Server-rendered view of friendships and requests | Markus S. |
 | Online status | `lastSeenAt` tracking across sessions | Jasmin |
 | Recipe browser | Browse, filter, and search recipes | Theo |
-| Recipe creation | Create recipes with ingredients, steps, and images | Main feature, make life easy | Markus
+| Recipe creation | Create recipes with ingredients, steps, and images | Markus
 | Recipe likes | Like and save favourite recipes | Theo |
 | Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | Theo |
 | AI recipe drafts | Parse raw text into structured recipe via OpenAI | Markus W. |
@@ -214,19 +214,20 @@ TODO: Verify which modules are claimed and confirm point total
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
 | Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend | jasnguye, maweiss, mstracke, tdeliot |
-| User interaction (friends, profile) | Web | Major | 2 | TODO | TODO |
 | ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language | jasnguye, maweiss, mstracke, tdeliot |
 | Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js | jasnguye, maweiss, mstracke, tdeliot |
 | Advanced search | Web | Minor | 1 | Usefull for recipes | tdeliot |
 | File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
-| Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
-| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
-| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
+| Two-Factor Authentication | User Management | Minor | 1 | Security feature. | jasnguye |
+| Support additional browser | Accessibility | Minor | 1 | Project portability. | everyone |
+|graphana | ...|...|2|
+|Custom Design | Web | Minor | 1 | Reusable component for DRY code | everyone | 
+| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation. (no streaming handled) | maweiss, tdeliot |
 | Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
-| TODO: module | TODO: category | TODO | TODO | TODO | TODO |
+| Generate Recipes | Module of choice | minor | 1 | Generate a recipe from a photo of ingredient that you find at home | tdeliot |
 
-**Total: TODO: X points** (14 required)
+**Total: 18 points** (14 required)
 
 > See [docs/MONITORING.md](docs/MONITORING.md) for the full monitoring module documentation.
 > See [docs/FRIENDS.md](docs/FRIENDS.md) for the full Friend Request Management module documentation.
