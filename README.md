@@ -1,18 +1,29 @@
 *This project has been created as part of the 42 curriculum by jasnguye, jholterh, maweiss, mstracke, tdeliot.*
 
-# Transcendence — TODO: Project subtitle
+# Transcendence — AI-powered recipe management platform
 
-TODO: One-sentence tagline
+A full-stack recipe app where you manage recipes, get AI suggestions from your fridge, and connect with other food lovers.
 
 ---
 
 ## Description
 
-TODO: 2-3 paragraphs: what the app is, what problem it solves, what makes it unique
+Transcendence is a full-stack recipe management web application built as a 42 school project by a team of five developers.
+
+Users can register, log in with optional two-factor authentication, and manage a personal profile including dietary preferences. The core of the app is a recipe platform where users can browse, create, and like recipes. Two AI-powered features extend this: a text-to-recipe pipeline that parses raw recipe input (pasted text, URLs, OCR) into structured recipes via OpenAI, and a fridge-to-recipe feature where users upload a photo of their fridge and receive AI-generated recipe suggestions tailored to their dietary restrictions.
+
+A social layer lets users find other members, send and manage friend requests, and track online status. The platform runs on a Next.js full-stack architecture with a PostgreSQL database accessed through Prisma, served behind an nginx reverse proxy with TLS, and monitored via Prometheus and Grafana dashboards.
 
 ### Key Features
 
-TODO: Bullet list of main features (auth, recipes, fridge AI, friends, monitoring, ...)
+- Email-verified registration, session-based login, TOTP two-factor authentication with recovery codes
+- User profiles with avatar upload, bio, location, and dietary preferences
+- Recipe creation with ingredients, steps, and images
+- AI recipe drafting from raw text input (streaming via Server-Sent Events)
+- Fridge-to-recipe: upload a fridge photo, get AI-generated recipe suggestions
+- User browser with search and filtering
+- Friend request lifecycle (send, accept, reject, cancel) with online status tracking
+- Prometheus metrics and three Grafana dashboards (golden signals, containers, PostgreSQL)
 
 ---
 
@@ -20,7 +31,21 @@ TODO: Bullet list of main features (auth, recipes, fridge AI, friends, monitorin
 
 ### Prerequisites
 
-TODO: List required software + versions (Node.js, Docker, make, pnpm, ...)
+| Tool | Version | Notes |
+|------|---------|-------|
+| Node.js | 20 LTS | Installed via NodeSource by the bootstrap script |
+| pnpm | any | Enabled automatically via `corepack enable` (bundled with Node.js) |
+| Docker Engine | latest | Includes `docker compose` plugin — installed by the bootstrap script |
+| make | any | `sudo apt install make` |
+| git | any | Installed by the bootstrap script |
+
+On a fresh Ubuntu/Debian VM, run the bootstrap script to install all dependencies except `make`:
+
+```bash
+bash start_script.sh
+sudo usermod -aG docker $USER && newgrp docker
+sudo apt install make
+```
 
 ### Environment Setup
 
@@ -69,7 +94,7 @@ make prod       # Full stack on https://localhost:8443
 
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
-| <!-- TODO: Name --> | <!-- TODO: login --> | Product Owner | <!-- TODO: responsibilities --> |
+| theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
 | <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
 | Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
@@ -78,10 +103,10 @@ make prod       # Full stack on https://localhost:8443
 
 ## Project Management
 
-- **Task tracking:** TODO: e.g. GitHub Issues, Trello, Notion
-- **Communication:** TODO: e.g. Discord, Slack
-- **Meetings:** TODO: e.g. weekly standups, bi-weekly planning
-- **Branching strategy:** Feature branches → PR review → Squash merge to `main`
+- **Task tracking:** GitHub Issues
+- **Communication:** Slack
+- **Meetings:** Daily morning check-ins + weekly standups
+- **Branching strategy:** Feature branches → PR review → squash merge to `main`
 
 ---
 
@@ -89,21 +114,21 @@ make prod       # Full stack on https://localhost:8443
 
 | Layer | Technology | Justification |
 |-------|-----------|--------------|
-| Frontend | Next.js 16 App Router + React + TypeScript | TODO: justification |
-| Backend | Next.js API Routes | TODO: justification |
-| Database | PostgreSQL 16 | TODO: justification |
-| ORM | Prisma | TODO: justification |
-| AI / LLM | OpenAI API | TODO: justification |
-| Styling | TODO: CSS framework | TODO: justification |
-| Containerization | Docker Compose | TODO: justification |
-| Reverse Proxy | nginx (TLS termination) | TODO: justification |
-| Monitoring | Prometheus + Grafana | TODO: justification |
+| Frontend | Next.js 16 App Router + React + TypeScript | Single framework for both SSR and CSR; type safety across the stack |
+| Backend | Next.js API Routes | Collocates frontend and backend in one codebase and deployment |
+| Database | PostgreSQL 16 | Robust relational DB with strong support for complex joins and constraints |
+| ORM | Prisma | Type-safe queries, auto-generated migrations, and readable schema definition |
+| AI / LLM | OpenAI API | Best-in-class vision and text models for recipe parsing and fridge analysis |
+| Styling | Tailwind CSS v4 | Utility-first; no context switching between CSS files and components |
+| Containerization | Docker Compose | Reproducible multi-service setup for both dev and prod environments |
+| Reverse Proxy | nginx (TLS termination) | Handles HTTPS termination cleanly without touching the app layer |
+| Monitoring | Prometheus + Grafana | Industry-standard metrics stack; dashboards require no custom code |
 
 ---
 
 ## Database Schema
 
-TODO: Short paragraph describing the data model
+The schema is centred around `User`, which connects to auth models (`Session`, `EmailVerificationToken`, `RecoveryCode`) and social models (`Friendship`, `FriendRequest`). Recipes are composed of `RecipeIngredient` and `RecipeStep` records, with ingredients drawn from a shared catalogue (`Ingredient`, `IngredientCategory`, `Unit`, `PreferredUnit`). The AI pipeline adds `RawInput` and `RecipeDraft` to track the draft-to-publish flow. `Asset` handles uploaded images and `Dietary` tags users and recipes with dietary preferences.
 
 | Model | Purpose |
 |-------|---------|
@@ -142,13 +167,13 @@ TODO: Short paragraph describing the data model
 | Friend requests | Send, accept, reject friend requests | Markus S. |
 | Friend browser | Server-rendered view of friendships and requests | Markus S. |
 | Online status | `lastSeenAt` tracking across sessions | Jasmin |
-| Recipe browser | Browse, filter, and search recipes | TODO |
-| Recipe creation | Create recipes with ingredients, steps, and images | TODO |
-| Recipe likes | Like and save favourite recipes | TODO |
-| Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | TODO |
+| Recipe browser | Browse, filter, and search recipes | Theo |
+| Recipe creation | Create recipes with ingredients, steps, and images | Main feature, make life easy | Markus
+| Recipe likes | Like and save favourite recipes | Theo |
+| Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | Theo |
 | AI recipe drafts | Parse raw text into structured recipe via OpenAI | Markus W. |
-| AI image generation | Generate recipe images via OpenAI | TODO |
-| Dietary preferences | Tag recipes and users with dietary labels | TODO |
+| AI image generation | Generate recipe images via OpenAI | Theo |
+| Dietary preferences | Tag recipes and users with dietary labels | Theo |
 | Privacy Policy & ToS | Legal pages accessible from footer | Jasmin |
 | Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | TODO |
 | HTTPS | nginx reverse proxy with TLS termination | TODO |
@@ -184,7 +209,7 @@ TODO: Verify which modules are claimed and confirm point total
 | User interaction (friends, profile) | Web | Major | 2 | TODO | TODO |
 | ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language | jasnguye, maweiss, mstracke, tdeliot |
 | Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js | jasnguye, maweiss, mstracke, tdeliot |
-| Advanced search | Web | Minor | 1 | TODO | TODO |
+| Advanced search | Web | Minor | 1 | Usefull for recipes | tdeliot |
 | File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
 | Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
@@ -273,7 +298,14 @@ TODO: Role, features/modules implemented, challenges faced
 
 ### Documentation & References
 
-TODO: List key reference docs used (Next.js, Prisma, PostgreSQL, OpenAI, Prometheus, Grafana, ...)
+- [Next.js App Router](https://nextjs.org/docs/app)
+- [Prisma ORM](https://www.prisma.io/docs)
+- [PostgreSQL 16](https://www.postgresql.org/docs/16/)
+- [OpenAI API](https://platform.openai.com/docs)
+- [Prometheus](https://prometheus.io/docs/introduction/overview/)
+- [Grafana](https://grafana.com/docs/grafana/latest/)
+- [Tailwind CSS v4](https://tailwindcss.com/docs)
+- [Docker Compose](https://docs.docker.com/compose/)
 
 ### AI Usage
 
