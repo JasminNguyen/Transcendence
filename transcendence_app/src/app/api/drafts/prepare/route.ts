@@ -22,10 +22,7 @@ import {
 const PrepareBody = z.object({
   rawText: z
     .string()
-    .max(
-      RAW_RECIPE_MAX_LENGTH,
-      `rawText must be at most ${RAW_RECIPE_MAX_LENGTH} characters long`
-    )
+    .max(RAW_RECIPE_MAX_LENGTH, `rawText must be at most ${RAW_RECIPE_MAX_LENGTH} characters long`)
     .refine(
       (value) => value.trim().length >= RAW_RECIPE_TRIMMED_MIN_LENGTH,
       `rawText must contain at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} non-whitespace characters`
