@@ -18,6 +18,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/reusable-components/Button";
+import { logger } from "@/lib/logger";
 
 /**
  * Sends a POST request to the `/api/friends` endpoint to add a friend.
@@ -53,7 +54,7 @@ const handleCreateFriendRequest = async (idFriend: string) => {
         errorMessage = body.error;
       }
     } catch (parseError) {
-      console.error("Failed to parse friend request error response as JSON", parseError);
+      logger.error("Failed to parse friend request error response as JSON", parseError);
     }
 
     throw new Error(errorMessage);

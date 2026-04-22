@@ -7,6 +7,7 @@ import { fetchRecipeEligibleForImageGeneration } from "./_internal/fetchRecipeEl
 import { checkDailyImageGenerationLimit } from "./_internal/checkDailyImageGenerationLimit";
 import { acquireImageGenerationLock, releaseImageGenerationLock } from "./_internal/imageLock";
 import { finalizeImageGeneration } from "./_internal/finalizeImageGeneration";
+import { logger } from "@/lib/logger";
 
 export async function POST(_req: Request, { params }: { params: Promise<{ id: string }> }) {
   const user = await getAuthenticatedUser();
@@ -39,7 +40,7 @@ export async function POST(_req: Request, { params }: { params: Promise<{ id: st
       buildImagePrompt(recipe.name, recipe.desc, recipe.ingredients, recipe.steps)
     );
   } catch (err) {
-    console.error("[generate-image] OpenAI generation failed:", err);
+    logger.error("[generate-image] OpenAI generation failed:", err);
     await releaseImageGenerationLock(recipeId);
     return NextResponse.json({ error: "Image generation failed" }, { status: 500 });
   }

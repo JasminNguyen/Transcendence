@@ -1,6 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/reusable-components/Button";
+import { logger } from "@/lib/logger";
 
 export default function LogoutButton() {
   const router = useRouter();
@@ -10,13 +11,13 @@ export default function LogoutButton() {
       const response = await fetch("/api/logout", { method: "POST" });
 
       if (!response.ok) {
-        console.error("Logout failed with status:", response.status);
+        logger.error("Logout failed with status:", response.status);
         return;
       }
 
       router.push("/");
     } catch (error) {
-      console.error("Logout request failed:", error);
+      logger.error("Logout request failed:", error);
     }
   }
 

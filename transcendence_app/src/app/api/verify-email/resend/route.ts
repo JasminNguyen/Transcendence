@@ -2,6 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
+import { logger } from "@/lib/logger";
 
 const SILENT_SUCCESS = {
   message: "If that address is registered, a new link has been sent.",
@@ -34,7 +35,7 @@ export async function POST(req: Request) {
 
   const rawToken = await rotateVerificationToken(user.id);
   sendVerificationEmail(user.email, rawToken).catch((err) =>
-    console.error("Failed to resend verification email:", err)
+    logger.error("Failed to resend verification email:", err)
   );
 
   return NextResponse.json(SILENT_SUCCESS);

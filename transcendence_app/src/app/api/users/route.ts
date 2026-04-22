@@ -13,6 +13,7 @@ import { buildUserSelect, buildUserWhere } from "./builders";
 import { controlQuery, errorInput } from "./control";
 import { validateCreateUserInput } from "./createUserValidation";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import { logger } from "@/lib/logger";
 import { rotateVerificationToken } from "@/lib/email/verificationToken";
 import { sendVerificationEmail } from "@/lib/email/sendEmail";
 import { signupTotal } from "@/lib/metrics";
@@ -156,7 +157,7 @@ export const POST = withMetrics("/api/users", async function POST(req: Request) 
       },
     });
   } catch (error: unknown) {
-    console.error("Error creating user:", error);
+    logger.error("Error creating user:", error);
 
     // Detect duplicate-field conflicts from Prisma.
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
@@ -177,10 +178,10 @@ export const POST = withMetrics("/api/users", async function POST(req: Request) 
   try {
     const rawToken = await rotateVerificationToken(user.id);
     sendVerificationEmail(user.email, rawToken).catch((err) =>
-      console.error("Failed to send verification email on registration:", err)
+      logger.error("Failed to send verification email on registration:", err)
     );
   } catch (err) {
-    console.error("Failed to create verification token on registration:", err);
+    logger.error("Failed to create verification token on registration:", err);
   }
 
   // Return the created user with status 201 (Created).

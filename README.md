@@ -63,6 +63,14 @@ make prod       # Full stack on https://localhost:8443
 
 > For detailed setup instructions, port configuration, and troubleshooting see [docs/SETUP.md](docs/SETUP.md).
 
+### Logging
+
+`logger.*` in `src/lib/logger.ts` replaces `console.*`. In dev it prints to the browser/server console. In prod it stays silent client-side and writes structured JSON lines to stderr server-side. View prod errors with:
+
+```bash
+docker logs node_container 2>&1 | grep '"level":"error"' | jq
+```
+
 ---
 
 ## Team Information

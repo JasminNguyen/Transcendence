@@ -120,6 +120,20 @@ services:
     profiles:
       - tools
 
+  # Creates an empty container-map.yml stub if missing, so Prometheus can
+  # start even when the file hasn't been generated yet. `make prod` still
+  # overwrites it with real container names via gen-container-map.sh.
+  prometheus-init:
+    image: busybox
+    container_name: prometheus-init
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus
+    command: >
+      sh -c 'test -f /etc/prometheus/container-map.yml ||
+      printf "groups:\n  - name: container_names\n    interval: 30s\n    rules: []\n"
+      > /etc/prometheus/container-map.yml'
+    restart: "no"
+
   prometheus:
     image: prom/prometheus:latest
     container_name: prometheus
@@ -139,6 +153,8 @@ services:
     depends_on:
       app:
         condition: service_healthy
+      prometheus-init:
+        condition: service_completed_successfully
     restart: unless-stopped
 
   grafana:

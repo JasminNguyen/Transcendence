@@ -35,4 +35,13 @@ export const activeSessionsGauge = new client.Gauge({
   help: "Number of active sessions",
 });
 
+// Logged errors counter — incremented by `logger.error` in production so that
+// error rates are visible in Prometheus/Grafana even though we don't ship the
+// messages themselves.
+export const appErrorsTotal = new client.Counter({
+  name: "app_errors_total",
+  help: "Total number of errors logged via logger.error",
+  labelNames: ["source"] as const,
+});
+
 export const register = client.register;
