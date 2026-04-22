@@ -1,0 +1,2 @@
+export const RAW_RECIPE_TRIMMED_MIN_LENGTH = 10;
+export const RAW_RECIPE_MAX_LENGTH = 20000;

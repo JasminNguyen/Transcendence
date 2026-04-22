@@ -2,6 +2,10 @@
 
 import { InputArea } from "@/components/reusable-components/InputArea";
 import { ErrorMessage } from "@/components/reusable-components/ErrorMessage";
+import {
+  RAW_RECIPE_MAX_LENGTH,
+  RAW_RECIPE_TRIMMED_MIN_LENGTH,
+} from "@/lib/recipe-input/inputValidation";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
@@ -22,6 +26,21 @@ function usePrepareSubmit(onSuccess: (draftId: string) => void) {
 
     const formData = new FormData(e.currentTarget);
     const rawText = String(formData.get("rawText") ?? "");
+    const trimmedLength = rawText.trim().length;
+
+    if (trimmedLength < RAW_RECIPE_TRIMMED_MIN_LENGTH) {
+      setError(
+        `Please provide at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} non-whitespace characters.`
+      );
+      setIsSubmitting(false);
+      return;
+    }
+
+    if (rawText.length > RAW_RECIPE_MAX_LENGTH) {
+      setError(`Input is too long. Maximum is ${RAW_RECIPE_MAX_LENGTH} characters.`);
+      setIsSubmitting(false);
+      return;
+    }
 
     try {
       const response = await fetch("/api/drafts/prepare", {
@@ -70,6 +89,7 @@ export default function InputForm() {
         placeholder="Paste your recipe text here..."
         required
         rows={6}
+        maxLength={RAW_RECIPE_MAX_LENGTH}
         defaultValue={prefill}
         className="w-full min-h-48 rounded-md border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 shadow-sm transition focus:border-blue-500 focus:ring focus:ring-blue-200 focus:ring-opacity-50 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500 disabled:shadow-none"
       />
