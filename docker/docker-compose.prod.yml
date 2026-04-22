@@ -8,6 +8,7 @@ services:
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
       - ./nginx/certs:/etc/nginx/certs:ro
+      - ../transcendence_app/public/recipes:/srv/recipes:ro
     depends_on:
       app:
         condition: service_healthy
@@ -40,6 +41,8 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+    volumes:
+      - ../transcendence_app/public/recipes:/app/public/recipes
     expose:
       - "3000"
     restart: unless-stopped

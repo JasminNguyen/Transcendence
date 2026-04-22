@@ -2,8 +2,9 @@
  * Recipes API route.
  * Parses query parameters and returns filtered recipe data with pagination metadata.
  */
-import { existsSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { join } from "path";
+import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 import type { DraftRecipe } from "@/lib/recipe-input/draftGenerator.types";
@@ -148,6 +149,7 @@ async function createRecipeInTransaction(
       authorId: userId,
       servings: draft.meta.servings ? parseInt(draft.meta.servings) || null : null,
       descShort: draft.meta.descShort ?? null,
+      imageCount: 0,
     },
   });
 
@@ -238,6 +240,12 @@ export async function POST(req: Request) {
   const recipe = await prisma.$transaction((tx) =>
     createRecipeInTransaction(tx, draft, user.id, ingredients, validIngredients, validSteps)
   );
+
+  try {
+    mkdirSync(join(process.cwd(), "public", "recipes", String(recipe.id)), { recursive: true });
+  } catch (error) {
+    logger.error("Failed to create recipe directory:", { recipeId: recipe.id, error });
+  }
 
   return NextResponse.json({ recipeId: recipe.id }, { status: 201 });
 }
