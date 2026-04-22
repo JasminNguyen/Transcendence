@@ -187,7 +187,6 @@ The schema is centred around `User`, which connects to auth models (`Session`, `
 | Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | Jakob |
 | HTTPS | nginx reverse proxy with TLS termination | Jakob |
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
-| TODO: feature | TODO: description | TODO |
 
 ### Registration And Profile Form Rules
 
@@ -210,7 +209,6 @@ with data that would later be rejected on the profile page.
 
 ## Modules
 
-TODO: Verify which modules are claimed and confirm point total
 
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
@@ -332,15 +330,7 @@ TODO: Verify which modules are claimed and confirm point total
 
 ### AI Usage
 
-<!-- TODO: Describe how AI tools were used in this project:
-  - Which tools (GitHub Copilot, Claude, ChatGPT, ...)
-  - Which tasks (code generation, debugging, documentation, ...)
-  - Which parts of the project
-  - How output was reviewed and validated
--->
-
-**Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
-General: All Pull Requests were reviewed by AI in draft-mode before assigning team-members to it. 
+**Jasmin (jasnguye):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
 
 **Markus S. (mstracke):** AI tools (Copilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
 
