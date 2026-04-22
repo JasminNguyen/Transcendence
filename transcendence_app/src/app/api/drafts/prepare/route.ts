@@ -25,7 +25,7 @@ const PrepareBody = z.object({
     .max(RAW_RECIPE_MAX_LENGTH, `rawText must be at most ${RAW_RECIPE_MAX_LENGTH} characters long`)
     .refine(
       (value) => value.trim().length >= RAW_RECIPE_TRIMMED_MIN_LENGTH,
-      `rawText must contain at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} non-whitespace characters`
+      `rawText must be at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} characters long after trimming whitespace`
     ),
   sourceType: z.enum(["PASTE", "OCR", "URL"]).default("PASTE"),
 });
