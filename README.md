@@ -103,7 +103,7 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
 | theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
-| Markus W. | maweiss | Project Manager / Developer | Task tracking, scope decisions, tradeoff analysis, meeting facilitation |
+| Markus W. | maweiss | Project Manager / Developer | PM + Dev: task tracking, scope decisions, AI recipe pipeline, schema, user deletion |
 | Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
@@ -275,11 +275,11 @@ TODO: Role, features/modules implemented, challenges faced
 
 **Role:** Project Manager/Scrum Master
 
-- Owned the **GitHub Issues board**: maintained task state, kept open work visible, and ensured nothing fell through the cracks across five parallel workstreams.
-- Facilitated **weekly check-ins and working sessions** (Monday 15-minute sync, Wednesday 2-hour meeting), keeping the team aligned on blockers, priorities, and progress.
-- Made **tradeoffs visible**: when the team faced scope or design decisions, formulated the concrete options, named the cost of each path, and drove the group to a decision rather than leaving ambiguity to quietly block progress.
-- Asked the **hard questions early**: flagged scope creep, integration dependencies, and spec gaps before they became blockers.
-- Owned the **scope boundary**: assessed what was achievable within the project timeline and negotiated what to cut or defer.
+- Ran task tracking on GitHub Issues across five people working in parallel.
+- Set up the meeting rhythm: 15-minute Monday check-in, 2-hour Wednesday working session.
+- Pushed the team to make tradeoffs explicit when scope or design decisions were unclear, so we picked a direction instead of drifting.
+- Asked the uncomfortable questions about scope, dependencies, and gaps in the spec before they turned into blockers.
+- Made the calls on what to cut or defer when the timeline didn't fit.
 
 **Role:** Developer
 
@@ -339,7 +339,7 @@ General: All Pull Requests were reviewed by AI in draft-mode before assigning te
 
 **Jakob (jholterh):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
 
-**Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
+**Markus W. (maweiss):** Used Claude Code (claude.ai/code) during development for implementation support on the AI recipe pipeline, the recipe schema, and the user deletion flow, as well as for test writing and documentation drafts. Architecture and design decisions were made independently. All AI-assisted code was read, tested, and adjusted before it was committed.
 
 
 **Theo (tdeliot):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
