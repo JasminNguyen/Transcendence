@@ -27,4 +27,9 @@ describe("buildRecipeQuery — likedOnly", () => {
     expect(query).toContain("page=2");
     expect(query).toContain("pageSize=5");
   });
+
+  test("includes friendId when provided", () => {
+    const query = buildRecipeQuery({ friendId: "friend-123" });
+    expect(query).toContain("friendId=friend-123");
+  });
 });
