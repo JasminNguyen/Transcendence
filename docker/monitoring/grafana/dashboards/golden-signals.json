@@ -181,8 +181,8 @@
       "datasource": { "type": "prometheus", "uid": "prometheus" },
       "targets": [
         {
-          "expr": "rate(app_errors_total[5m])",
-          "legendFormat": "Errors/sec"
+          "expr": "increase(app_errors_total[1m])",
+          "legendFormat": "Errors last minute"
         },
         {
           "expr": "increase(app_errors_total[1h])",
@@ -196,7 +196,7 @@
           "custom": { "drawStyle": "line", "fillOpacity": 10 }
         },
         "overrides": [
-          { "matcher": { "id": "byName", "options": "Errors/sec" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
+          { "matcher": { "id": "byName", "options": "Errors last minute" }, "properties": [{ "id": "color", "value": { "fixedColor": "red", "mode": "fixed" } }] },
           { "matcher": { "id": "byName", "options": "Errors last hour" }, "properties": [{ "id": "color", "value": { "fixedColor": "orange", "mode": "fixed" } }] }
         ]
       }
