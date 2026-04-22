@@ -80,7 +80,19 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   }
 
   const body = PatchBody.safeParse(payload);
-  if (!body.success) return NextResponse.json({ error: body.error }, { status: 400 });
+  if (!body.success) {
+    return NextResponse.json(
+      {
+        error: body.error.issues[0]?.message ?? "Invalid request body",
+        issues: body.error.issues.map((issue) => ({
+          path: issue.path,
+          message: issue.message,
+          code: issue.code,
+        })),
+      },
+      { status: 400 }
+    );
+  }
 
   const updated = await prisma.recipeDraft.update({
     where: { id },
