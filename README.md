@@ -293,6 +293,5 @@ General: All Pull Requests were reviewed by AI in draft-mode before assigning te
 
 **Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
 
-**Markus S. (mstracke):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
 
 **Theo (tdeliot):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
