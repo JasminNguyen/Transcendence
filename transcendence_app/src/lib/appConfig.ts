@@ -1,5 +1,4 @@
 const DEV_APP_URL = "http://localhost:3000";
-const PROD_APP_URL = "https://localhost:8443";
 
 function withoutTrailingSlash(url: string) {
   return url.replace(/\/+$/, "");
@@ -14,17 +13,25 @@ export function isProductionRuntime() {
 }
 
 /**
- * brief - determines the base URL of the application based on prod vs dev environment, prod: uses the APP_URL env variable, dev: uses DEV_APP_URL or NEXT_PUBLIC_APP_URL env variable (in that order), if the relevant env variable is not set, it falls back to hardcoded URLs (localhost:8443 for prod since we use HTTPS in prod, localhost:3000 for dev)
+ * brief - determines the base URL of the application based on prod vs dev environment.
+ * In production, APP_URL must be set — we throw otherwise, because silently falling back
+ * to a hardcoded localhost value would ship broken links (e.g. in verification emails) to
+ * real remote users without any warning. In dev, we fall back to DEV_APP_URL or
+ * NEXT_PUBLIC_APP_URL, and finally to http://localhost:3000 if neither is set.
  * @returns
  */
 export function getAppUrl() {
-  const isProduction = isProductionRuntime();
-  const configuredUrl = isProduction
-    ? process.env.APP_URL
-    : (process.env.DEV_APP_URL ?? process.env.NEXT_PUBLIC_APP_URL);
-  const fallbackUrl = isProduction ? PROD_APP_URL : DEV_APP_URL;
-
-  return withoutTrailingSlash(configuredUrl ?? fallbackUrl);
+  if (isProductionRuntime()) {
+    const configuredUrl = process.env.APP_URL;
+    if (!configuredUrl) {
+      throw new Error(
+        "APP_URL is required in production. Set it to the public URL of the app (e.g. https://your-domain.com)."
+      );
+    }
+    return withoutTrailingSlash(configuredUrl);
+  }
+  const configuredUrl = process.env.DEV_APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+  return withoutTrailingSlash(configuredUrl ?? DEV_APP_URL);
 }
 
 /**

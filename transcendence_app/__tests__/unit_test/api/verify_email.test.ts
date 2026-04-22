@@ -30,11 +30,17 @@ jest.mock("@/lib/crypto", () => ({
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
-function makeRequest(token?: string) {
-  const url = token
-    ? `http://localhost:3000/api/verify-email?token=${token}`
-    : "http://localhost:3000/api/verify-email";
-  return new Request(url);
+const DEFAULT_BASE = "http://localhost:3000";
+
+function makeRequest(token?: string, base: string = DEFAULT_BASE, headers?: HeadersInit) {
+  const url = token ? `${base}/api/verify-email?token=${token}` : `${base}/api/verify-email`;
+  return new Request(url, headers ? { headers } : undefined);
+}
+
+function parseLocation(res: Response): URL {
+  const loc = res.headers.get("location");
+  if (!loc) throw new Error("expected a redirect Location header");
+  return new URL(loc);
 }
 
 const VALID_RECORD = {
@@ -57,7 +63,10 @@ describe("GET /api/verify-email", () => {
   test("redirects to error page when token is missing", async () => {
     const res = await GET(makeRequest());
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("reason=missing_token");
+    const loc = parseLocation(res);
+    expect(loc.origin).toBe(DEFAULT_BASE);
+    expect(loc.pathname).toBe("/verify-email/error");
+    expect(loc.searchParams.get("reason")).toBe("missing_token");
     expect(mockFindUnique).not.toHaveBeenCalled();
   });
 
@@ -66,7 +75,10 @@ describe("GET /api/verify-email", () => {
 
     const res = await GET(makeRequest("bad-token"));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("reason=invalid_token");
+    const loc = parseLocation(res);
+    expect(loc.origin).toBe(DEFAULT_BASE);
+    expect(loc.pathname).toBe("/verify-email/error");
+    expect(loc.searchParams.get("reason")).toBe("invalid_token");
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { tokenHash: "hash(bad-token)" } });
   });
 
@@ -77,7 +89,10 @@ describe("GET /api/verify-email", () => {
 
     const res = await GET(makeRequest("valid-token"));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("reason=expired_token");
+    const loc = parseLocation(res);
+    expect(loc.origin).toBe(DEFAULT_BASE);
+    expect(loc.pathname).toBe("/verify-email/error");
+    expect(loc.searchParams.get("reason")).toBe("expired_token");
     expect(mockDelete).toHaveBeenCalledWith({ where: { id: "rec-1" } });
   });
 
@@ -86,7 +101,10 @@ describe("GET /api/verify-email", () => {
 
     const res = await GET(makeRequest("valid-token"));
     expect(res.status).toBe(307);
-    expect(res.headers.get("location")).toContain("/login?verified=true");
+    const loc = parseLocation(res);
+    expect(loc.origin).toBe(DEFAULT_BASE);
+    expect(loc.pathname).toBe("/login");
+    expect(loc.searchParams.get("verified")).toBe("true");
     // transaction must be called to atomically verify + delete
     expect(mockTransaction).toHaveBeenCalled();
   });
@@ -96,5 +114,44 @@ describe("GET /api/verify-email", () => {
 
     await GET(makeRequest("valid-token"));
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { tokenHash: "hash(valid-token)" } });
+  });
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Regression tests for the getAppUrl-hardcoded-localhost bug. The redirect
+  // Location must reflect the origin the user actually accessed, not a
+  // configured/hardcoded value — otherwise remote users clicking an email link
+  // get redirected to https://localhost:8443 and can't verify.
+  // ────────────────────────────────────────────────────────────────────────────
+  test("redirect Location inherits the incoming request origin (same-origin case)", async () => {
+    mockFindUnique.mockResolvedValue(VALID_RECORD);
+
+    const res = await GET(makeRequest("valid-token", "https://transcendence.example.com"));
+    expect(parseLocation(res).origin).toBe("https://transcendence.example.com");
+  });
+
+  test("redirect Location honors X-Forwarded-Proto and X-Forwarded-Host from reverse proxy", async () => {
+    mockFindUnique.mockResolvedValue(VALID_RECORD);
+
+    // Simulates the nginx -> app hop: incoming socket is http://app:3000,
+    // but the original client request was https://transcendence.example.com.
+    const res = await GET(
+      makeRequest("valid-token", "http://app:3000", {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "transcendence.example.com",
+      })
+    );
+    expect(parseLocation(res).origin).toBe("https://transcendence.example.com");
+  });
+
+  test("error redirect also honors the incoming request origin", async () => {
+    const res = await GET(
+      makeRequest(undefined, "http://app:3000", {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "transcendence.example.com",
+      })
+    );
+    const loc = parseLocation(res);
+    expect(loc.origin).toBe("https://transcendence.example.com");
+    expect(loc.searchParams.get("reason")).toBe("missing_token");
   });
 });
