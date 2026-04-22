@@ -103,8 +103,8 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
 | theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
-| Markus W. | maweiss | Project Manager / Developer | PM + Dev: task tracking, scope decisions, AI recipe pipeline, schema, user deletion |
-| Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
+| Markus W. | maweiss | Project Manager / Developer | PM + Dev: task tracking, scope decisions, AI recipe pipeline, DB schema, user deletion |
+| Markus S. | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
