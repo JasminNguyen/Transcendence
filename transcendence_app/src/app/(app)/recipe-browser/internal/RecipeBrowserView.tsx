@@ -10,7 +10,7 @@ import { useSearchParams } from "next/navigation";
 
 export default function RecipeBrowserView() {
   const searchParams = useSearchParams();
-  const friendId = searchParams.get("friendId") ?? undefined;
+  const friendId = searchParams.get("friendId")?.trim() || undefined;
 
   const {
     searchTerm,
