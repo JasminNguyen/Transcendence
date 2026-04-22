@@ -72,7 +72,14 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   if (notFound) return NextResponse.json({ error: "Not found" }, { status: 404 });
   if (forbidden) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 
-  const body = PatchBody.safeParse(await req.json());
+  let payload: unknown;
+  try {
+    payload = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON format" }, { status: 400 });
+  }
+
+  const body = PatchBody.safeParse(payload);
   if (!body.success) return NextResponse.json({ error: body.error }, { status: 400 });
 
   const updated = await prisma.recipeDraft.update({
