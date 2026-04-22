@@ -225,6 +225,43 @@ The UI has separate action components for each relationship state:
 - `OutgoingRequestActions` cancels outgoing requests.
 - `FriendActions` removes accepted friendships.
 
+### Show Recipes from Friend Browser (Full Flow)
+
+The **Friends** table also includes a **Show Recipes** action per friend row.
+This lets the user jump directly from the friend list to a recipe list filtered
+to one accepted friend.
+
+Main files involved:
+
+- `transcendence_app/src/app/(app)/friend-browser/actions/FriendActions.tsx`
+- `transcendence_app/src/app/(app)/recipe-browser/internal/RecipeBrowserView.tsx`
+- `transcendence_app/src/app/(app)/recipe-browser/RecipeDisplay.tsx`
+- `transcendence_app/src/lib/recipes/client_side/useRecipes.ts`
+- `transcendence_app/src/app/api/recipes/route.ts`
+- `transcendence_app/src/lib/friends/server/areUsersFriends.ts`
+
+End-to-end behavior:
+
+1. In `FriendActions`, clicking **Show Recipes** builds URL search params with
+  `friendId` and navigates to `/recipe-browser?friendId=<id>`.
+2. `RecipeBrowserView` reads `friendId` from `useSearchParams()` and forwards
+  it into `RecipeDisplay`.
+3. `RecipeDisplay` passes `friendId` to `useRecipes`, which includes it in the
+  API request query.
+4. `GET /api/recipes` reads `friendId` and performs a friendship authorization
+  check with `areUsersFriends(currentUserId, friendId)`.
+5. If users are friends, the API applies `where.authorId = friendId`, so only
+  recipes authored by that friend are returned.
+6. If users are not friends, the API returns `403 Forbidden` and does not leak
+  friend-scoped recipe data.
+
+Why this is important:
+
+- The action is not only a UI shortcut; it is an authorization-aware filter.
+- The trust boundary is server-side in the API, not in client code.
+- Even if someone manually edits the `friendId` query in the browser URL, the
+  backend still enforces friendship before returning data.
+
 This avoids mixing unrelated actions in one component and makes it easier to
 reason about which user is allowed to do what.
 

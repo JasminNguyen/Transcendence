@@ -233,7 +233,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
           <p className="mt-2 text-sm text-red-700">
             The AI could not generate a draft for this input. You can retry or discard.
           </p>
-          <div className="mt-4 flex gap-3">
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <RetryDraftButton draftId={draftId} />
             <DiscardDraftButton draftId={draftId} />
           </div>
@@ -245,7 +245,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
           <div className="flex flex-col gap-2">
             <h1 className="text-3xl font-semibold text-slate-900">{title}</h1>
             <div className="text-sm text-slate-600">
@@ -255,7 +255,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
             </div>
           </div>
           {!isStreaming && (
-            <div className="flex gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:justify-end">
               <RetryDraftButton draftId={draftId} />
               <PublishDraftButton draftId={draftId} />
               <DiscardDraftButton draftId={draftId} />
@@ -273,7 +273,7 @@ export default function DraftView({ draftId, initialStatus, initialDraft }: Prop
         <div className="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           <p className="font-medium">Generation failed</p>
           <p className="mt-1 text-red-600">{streamError}</p>
-          <div className="mt-3 flex gap-2">
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
             <RetryDraftButton draftId={draftId} />
             <DiscardDraftButton draftId={draftId} />
           </div>

@@ -32,9 +32,14 @@ export default function PublishDraftButton({ draftId }: { draftId: string }) {
     }
   }
   return (
-    <div className="flex flex-col items-start gap-2">
-      <ActionButton color="green" onClick={handlePublish} disabled={isPublishing}>
-        {isPublishing ? "Publishing..." : "Publish recipe"}
+    <div className="flex w-full flex-col gap-2 sm:w-auto">
+      <ActionButton
+        color="green"
+        onClick={handlePublish}
+        disabled={isPublishing}
+        className="w-full sm:w-auto"
+      >
+        {isPublishing ? "Publishing..." : "Publish Recipe"}
       </ActionButton>
       <ErrorMessage error={error} />
     </div>

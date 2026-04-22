@@ -103,8 +103,9 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
 | theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
-| <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
-| Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
+| Jakob  | jholterh | Developer | Monitoring stack (Prometheus + Grafana), HTTPS via nginx, structured production logging |
+| Markus W. | maweiss | Project Manager / Developer | PM + Dev: task tracking, scope decisions, AI recipe pipeline, DB schema, user deletion |
+| Markus S. | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
@@ -113,7 +114,7 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 
 - **Task tracking:** GitHub Issues
 - **Communication:** Slack
-- **Meetings:** Daily morning check-ins + weekly standups
+- **Meetings:** Monday 15-minute check-ins + Wednesday 2-hour working sessions
 - **Branching strategy:** Feature branches → PR review → squash merge to `main`
 
 ---
@@ -183,8 +184,8 @@ The schema is centred around `User`, which connects to auth models (`Session`, `
 | AI image generation | Generate recipe images via OpenAI | Theo |
 | Dietary preferences | Tag recipes and users with dietary labels | Theo |
 | Privacy Policy & ToS | Legal pages accessible from footer | Jasmin |
-| Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | TODO |
-| HTTPS | nginx reverse proxy with TLS termination | TODO |
+| Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | Jakob |
+| HTTPS | nginx reverse proxy with TLS termination | Jakob |
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
 | TODO: feature | TODO: description | TODO |
 
@@ -222,7 +223,7 @@ TODO: Verify which modules are claimed and confirm point total
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
 | Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
 | LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
-| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | TODO | jholterh |
+| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | Subject-listed DevOps module providing full-stack observability: 5 Prometheus scrape targets (app, postgres-exporter, nginx-exporter, cAdvisor, Prometheus), 3 auto-provisioned Grafana dashboards, and 7 alerting rules. Chosen because the deployment spans multiple containers (app, db, nginx, exporters) and needs one place to answer "is anything on fire?". See [docs/MONITORING.md](docs/MONITORING.md). | jholterh |
 | Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
 | TODO: module | TODO: category | TODO | TODO | TODO | TODO |
 
@@ -249,7 +250,12 @@ TODO: Verify which modules are claimed and confirm point total
 
 ### Jakob (jholterh)
 
-TODO: Role, features/modules implemented, challenges faced
+**Role:** Developer
+
+- Implemented the **Monitoring module** (Prometheus + Grafana) as a full-stack observability layer: 5 scrape targets (app, postgres-exporter, nginx-exporter, cAdvisor, Prometheus itself) and 3 auto-provisioned Grafana dashboards (Golden Signals, PostgreSQL, Container Resources). Key challenge: designing the dashboards around operational questions ("is anything on fire?") rather than dumping every available metric into a panel.
+- Set up the **nginx reverse proxy with TLS termination**: HTTPS on port 443 with auto-generated self-signed certs, HTTP→HTTPS redirect, and unified routing for both the Next.js app and Grafana under one origin. Key challenge: keeping the healthcheck, the HTTP-to-HTTPS redirect, and Grafana Live's WebSocket upgrades working together — each one broke a different assumption the others relied on.
+- Added **custom application metrics** via `prom-client` (login/signup counters, production error counter) and the **structured JSON logger** in `src/lib/logger.ts` that replaces `console.*`. Key challenge: counting errors and capturing logs without polluting client bundles or leaking output in the browser — solved with a thin wrapper that writes JSON to stderr server-side and stays silent client-side.
+- Defined **7 Prometheus alerting rules** (TargetDown, AppDown, PostgresDown, HighNginxErrorRate, HighDatabaseConnections, HighContainerMemory, HighEventLoopLag) wired into Grafana's alerting UI so dashboards and alerts share one source of truth.
 
 ---
 
@@ -272,6 +278,14 @@ TODO: Role, features/modules implemented, challenges faced
 ---
 
 ### Markus W. (maweiss)
+
+**Role:** Project Manager/Scrum Master
+
+- Ran task tracking on GitHub Issues across five people working in parallel.
+- Set up the meeting rhythm: 15-minute Monday check-in, 2-hour Wednesday working session.
+- Pushed the team to make tradeoffs explicit when scope or design decisions were unclear, so we picked a direction instead of drifting.
+- Asked the uncomfortable questions about scope, dependencies, and gaps in the spec before they turned into blockers.
+- Made the calls on what to cut or defer when the timeline didn't fit.
 
 **Role:** Developer
 
@@ -329,9 +343,9 @@ General: All Pull Requests were reviewed by AI in draft-mode before assigning te
 
 **Markus S. (mstracke):** AI tools (Copilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
 
-**Jakob (jholterh):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+**Jakob (jholterh):** Claude Code (claude.ai/code) was used as development support during the monitoring and infrastructure work — mainly for discussing configuration choices, checking best practices around Prometheus, Grafana and nginx, and drafting initial config snippets. The AI assistance was treated as guidance; all generated code was reviewed, tested, and adapted manually before being integrated.
 
-**Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
+**Markus W. (maweiss):** Used Claude Code (claude.ai/code) during development for implementation support on the AI recipe pipeline, the recipe schema, and the user deletion flow, as well as for test writing and documentation drafts. Architecture and design decisions were made independently. All AI-assisted code was read, tested, and adjusted before it was committed.
 
 
 **Theo (tdeliot):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.

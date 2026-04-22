@@ -6,8 +6,12 @@ import { useRecipeBrowser } from "./useRecipeBrowser";
 import { NumberSelector } from "@/components/reusable-components/NumberSelector";
 import { BackButton } from "@/components/reusable-components/BackButton";
 import { useLikedRecipes } from "@/lib/recipes/client_side/useLikedRecipes";
+import { useSearchParams } from "next/navigation";
 
 export default function RecipeBrowserView() {
+  const searchParams = useSearchParams();
+  const friendId = searchParams.get("friendId")?.trim() || undefined;
+
   const {
     searchTerm,
     setSearchTerm,
@@ -68,6 +72,7 @@ export default function RecipeBrowserView() {
         where={where}
         pagination={{ page, pageSize }}
         orderBy={order}
+        friendId={friendId}
         onTotalChange={setTotalRecipes}
         likedOnly={showLikedOnly}
         myPreferenceOnly={myPreferenceOnly}

@@ -9,7 +9,7 @@
  * This file contains:
  * - the integrated removeFriend client helper as the default action for removing a friend
  * - a UI component that handles loading, success, and error states
- * - an optional navigation button for opening the friend's recipes page
+ * - a button that opens the recipe browser filtered to the selected friend
  *
  * Why `"use client"` is needed:
  * In Next.js, this directive marks the file as a Client Component.
@@ -19,7 +19,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Button, ButtonLink } from "@/components/reusable-components/Button";
+import { Button } from "@/components/reusable-components/Button";
 import removeFriend from "@/lib/friends/api/removeFriend";
 
 /**
@@ -33,7 +33,6 @@ type RemoveFriendAction = (userId: string, friendId: string) => Promise<void>;
 type FriendActionsProps = {
   userId: string;
   friendId: string;
-  recipesHref?: string;
   removeFriendAction?: RemoveFriendAction;
   onActionComplete?: () => void | Promise<void>;
 };
@@ -43,15 +42,14 @@ type FriendActionsProps = {
  *
  * Available actions:
  * - remove the selected friend
- * - navigate to the friend's recipes page when a `recipesHref` is provided
+ * - navigate to the recipe browser with the selected friend as a URL filter
  *
- * @param props Component props containing ids, optional recipes link, and optional callbacks.
+ * @param props Component props containing ids and optional action callbacks.
  * @returns A button group with optional error feedback.
  */
 export default function FriendActions({
   userId,
   friendId,
-  recipesHref,
   removeFriendAction = removeFriend,
   onActionComplete,
 }: FriendActionsProps) {
@@ -85,18 +83,25 @@ export default function FriendActions({
     }
   };
 
+  const onShowRecipes = () => {
+    if (!friendId || isRemoved || isSubmitting) return;
+
+    const params = new URLSearchParams({ friendId });
+    router.push(`/recipe-browser?${params.toString()}`);
+  };
+
   return (
     <div className="flex flex-col items-start gap-2">
       <div className="flex flex-wrap items-center gap-2">
-        {recipesHref ? (
-          <ButtonLink href={recipesHref} variant="accent" size="sm">
-            Show Recipes
-          </ButtonLink>
-        ) : (
-          <Button type="button" variant="accent" size="sm" disabled>
-            Show Recipes
-          </Button>
-        )}
+        <Button
+          type="button"
+          onClick={onShowRecipes}
+          variant="accent"
+          size="sm"
+          disabled={!friendId || isRemoved || isSubmitting}
+        >
+          Show Recipes
+        </Button>
 
         <Button
           type="button"

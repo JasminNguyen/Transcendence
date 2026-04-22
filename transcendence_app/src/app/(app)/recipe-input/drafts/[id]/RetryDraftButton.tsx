@@ -32,8 +32,13 @@ export default function RetryDraftButton({ draftId }: { draftId: string }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <ActionButton color="blue" onClick={handleRetry} disabled={isRetrying}>
+    <div className="flex w-full flex-col gap-2 sm:w-auto">
+      <ActionButton
+        color="blue"
+        onClick={handleRetry}
+        disabled={isRetrying}
+        className="w-full sm:w-auto"
+      >
         {isRetrying ? "Re-parsing..." : "Re-parse with AI"}
       </ActionButton>
       <ErrorMessage error={error} />

@@ -6,6 +6,7 @@ export async function seedUsers() {
   const data = JSON.parse(fs.readFileSync("./prisma/seeds/srcs/users.json", "utf-8"));
 
   const existing = await prisma.user.findFirst({
+    where: { email: "johndoe@example.com" },
     select: { id: true },
   });
 

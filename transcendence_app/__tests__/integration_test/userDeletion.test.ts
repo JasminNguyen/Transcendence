@@ -1,13 +1,14 @@
 // Integration tests for DELETE /api/users/me (account deletion).
 
 import request from "supertest";
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from "fs";
+import { cpSync, existsSync, mkdirSync, rmSync } from "fs";
 import path from "path";
 import { prisma } from "@/lib/prisma";
 
 const baseURL = "http://localhost:3000";
 const RECIPES_DIR = path.resolve(__dirname, "../../public/recipes");
 const BACKUP_DIR = path.resolve(__dirname, "fixtures/recipe-images");
+let recipeDirIdsToWaitForRemoval: string[] = [];
 
 /**
  * Polls until `dirPath` no longer exists, then returns.
@@ -32,17 +33,17 @@ beforeAll(() => {
 });
 
 afterAll(async () => {
-  // The deletion route uses fire-and-forget rm(). Wait for every backed-up recipe
-  // directory to disappear before restoring — otherwise concurrent rm() calls wipe
-  // restored files. Waiting only for "1" was insufficient when johndoe owns all 6.
-  const backupSubdirs = readdirSync(BACKUP_DIR, { withFileTypes: true })
-    .filter((d) => d.isDirectory())
-    .map((d) => d.name);
-  await Promise.all(backupSubdirs.map((d) => waitUntilGone(path.join(RECIPES_DIR, d))));
+  // The deletion route uses fire-and-forget rm(). Wait only for recipe directories
+  // that belonged to johndoe and were expected to be removed by account deletion.
+  // Waiting for every backed-up directory can hit the 5s hook timeout when other
+  // users still own recipes whose directories should remain on disk.
+  await Promise.all(
+    recipeDirIdsToWaitForRemoval.map((id) => waitUntilGone(path.join(RECIPES_DIR, id)))
+  );
   cpSync(BACKUP_DIR, RECIPES_DIR, { recursive: true });
   rmSync(BACKUP_DIR, { recursive: true, force: true });
   await prisma.$disconnect();
-});
+}, 15000);
 
 describe("DELETE /api/users/me", () => {
   const id = Date.now();
@@ -169,6 +170,7 @@ describe("DELETE /api/users/me — seeded user with recipes (John Doe)", () => {
     });
 
     expect(recipes.length).toBeGreaterThan(0);
+    recipeDirIdsToWaitForRemoval = recipes.map((recipe) => String(recipe.id));
   });
 
   test("deletes johndoe's account successfully", async () => {
