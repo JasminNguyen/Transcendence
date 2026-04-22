@@ -221,7 +221,7 @@ TODO: Verify which modules are claimed and confirm point total
 | Advanced search | Web | Minor | 1 | Usefull for recipes | tdeliot |
 | File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
-| Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
+| Two-Factor Authentication | User Management | Minor | 1 | TOTP-based second factor integrated into the login flow, with QR-code setup, temporary pre-verification sessions, backend validation for 6-digit codes, and recovery codes for account access if the authenticator is lost. | jasnguye |
 | LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
 | Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | Subject-listed DevOps module providing full-stack observability: 5 Prometheus scrape targets (app, postgres-exporter, nginx-exporter, cAdvisor, Prometheus), 3 auto-provisioned Grafana dashboards, and 7 alerting rules. Chosen because the deployment spans multiple containers (app, db, nginx, exporters) and needs one place to answer "is anything on fire?". See [docs/MONITORING.md](docs/MONITORING.md). | jholterh |
 | Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
@@ -244,7 +244,7 @@ TODO: Verify which modules are claimed and confirm point total
 - Implemented **Two-Factor Authentication (2FA)** with temporary login sessions and recovery-code support. Key challenge: extending the login flow without breaking the normal session flow, which required a separate temporary session state for users who still needed to complete 2FA verification.
 - Implemented the **online-status system** based on `lastSeenAt`, heartbeat updates, and user-facing online indicators. Key challenge: making status updates feel live and reliable without causing UI flicker or inconsistent browser/server rendering.
 - Implemented the **avatar and file-upload flow**, including upload preview, progress feedback, disabled states during upload, and error handling in the UI. Key challenge: providing a smooth user experience while keeping uploads safe and state transitions understandable.
-- Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration, healthcheck improvements, and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
+- Contributed to **project setup and team enablement**, including the initial Next.js/Prisma/PostgreSQL setup, Docker and environment configuration and supporting documentation. Key challenge: creating a setup that stayed workable for both daily development and the final evaluation environment.
 
 ---
 
@@ -338,7 +338,7 @@ TODO: Verify which modules are claimed and confirm point total
   - How output was reviewed and validated
 -->
 
-**Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
+**Jasmin (jasnguye):** Used AI tools, including ChatGPT/Codex, for design and architecture choices, for planning and development support. Also used for concept clarification, syntax errors and and general guidance. 
 General: All Pull Requests were reviewed by AI in draft-mode before assigning team-members to it. 
 
 **Markus S. (mstracke):** AI tools (Copilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
