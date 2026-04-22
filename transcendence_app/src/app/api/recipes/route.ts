@@ -11,6 +11,7 @@ import { NextResponse } from "next/server";
 import { buildSelect, buildWhere, buildPagination, buildOrderBy } from "./builders";
 import { controlFields, errorInput } from "./control";
 import { getAuthenticatedUser } from "@/lib/authCookie";
+import areUsersFriends from "@/lib/friends/server/areUsersFriends";
 import { z } from "zod";
 
 /**
@@ -31,9 +32,25 @@ export async function GET(req: Request) {
 
   const likedOnly = searchParams.get("likedOnly") === "true";
   const myPreferenceOnly = searchParams.get("myPreferenceOnly") === "true";
+  const friendId = searchParams.get("friendId")?.trim() || null;
 
-  // Fetch authenticated user once when needed by any filter
-  const user = likedOnly || myPreferenceOnly ? await getAuthenticatedUser() : null;
+  // Fetch authenticated user once when needed by any user-specific filter.
+  const user = likedOnly || myPreferenceOnly || friendId ? await getAuthenticatedUser() : null;
+
+  // friendId is a dedicated friend-scoped filter. The API owns the friendship
+  // check before applying it as an author filter.
+  if (friendId) {
+    if (!user) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const isFriend = await areUsersFriends(user.id, friendId);
+    if (!isFriend) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+
+    where.authorId = { equals: friendId };
+  }
 
   // likedOnly=true — filters to only the authenticated user's liked recipes
   if (likedOnly) {

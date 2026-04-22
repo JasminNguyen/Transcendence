@@ -1,9 +1,9 @@
 import type { Recipe } from "@prisma/client";
 import type { WhereCondition, Pagination, OrderBy } from "./useRecipes";
 
-function appendRelationFilter(params: URLSearchParams, key: string, value: any) {
+function appendRelationFilter(params: URLSearchParams, key: string, value: WhereCondition) {
   if (typeof value === "object" && value !== null && "some" in value) {
-    Object.entries(value.some).forEach(([op, val]) => {
+    Object.entries(value.some).forEach(([, val]) => {
       params.append(`where_${key}_equals`, String(val));
     });
   } else if (typeof value === "object" && value !== null) {
@@ -22,6 +22,7 @@ export function buildRecipeQuery<K extends keyof Recipe>(options?: {
   orderBy?: OrderBy;
   likedOnly?: boolean;
   myPreferenceOnly?: boolean;
+  friendId?: string;
 }) {
   const params = new URLSearchParams();
 
@@ -52,6 +53,10 @@ export function buildRecipeQuery<K extends keyof Recipe>(options?: {
     params.set("myPreferenceOnly", "true");
   }
 
+  if (options?.friendId) {
+    params.set("friendId", options.friendId);
+  }
+
   return params.toString();
 }
 
@@ -62,6 +67,7 @@ export async function fetchRecipes<K extends keyof Recipe>(options?: {
   orderBy?: OrderBy;
   likedOnly?: boolean;
   myPreferenceOnly?: boolean;
+  friendId?: string;
 }) {
   const query = buildRecipeQuery(options);
   const res = await fetch(`/api/recipes?${query}`);

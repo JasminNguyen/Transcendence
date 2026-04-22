@@ -29,12 +29,14 @@ interface RecipeDisplayProps<K extends keyof Recipe> {
   onTotalChange?: (total: number) => void;
   likedOnly?: boolean;
   myPreferenceOnly?: boolean;
+  friendId?: string;
   likedIds?: Set<number>;
   onToggleLike?: (id: number) => void;
 }
 
 /**
  * Fetches recipes using selected fields, filters, pagination, and ordering.
+ * When `friendId` is present, the API verifies the friendship before filtering by author.
  * Whenever the fetched total changes, it notifies the parent so page limits can be recomputed.
  * To avoid rendering broken links/cards, it only displays rows that include both `id` and `name`.
  * @param props Query and render options coming from the recipe browser state.
@@ -48,6 +50,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
   onTotalChange,
   likedOnly,
   myPreferenceOnly,
+  friendId,
   likedIds,
   onToggleLike,
 }: RecipeDisplayProps<K>) {
@@ -56,7 +59,7 @@ export function RecipeDisplay<K extends keyof Recipe>({
     total = 0,
     loading,
     error,
-  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly, myPreferenceOnly });
+  } = useRecipes<K>({ fields, where, pagination, orderBy, likedOnly, myPreferenceOnly, friendId });
 
   useEffect(() => {
     if (onTotalChange) onTotalChange(total);

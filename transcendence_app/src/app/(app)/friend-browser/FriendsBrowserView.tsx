@@ -231,11 +231,7 @@ export default function FriendsBrowserView({
               headerClassName: actionHeaderClassName,
               cellClassName: actionCellClassName,
               renderCell: (friend) => (
-                <FriendActions
-                  userId={userId}
-                  friendId={friend.friendId ?? ""}
-                  // recipesHref={friend.friendId ? `/recipes?userId=${friend.friendId}` : undefined}
-                />
+                <FriendActions userId={userId} friendId={friend.friendId ?? ""} />
               ),
             },
           ]}
