@@ -36,7 +36,7 @@ function usePrepareSubmit(onSuccess: (draftId: string) => void) {
       return;
     }
 
-    if (trimmedLength> RAW_RECIPE_MAX_LENGTH) {
+    if (trimmedLength > RAW_RECIPE_MAX_LENGTH) {
       setError(`Input is too long. Maximum is ${RAW_RECIPE_MAX_LENGTH} characters.`);
       setIsSubmitting(false);
       return;
