@@ -14,9 +14,19 @@ import { checkDailyRateLimit } from "./internal/checkDailyRateLimit";
 import { findExistingDraft } from "./internal/findExistingDraft";
 import { createRawInput } from "./internal/createRawInput";
 import { RawInputSourceType } from "@prisma/client";
+import {
+  RAW_RECIPE_MAX_LENGTH,
+  RAW_RECIPE_TRIMMED_MIN_LENGTH,
+} from "@/lib/recipe-input/inputValidation";
 
 const PrepareBody = z.object({
-  rawText: z.string().min(1, "rawText is required and must be a non-empty string"),
+  rawText: z
+    .string()
+    .max(RAW_RECIPE_MAX_LENGTH, `rawText must be at most ${RAW_RECIPE_MAX_LENGTH} characters long`)
+    .refine(
+      (value) => value.trim().length >= RAW_RECIPE_TRIMMED_MIN_LENGTH,
+      `rawText must be at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} characters long after trimming whitespace`
+    ),
   sourceType: z.enum(["PASTE", "OCR", "URL"]).default("PASTE"),
 });
 

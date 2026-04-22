@@ -104,7 +104,8 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 |--------|----------|---------|-----------------|
 | theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
 | Jakob  | jholterh | Developer | Monitoring stack (Prometheus + Grafana), HTTPS via nginx, structured production logging |
-| Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
+| Markus W. | maweiss | Project Manager / Developer | PM + Dev: task tracking, scope decisions, AI recipe pipeline, DB schema, user deletion |
+| Markus S. | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
 ---
@@ -113,7 +114,7 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 
 - **Task tracking:** GitHub Issues
 - **Communication:** Slack
-- **Meetings:** Daily morning check-ins + weekly standups
+- **Meetings:** Monday 15-minute check-ins + Wednesday 2-hour working sessions
 - **Branching strategy:** Feature branches → PR review → squash merge to `main`
 
 ---
@@ -278,6 +279,14 @@ TODO: Verify which modules are claimed and confirm point total
 
 ### Markus W. (maweiss)
 
+**Role:** Project Manager/Scrum Master
+
+- Ran task tracking on GitHub Issues across five people working in parallel.
+- Set up the meeting rhythm: 15-minute Monday check-in, 2-hour Wednesday working session.
+- Pushed the team to make tradeoffs explicit when scope or design decisions were unclear, so we picked a direction instead of drifting.
+- Asked the uncomfortable questions about scope, dependencies, and gaps in the spec before they turned into blockers.
+- Made the calls on what to cut or defer when the timeline didn't fit.
+
 **Role:** Developer
 
 - Implemented the **AI recipe input pipeline**: pasted text is preprocessed (HTML stripping, fraction normalisation, whitespace cleanup), deduplicated via SHA-256 hash, and submitted to OpenAI's Responses API with a strict JSON schema for structured output.
@@ -336,7 +345,7 @@ General: All Pull Requests were reviewed by AI in draft-mode before assigning te
 
 **Jakob (jholterh):** Claude Code (claude.ai/code) was used as development support during the monitoring and infrastructure work — mainly for discussing configuration choices, checking best practices around Prometheus, Grafana and nginx, and drafting initial config snippets. The AI assistance was treated as guidance; all generated code was reviewed, tested, and adapted manually before being integrated.
 
-**Markus W. (maweiss):** Used Claude Code (claude.ai/code) throughout development. Tasks included pipeline architecture design (AI recipe input, streaming, unit resolution), implementation of the recipe schema and user deletion flow, writing and reviewing the test suite, and documentation (README, individual contributions). All generated code was reviewed, tested, and integrated manually. Claude was not used to generate commit-ready code without review.
+**Markus W. (maweiss):** Used Claude Code (claude.ai/code) during development for implementation support on the AI recipe pipeline, the recipe schema, and the user deletion flow, as well as for test writing and documentation drafts. Architecture and design decisions were made independently. All AI-assisted code was read, tested, and adjusted before it was committed.
 
 
 **Theo (tdeliot):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
