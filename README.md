@@ -177,7 +177,7 @@ The schema is centred around `User`, which connects to auth models (`Session`, `
 | Friend browser | Server-rendered view of friendships and requests | Markus S. |
 | Online status | `lastSeenAt` tracking across sessions | Jasmin |
 | Recipe browser | Browse, filter, and search recipes | Theo |
-| Recipe creation | Create recipes with ingredients, steps, and images | Main feature, make life easy | Markus
+| Recipe creation | Create recipes with ingredients, steps, and images | Markus
 | Recipe likes | Like and save favourite recipes | Theo |
 | Fridge feature | Upload fridge photo → AI extracts ingredients → recipe suggestions | Theo |
 | AI recipe drafts | Parse raw text into structured recipe via OpenAI | Markus W. |
@@ -187,7 +187,6 @@ The schema is centred around `User`, which connects to auth models (`Session`, `
 | Monitoring dashboard | Prometheus + Grafana with 3 custom dashboards | Jakob |
 | HTTPS | nginx reverse proxy with TLS termination | Jakob |
 | Design system | Reusable component library (FlexibleTable, Button, …) | Markus S. |
-| TODO: feature | TODO: description | TODO |
 
 ### Registration And Profile Form Rules
 
@@ -210,24 +209,24 @@ with data that would later be rejected on the profile page.
 
 ## Modules
 
-TODO: Verify which modules are claimed and confirm point total
 
 | Module | Category | Type | Points | Justification | Implemented by |
 |--------|----------|------|--------|--------------|---------------|
-| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend | jasnguye, maweiss, mstracke, tdeliot |
-| User interaction (friends, profile) | Web | Major | 2 | TODO | TODO |
-| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language | jasnguye, maweiss, mstracke, tdeliot |
-| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js | jasnguye, maweiss, mstracke, tdeliot |
-| Advanced search | Web | Minor | 1 | Usefull for recipes | tdeliot |
-| File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing | jasnguye, tdeliot |
+| Use a framework (Next.js — full-stack) | Web | Major | 2 | One language in front and backend. | everyone |
+| ORM (Prisma) | Web | Minor | 1 | All Database requests are run through prisma. Data Model created in Prisma.schema. Interaction with the SQL database without learning SQL language. | everyone |
+| Server-Side Rendering | Web | Minor | 1 | Builtin with Next.js. | everyone |
+| Advanced search | Web | Minor | 1 | Usefull for recipes. | tdeliot |
+| File upload system | Web | Minor | 1 | Necessary to be able to upload pictures in different formats for Profile Pictures and Recipe showcasing. | jasnguye, tdeliot |
 | Standard user management | User Management | Major | 2 | Core feature of recipe app, implemented according to subject. | jasnguye, maweiss, mstracke, tdeliot |
-| Two-Factor Authentication | User Management | Minor | 1 | TODO | TODO |
-| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation (no streaming handled) | maweiss, tdeliot |
-| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | Subject-listed DevOps module providing full-stack observability: 5 Prometheus scrape targets (app, postgres-exporter, nginx-exporter, cAdvisor, Prometheus), 3 auto-provisioned Grafana dashboards, and 7 alerting rules. Chosen because the deployment spans multiple containers (app, db, nginx, exporters) and needs one place to answer "is anything on fire?". See [docs/MONITORING.md](docs/MONITORING.md). | jholterh |
+| Two-Factor Authentication | User Management | Minor | 1 | Security feature. | jasnguye |
+| Support additional browser | Accessibility | Minor | 1 | Project portability. | everyone |
+|Custom Design | Web | Minor | 1 | Reusable component for DRY code. | everyone | 
+| LLM system interface (OpenAI) | Artificial Intelligence | Major | 2 | Fully implemented according to subject in Add Recipe (streaming handled), Partially implemented in Fridge feature and Picture generation. (no streaming handled) | maweiss, tdeliot |
+| Monitoring (Prometheus + Grafana) | DevOps | Major | 2 | Chosen because the deployment spans multiple containers (app, db, nginx, exporters) and needs one place to answer "is anything on fire?". See [docs/MONITORING.md](docs/MONITORING.md). | jholterh |
 | Friend Request Management | Module of choice | Major | 2 | Full friend-request lifecycle with pending, accept, reject/cancel, and management UI. See [docs/FRIENDS.md](docs/FRIENDS.md). | mstracke |
-| TODO: module | TODO: category | TODO | TODO | TODO | TODO |
+| Generate Recipes | Module of choice | minor | 1 | Generate a recipe from a photo of ingredient that you find at home. | tdeliot |
 
-**Total: TODO: X points** (14 required)
+**Total: 18 points** (14 required)
 
 > See [docs/MONITORING.md](docs/MONITORING.md) for the full monitoring module documentation.
 > See [docs/FRIENDS.md](docs/FRIENDS.md) for the full Friend Request Management module documentation.
@@ -331,15 +330,7 @@ TODO: Verify which modules are claimed and confirm point total
 
 ### AI Usage
 
-<!-- TODO: Describe how AI tools were used in this project:
-  - Which tools (GitHub Copilot, Claude, ChatGPT, ...)
-  - Which tasks (code generation, debugging, documentation, ...)
-  - Which parts of the project
-  - How output was reviewed and validated
--->
-
-**Jasmin (jasnguye):** TODO: Describe AI tool usage — which tools, which tasks, how output was reviewed.
-General: All Pull Requests were reviewed by AI in draft-mode before assigning team-members to it. 
+**Jasmin (jasnguye):** Used Claude Code (claude.ai/code) during development. Tasks included server-side input validation for the fridge route (file type, size, count, prompt injection protection), in-memory rate limiting, unit test writing, UI fixes (tag truncation, responsive layout), and debugging (nginx healthcheck, JSON parse errors, Docker/Makefile issues). All generated code was reviewed and tested before integration.
 
 **Markus S. (mstracke):** AI tools (Copilot, CODEX, ChatGpT, Claude) were used as development support throughout the project, especially in the early phase. They helped with structuring tasks, discussing design choices, checking best practices, and clarifying framework-specific questions around Next.js, React, and Prisma. AI was also used for exploratory code generation at the beginning of the project, mainly to speed up prototyping and to compare possible implementation approaches. The AI assistance was treated as guidance, not as an automatic source of final code for README, individual contributions and descriptive comment generation. All generated code and suggestions were reviewed, tested, adapted to the project structure, and integrated manually. AI was not used to produce commit-ready code without human review. 
 

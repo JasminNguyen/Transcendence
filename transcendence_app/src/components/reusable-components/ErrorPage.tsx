@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { poppins } from "@/styles/fonts";
+import { poppins } from "@/styles/poppins";
 import { Button, ButtonLink } from "@/components/reusable-components/Button";
 
 interface ErrorPageProps {
