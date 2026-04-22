@@ -8,7 +8,15 @@ type LogoProps = {
 export function Logo({ className }: LogoProps) {
   return (
     <Link href="/">
-      <Image src="/logo.png" alt="Bo Bun Bear" width={350} height={350} className={className} />
+      <Image
+        src="/logo.png"
+        alt="Bo Bun Bear"
+        width={350}
+        height={350}
+        className={className}
+        loading="eager"
+        fetchPriority="high"
+      />
     </Link>
   );
 }
