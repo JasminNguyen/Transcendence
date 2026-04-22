@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { inter, poppins } from "@/styles/fonts";
+import { inter } from "@/styles/inter";
+import { poppins } from "@/styles/poppins";
 // This component is designed to be a flexible template for legal pages like Terms of Service, Privacy Policy, etc.
 // It accepts props to customize the content and layout, making it reusable across different legal documents.
 type LegalSection = {

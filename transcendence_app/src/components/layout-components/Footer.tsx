@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { poppins } from "../../styles/fonts";
+import { poppins } from "@/styles/poppins";
 
 export function Footer() {
   return (

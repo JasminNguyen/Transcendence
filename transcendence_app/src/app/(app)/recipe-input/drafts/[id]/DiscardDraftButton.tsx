@@ -29,9 +29,14 @@ export default function DiscardDraftButton({ draftId }: { draftId: string }) {
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
-      <ActionButton color="red" onClick={handleDiscard} disabled={isDiscarding}>
-        {isDiscarding ? "Discarding..." : "Discard draft"}
+    <div className="flex w-full flex-col gap-2 sm:w-auto">
+      <ActionButton
+        color="red"
+        onClick={handleDiscard}
+        disabled={isDiscarding}
+        className="w-full sm:w-auto"
+      >
+        {isDiscarding ? "Discarding..." : "Discard Draft"}
       </ActionButton>
       <ErrorMessage error={error} />
     </div>
