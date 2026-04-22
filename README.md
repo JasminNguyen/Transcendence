@@ -103,7 +103,7 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 | Member | 42 Login | Role(s) | Responsibilities |
 |--------|----------|---------|-----------------|
 | theo   | tdeliot  | Product Owner/ Developer | Choose next implemented feature|
-| <!-- TODO: Name --> | <!-- TODO: login --> | Project Manager / Scrum Master | <!-- TODO: responsibilities --> |
+| Markus W. | maweiss | Project Manager / Developer | Task tracking, scope decisions, tradeoff analysis, meeting facilitation |
 | Markus | mstracke | Technical Lead / Developer | Environment Setup, Profile-Page, User-Search, and Friend-System |
 | Jasmin | jasnguye | Developer | Authentication, account management, avatar/file upload flow, online status, and environment/setup support |
 
@@ -113,7 +113,7 @@ docker logs node_container 2>&1 | grep '"level":"error"' | jq
 
 - **Task tracking:** GitHub Issues
 - **Communication:** Slack
-- **Meetings:** Daily morning check-ins + weekly standups
+- **Meetings:** Monday 15-minute check-ins + Wednesday 2-hour working sessions
 - **Branching strategy:** Feature branches → PR review → squash merge to `main`
 
 ---
@@ -272,6 +272,14 @@ TODO: Role, features/modules implemented, challenges faced
 ---
 
 ### Markus W. (maweiss)
+
+**Role:** Project Manager/Scrum Master
+
+- Owned the **GitHub Issues board**: maintained task state, kept open work visible, and ensured nothing fell through the cracks across five parallel workstreams.
+- Facilitated **weekly check-ins and working sessions** (Monday 15-minute sync, Wednesday 2-hour meeting), keeping the team aligned on blockers, priorities, and progress.
+- Made **tradeoffs visible**: when the team faced scope or design decisions, formulated the concrete options, named the cost of each path, and drove the group to a decision rather than leaving ambiguity to quietly block progress.
+- Asked the **hard questions early**: flagged scope creep, integration dependencies, and spec gaps before they became blockers.
+- Owned the **scope boundary**: assessed what was achievable within the project timeline and negotiated what to cut or defer.
 
 **Role:** Developer
 
