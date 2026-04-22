@@ -48,7 +48,7 @@ describe("POST /api/drafts/prepare validation", () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
-      error: `rawText must contain at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} non-whitespace characters`,
+      error: `rawText must be at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} characters long after trimming whitespace`,
     });
   });
 
@@ -61,7 +61,7 @@ describe("POST /api/drafts/prepare validation", () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toMatchObject({
-      error: `rawText must contain at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} non-whitespace characters`,
+      error: `rawText must be at least ${RAW_RECIPE_TRIMMED_MIN_LENGTH} characters long after trimming whitespace`,
     });
   });
 
