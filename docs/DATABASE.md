@@ -41,23 +41,79 @@ Key design decisions:
 
 ### User
 
-> TODO (jasnguye): document User model fields (auth state, 2FA flags, profile fields, social data)
+Central user record. Holds credentials, profile, 2FA state, and relations to auth tokens, sessions, recipes, dietary preferences, and the social graph.
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `id` | `String` (CUID) | Primary key |
+| `name` | `String` | Display name |
+| `email` | `String` unique | Stored lowercased |
+| `username` | `String` unique | Login identifier alongside email |
+| `password` | `String` | bcrypt hash (10 rounds); never returned by any API |
+| `dateOfBirth` | `DateTime?` | Optional |
+| `country` | `String?` | Optional |
+| `city` | `String?` | Optional |
+| `emailVerified` | `Boolean` | Default `false`; flipped to `true` when a verification token is consumed. Login is blocked while `false` |
+| `twoFactorEnabled` | `Boolean` | Default `false`; `true` once the user has completed 2FA setup |
+| `twoFactorSecret` | `String?` | Permanent TOTP secret used during the login flow |
+| `twoFactorTemp` | `String?` | Temporary TOTP secret held during setup; moved to `twoFactorSecret` on successful verify, cleared on disable |
+| `lastSeenAt` | `DateTime?` | Heartbeat timestamp driven by `POST /api/onlineStatus/setLastSeen`; `null` until first heartbeat |
+| `createdAt` / `updatedAt` | `DateTime` | Standard Prisma timestamps |
+
+**Relations**
+
+| Relation | Cardinality | Delete behaviour |
+|----------|-------------|------------------|
+| `sessions` | 1—n `Session` | Cascade on user delete |
+| `emailVerificationTokens` | 1—n `EmailVerificationToken` | Cascade |
+| `recoveryCodes` | 1—n `RecoveryCode` | Cascade |
+| `avatar` | 0—1 `Asset` (`UserAvatar`) | Avatar `Asset` cascades on user delete |
+| `dietaries` | n—n `Dietary` (`UserDietary`) | — |
+| `friends` / `friendsOf` | n—n `Friendship` | Cascade |
+| `friendRequestsSent` / `friendRequestsReceived` | 1—n `FriendRequest` | Cascade |
+| `recipes` | 1—n `Recipe` | Restrict — recipes must be deleted explicitly before the user can be removed |
+| `likedRecipes` | n—n `Recipe` (`UserLikedRecipes`) | — |
+| `rawInputs` | 1—n `RawInput` | Deleted explicitly inside the account-deletion transaction |
 
 ### Authentication
 
-> TODO (jasnguye): document auth model fields
+Authentication state is split across four tables: the `User` row itself (credentials + 2FA flags), `Session` (issued session tokens), `EmailVerificationToken` (email-confirmation links), and `RecoveryCode` (2FA backup codes).
+
+Tokens are never stored in plain text — the server stores the SHA-256 hash of session and verification tokens, and the bcrypt hash of recovery codes. The raw token is only visible to the user (in the session cookie, the verification email, or once at setup time for recovery codes).
+
+All three token tables cascade on user delete, so account removal leaves no orphaned auth state.
 
 #### Session
 
-> TODO (jasnguye): document Session fields (token, expiry, temp2FA flag)
+Represents an issued session token for a signed-in user.
+
+Notable fields:
+- `tokenHash` — `String` unique: SHA-256 hash of the 64-char hex session token; the raw token lives only in the `session` cookie
+- `tempSessionFor2FA` — `Boolean`, default `false`: marks a short-lived session created during the 2FA login challenge. Only `POST /api/2FA/verify` accepts it; other protected routes treat it as unauthenticated. Flipped to `false` once the user submits a valid TOTP code
+- `expiresAt` — `DateTime`: 7 days from creation for a full session, 2 minutes for a temporary 2FA session. Expired rows are deleted lazily on the next lookup
+
+Delete semantics: `userId` cascades on user delete.
 
 #### EmailVerificationToken
 
-> TODO (jasnguye): document EmailVerificationToken fields
+One-time token sent in the account-verification email.
+
+Notable fields:
+- `tokenHash` — `String` unique: SHA-256 hash of the raw token; the raw value only exists in the outgoing email link
+- `expiresAt` — `DateTime`: verification window; expired rows are deleted on attempted use and the user is redirected to the error page
+
+Delete semantics: deleted in the same transaction that flips `User.emailVerified` to `true`; `userId` cascades on user delete. `POST /api/verify-email/resend` rotates the token by inserting a fresh row for the user.
 
 #### RecoveryCode
 
-> TODO (jasnguye): document RecoveryCode fields
+Backup codes for 2FA. Five codes are generated per user at 2FA setup, shown once, and stored as bcrypt hashes.
+
+Notable fields:
+- `codeHash` — `String`: bcrypt hash of the recovery code (10 rounds); **not unique** — collisions are vanishingly unlikely but the schema does not enforce uniqueness
+- `usedAt` — `DateTime?`: set when a code is consumed; `null` means the code is still available
+- indexed on `userId` for quick lookup during verification
+
+Delete semantics: `userId` cascades on user delete. Disabling 2FA (`POST /api/2FA/disable`) deletes all recovery codes for the user; re-enabling generates a fresh set.
 
 ### Social
 
