@@ -99,6 +99,8 @@ make prod       # Generate TLS certs + build + start full prod stack (https://lo
 make prod-seed  # Seed the production database (optional, re-runnable)
 ```
 
+**Compliance scope (HTTPS):** external access in production/evaluation must go through `https://localhost:8443` (and `https://localhost:8443/grafana`). Unencrypted traffic is allowed only on internal Docker networking between backend services (for example nginx -> app, app -> db, exporters -> targets). Optional tools endpoints that use plain HTTP (for example Prisma Studio on `:5555`) are for local/dev tooling and are not part of the external production entrypoint.
+
 App is available at **https://localhost:8443**. The TLS certificate is self-signed — browsers will show a security warning. Click "Advanced → Proceed" (or equivalent).
 
 Grafana is available at **https://localhost:8443/grafana** (credentials from `.env`).
