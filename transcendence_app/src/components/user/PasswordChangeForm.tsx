@@ -35,6 +35,7 @@ export default function PasswordChangeForm({
   setConfirmPassword: (value: string) => void;
 }) {
   const [success, setSuccess] = useState(false);
+  const [requestError, setRequestError] = useState<string | null>(null);
 
   const currentPasswordMissing =
     currentPassword.length === 0 && (newPassword.length > 0 || confirmPassword.length > 0);
@@ -65,29 +66,39 @@ export default function PasswordChangeForm({
       return;
     }
 
-    const res = await fetch("/api/passwordChange", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        currentPassword,
-        newPassword,
-        confirmPassword,
-      }),
-    });
-    if (!res.ok) {
-      let errorMessage = "Unable to change password. Please try again.";
+    setRequestError(null);
 
-      try {
-        const data = await res.json();
-        if (data && typeof data.error === "string" && data.error.trim().length > 0) {
-          errorMessage = data.error;
+    try {
+      const res = await fetch("/api/passwordChange", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+          confirmPassword,
+        }),
+      });
+
+      if (!res.ok) {
+        let errorMessage = "Unable to change password. Please try again.";
+
+        try {
+          const data = await res.json();
+          if (data && typeof data.error === "string" && data.error.trim().length > 0) {
+            errorMessage = data.error;
+          }
+        } catch {
+          errorMessage = "Unable to change password. Please try again.";
         }
-      } catch {}
 
-      alert("Error changing password: " + errorMessage);
-    } else {
+        setRequestError(errorMessage);
+        return;
+      }
+
       setSuccess(true);
       setTimeout(() => setSuccess(false), 1000);
+    } catch {
+      setRequestError("Network error. Please check your connection and try again.");
     }
   }
   return (
@@ -124,6 +135,11 @@ export default function PasswordChangeForm({
       {validationMessage && (
         <p className="text-sm text-red-600" role="alert">
           {validationMessage}
+        </p>
+      )}
+      {requestError && (
+        <p className="text-sm text-red-600" role="alert">
+          {requestError}
         </p>
       )}
       <div className="flex justify-center">
