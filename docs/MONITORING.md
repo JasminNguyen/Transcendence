@@ -239,13 +239,13 @@ Alerts are defined in Prometheus and visible in Grafana's Alerting section.
 
 | Alert | Condition | Severity | What It Means |
 |-------|-----------|----------|---------------|
-| **TargetDown** | Any scrape target is unreachable for >1 min | Critical | A monitored service has stopped responding |
-| **AppDown** | Next.js app unreachable for >30s | Critical | The application is down |
-| **PostgresDown** | Database exporter unreachable for >30s | Critical | The database is down or unreachable |
-| **HighNginxErrorRate** | >10% of requests return 5xx for >2 min | Warning | The app is returning server errors |
-| **HighDatabaseConnections** | >80 active connections for >5 min | Warning | Connection pool may be exhausted |
-| **HighContainerMemory** | Container using >80% of memory limit for >5 min | Warning | A container may run out of memory |
-| **HighEventLoopLag** | p99 event loop lag >500ms for >2 min | Warning | The Node.js app is overloaded |
+| **TargetDown** | Any scrape target (`up == 0`) for >15s | Critical | A monitored service has stopped responding to scrapes |
+| **AppDown** | Next.js app scrape fails (`up{job="nextjs-app"} == 0`) for >15s | Critical | The application is not responding to metric scrapes |
+| **PostgresExporterDown** | postgres-exporter scrape fails (`up{job="postgres"} == 0`) for >15s | Critical | The exporter cannot be reached — no DB metrics coming in |
+| **PostgresDown** | Database itself unreachable (`pg_up == 0`) for >15s | Critical | The database is not accepting connections |
+| **HighNginxWaitingConnections** | `nginx_connections_waiting > 20` for >30s | Warning | Upstream problems — requests queueing at nginx |
+| **HighDatabaseConnections** | `sum(pg_stat_activity_count) > 80` for >30s | Warning | Connection pool may be exhausted |
+| **HighEventLoopLag** | `nodejs_eventloop_lag_p99_seconds > 0.5` for >30s | Warning | The Node.js app is overloaded |
 
 ## Health Endpoint
 
