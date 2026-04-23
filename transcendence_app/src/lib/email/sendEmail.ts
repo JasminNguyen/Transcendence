@@ -25,6 +25,13 @@ function createTransporter() {
 /**
  * Sends an email-verification link to a newly registered user.
  *
+ * SECURITY: the link must be built from a trusted configured value (APP_URL),
+ * never from the incoming request's Host/X-Forwarded-Host. The actor triggering
+ * the send (signup or resend) is not necessarily the recipient, so a request-
+ * derived origin would let an attacker with a spoofed Host header phish a
+ * victim via a legitimately-sent email that points to attacker-controlled
+ * infrastructure. Host-header injection, textbook account-takeover precursor.
+ *
  * @param toEmail - Recipient e-mail address.
  * @param token   - The raw verification token (will be embedded in the link).
  */

@@ -1,5 +1,4 @@
 const DEV_APP_URL = "http://localhost:3000";
-const PROD_APP_URL = "https://localhost:8443";
 
 function withoutTrailingSlash(url: string) {
   return url.replace(/\/+$/, "");
@@ -14,17 +13,41 @@ export function isProductionRuntime() {
 }
 
 /**
- * brief - determines the base URL of the application based on prod vs dev environment, prod: uses the APP_URL env variable, dev: uses DEV_APP_URL or NEXT_PUBLIC_APP_URL env variable (in that order), if the relevant env variable is not set, it falls back to hardcoded URLs (localhost:8443 for prod since we use HTTPS in prod, localhost:3000 for dev)
+ * brief - determines the base URL of the application based on prod vs dev environment.
+ * In production, APP_URL must be set — we throw otherwise, because silently falling back
+ * to a hardcoded localhost value would ship broken links (e.g. in verification emails) to
+ * real remote users without any warning. In dev, we fall back to DEV_APP_URL or
+ * NEXT_PUBLIC_APP_URL, and finally to http://localhost:3000 if neither is set.
  * @returns
  */
 export function getAppUrl() {
-  const isProduction = isProductionRuntime();
-  const configuredUrl = isProduction
-    ? process.env.APP_URL
-    : (process.env.DEV_APP_URL ?? process.env.NEXT_PUBLIC_APP_URL);
-  const fallbackUrl = isProduction ? PROD_APP_URL : DEV_APP_URL;
+  if (isProductionRuntime()) {
+    const configuredUrl = process.env.APP_URL;
+    if (!configuredUrl) {
+      throw new Error(
+        "APP_URL is required in production. Set it to the public URL of the app (e.g. https://your-domain.com)."
+      );
+    }
+    return withoutTrailingSlash(configuredUrl);
+  }
+  const configuredUrl = process.env.DEV_APP_URL ?? process.env.NEXT_PUBLIC_APP_URL;
+  return withoutTrailingSlash(configuredUrl ?? DEV_APP_URL);
+}
 
-  return withoutTrailingSlash(configuredUrl ?? fallbackUrl);
+/**
+ * brief - derives the public origin of the incoming request from proxy-forwarded
+ * headers, falling back to the raw Host header and then to the connection URL.
+ * Prefers this over getAppUrl() when a request is available, so that links and
+ * redirects reflect whichever domain/IP the user actually reached the app on —
+ * important for multi-domain deploys and LAN testing where getAppUrl()'s single
+ * APP_URL value would point people elsewhere.
+ * @returns
+ */
+export function getRequestOrigin(req: Request): string {
+  const url = new URL(req.url);
+  const proto = req.headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
+  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host") ?? url.host;
+  return `${proto}://${host}`;
 }
 
 /**

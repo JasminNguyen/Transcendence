@@ -1,4 +1,5 @@
 import { POST } from "../../../src/app/api/verify-email/resend/route";
+import { sendVerificationEmail } from "@/lib/email/sendEmail";
 
 // ──────────────────────────────────────────────────────────────────────────────
 // Mocks
@@ -32,10 +33,14 @@ jest.mock("@/lib/email/sendEmail", () => ({
 // ──────────────────────────────────────────────────────────────────────────────
 // Helpers
 // ──────────────────────────────────────────────────────────────────────────────
-function makeRequest(body: unknown) {
-  return new Request("http://localhost:3000/api/verify-email/resend", {
+function makeRequest(
+  body: unknown,
+  baseUrl: string = "http://localhost:3000",
+  extraHeaders?: Record<string, string>
+) {
+  return new Request(`${baseUrl}/api/verify-email/resend`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", ...extraHeaders },
     body: JSON.stringify(body),
   });
 }
@@ -114,5 +119,31 @@ describe("POST /api/verify-email/resend", () => {
 
     await POST(makeRequest({ email: "Test@Example.COM" }));
     expect(mockFindUnique).toHaveBeenCalledWith({ where: { email: "test@example.com" } });
+  });
+
+  // Security regression: the emailed verification link must NOT be built from
+  // the incoming request's Host/X-Forwarded-Host. The actor who triggers a
+  // resend is not necessarily the recipient, so a request-derived base URL
+  // would let a spoofed Host phish the victim via an email that legitimately
+  // came from our server. sendVerificationEmail must be called with only the
+  // recipient and the raw token — nothing host-derived.
+  test("does NOT thread request host/origin into sendVerificationEmail (host-header injection guard)", async () => {
+    mockFindUnique.mockResolvedValue(UNVERIFIED_USER);
+
+    await POST(
+      makeRequest({ email: "test@example.com" }, "http://app:3000", {
+        "x-forwarded-proto": "https",
+        "x-forwarded-host": "attacker.example.com",
+      })
+    );
+
+    expect(sendVerificationEmail).toHaveBeenCalledTimes(1);
+    const args = (sendVerificationEmail as jest.Mock).mock.calls[0];
+    expect(args).toHaveLength(2);
+    expect(args[0]).toBe("test@example.com");
+    expect(args[1]).toEqual(expect.any(String));
+    // If any future caller starts passing a 3rd arg derived from request headers,
+    // this assertion fires — force a design conversation before shipping.
+    expect(args.some((a: unknown) => typeof a === "string" && a.includes("attacker"))).toBe(false);
   });
 });
