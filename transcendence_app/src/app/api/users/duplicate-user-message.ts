@@ -21,9 +21,12 @@ const UNIQUE_FIELD_LABELS: Record<string, string> = {
  * @returns Message and normalized list of conflicting fields.
  */
 export function buildDuplicateUserMessage(target: unknown): { message: string; fields: string[] } {
-  const fields = Array.isArray(target)
-    ? target.filter((value): value is string => typeof value === "string")
-    : [];
+  const fields =
+    typeof target === "string"
+      ? [target]
+      : Array.isArray(target)
+        ? target.filter((value): value is string => typeof value === "string")
+        : [];
 
   const labels = fields
     .map((field) => UNIQUE_FIELD_LABELS[field] ?? field)
