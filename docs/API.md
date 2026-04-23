@@ -2,49 +2,318 @@
 
 ## Authentication
 
-> TODO (jasnguye): document authentication overview (session tokens, cookie name, expiry)
+Session-based. On successful login the server issues a 64-character hex token (`crypto.randomBytes(32)`), stores a SHA-256 hash of it in the `Session` table, and sets it as the `session` cookie.
+
+| Property | Value |
+|----------|-------|
+| Cookie name | `session` |
+| Cookie flags | `HttpOnly`, `SameSite=Lax`, `Path=/`, `Secure` in production |
+| Session lifetime | 7 days (full), 2 minutes (temporary 2FA session) |
+| Storage | Only the SHA-256 hash of the token is stored server-side |
+
+**Temporary 2FA sessions.** When a user with 2FA enabled submits valid credentials, the server creates a short-lived session with `tempSessionFor2FA = true`. This session is only accepted by `POST /api/2FA/verify`; all other protected routes treat it as unauthenticated. On successful code verification the flag is cleared and a full 7-day session is issued.
+
+Protected routes return `401 Unauthorized` when the cookie is missing, the session row is not found, or the session has expired. Expired rows are deleted lazily when the session is looked up.
 
 ## Endpoints
 
 ### Auth
 
-> TODO (jasnguye): document request/response for auth endpoints below
-
 #### `POST /api/users` — Register user
+
+Public. Creates a new user with a bcrypt-hashed password and sends an email verification link. The user cannot log in until the email is verified.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `username` | string | yes | Unique username (3-25 chars, letters/numbers/`._-`) |
+| `email` | string | yes | Unique email; stored lowercased |
+| `password` | string | yes | Minimum 6 characters |
+| `name` | string | yes | Display name, max 80 chars |
+| `dateOfBirth` | string | no | `YYYY-MM-DD`, past date |
+| `country` | string | no | Max 80 chars |
+| `city` | string | no | Max 80 chars |
+
+**Response `201`:** `{ "id", "email", "name", "username", "createdAt", "updatedAt" }` (password is never returned).
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid JSON format" }` | Malformed body |
+| 400 | `{ "error": "<message>" }` | Validation failure (field format, password length, etc.) |
+| 409 | `{ "error": "<message>", "fields": ["email"] }` | Duplicate `email` or `username` |
+| 500 | `{ "error": "Could not create user" }` | Unexpected failure |
+
+Verification email delivery is fire-and-forget: a send failure is logged but does not turn the signup into a `500`. The client can trigger a resend via `/api/verify-email/resend`.
+
+---
 
 #### `POST /api/login` — Login
 
+Public. Validates credentials and returns a session cookie. If the account has 2FA enabled, the returned session is a temporary 2FA session (see `Authentication` section).
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `username_email` | string | yes | Username or email |
+| `password` | string | yes | Password |
+
+**Response `200`:** `{ "message": "Sign in successful", "tempSessionFor2FA": <boolean> }` — `session` cookie is set. When `tempSessionFor2FA` is `true`, the client must redirect to the 2FA code form and call `POST /api/2FA/verify` within 2 minutes.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid JSON format" }` | Malformed body |
+| 400 | `{ "error": "Username or email is required and must be a string" }` | Missing/invalid `username_email` |
+| 400 | `{ "error": "Password is required and must be a string" }` | Missing/invalid `password` |
+| 401 | `{ "error": "Invalid credentials" }` | Unknown user or wrong password |
+| 403 | `{ "error": "Please verify your e-mail address before logging in." }` | Account exists but `emailVerified = false` |
+| 500 | `{ "error": "Database error: ..." }` or `{ "error": "An unexpected error occurred" }` | Unexpected failure |
+
+---
+
 #### `POST /api/logout` — Logout
 
-#### `POST /api/verify-email` — Verify email
+Deletes the current session row (if any) and clears the `session` cookie. Always returns `200` — calling it without a session is a no-op.
+
+**Request body:** None.
+
+**Response `200`:** `{ "ok": true }`
+
+---
+
+#### `GET /api/verify-email?token=<token>` — Verify email
+
+Public. Consumes a verification token: marks the user's email as verified and deletes the token in a single transaction. Always returns a redirect.
+
+**Query parameters**
+
+| Parameter | Required | Description |
+|-----------|----------|-------------|
+| `token` | yes | Raw token from the verification email |
+
+**Responses (all redirects)**
+
+| Location | Condition |
+|----------|-----------|
+| `/login?verified=true` | Token valid and consumed |
+| `/verify-email/error?reason=missing_token` | `token` query parameter missing |
+| `/verify-email/error?reason=invalid_token` | No matching token in database |
+| `/verify-email/error?reason=expired_token` | Token expired; the row is deleted before redirecting |
+
+---
 
 #### `POST /api/verify-email/resend` — Resend verification email
 
+Public. Sends a fresh verification link if the address belongs to an unverified user. The response is identical whether or not the email exists or is already verified — this prevents user enumeration.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `email` | string | yes | Email address |
+
+**Response `200`:** `{ "message": "If that address is registered, a new link has been sent." }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid JSON format" }` | Malformed body |
+| 400 | `{ "error": "Email is required and must be a string" }` | Missing/invalid `email` |
+
+---
+
 #### `POST /api/passwordChange` — Change password
+
+Auth required. Updates the authenticated user's password. The current password must be re-verified.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `currentPassword` | string | yes | Current password |
+| `newPassword` | string | yes | New password (minimum 6 characters) |
+| `confirmPassword` | string | yes | Must match `newPassword` |
+
+**Response `200`:** `{ "message": "Password changed successfully" }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid JSON format" }` | Malformed body |
+| 400 | `{ "error": "<field> is required and must be a string" }` | Missing/invalid field |
+| 400 | `{ "error": "New password must be at least 6 characters long" }` | Weak new password |
+| 400 | `{ "error": "New password and confirm password do not match" }` | Mismatch |
+| 401 | `{ "error": "Unauthorized user" }` | No valid session |
+| 401 | `{ "error": "The current password you typed in is incorrect" }` | Current password wrong |
+| 500 | `{ "error": "Failed to update password" }` | Database update failed |
 
 ### Two-Factor Authentication
 
-> TODO (jasnguye): document request/response for 2FA endpoints below
+Time-based One-Time Password (TOTP) compatible with authenticator apps. Setup is a two-step flow: `setup` provisions a temporary secret and returns a QR code; `verify` confirms the user can generate a valid code, promotes the temporary secret to permanent, and returns one-time recovery codes. The same `verify` endpoint also handles the 2FA challenge during login.
 
 #### `POST /api/2FA/setup` — Enable 2FA
 
+Auth required. Generates a fresh TOTP secret and stores it in `twoFactorTemp`. Until verification, 2FA is not yet active on the account.
+
+**Request body:** None.
+
+**Response `200`**
+
+```json
+{
+  "qrDataUrl": "data:image/png;base64,...",
+  "otpauth": "otpauth://totp/..."
+}
+```
+
+**Errors:** `401` (redirect/throw) — `checkUserLoggedIn()` redirects unauthenticated requests to `/login`.
+
+---
+
 #### `POST /api/2FA/verify` — Verify 2FA code
+
+Auth required. Accepts both the full session (setup flow) and a temporary 2FA session (login flow) — see the `Authentication` section.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `code` | string | yes | Six-digit TOTP code (`^\d{6}$`) |
+
+**Responses**
+
+- **Setup flow** (2FA not yet enabled on account): `200 { "success": true, "recoveryCodes": ["...", ...] }` — five plain-text recovery codes are returned **once**; only their bcrypt hashes are stored. The temporary secret is promoted to `twoFactorSecret` and `twoFactorEnabled` is set to `true`.
+- **Login flow** (2FA already enabled): `200 { "message": "Sign in successful", "tempSessionFor2FA": false }` — a fresh full-length session cookie replaces the temporary one.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid request body" }` | Malformed body |
+| 400 | `{ "error": "Missing or invalid code" }` | Code not a 6-digit string |
+| 400 | `{ "error": "Invalid code" }` | TOTP mismatch |
+| 400 | `{ "error": "2FA secret not found for this user" }` | Login flow without a stored secret (inconsistent state) |
+| 401 | `{ "error": "User not authenticated" }` | No valid session (including expired temp session) |
+| 401 | `{ "error": "Unauthorized" }` | Session cookie resolved but token hash missing on login-flow branch |
+
+---
 
 #### `POST /api/2FA/disable` — Disable 2FA
 
-### Users & Profile
+Auth required. Clears `twoFactorEnabled`, `twoFactorSecret`, and `twoFactorTemp` and deletes all recovery codes for the user.
 
-> TODO (jasnguye): document request/response for user/profile endpoints below (user deletion already documented above)
+**Request body:** None.
+
+**Response `200`:** `{ "success": true }`
+
+**Errors:** `401` (redirect/throw) — `checkUserLoggedIn()` redirects unauthenticated requests to `/login`.
+
+### Users & Profile
 
 #### `GET /api/users` — List users
 
-#### `GET /api/users/me` — Get current user
+Returns a filtered list of users ordered by most recently created. Field selection and filter operators mirror the `/api/recipes` query style (`selectedFields`, `where_<field>_<operator>`).
 
-#### `GET /api/profile` — Get current user profile
+**Query parameters**
 
-#### `PUT /api/profile` — Update profile
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `scope` | string | no | `"browse"` excludes the authenticated user, users who are not email-verified, existing friends, and users the caller has already sent a request to. Omit (or `"all"`) for no scope filtering |
+| `selectedFields` | string | no | Comma-separated field list (e.g. `id,username,name`) |
+| `where_<field>_<operator>` | mixed | no | Generic filter. Supported operators: `equals`, `contains`, `gt`, `gte`, `lt`, `lte`, `mode` |
 
-#### `GET /api/getAvatar/[userId]` — Get user avatar
+**Response `200`:** `{ "users": [...], "total": <number> }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid query parameters" }` | Unknown field/operator in `selectedFields` or `where_*` |
+| 401 | `{ "error": "Unauthorized user" }` | `scope=browse` without a valid session |
+
+---
+
+#### `PATCH /api/profile` — Update one profile field
+
+Auth required. Updates exactly one field on the authenticated user. Validation and normalisation are applied per field (see the README's *Registration and Profile Form Rules*). `avatarUrl` takes a storage key returned by `/api/uploads/avatar`; `dietaries` takes an array of dietary preference names.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `field` | string | yes | One of `username`, `email`, `name`, `dateOfBirth`, `country`, `city`, `dietaries`, `avatarUrl` |
+| `value` | mixed | yes | Value for the selected field; `null` or `""` clears optional location fields; `null` as `avatarUrl` deletes the avatar |
+| `sizeBytes` | number | no | File size in bytes, used only with `avatarUrl` updates |
+
+**Response `200`**
+
+For field updates other than `dietaries`, returns the refreshed profile projection:
+
+```json
+{
+  "username": "...",
+  "email": "...",
+  "name": "...",
+  "dateOfBirth": "...",
+  "country": "...",
+  "city": "...",
+  "avatar": { "url": "..." }
+}
+```
+
+For `dietaries`: `{ "dietaries": ["vegan", "gluten free"] }`.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid JSON format" }` | Malformed body |
+| 400 | `{ "error": "Invalid field" }` | Unknown `field` value |
+| 400 | `{ "error": "<message>" }` | Per-field validation failure |
+| 400 | `{ "error": "Value must be an array of dietary names" }` | `dietaries` value not a string array |
+| 400 | `{ "error": "Unknown dietary preferences: ..." }` | Dietary name not present in catalogue |
+| 400 | `{ "error": "Avatar sizeBytes must be a non-negative integer" }` | Invalid `sizeBytes` |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 409 | `{ "error": "<message>", "fields": ["email"] }` | Duplicate `email` or `username` |
+| 500 | `{ "error": "Could not update profile" }` | Unexpected failure |
+
+---
+
+#### `GET /api/getAvatar` — Get current user's avatar
+
+Auth required. Streams the authenticated user's avatar file from disk with the stored MIME type. `Cache-Control: private, no-store` prevents intermediary caching.
+
+**Response `200`:** Raw image bytes with `Content-Type` matching the stored avatar.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "<message>" }` | Stored storage key failed safety check |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 404 | `{ "error": "Avatar not found" }` | User has no avatar row |
+| 404 | `{ "error": "Avatar file not found on disk" }` | Row exists but the file is missing |
+
+---
+
+#### `POST /api/onlineStatus/setLastSeen` — Update last seen
+
+Auth required. Writes `now` to the authenticated user's `lastSeenAt` column; used as a heartbeat by the client to drive the online-status indicator.
+
+**Request body:** None.
+
+**Response `200`:** `{ "ok": true, "lastSeenAt": "<ISO 8601>" }`
+
+**Errors:** `401 { "error": "Unauthorized user" }`.
+
+---
 
 #### `DELETE /api/users/me` — Delete own account
 
@@ -78,8 +347,6 @@ Auth required. Password must be confirmed before deletion. Permanently removes t
 Asset files (avatar, recipe images) are deleted from disk asynchronously after the response is sent. Disk cleanup failures are silently ignored — the database record is already gone.
 
 ---
-
-#### `GET /api/onlineStatus/setLastSeen` — Update last seen
 
 ### Friends
 
@@ -602,7 +869,27 @@ Auth required. Accepts up to 2 fridge photos and returns an AI-generated recipe 
 
 #### `POST /api/uploads/avatar` — Upload avatar
 
-> TODO (jasnguye): document request/response
+Auth required. Uploads an avatar image and returns a storage key. The returned `storageKey` and `sizeBytes` must be submitted to `PATCH /api/profile` (`field: "avatarUrl"`) to actually attach the avatar to the user.
+
+**Request body:** `multipart/form-data`
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `file` | File | yes | Image file. Allowed types: `image/png`, `image/jpeg`, `image/webp`, `image/gif`. Max 10 MB |
+| `kind` | string | yes | Must be `"avatar"` |
+
+**Response `200`:** `{ "message": "File uploaded successfully", "storageKey": "<key>", "sizeBytes": <number> }`
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Missing file or kind in the request" }` | Required field absent |
+| 400 | `{ "error": "File is too large. Maximum size is 10 MB." }` | File exceeds size limit |
+| 400 | `{ "error": "Invalid kind for avatar upload" }` | `kind` is not `"avatar"` |
+| 400 | `{ "error": "Invalid avatar file type. Allowed types: PNG, JPEG, WEBP, GIF." }` | Unsupported MIME type |
+| 401 | `{ "error": "Unauthorized! User not logged in" }` | No valid session |
+| 500 | `{ "error": "Failed to upload file" }` | Unexpected server error |
 
 #### `POST /api/uploads/recipe` — Upload recipe image
 
