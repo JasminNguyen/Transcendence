@@ -130,7 +130,6 @@ make prod-down     # Stop all production containers
 | 3000 | Next.js dev server | Dev only |
 | 5432 | PostgreSQL (exposed to host) | Dev only |
 | 5555 | Prisma Studio | Both (dev: auto; prod: `make prod-studio`) |
-| 8080 | nginx HTTP → redirects to HTTPS | Prod |
 | 8443 | nginx HTTPS — app + `/grafana` | Prod |
 | 9090 | Prometheus | Prod |
 
