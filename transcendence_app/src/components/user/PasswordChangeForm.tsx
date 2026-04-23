@@ -53,7 +53,18 @@ export default function PasswordChangeForm({
       }),
     });
     if (!res.ok) {
-      alert("Error changing password: " + (await res.json()).error);
+      let errorMessage = "Unable to change password. Please try again.";
+
+      try {
+        const data = await res.json();
+        if (data && typeof data.error === "string" && data.error.trim().length > 0) {
+          errorMessage = data.error;
+        }
+      } catch {
+        // Keep the fallback message when the response body is not valid JSON.
+      }
+
+      alert("Error changing password: " + errorMessage);
     } else {
       setSuccess(true);
       setTimeout(() => setSuccess(false), 1000);
