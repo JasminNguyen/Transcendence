@@ -15,6 +15,27 @@ Key design decisions:
 - **PKs are mixed**: `CUID` for user-facing pipeline models (`RawInput`, `RecipeDraft`, `User`), auto-increment `Int` for catalogues and join tables.
 - **PostgreSQL `Json` columns are used deliberately in the AI pipeline** to store data whose structure is owned by the model layer, not the database schema. `RecipeDraft.draft` holds the full structured AI output; `RecipeDraft.issues` holds model-returned warnings; `RecipeDraft.providerResponseMeta` captures raw provider metadata (token counts, finish reason). `Recipe.ingredientsRaw` preserves the unprocessed AI snapshot for debugging and reprocessing. These fields are intentionally untyped at the DB level — validation and typing happen in application code.
 
+## Referential Actions Cheat Sheet
+
+### `Cascade`
+
+`Cascade` means that when a parent row is deleted or its referenced key changes, the related child rows are updated automatically by the database.
+
+- `onDelete: Cascade` deletes dependent rows automatically
+- `onUpdate: Cascade` updates dependent foreign keys automatically
+
+Example:
+- `Session.userId` points to `User.id`
+- If that relation uses `onDelete: Cascade`, deleting the user also deletes that user's sessions
+
+Why use it:
+- prevents orphaned rows
+- keeps related data consistent
+- reduces cleanup logic in application code
+
+Tradeoff:
+- deleting one parent row can remove many related rows, so cascades should stay narrow and intentional
+
 ## Entity Relationship Summary
 
 | Model | Purpose |
