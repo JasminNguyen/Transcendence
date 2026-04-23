@@ -81,11 +81,16 @@ cp .env.example .env
 make dev    # DB in Docker + Next.js on http://localhost:3000 + Prisma Studio on :5555
 ```
 
+`make dev` runs the database seed automatically. The seed is needed to show recipes on the landing page and to provide dietary preferences in profile forms.
+
 ### Production
 
 ```bash
 make prod       # Full stack on https://localhost:8443
+make prod-seed  # Populate demo recipes and dietary preferences
 ```
+
+> HTTPS compliance note: For evaluation/production, use `https://localhost:8443` (including `/grafana`). Internal container traffic (for example nginx -> app/db/exporters) may stay unencrypted by project rules. Any optional tooling endpoint that is plain HTTP (for example Prisma Studio on `:5555`) is dev/tools-only and not part of the external production entrypoint.
 
 > For detailed setup instructions, port configuration, and troubleshooting see [docs/SETUP.md](docs/SETUP.md).
 

@@ -6,6 +6,7 @@ import path from "node:path";
 import { getAuthenticatedUser } from "@/lib/authCookie";
 import { parseSafeAvatarStorageKey } from "@/lib/sanatizeAvatarStorageKey";
 import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
+import { buildDuplicateUserMessage } from "../users/duplicate-user-message";
 import {
   validateDateOfBirth,
   validateEmail,
@@ -323,7 +324,11 @@ export async function PATCH(req: Request) {
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       const prismaError = error as Prisma.PrismaClientKnownRequestError;
       if (prismaError.code === "P2002") {
-        return NextResponse.json({ error: "Username or email already in use" }, { status: 409 });
+        const duplicateConflict = buildDuplicateUserMessage(prismaError.meta?.target);
+        return NextResponse.json(
+          { error: duplicateConflict.message, fields: duplicateConflict.fields },
+          { status: 409 }
+        );
       }
     }
 

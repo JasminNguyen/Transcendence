@@ -19,6 +19,7 @@ import { sendVerificationEmail } from "@/lib/email/sendEmail";
 import { signupTotal } from "@/lib/metrics";
 import { parseJsonOrThrow, RequestValidationError } from "@/lib/requestValidation";
 import { withMetrics } from "@/lib/withMetrics";
+import { buildDuplicateUserMessage } from "./duplicate-user-message";
 
 /**
  * Handles `GET /api/users`.
@@ -163,8 +164,11 @@ export const POST = withMetrics("/api/users", async function POST(req: Request) 
     if (error instanceof Prisma.PrismaClientKnownRequestError) {
       const prismaError = error as Prisma.PrismaClientKnownRequestError;
       if (prismaError.code === "P2002") {
-        const fields = prismaError.meta?.target || [];
-        return NextResponse.json({ error: "Duplicate field(s) found", fields }, { status: 409 });
+        const duplicateConflict = buildDuplicateUserMessage(prismaError.meta?.target);
+        return NextResponse.json(
+          { error: duplicateConflict.message, fields: duplicateConflict.fields },
+          { status: 409 }
+        );
       }
     }
 

@@ -68,6 +68,8 @@ make dev             # start DB + app (re-runs migrations and seed)
 make dev SKIP_SEED=1 # skip seed — use this when data already exists
 ```
 
+Seed data is required for the demo content: without it, the landing page has no recipes to display and profile forms have no dietary preferences to choose from. In dev, `make dev` seeds automatically unless `SKIP_SEED=1` is passed.
+
 ### Available Commands
 
 ```bash
@@ -99,6 +101,10 @@ make prod       # Generate TLS certs + build + start full prod stack (https://lo
 make prod-seed  # Seed the production database (optional, re-runnable)
 ```
 
+Seed data is required for the demo content in production too: run `make prod-seed` after `make prod` to populate the recipes shown on the landing page and the dietary preferences used by profile forms.
+
+**Compliance scope (HTTPS):** external access in production/evaluation must go through `https://localhost:8443` (and `https://localhost:8443/grafana`). Unencrypted traffic is allowed only on internal Docker networking between backend services (for example nginx -> app, app -> db, exporters -> targets). Optional tools endpoints that use plain HTTP (for example Prisma Studio on `:5555`) are for local/dev tooling and are not part of the external production entrypoint.
+
 App is available at **https://localhost:8443**. The TLS certificate is self-signed — browsers will show a security warning. Click "Advanced → Proceed" (or equivalent).
 
 Grafana is available at **https://localhost:8443/grafana** (credentials from `.env`).
@@ -124,7 +130,6 @@ make prod-down     # Stop all production containers
 | 3000 | Next.js dev server | Dev only |
 | 5432 | PostgreSQL (exposed to host) | Dev only |
 | 5555 | Prisma Studio | Both (dev: auto; prod: `make prod-studio`) |
-| 8080 | nginx HTTP → redirects to HTTPS | Prod |
 | 8443 | nginx HTTPS — app + `/grafana` | Prod |
 | 9090 | Prometheus | Prod |
 

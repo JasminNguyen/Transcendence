@@ -61,15 +61,43 @@ Key design decisions:
 
 ### Social
 
-> TODO (mstracke): document social models
+Social relationships are modeled as a two-stage lifecycle: `FriendRequest` stores open requests, and `Friendship` stores accepted relationships.
+
+Accepted friendships use a mirrored pair pattern (two directional rows: `A -> B` and `B -> A`) so read queries can stay simple and index-friendly.
+
+Lifecycle rules:
+- send request: insert one `FriendRequest`
+- accept request: delete `FriendRequest`, insert both `Friendship` rows in one transaction
+- reject/cancel request: delete `FriendRequest` only
+
+Both social models cascade on user deletion, preventing orphaned graph rows.
 
 #### Friendship
 
-> TODO (mstracke): document Friendship fields (mirrored pair pattern)
+Represents one directional edge of an accepted friendship. The application layer enforces that every row has a mirrored counterpart.
+
+Notable fields:
+- `userIdA` / `userIdB` - directional endpoints of the friendship edge
+- `createdAt` - timestamp when the accepted edge was created
+
+Constraints: unique on `(userIdA, userIdB)` to prevent duplicate directed edges; indexes on both user FKs for fast adjacency lookups.
+
+Delete semantics: both relations (`userA`, `userB`) use `onDelete: Cascade`.
 
 #### FriendRequest
 
-> TODO (mstracke): document FriendRequest fields (status, sender, receiver)
+Represents an open pending request from one user to another.
+
+Notable fields:
+- `requesterId` - sender of the request
+- `receiverId` - recipient of the request
+- `createdAt` - request creation timestamp
+
+Status semantics: there is no persisted status enum in this model. Rows represent only OPEN requests; accept/reject/cancel is expressed by deleting the row.
+
+Constraints: unique on `(requesterId, receiverId)` to prevent duplicate open requests in the same direction; indexes on both user FKs.
+
+Delete semantics: both relations (`requester`, `receiver`) use `onDelete: Cascade`.
 
 ### Recipe Pipeline
 

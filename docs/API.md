@@ -83,13 +83,205 @@ Asset files (avatar, recipe images) are deleted from disk asynchronously after t
 
 ### Friends
 
-> TODO (mstracke): document request/response for friendship endpoints below
+Auth required for all friendship endpoints below.
 
 #### `GET /api/friendships` — List friendships
 
+Returns accepted friendship rows for a specific user. The authenticated user must match the `userId` query parameter.
+
+**Query parameters**
+
+| Parameter | Type | Required | Description |
+|-----------|------|----------|-------------|
+| `userId` | string | yes | User whose friendships should be listed; must equal authenticated user ID |
+| `selectedFields` | string | no | Comma-separated select list. Supported fields: `id`, `userIdA`, `userIdB`, `createdAt` |
+
+If `selectedFields` is missing (or contains no valid fields), the default response fields are `id`, `userIdA`, `userIdB`, `createdAt`.
+
+**Response `200`**
+
+```json
+{
+  "friendships": [
+    {
+      "id": "clx123",
+      "userIdA": "user_a",
+      "userIdB": "user_b",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ],
+  "total": 1
+}
+```
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Missing userId query parameter" }` | `userId` not provided |
+| 401 | `{ "error": "Unauthorized" }` | No valid session or `userId` does not match authenticated user |
+| 500 | `{ "error": "Failed to fetch friendships" }` | Database or query failure |
+
 #### `GET /api/friend-requests` — List friend requests
 
+Not currently implemented in the App Router route handlers. Calls to this method return method-not-allowed behavior until a `GET` handler is added.
+
 #### `POST /api/friend-requests` — Send / manage friend request
+
+Creates a new friend request from the authenticated user to `idFriend`.
+
+Special behavior:
+- if a reverse pending request already exists (`idFriend -> authenticated user`), the server auto-accepts it and creates mirrored friendship rows instead of creating a new friend request
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `idFriend` | string | yes | Target user ID to receive the friend request |
+
+**Responses**
+
+`201` Created (new pending request):
+
+```json
+{
+  "id": "clx_req",
+  "requesterId": "user_a",
+  "receiverId": "user_b",
+  "createdAt": "2026-01-01T00:00:00.000Z"
+}
+```
+
+`200` OK (reverse pending request auto-accepted):
+
+```json
+{
+  "message": "Friend request accepted as there was already a pending one"
+}
+```
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid request body" }` | Malformed body or missing `idFriend` |
+| 400 | `{ "error": "You cannot send a friend request to yourself" }` | `idFriend` equals authenticated user |
+| 401 | `{ "error": "Unauthorized" }` | No valid session |
+| 404 | `{ "error": "There is no friend with this id." }` | Target user does not exist |
+| 409 | `{ "error": "You are already in friendship with <name>" }` | Users are already friends |
+| 409 | `{ "error": "You have already requested a friendship with <name> before." }` | Duplicate pending request in same direction |
+| 409 | `{ "error": "Friend request already exists" }` | Unique-constraint race during create |
+| 500 | `{ "error": "Failed to accept the reverse friend request" }` | Reverse-request auto-accept failed |
+| 500 | `{ "error": "Failed to create friend request" }` | Generic create failure |
+
+For friend request cancellation/decline, use `DELETE /api/friend-requests`.
+
+**`DELETE /api/friend-requests` — Decline / cancel request**
+
+Deletes a pending request between two users. The authenticated user must be either `requesterId` or `receiverId`.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `requesterId` | string | yes | User who originally sent the request |
+| `receiverId` | string | yes | User who originally received the request |
+
+**Response `200`**
+
+```json
+{
+  "message": "Friend request declined/canceled successfully",
+  "deletedCount": 1
+}
+```
+
+If no matching row exists, response is still `200` with:
+
+```json
+{
+  "message": "No matching friend request found; nothing to delete",
+  "deletedCount": 0
+}
+```
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid request body" }` | Malformed body or missing IDs |
+| 400 | `{ "error": "You cannot cancel a friend request to yourself" }` | `requesterId` equals `receiverId` |
+| 401 | `{ "error": "Unauthorized" }` | No valid session or caller is neither requester nor receiver |
+| 500 | `{ "error": "Failed to decline/cancel friend request" }` | Delete failure |
+
+For accepting an incoming request, use `POST /api/friendships`.
+
+**`POST /api/friendships` — Accept request**
+
+Accepts an open request and creates mirrored friendship rows in a transaction.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `requesterId` | string | yes | User who originally sent the request |
+| `receiverId` | string | yes | User accepting the request; must equal authenticated user |
+
+**Response `201`**
+
+```json
+{
+  "friendships": [
+    {
+      "id": "clx_f1",
+      "userIdA": "requester",
+      "userIdB": "receiver",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    },
+    {
+      "id": "clx_f2",
+      "userIdA": "receiver",
+      "userIdB": "requester",
+      "createdAt": "2026-01-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid request body" }` | Malformed body or missing IDs |
+| 400 | `{ "error": "A user cannot become friends with themselves" }` | `requesterId` equals `receiverId` |
+| 401 | `{ "error": "Unauthorized" }` | No valid session or caller is not `receiverId` |
+| 404 | `{ "error": "No open friend request found" }` | Request row does not exist |
+| 409 | `{ "error": "Friendship already exists" }` | Friendship already accepted |
+| 500 | `{ "error": "Failed to create friendship" }` | Transaction failure |
+
+**`DELETE /api/friendships` — Remove friend**
+
+Deletes both directed friendship rows between two users.
+
+**Request body**
+
+| Field | Type | Required | Description |
+|-------|------|----------|-------------|
+| `userId` | string | yes | Authenticated user initiating removal |
+| `friendId` | string | yes | Friend to remove |
+
+**Response `200`:** `{ "message": "Friendship deleted successfully" }`
+
+The deletion is idempotent: if no matching rows exist, the route still returns `200`.
+
+**Errors**
+
+| Status | Body | Condition |
+|--------|------|-----------|
+| 400 | `{ "error": "Invalid request body" }` | Malformed body or missing IDs |
+| 400 | `{ "error": "User cannot be friends with themselves" }` | `userId` equals `friendId` |
+| 401 | `{ "error": "Unauthorized" }` | No valid session or caller does not match `userId` |
+| 500 | `{ "error": "Failed to delete friendship" }` | Delete failure |
 
 ### Recipes
 
