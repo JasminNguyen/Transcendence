@@ -1,7 +1,24 @@
+/**
+ * Password update form used in the profile/security area.
+ *
+ * It performs lightweight browser-side checks before calling the password
+ * change API and provides clear feedback for common input mistakes.
+ */
 import React, { useState } from "react";
 
 const MIN_PASSWORD_LENGTH = 6;
 
+/**
+ * Renders three password inputs and submits a password change request.
+ *
+ * @param currentPassword User's current password value.
+ * @param newPassword Proposed new password value.
+ * @param confirmPassword Confirmation value for the new password.
+ * @param setCurrentPassword State setter for current password.
+ * @param setNewPassword State setter for new password.
+ * @param setConfirmPassword State setter for confirm password.
+ * @returns Password change form UI.
+ */
 export default function PasswordChangeForm({
   currentPassword,
   newPassword,
@@ -37,6 +54,11 @@ export default function PasswordChangeForm({
         ? "New password and confirm password do not match."
         : null;
 
+  /**
+   * Handles form submission by validating inputs and calling the API.
+   *
+   * @param e React form submit event.
+   */
   async function handleChangePassword(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (!canSubmit) {
@@ -60,9 +82,7 @@ export default function PasswordChangeForm({
         if (data && typeof data.error === "string" && data.error.trim().length > 0) {
           errorMessage = data.error;
         }
-      } catch {
-        // Keep the fallback message when the response body is not valid JSON.
-      }
+      } catch {}
 
       alert("Error changing password: " + errorMessage);
     } else {
